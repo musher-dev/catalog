@@ -233,12 +233,16 @@ spec:
     # written first, under `mcpServerName` or `computer`, and a list entry
     # with the same name is ignored. Its credential is optional.
     #
-    # The credentials' variables are named MUSHER_MCP_<n>_TOKEN, and
-    # MUSHER_MCP_SERVER_TOKEN for the wired server, on purpose: exec
-    # strips names ending `_TOKEN` from the agent's commands
-    # (SECRET_ENV_NAME_RE, src/secrets/secret-env-name.ts, applied by
-    # src/agents/sandbox/sanitize-env-vars.ts), so the agent's shell does not
-    # inherit them. Re-check that rule when bumping.
+    # The agent's own commands can read the credentials. exec on the gateway
+    # host inherits the gateway's environment, and at this tag it scrubs only
+    # its GitHub identity (`credentialScrubEnv`,
+    # src/agents/bash-tools.exec-request-preparation.ts), so MUSHER_MCP_<n>_TOKEN
+    # and MUSHER_MCP_SERVER_TOKEN reach them as LLM_API_KEY and the gateway
+    # password already do. Observed: `env` in an agent turn printed the
+    # credential, and the turn's transcript then held it on the volume. MCP
+    # headers take only strings, so there is no SecretRef that would keep it
+    # out of the environment. The listing says so; the credential should
+    # grant no more than the agent's MCP tools already do.
     #
     # The boot records the names it wrote in musher-mcp-servers.json in the
     # state directory once `config set` succeeds, and unsets a recorded name

@@ -75,9 +75,11 @@ spec:
     drops them without touching the servers themselves. A server you add in
     the Control UI under one of these names is replaced on restart; servers
     under other names are kept. Credentials stay in the deployment's
-    environment: OpenClaw's configuration and Control UI show only a
-    reference to them, and the agent's shell commands don't receive them. A
-    server whose credential field is empty is skipped.
+    environment, and OpenClaw's configuration and Control UI show only a
+    reference to them. The agent's shell commands can read them, as they can
+    the model's key, so give an MCP server a credential that allows nothing
+    beyond the tools you mean the agent to have. A server whose credential
+    field is empty is skipped.
 
     ## Access and security
     Signing in to Musher is what gets you in. The platform admits only people
