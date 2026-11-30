@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 14
+  revision: 15
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -214,6 +214,40 @@ spec:
     # says so. Another provider added under Settings does, because the batch
     # writes only `models.providers.llm`.
     #
+    # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
+    # servers the agent takes tools from, such as a teammate's computer
+    # (pelorus decision 0186). Each entry is written to `mcp.servers.<name>`
+    # in the same batch, as `transport: streamable-http` with its `url`
+    # (docs/tools/mcp.md, "Configure a server directly"). An entry that names
+    # a credential slot gets one header whose value is a `${...}` reference to
+    # that slot's variable: `Authorization: Bearer ${...}` by default, or the
+    # bare value in `credentialHeader`. OpenClaw substitutes the reference
+    # when it connects and redacts header values in logs and status output
+    # (docs/cli/mcp/transports.md), so the credential is not in
+    # openclaw.json. An entry whose slot is empty is skipped with a log line
+    # rather than connected without its credential.
+    #
+    # `mcpServerURL` and its three companions describe one more server as
+    # plain strings, so a blueprint can wire it from another node's output
+    # and a generated parameter (a binding never builds the list). It is
+    # written first, under `mcpServerName` or `computer`, and a list entry
+    # with the same name is ignored. Its credential is optional.
+    #
+    # The credentials' variables are named MUSHER_MCP_<n>_TOKEN, and
+    # MUSHER_MCP_SERVER_TOKEN for the wired server, on purpose: exec
+    # strips names ending `_TOKEN` from the agent's commands
+    # (SECRET_ENV_NAME_RE, src/secrets/secret-env-name.ts, applied by
+    # src/agents/sandbox/sanitize-env-vars.ts), so the agent's shell does not
+    # inherit them. Re-check that rule when bumping.
+    #
+    # The boot records the names it wrote in musher-mcp-servers.json in the
+    # state directory once `config set` succeeds, and unsets a recorded name
+    # the input no longer lists. A server added in the Control UI under
+    # another name is left alone; one under a name the input uses is replaced
+    # on every boot. With the input unset and no record, nothing is unset and
+    # the batch is the one earlier revisions wrote, so a deployment that never
+    # set it boots exactly as before.
+    #
     # EXEC FORM: argv, no shell of the platform's own. The shell this needs is
     # the one named here. The script uses `${VAR%/}` to strip a trailing slash
     # off the origin. OPENCLAW_TRUSTED_PROXIES is an array input, so it
@@ -262,6 +296,55 @@ spec:
             ]).slice(1, -1));
           });
         ')";
+        MCP_CONFIG="$(node -e '
+        const env = process.env;
+        const fs = require("fs");
+        const say = (m) => console.error("openclaw: MCP " + m);
+        const record = env.OPENCLAW_STATE_DIR + "/musher-mcp-servers.json";
+        let wrote = [];
+        try { wrote = JSON.parse(fs.readFileSync(record, "utf8")); } catch {}
+        const wanted = [];
+        if ((env.MUSHER_MCP_SERVER_URL || "").trim()) {
+          wanted.push({
+            name: (env.MUSHER_MCP_SERVER_NAME || "").trim() || "computer",
+            url: env.MUSHER_MCP_SERVER_URL,
+            v: (env.MUSHER_MCP_SERVER_TOKEN || "").trim() ? "MUSHER_MCP_SERVER_TOKEN" : "",
+            credentialHeader: (env.MUSHER_MCP_SERVER_CREDENTIAL_HEADER || "").trim(),
+          });
+        }
+        for (const s of JSON.parse(env.MUSHER_MCP_SERVERS || "[]")) {
+          wanted.push({ ...s, v: s.credential ? "MUSHER_MCP_" + s.credential + "_TOKEN" : "" });
+        }
+        const written = [];
+        const sets = [];
+        for (const s of wanted) {
+          if (written.includes(s.name)) { say("server " + s.name + " is listed twice; the first is used"); continue; }
+          const server = { url: s.url.trim(), transport: "streamable-http", enabled: true };
+          if (s.v) {
+            if (!(env[s.v] || "").trim()) { say("server " + s.name + ": credential not set; skipped"); continue; }
+            const ref = "${" + s.v + "}";
+            server.headers = s.credentialHeader ? { [s.credentialHeader]: ref } : { Authorization: "Bearer " + ref };
+          }
+          sets.push({ path: "mcp.servers." + s.name, value: server });
+          written.push(s.name);
+        }
+        for (const n of wrote.filter((n) => !written.includes(n))) {
+          try {
+            require("child_process").execFileSync("node",
+              ["/app/dist/index.js", "config", "unset", "mcp.servers." + n],
+              { stdio: ["ignore", "ignore", "inherit"] });
+            say("server " + n + " removed");
+          } catch (e) { say("server " + n + " could not be removed: " + e.message); }
+        }
+        if (written.length > 0) {
+          fs.writeFileSync(record + ".next", JSON.stringify(written));
+          say("servers configured: " + written.join(", "));
+        } else {
+          fs.rmSync(record, { force: true });
+          fs.rmSync(record + ".next", { force: true });
+        }
+        console.log(sets.map((x) => "," + JSON.stringify(x)).join(""));
+        ')";
         node /app/dist/index.js config set --batch-json
         "[{\"path\":\"gateway.mode\",\"value\":\"local\"},
         {\"path\":\"gateway.bind\",\"value\":\"lan\"},
@@ -270,8 +353,10 @@ spec:
         {\"path\":\"gateway.trustedProxies\",\"value\":${OPENCLAW_TRUSTED_PROXIES}},
         {\"path\":\"gateway.auth.mode\",\"value\":\"trusted-proxy\"},
         {\"path\":\"gateway.auth.trustedProxy\",\"value\":{\"userHeader\":\"${OPENCLAW_IDENTITY_HEADER}\",\"deviceAutoApprove\":{\"enabled\":true,\"scopes\":[\"operator.read\",\"operator.write\",\"operator.approvals\",\"operator.questions\",\"operator.admin\"]}}},
-        ${LLM_CONFIG}]";
+        ${LLM_CONFIG}${MCP_CONFIG}]";
         printf '%s' "$LLM_MODEL" > "$OPENCLAW_STATE_DIR/musher-connection-model";
+        if [ -f "$OPENCLAW_STATE_DIR/musher-mcp-servers.json.next" ]; then
+        mv "$OPENCLAW_STATE_DIR/musher-mcp-servers.json.next" "$OPENCLAW_STATE_DIR/musher-mcp-servers.json"; fi;
         exec node openclaw.mjs gateway
     # One endpoint. The sandbox listener for dashboard widgets and MCP Apps (the
     # gateway port + 1) is not exposed: it needs a second public origin
@@ -486,6 +571,116 @@ spec:
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.
+      # MCP servers (see the block above `command`). Optional, so a blueprint
+      # that binds nothing gets no server and no entry in the environment.
+      mcpServers:
+        schema:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                pattern: '^[a-z][a-z0-9_-]{0,31}$'
+              url:
+                type: string
+                maxLength: 2048
+                pattern: '^https?://'
+              credential:
+                type: integer
+                minimum: 1
+                maximum: 4
+              credentialHeader:
+                type: string
+                pattern: '^[A-Za-z0-9-]{1,64}$'
+            required:
+              - name
+              - url
+            additionalProperties: false
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVERS
+        description: >-
+          Remote MCP servers the agent takes tools from, over streamable HTTP.
+          Each names the server, its URL, and optionally which credential slot
+          (1 to 4) authenticates it and the header that carries it (default
+          `Authorization: Bearer`).
+      mcpCredential1:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: MUSHER_MCP_1_TOKEN
+        description: Credential slot 1, sent to the MCP servers that name it.
+      mcpCredential2:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: MUSHER_MCP_2_TOKEN
+        description: Credential slot 2, sent to the MCP servers that name it.
+      mcpCredential3:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: MUSHER_MCP_3_TOKEN
+        description: Credential slot 3, sent to the MCP servers that name it.
+      mcpCredential4:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: MUSHER_MCP_4_TOKEN
+        description: Credential slot 4, sent to the MCP servers that name it.
+      # One more server as plain strings, for a blueprint to wire from another
+      # node: a binding passes a node's output only as a string, never into
+      # the list above (blueprint BP-BIND-010).
+      mcpServerURL:
+        schema:
+          type: string
+          maxLength: 2048
+          pattern: '^https?://'
+        required: false
+        presentationHint: ENDPOINT_URL
+        target:
+          envVar: MUSHER_MCP_SERVER_URL
+        description: >-
+          Streamable-HTTP URL of one MCP server wired from another node, such
+          as a computer in the same deployment. Unset for none.
+      mcpServerName:
+        schema:
+          type: string
+          pattern: '^[a-z][a-z0-9_-]{0,31}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_NAME
+        description: >-
+          Name the agent knows that server by, and its tools are named after;
+          `computer` when unset.
+      mcpServerCredential:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: MUSHER_MCP_SERVER_TOKEN
+        description: Credential sent to that server. Unset for a server that takes none.
+      mcpServerCredentialHeader:
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,64}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_CREDENTIAL_HEADER
+        description: >-
+          Header that carries that credential as its bare value. Unset to send
+          it as `Authorization: Bearer`.
     outputs:
       # Platform facts of the `primary` allocation (component §5.2, COMP-EP-012).
       # Reading them here means any blueprint deploying this component must

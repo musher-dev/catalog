@@ -98,6 +98,28 @@ spec:
     starts, so a different memory provider picked in the dashboard reverts on
     restart.
 
+    ## MCP servers
+    The agent can take tools from up to four remote MCP servers that speak
+    streamable HTTP, such as a computer it drives. They are optional and
+    none is set by default. Under **MCP servers**, list each one as JSON
+    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`.
+    If a server needs a credential, put the credential in one of the **MCP
+    credential** fields and give the server that field's number as
+    `credential`, for example
+    `[{"name": "computer", "url": "https://computer.example.com/mcp", "credential": 1}]`.
+    The credential is sent as `Authorization: Bearer <credential>`, or as
+    the bare value of the header named in `credentialHeader`.
+
+    The servers are written into Hermes's configuration each time it
+    starts, so editing or clearing the list and redeploying connects or
+    drops them without touching the servers themselves. A server you add in
+    the dashboard under one of these names is replaced on restart; servers
+    under other names are kept. Credentials stay in the deployment's
+    environment: Hermes's configuration and dashboard show only a reference
+    to them, and the agent's shell commands don't receive them. A server
+    whose credential field is empty is skipped. The agent finds each
+    server's tools through its tool search, named after the server.
+
     ## Access and security
     Signing in to Musher is what gets you in. The platform admits only people
     its access policy allows for this deployment. Hermes then signs you in

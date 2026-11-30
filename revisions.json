@@ -184,12 +184,12 @@
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
   "items/hermes-agent/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "0924f8ff0313ed75c2f5edfb0084e6661e107f525bc9da379625f54b89ec75f9"
+    "revision": 7,
+    "sha256": "1afc0e6b23bab4b2dd8a1a4f64484fcadfcb259995fafc272cbd33674d6f9c85"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
-    "revision": 5,
-    "sha256": "a08d47fb965be7688d917b2510bc9487a9c78c21d997355f77755b2a0d78d8b7"
+    "revision": 6,
+    "sha256": "6dd4250a9c5fdbb90fe232c49dd91cf2b597d94a6ca37cb51f95074443233283"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -432,16 +432,16 @@
     "sha256": "136108f938eb3e01fe2b4b2c560b7168a4ae25e2d8f01f4d62447ad411b13a98"
   },
   "items/openclaw/blueprint.yaml": {
-    "revision": 14,
-    "sha256": "8410ef34a32c3f1024982b6cae39e82fdb06bd06478eb318b5078d12a381da25"
+    "revision": 15,
+    "sha256": "761b8648c95ace70e6cafe32602b574ca891f61f35177c8d57409162df28f0a9"
   },
   "items/openclaw/components/llm.yaml": {
     "revision": 4,
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw/components/openclaw.yaml": {
-    "revision": 14,
-    "sha256": "2a2315296a6f1d93b1e89d8b67c5d79fe54e5b4582161ed5c275f857b4c1dbca"
+    "revision": 15,
+    "sha256": "5ab722709553983b22e22c41099daa53747307101f202ab097c5607c7795e435"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,
