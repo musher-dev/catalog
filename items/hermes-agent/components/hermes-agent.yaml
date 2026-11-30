@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 6
+  revision: 7
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -233,6 +233,9 @@ spec:
 
         base_url = os.environ["LLM_BASE_URL"].strip().rstrip("/")
         model_id = os.environ["LLM_MODEL"].strip()
+        if "$" in base_url or "$" in model_id:
+            raise SystemExit("hermes: the language-model connection's base URL or model carries a '$';"
+                             " refusing to write it into config.yaml, which expands ${...}")
         path = get_config_path()
         cfg = require_readable_config_before_write(path)
 
@@ -502,9 +505,14 @@ spec:
       # The env var names belong to this item. The boot command writes them
       # into Hermes's documented custom-provider config (see the block above
       # `command`).
+      # The harness writes the two strings below into a configuration file that
+      # expands ${...} references, so a `$` in either would send whatever it
+      # names to the endpoint. The patterns refuse `$`, braces, backticks and
+      # whitespace, and the boot refuses a `$` again, without echoing the value.
       llmBaseURL:
         schema:
           type: string
+          pattern: '^http[!-#%-_a-z|~]*$'
         presentationHint: ENDPOINT_URL
         target:
           envVar: LLM_BASE_URL
@@ -521,6 +529,7 @@ spec:
       llmModel:
         schema:
           type: string
+          pattern: '^[!-#%-_a-z|~]*$'
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.

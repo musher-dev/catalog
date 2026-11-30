@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Hermes Agent as a household meal planner: Mealie's MCP server wired in,
     every model the connection lists offered, and the dashboard signed in
@@ -91,6 +91,9 @@ spec:
         # 1. The language model.
         base_url = os.environ["LLM_BASE_URL"].strip().rstrip("/")
         fallback = os.environ.get("LLM_MODEL", "").strip()
+        if "$" in base_url or "$" in fallback:
+            raise SystemExit("meal-planner: the language-model connection's base URL or model carries a '$';"
+                             " refusing to write it into config.yaml, which expands ${...}")
         cfg = require_readable_config_before_write(path)
         providers = section(cfg, "providers")
         legacy = providers.get("llm")
@@ -104,7 +107,10 @@ spec:
         for attempt in range(1, 5):
             try:
                 body = fetch(f"{base_url}/models", {"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"}, timeout=10)
-                ids = sorted({m["id"] for m in json.loads(body).get("data", []) if m.get("id")},
+                every = {str(m["id"]) for m in json.loads(body).get("data", []) if m.get("id")}
+                if any("$" in i for i in every):
+                    say(f"skipped {sum('$' in i for i in every)} listed model id(s) carrying a '$'")
+                ids = sorted({i for i in every if "$" not in i},
                              key=lambda s: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", s)])
                 if ids:
                     listed = ids
@@ -114,7 +120,7 @@ spec:
                 say(f"model list attempt {attempt} failed: {exc}")
                 if attempt < 4:
                     time.sleep(3)
-        models = (listed or [m for m in previous.get("models") or [] if isinstance(m, str)]
+        models = (listed or [m for m in previous.get("models") or [] if isinstance(m, str) and "$" not in m]
                   or ([fallback] if fallback else []))
         if not models:
             raise SystemExit("meal-planner: the endpoint listed no models and no earlier list exists")
@@ -300,12 +306,17 @@ spec:
           envVar: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
       # One language-model connection in three strings, all wired from the
       # `llm` node (components/llm.yaml).
+      # The harness writes the two strings below into a configuration file that
+      # expands ${...} references, so a `$` in either would send whatever it
+      # names to the endpoint. The patterns refuse `$`, braces, backticks and
+      # whitespace, and the boot refuses a `$` again, without echoing the value.
       llmBaseURL:
         description: >-
           Base URL of the OpenAI-compatible chat-completions API the agent sends
           model requests to, ending in the version segment (for example /v1).
         schema:
           type: string
+          pattern: '^http[!-#%-_a-z|~]*$'
         presentationHint: ENDPOINT_URL
         target:
           envVar: LLM_BASE_URL
@@ -322,6 +333,7 @@ spec:
           selected is no longer listed.
         schema:
           type: string
+          pattern: '^[!-#%-_a-z|~]*$'
         target:
           envVar: LLM_MODEL
       mealieMcpUrl:
