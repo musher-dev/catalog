@@ -216,8 +216,8 @@
     "sha256": "1afc0e6b23bab4b2dd8a1a4f64484fcadfcb259995fafc272cbd33674d6f9c85"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
-    "revision": 6,
-    "sha256": "6619ec820f8492b3e707ebcd521cbb0ae0f0a20ac876c51baa4cb40ce305428c"
+    "revision": 7,
+    "sha256": "76532ded19f4dbedb64482c6b83423e942a3f9fbeaa26d25ae9661023771b5b8"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -352,8 +352,8 @@
     "sha256": "bfbf9bd59d02c659824fd4a996e672e3439c6bc291961876acfdf718921a49e3"
   },
   "items/mealie-meal-planner/components/meal-planner.yaml": {
-    "revision": 3,
-    "sha256": "00aa3f8db45897f59b31c25c222f75f150821788c660cc7229886442a3b61277"
+    "revision": 4,
+    "sha256": "2b41297cca33574ad8f7e5a901863cc93a4e0f880a00d9d8ae73fe4c50b6c968"
   },
   "items/mealie-meal-planner/components/mealie-mcp.yaml": {
     "revision": 1,
@@ -484,8 +484,8 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw/components/openclaw.yaml": {
-    "revision": 15,
-    "sha256": "e2e763ea963e9e0d081933c8fbced29c981b58f269a4035330fa273bede03d13"
+    "revision": 16,
+    "sha256": "8ea2cb0421d31eec4eaac188efe12bd29d50a1eea23b34d0acda45de5762555c"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,
