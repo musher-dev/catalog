@@ -1,0 +1,220 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: openclaw-computer
+  revision: 1
+  description: >-
+    OpenClaw agent gateway with a computer of its own: an AIO Sandbox browser
+    and shell beside it, which the agent drives through MCP over the
+    deployment's private network. Phase 0 of the teammate computer: test data
+    only.
+spec:
+  nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
+    computer:
+      componentRef: ./components/aio-sandbox.yaml
+      # The teammate's computer for phase 0 (catalog#101): a browser, a shell
+      # and file APIs, driven by the agent through MCP. Sized as agent-zero
+      # sizes the same component. JupyterLab and code-server are off.
+      compute:
+        profile: general.standard.nano
+      # The browser profile, downloads and the shell's files.
+      volumes:
+        home:
+          sizeGiB: 10
+      # Watched by the people the deployment's access policy admits, which by
+      # default is its managers, after signing in at the platform edge. No
+      # accessExemptions, and in particular no BEARER: the component offers a
+      # bearer exemption, and selecting it would let anyone holding the key
+      # past the edge. The agent reaches the sandbox on the private network
+      # through `mcpURL`, never through this endpoint.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+      bindings:
+        apiKey:
+          parameter: computerAPIKey
+        disableJupyter:
+          value: 'true'
+        disableCodeServer:
+          value: 'true'
+    web:
+      componentRef: ./components/openclaw.yaml
+      # Upstream: "Recommended: 1-2 vCPU, 2 GB+ RAM" (docs/help/faq-first-run/
+      # providers-and-hosting.md, v2026.11.2). The component caps the heap at
+      # 1536 MiB, as upstream's fly.md does; the 990 s startup budget covers a
+      # slower boot on one vCPU.
+      compute:
+        profile: general.standard.nano
+      volumes:
+        config:
+          sizeGiB: 10
+        auth-secrets:
+          sizeGiB: 1
+      # Signed in, with identity forwarded (blueprint §4.5, ADR 0034). The
+      # platform forwards an HTTP request or WebSocket upgrade only for a viewer
+      # who signs in and whom the deployment's access policy admits, and it sets
+      # the viewer-identity header OpenClaw's trusted-proxy mode reads. There is
+      # no token screen. The component reads the header name and proxy CIDRs from
+      # this endpoint, so a bare `PUBLIC` here fails
+      # ERR_VIEWER_IDENTITY_NOT_FORWARDED rather than deploying an item whose
+      # header anyone could forge.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: HEADER
+      bindings:
+        gatewayPassword:
+          parameter: gatewayPassword
+        # The platform's facts of this node's own `primary` allocation: the
+        # header it forwards the viewer's identity in, and the only peers
+        # OpenClaw accepts that header from. Like `publicOrigin` below, a node
+        # reading its own endpoint outputs is a discovery dependency and not a
+        # value cycle.
+        identityHeader:
+          node: web
+          output: identityHeader
+        trustedProxies:
+          node: web
+          output: trustedProxies
+        timezone:
+          parameter: timezone
+        # This node's own allocated origin, from the output the component derives
+        # from its `primary` endpoint, written into gateway.publicOrigin and
+        # gateway.controlUi.allowedOrigins by the boot command. A node reading
+        # its own endpoint output is a discovery dependency and not a value
+        # cycle (BP-BIND-002): the address is allocated before anything runs.
+        publicOrigin:
+          node: web
+          output: publicURL
+        # The three members of the one connection the `llm` node holds. Wiring
+        # them from one node is what keeps them consistent: an address from one
+        # provider beside a key from another would have to be written here, in
+        # the open, rather than assembled silently.
+        llmBaseURL:
+          node: llm
+          output: baseURL
+        llmAPIKey:
+          node: llm
+          output: apiKey
+        llmModel:
+          node: llm
+          output: model
+        # Remote MCP servers and their credentials, from the deploy form or
+        # whatever creates the deployment (catalog#99). All five are optional:
+        # left unset, the agent has no MCP server, as before.
+        mcpServers:
+          parameter: mcpServers
+        mcpCredential1:
+          parameter: mcpCredential1
+        mcpCredential2:
+          parameter: mcpCredential2
+        mcpCredential3:
+          parameter: mcpCredential3
+        mcpCredential4:
+          parameter: mcpCredential4
+        # The computer beside it: its private MCP URL and the key generated
+        # for this deployment, sent as a bearer header over the private
+        # network and never in a URL. The agent knows it as `computer`.
+        mcpServerURL:
+          node: computer
+          output: mcpURL
+        mcpServerCredential:
+          parameter: computerAPIKey
+        mcpServerName:
+          value: computer
+  parameters:
+    # The language model the agent runs on: endpoint, credential and model
+    # acquired together as one connection, defaulting to the organization's. A
+    # connection parameter binds only to a connection input, and the `llm`
+    # node's is the only one here (BP-CONNECTION-001).
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1
+    # Local gateway password: auto-minted at deploy and shown on the Installation
+    # tab. Browsers never need it; the platform edge signs them in. It is for the
+    # OpenClaw CLI inside the container, which authenticates to the gateway over
+    # loopback. 32 bytes of hex == 64 characters, matching the project's
+    # `openssl rand -hex 32` guidance.
+    gatewayPassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Gateway password (in-container CLI)
+        order: 2
+    timezone:
+      default: UTC
+      ui:
+        label: Timezone
+        order: 3
+        examples:
+          - UTC
+          - Europe/London
+          - America/New_York
+    # Remote MCP servers the agent takes tools from, such as a teammate's
+    # computer, and up to four credentials the entries name by slot. Submitted
+    # values with no default, so a deployment that sets none has no server.
+    # The servers are a separate deployment's: changing or clearing these and
+    # redeploying connects or drops them without touching that deployment.
+    #
+    # How a harness and its computer are composed is specifications#252's
+    # question, and these parameters do not depend on its answer. They suit a
+    # server outside the deployment, which a person names here. A computer
+    # run as a node beside the harness (catalog#101) is wired instead through
+    # the component's `mcpServerURL` and `mcpServerCredential`, from the
+    # node's output and a generated parameter: a binding passes an output only
+    # as a string, never into this list (BP-BIND-010). This blueprint leaves
+    # those unbound. If #252 makes the computer a document of its own family,
+    # the platform would bind the same string inputs, and nothing here moves.
+    mcpServers:
+      ui:
+        label: MCP servers
+        order: 4
+        prominence: SECONDARY
+        examples:
+          - '[{"name": "computer", "url": "https://computer.example.com/mcp", "credential": 1}]'
+    mcpCredential1:
+      ui:
+        label: MCP credential 1
+        order: 5
+        prominence: SECONDARY
+    mcpCredential2:
+      ui:
+        label: MCP credential 2
+        order: 6
+        prominence: SECONDARY
+    mcpCredential3:
+      ui:
+        label: MCP credential 3
+        order: 7
+        prominence: SECONDARY
+    mcpCredential4:
+      ui:
+        label: MCP credential 4
+        order: 8
+        prominence: SECONDARY
+    # The computer's key: generated per deployment and used for nothing else.
+    # The sandbox checks it on every route, and the harness sends it on every
+    # MCP request. Disclosed to whoever manages the deployment, for watching
+    # (see the listing); replaced when the deployment is torn down.
+    computerAPIKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Computer API key
+        order: 9
+        prominence: SECONDARY

@@ -1,0 +1,701 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 6
+  description: >-
+    Hermes Agent's messaging gateway and web dashboard in one container, signing
+    viewers in through the platform's OpenID Connect provider, with agent state
+    on one volume and Hindsight as its long-term memory when one is wired in.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v0.23.3 is the latest stable release (2026-11-19); the item was
+      # written against v0.23.0. Between the two, the config writer the boot
+      # calls (atomic_config_replace, require_readable_config_before_write,
+      # get_config_path), the keyed-provider route (_match_new_style_provider,
+      # custom_provider_slug, _shadowed_by_builtin), the dashboard's s6 run
+      # script, main-wrapper.sh, the self-hosted OIDC plugin, /api/health,
+      # _redirect_uri and plugin-catalog/hindsight.yaml are unchanged.
+      # stage2-hook.sh only seeds .env and auth.json owner-only. Upstream
+      # moved from CalVer tags to SemVer after v2026.9.24 (which was v0.21.5).
+      # Docker Hub tags carry the `v` prefix and are multi-arch (amd64, arm64).
+      # The `-desktop` variants add an Xfce desktop (built with
+      # HERMES_BOT_DESKTOP=1) that this item does not need, `rc.N-*` tags are
+      # pre-releases, and `latest` / `stable` / `main` move.
+      #
+      # When bumping, re-read docker/s6-rc.d/dashboard/run,
+      # docker/main-wrapper.sh and docker/stage2-hook.sh (process model and
+      # API_SERVER_KEY handling), plugins/dashboard_auth/self_hosted/ (the OIDC
+      # sign-in below), hermes_cli/config.py (the writer the boot command
+      # calls), hermes_cli/runtime_provider_custom.py (the model route the
+      # boot command writes) and plugin-catalog/hindsight.yaml (the memory
+      # provider the boot command installs).
+      image: nousresearch/hermes-agent:v0.23.3
+    # PROCESS MODEL. One container runs both the messaging gateway and the
+    # dashboard, which is the layout upstream documents for its image
+    # (website/docs/user-guide/docker.md, "Running the dashboard": `-e
+    # HERMES_DASHBOARD=1 ... gateway run`). Upstream's docker-compose.yml splits
+    # them into two containers that share ~/.hermes with `network_mode: host`;
+    # here volumes are per node and there is no shared host network, so they
+    # have to share one container.
+    #
+    # The image ENTRYPOINT (docker/entrypoint-dispatch.sh) execs s6-overlay's
+    # /init when it is PID 1. /init runs the cont-init hooks (UID remap,
+    # volume chown, first-boot seeding of config.yaml and .env), starts the
+    # s6-rc services, then runs this `command` as the main program through
+    # docker/main-wrapper.sh, which drops to the `hermes` user. The dashboard
+    # is one of those s6 services (docker/s6-rc.d/dashboard/run): it runs only
+    # when HERMES_DASHBOARD is truthy, binds HERMES_DASHBOARD_HOST (default
+    # 0.0.0.0) on HERMES_DASHBOARD_PORT (default 9119), and s6 restarts it if
+    # it exits.
+    #
+    # `command` replaces the image's empty CMD and keeps its ENTRYPOINT. The
+    # main program is the Python below. It converges config.yaml, then execs
+    # `hermes gateway run`. Inside the s6 image that call hands the gateway to
+    # an s6 longrun slot (`gateway-default`) and turns this process into a
+    # `sleep infinity` heartbeat (`_maybe_redirect_run_to_s6_supervision`,
+    # hermes_cli/gateway.py). s6 restarts a crashed gateway without restarting
+    # the container. The dashboard's gateway controls run `hermes gateway
+    # restart` and the like, which inside the container are routed to s6-svc
+    # on that same slot (docker.md, "Per-profile gateway supervision").
+    #
+    # Python and not `sh -c`: the main wrapper runs an executable it finds on
+    # PATH as it is, and the venv's `python` is on PATH. Python also writes the
+    # file through Hermes's own config writer, so no shell quoting is involved.
+    #
+    # THE LANGUAGE MODEL. It arrives as the `llm` connection declared at the
+    # foot of this file, in three env vars this item names (LLM_BASE_URL,
+    # LLM_API_KEY, LLM_MODEL). Hermes reads no env var for a custom endpoint's
+    # address or its model: config.yaml is the single source of truth, and
+    # OPENAI_BASE_URL applies only to the `openai-api` provider
+    # (website/docs/integrations/providers.md, "Legacy env vars"). So the
+    # script writes the documented custom-provider shape on every boot:
+    #
+    #   - providers.musher, a keyed custom provider (configuring-models.md):
+    #     `name` is the display name, `api` is the base URL,
+    #     `api_mode: chat_completions` pins the OpenAI wire (the docs spell it
+    #     `transport`; the resolver reads either), and `key_env: LLM_API_KEY`
+    #     names the env var holding the credential.
+    #     `_match_new_style_provider` (hermes_cli/runtime_provider_custom.py)
+    #     reads the key from that env var at request time, so the credential
+    #     never lands in config.yaml on the volume.
+    #   - model.provider `custom:musher`, the stable identity Hermes gives a
+    #     keyed provider (`custom_provider_slug`, hermes_cli/providers.py): the
+    #     config key, not the display name. The model picker shows it beside
+    #     the model ("current: <model> · custom:musher"), so the key names the
+    #     platform rather than the connection. A `custom:` name is never
+    #     shadowed by a built-in provider (`_shadowed_by_builtin`).
+    #   - providers.llm, the key revisions before 4 wrote, is removed when it is
+    #     the one this script wrote: `key_env: LLM_API_KEY` and either the
+    #     connection's base URL or no key beyond the ones it wrote. A provider
+    #     someone added under that name is left alone. model.provider needs no
+    #     migration, because it is overwritten on every boot.
+    #   - model.base_url, model.api_mode and model.key_env, set to the same
+    #     values. A route that resolves through `model.base_url` instead (the
+    #     bare-custom path, `_resolve_direct_alias_runtime`) then reaches the
+    #     same endpoint with the same key. The seeded config.yaml points
+    #     model.base_url at OpenRouter, so this must be overwritten, not
+    #     left behind.
+    #   - model.default, the model id, as a string. `hermes config set` is not
+    #     used because it coerces values that look like numbers or booleans.
+    #   - model.api_key and providers.musher.api_key are removed if present, so a
+    #     literal key left by an edit cannot shadow the connection's.
+    #
+    # LLM_API_KEY is not on Hermes's provider-credential scrub list
+    # (tools/environments/local_env_policy.py), so commands the agent runs
+    # through its terminal tool inherit it. A listed name such as
+    # OPENAI_API_KEY would be scrubbed there, but Hermes would also read it as
+    # the credential of its built-in OpenAI provider.
+    # The scrub is defence in depth only: those commands run as the same user
+    # as the gateway and can read its environment and the volume. The
+    # dashboard's chat view starts `hermes --tui` with secrets kept
+    # (`build_subprocess_env(scrub_secrets=False)`,
+    # hermes_cli/web_server_chat.py), so it resolves `key_env` either way.
+    #
+    # Because the terminal tool inherits it, the key also reaches the bash
+    # session snapshot Hermes dumps with `export -p`. On the local backend that
+    # file is on the volume, /opt/data/cache/terminal/hermes-snap-*.sh (mode
+    # 0600, pruned 24 idle hours after its last write; `get_temp_dir`,
+    # tools/environments/local.py; upstream issue #147329). The listing says so.
+    #
+    # `key_env` resolves through `get_secret` (agent/secret_scope.py). A
+    # single-profile host reads the process environment. If a second profile
+    # makes this host multiplex, the launch profile keeps its env-only keys
+    # (`owner_secret_scope`, tui_gateway/launch_profile_policy.py).
+    #
+    # TERMINAL BACKEND. The default is `local`: the agent's commands run
+    # inside this container. The script switches `docker` or `singularity`
+    # back to `local`, because this container has no container runtime to
+    # reach. Other remote backends (ssh, modal, daytona and so on) are left
+    # as the operator set them.
+    #
+    # LONG-TERM MEMORY. The blueprint runs Hindsight on the `memory` node and
+    # hands it here in env vars the plugin reads itself: HINDSIGHT_MODE,
+    # HINDSIGHT_API_URL and HINDSIGHT_API_KEY (`_load_config` and
+    # `_apply_connection_settings`, hindsight-integrations/hermes/__init__.py).
+    # They apply while $HERMES_HOME/hindsight/config.json does not exist, which
+    # is the case until someone saves provider settings by hand, and the key
+    # stays out of the volume. With HINDSIGHT_API_URL absent this script leaves
+    # memory alone. Once the plugin is on the volume, each boot selects it as
+    # memory.provider.
+    #
+    # Hindsight is not in the image. It left Hermes's tree for the plugin
+    # catalog (plugin-catalog/hindsight.yaml: 1.2.4, commit f14cc1eb at this
+    # tag), so the script installs it once, onto the volume, with the command
+    # upstream documents for Docker entrypoints. `--enable` selects the
+    # provider that first time, and writes config.yaml, so it runs after the
+    # write above. The provider stays unselected until then: a selected but
+    # missing provider makes Hermes fetch it during an agent's turn, which
+    # would race this install. It would also leave that gateway without
+    # memory, because a running process cannot switch to a dependency
+    # generation installed after it started (`activate_plugin_now`,
+    # hermes_cli/plugins_activation.py). For the same reason the gateway is
+    # restarted after an install: s6 autostarts it before this script on a
+    # volume where it last ran. On a first boot its slot is down and the
+    # restart does nothing, and `gateway run` below starts it.
+    #
+    # The install follows the catalog's reviewed pin, not a fixed one. An
+    # explicit --ref away from that pin loses the reviewed status that accepts
+    # scanner cautions without a prompt (`_scan_plugin_tree`,
+    # hermes_cli/plugins_cmd.py). Nothing moves an installed plugin afterwards.
+    # A failed install never stops the boot: the agent keeps its built-in
+    # memory and the next boot tries again.
+    #
+    # Run on every boot, not behind a first-boot guard, so the connection is
+    # authoritative: a replaced connection takes effect on the next restart,
+    # and a different model picked in the dashboard reverts to the
+    # connection's model then. The listing says so. Hermes re-reads config.yaml
+    # on every turn (load_config is cached on the file's signature), so a
+    # gateway that s6 restarted before this script finished picks up the new
+    # route on its next turn.
+    #
+    # `atomic_config_replace` (hermes_cli/config.py) keeps comments, deletes
+    # keys absent from the new state, and refuses to replace a config.yaml it
+    # cannot parse. A corrupt config then fails the boot visibly instead of
+    # being reset. Not `atomic_config_write`: since v0.21.6 it raises when a
+    # write would omit an existing path, so the deliberate removals above (a
+    # stale model.api_key, a stale providers.llm) would stop the
+    # container from booting.
+    #
+    # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
+    # servers the agent takes tools from, such as a teammate's computer
+    # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
+    # its `url`; Hermes speaks streamable HTTP to it and names its tools
+    # `mcp_<name>_<tool>` (website/docs/user-guide/features/mcp.md). An entry
+    # that names a credential slot gets one header whose value is a
+    # `${...}` reference to that slot's variable: `Authorization: Bearer
+    # ${...}` by default, or the bare value in `credentialHeader`. Hermes
+    # expands the reference when it connects (mcp.md, "Runtime ${ENV_VAR}
+    # substitution"), so the credential is in neither config.yaml nor the
+    # dashboard. An entry whose slot is empty is skipped with a log line
+    # rather than connected without its credential.
+    #
+    # `mcpServerURL` and its three companions describe one more server as
+    # plain strings, so a blueprint can wire it from another node's output
+    # and a generated parameter (a binding never builds the list). It is
+    # written first, under `mcpServerName` or `computer`, and a list entry
+    # with the same name is ignored. Its credential is optional.
+    #
+    # The credentials' variables are named HERMES_CUSTOM_MUSHER_MCP_<n>_API_KEY,
+    # and HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY for the wired server, on
+    # purpose. Hermes strips that name pattern from every child it spawns,
+    # terminal and snapshot included (`_is_hermes_internal_secret`,
+    # tools/environments/local_env_policy.py), and it does not strip the
+    # variables an `mcp_servers` header references. Under any other name the
+    # agent's shell would inherit the credential. Re-check that rule when
+    # bumping.
+    #
+    # Hermes also expands `${...}` in a server's URL, so a URL naming a
+    # variable would send its value to that host. The input's pattern refuses
+    # `$`, `{`, `}`, backticks and whitespace, and the boot skips any URL that
+    # still carries a `$` or is not http(s), logging the server's name. A
+    # listed server must be https; only the wired server, an address inside
+    # the deployment, may be http.
+    #
+    # The boot records the names it wrote in musher-mcp-servers.json beside
+    # config.yaml, so it can remove a server dropped from the input. A server
+    # someone added in the dashboard under another name is left alone; one
+    # under a name the input uses is replaced on every boot. With the input
+    # unset and no record, mcp_servers is not touched, so a deployment that
+    # never set it boots exactly as before. A running gateway also watches
+    # config.yaml and connects or drops a changed server by itself (mcp.md,
+    # "Reloading").
+    command:
+      - python
+      - -c
+      - |
+        import json
+        import os
+        import subprocess
+        from hermes_cli.config import (
+            atomic_config_replace, get_config_path, require_readable_config_before_write)
+
+        base_url = os.environ["LLM_BASE_URL"].strip().rstrip("/")
+        model_id = os.environ["LLM_MODEL"].strip()
+        path = get_config_path()
+        cfg = require_readable_config_before_write(path)
+
+        model = cfg.get("model") if isinstance(cfg.get("model"), dict) else {}
+        model.pop("api_key", None)
+        model.pop("model", None)
+        model.update({"provider": "custom:musher", "default": model_id, "base_url": base_url,
+                      "api_mode": "chat_completions", "key_env": "LLM_API_KEY"})
+        cfg["model"] = model
+
+        providers = cfg.get("providers") if isinstance(cfg.get("providers"), dict) else {}
+        old = providers.get("llm")
+        if (isinstance(old, dict) and old.get("key_env") == "LLM_API_KEY"
+                and (str(old.get("api") or "").rstrip("/") == base_url
+                     or set(old) <= {"api", "api_mode", "key_env", "default_model", "api_key"})):
+            del providers["llm"]
+        providers["musher"] = {"name": "Musher LLM connection", "api": base_url,
+                               "api_mode": "chat_completions", "key_env": "LLM_API_KEY",
+                               "default_model": model_id}
+        cfg["providers"] = providers
+
+        terminal = cfg.get("terminal")
+        if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
+            terminal["backend"] = "local"
+
+        hindsight_url = os.environ.get("HINDSIGHT_API_URL", "").strip()
+        hindsight_plugin = path.parent / "plugins" / "hindsight" / "plugin.yaml"
+        if hindsight_url and hindsight_plugin.exists():
+            memory = cfg.get("memory") if isinstance(cfg.get("memory"), dict) else {}
+            memory["provider"] = "hindsight"
+            cfg["memory"] = memory
+
+        mcp_record = path.parent / "musher-mcp-servers.json"
+        mcp_wanted = []
+        if os.environ.get("MUSHER_MCP_SERVER_URL", "").strip():
+            var = "HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY"
+            mcp_wanted.append({
+                "name": os.environ.get("MUSHER_MCP_SERVER_NAME", "").strip() or "computer",
+                "url": os.environ["MUSHER_MCP_SERVER_URL"],
+                "var": var if os.environ.get(var, "").strip() else None,
+                "credentialHeader": os.environ.get("MUSHER_MCP_SERVER_CREDENTIAL_HEADER", "").strip()})
+        for entry in json.loads(os.environ.get("MUSHER_MCP_SERVERS") or "[]"):
+            slot = entry.get("credential")
+            mcp_wanted.append({**entry, "var": f"HERMES_CUSTOM_MUSHER_MCP_{slot}_API_KEY" if slot else None})
+        try:
+            mcp_wrote = json.loads(mcp_record.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            mcp_wrote = []
+        mcp_written = []
+        if mcp_wanted or mcp_wrote:
+            servers = cfg.get("mcp_servers") if isinstance(cfg.get("mcp_servers"), dict) else {}
+            for name in mcp_wrote:
+                servers.pop(name, None)
+            for entry in mcp_wanted:
+                name = entry["name"]
+                if name in mcp_written:
+                    print(f"MCP server {name}: listed twice; the first entry is used", flush=True)
+                    continue
+                url = entry["url"].strip()
+                if "$" in url or not url.startswith(("http://", "https://")):
+                    print(f"MCP server {name}: URL refused (not http(s), or carries a $)", flush=True)
+                    continue
+                server = {"url": url, "enabled": True}
+                var = entry["var"]
+                if var:
+                    if not os.environ.get(var, "").strip():
+                        print(f"MCP server {name}: credential {entry.get('credential')} is not set;"
+                              " skipped", flush=True)
+                        continue
+                    header = entry.get("credentialHeader")
+                    server["headers"] = ({header: "${" + var + "}"} if header
+                                         else {"Authorization": "Bearer ${" + var + "}"})
+                servers[name] = server
+                mcp_written.append(name)
+            cfg["mcp_servers"] = servers
+
+        atomic_config_replace(path, cfg)
+
+        if mcp_written:
+            mcp_record.write_text(json.dumps(mcp_written), encoding="utf-8")
+            print(f"MCP servers configured: {', '.join(mcp_written)}", flush=True)
+        elif mcp_wrote:
+            mcp_record.unlink(missing_ok=True)
+            print("MCP servers removed: " + ", ".join(mcp_wrote), flush=True)
+
+        if hindsight_url and not hindsight_plugin.exists():
+            try:
+                subprocess.run(["hermes", "plugins", "install", "hindsight", "--enable", "--yes-deps"],
+                               stdin=subprocess.DEVNULL, check=True, timeout=900)
+                subprocess.run(["hermes", "gateway", "restart"],
+                               stdin=subprocess.DEVNULL, check=True, timeout=120)
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"Hindsight plugin not ready, continuing without it: {exc}", flush=True)
+
+        os.execvp("hermes", ["hermes", "gateway", "run"])
+    endpoints:
+      # The web dashboard: chat (the full TUI in the browser), sessions,
+      # config, API keys, messaging channels, cron, skills and the gateway's
+      # start/stop controls.
+      #
+      # NOT EXPOSED: the gateway's OpenAI-compatible API server (:8642). It
+      # authenticates every route with a bearer key (`_check_auth`,
+      # gateway/platforms/api_server.py), so it could take a BEARER exemption.
+      # But a component has one readiness probe, and every PUBLIC HTTP
+      # endpoint needs one that polls it (ERR_READINESS_REQUIRED), so only
+      # the dashboard can be public. The API server is left as the image
+      # configures it: on 127.0.0.1, with a key the cont-init hook generates
+      # into /opt/data/.env (docker/stage2-hook.sh), serving only the
+      # dashboard's in-container calls such as cron forwarding.
+      #
+      # NOT EXPOSED EITHER: the Webapp (:9120, Hermes Desktop in a browser). It
+      # is off by default (`webapp.enabled`) and this item leaves it off, for
+      # the same one-public-endpoint reason.
+      primary:
+        targetPort: 9119
+        protocol: HTTP
+        # Hermes signs viewers in itself, as an OpenID Connect client of the
+        # platform (component §5.2). On a non-loopback bind the dashboard
+        # refuses to start without a sign-in provider, and
+        # HERMES_DASHBOARD_INSECURE no longer bypasses that
+        # (`should_require_auth`, hermes_cli/web_server_boundary.py, and
+        # `_configure_auth_gate`, hermes_cli/web_server.py). The bundled
+        # `self-hosted` provider (plugins/dashboard_auth/self_hosted/) is a
+        # generic OIDC relying party: authorization code with PKCE (S256), plus
+        # the client secret when one is set (`_token_endpoint_auth`; the
+        # web-dashboard docs still say confidential clients are unsupported),
+        # and the ID token is verified against the issuer's JWKS with `iss` and
+        # `aud` pinned. Its callback is
+        # `<HERMES_DASHBOARD_PUBLIC_URL>/auth/callback` (`_redirect_uri`,
+        # hermes_cli/dashboard_auth/routes.py).
+        #
+        # Hermes has no trusted-proxy header mode, so viewerIdentity HEADER is
+        # not an option. `dashboard.trusted_proxies` is not one: it only says
+        # whose X-Forwarded-Proto and -For to believe. This item leaves it
+        # empty, because the platform publishes its proxies' addresses
+        # (`trustedProxyCIDRs`) only to a HEADER endpoint and this one is OIDC.
+        # Hermes therefore sees plain HTTP: its session cookies lack `Secure`,
+        # and its PKCE cookie is `SameSite=Lax` rather than `None; Secure`.
+        oidc:
+          redirectPaths:
+            - /auth/callback
+    health:
+      readiness:
+        # /api/health is the dashboard's liveness route. It answers `ok`, the
+        # version and `auth_required`, and sits on the auth gate's public
+        # list, so a probe without a session gets 200 rather than a redirect
+        # (hermes_cli/web_routers/status.py,
+        # hermes_cli/dashboard_auth/public_paths.py). The dashboard binds
+        # 0.0.0.0, so the Host-header check accepts the probe's Host. It
+        # answers once s6 has run the cont-init hooks and the dashboard has
+        # registered its sign-in provider.
+        http:
+          endpoint: primary
+          path: /api/health
+        initialDelaySeconds: 20
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 18
+      liveness:
+        http:
+          endpoint: primary
+          path: /api/health
+        # A first boot chowns and seeds the volume before the dashboard
+        # starts.
+        initialDelaySeconds: 120
+        periodSeconds: 30
+        timeoutSeconds: 5
+        failureThreshold: 3
+    volumes:
+      # HERMES_HOME: config.yaml, .env (the API keys and messaging-channel
+      # tokens the dashboard saves), auth.json, the session database,
+      # memories, skills, cron jobs, logs, the agent's workspace, and the
+      # generations of on-demand dependencies (/opt/data/installs,
+      # docker/stage2-hook.sh). /opt/hermes, the application tree, is
+      # read-only and not persisted (docker.md).
+      data:
+        minSizeGiB: 10
+        mountPath: /opt/data
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them and the deploy form gains no field.
+      #
+      # The image already sets HERMES_HOME to the same path. Restating it ties
+      # it to the volume mount above.
+      hermesHome:
+        schema:
+          type: string
+        default: /opt/data
+        target:
+          envVar: HERMES_HOME
+        description: Directory Hermes keeps its state in, the `data` volume's mount path.
+      dashboardEnabled:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: HERMES_DASHBOARD
+        description: >-
+          Whether the image's supervised dashboard service runs, as the literal
+          string its run script parses.
+      dashboardHost:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: HERMES_DASHBOARD_HOST
+        description: Address the dashboard listens on inside the container.
+      dashboardPort:
+        schema:
+          type: string
+        default: '9119'
+        target:
+          envVar: HERMES_DASHBOARD_PORT
+        description: Port the dashboard listens on, the `primary` endpoint's target port.
+      # The dashboard's own public origin. It makes the OIDC callback exactly
+      # `<publicURL>/auth/callback`, the URI the platform registers for
+      # `primary`, instead of one rebuilt from forwarded headers. Hermes also
+      # accepts its hostname as an exact Host and WebSocket Origin
+      # (`_dashboard_public_hosts`, hermes_cli/web_server_boundary.py).
+      dashboardPublicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: HERMES_DASHBOARD_PUBLIC_URL
+        description: >-
+          Public https URL of this deployment's dashboard, which Hermes builds
+          its sign-in callback from.
+      # The three inputs below are the platform's OIDC client registration for
+      # `primary`. The blueprint binds them from this node's own outputs. They
+      # carry no default: a literal here would let the item run where the
+      # platform registered no client. Setting the issuer and client id is
+      # what registers the `self-hosted` provider; with it as the only
+      # provider, a visit with no session goes straight to the platform's
+      # sign-in (`_auto_sso_response`, hermes_cli/dashboard_auth/middleware.py).
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: HERMES_DASHBOARD_OIDC_ISSUER
+        description: >-
+          Issuer URL of the platform's OpenID Connect provider. Hermes fetches
+          its discovery document from this URL.
+      oidcClientID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: HERMES_DASHBOARD_OIDC_CLIENT_ID
+        description: Client identifier the platform registered for the dashboard endpoint.
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+        description: Client secret the platform registered for the dashboard endpoint.
+      # The three inputs below carry one language-model connection. They are not
+      # supplied independently: the blueprint wires all three to the outputs of
+      # the `llm` node, which takes the connection whole (components/llm.yaml).
+      # The env var names belong to this item. The boot command writes them
+      # into Hermes's documented custom-provider config (see the block above
+      # `command`).
+      llmBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        target:
+          envVar: LLM_BASE_URL
+        description: >-
+          Base URL of the OpenAI-compatible chat-completions API the agent sends
+          model requests to, ending in the version segment (for example /v1).
+      llmAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        target:
+          envVar: LLM_API_KEY
+        description: Bearer credential for the API above.
+      llmModel:
+        schema:
+          type: string
+        target:
+          envVar: LLM_MODEL
+        description: Model the agent uses by default.
+      # Long-term memory. The names are the Hindsight plugin's own, and it reads
+      # them from this environment. A second profile would read its own .env
+      # instead (`get_secret`, agent/secret_scope.py).
+      hindsightMode:
+        schema:
+          type: string
+        default: local_external
+        target:
+          envVar: HINDSIGHT_MODE
+        description: How the Hindsight plugin reaches its server; `local_external` is a server someone else runs.
+      hindsightAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        target:
+          envVar: HINDSIGHT_API_URL
+        description: >-
+          URL of the Hindsight API. Its presence is what makes the boot command
+          select Hindsight as the agent's memory provider.
+      hindsightAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        target:
+          envVar: HINDSIGHT_API_KEY
+        description: Bearer token for the Hindsight API.
+      # MCP servers (see the block above `command`). Optional, so a blueprint
+      # that binds nothing gets no server and no entry in the environment.
+      mcpServers:
+        schema:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                pattern: '^[a-z][a-z0-9_-]{0,31}$'
+              url:
+                type: string
+                maxLength: 2048
+                pattern: '^https://[!-#%-_a-z|~]*$'
+              credential:
+                type: integer
+                minimum: 1
+                maximum: 4
+              credentialHeader:
+                type: string
+                pattern: '^[A-Za-z0-9-]{1,64}$'
+            required:
+              - name
+              - url
+            additionalProperties: false
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVERS
+        description: >-
+          Remote MCP servers the agent takes tools from, over streamable HTTP.
+          Each names the server, its URL, and optionally which credential slot
+          (1 to 4) authenticates it and the header that carries it (default
+          `Authorization: Bearer`).
+      mcpCredential1:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_1_API_KEY
+        description: Credential slot 1, sent to the MCP servers that name it.
+      mcpCredential2:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_2_API_KEY
+        description: Credential slot 2, sent to the MCP servers that name it.
+      mcpCredential3:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_3_API_KEY
+        description: Credential slot 3, sent to the MCP servers that name it.
+      mcpCredential4:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_4_API_KEY
+        description: Credential slot 4, sent to the MCP servers that name it.
+      # One more server as plain strings, for a blueprint to wire from another
+      # node: a binding passes a node's output only as a string, never into
+      # the list above (blueprint BP-BIND-010).
+      mcpServerURL:
+        schema:
+          type: string
+          maxLength: 2048
+          pattern: '^http[!-#%-_a-z|~]*$'
+        required: false
+        presentationHint: ENDPOINT_URL
+        target:
+          envVar: MUSHER_MCP_SERVER_URL
+        description: >-
+          Streamable-HTTP URL of one MCP server wired from another node, such
+          as a computer in the same deployment. Unset for none.
+      mcpServerName:
+        schema:
+          type: string
+          pattern: '^[a-z][a-z0-9_-]{0,31}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_NAME
+        description: >-
+          Name the agent knows that server by, and its tools are named after;
+          `computer` when unset.
+      mcpServerCredential:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY
+        description: Credential sent to that server. Unset for a server that takes none.
+      mcpServerCredentialHeader:
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,64}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_CREDENTIAL_HEADER
+        description: >-
+          Header that carries that credential as its bare value. Unset to send
+          it as `Authorization: Bearer`.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Public https URL the dashboard answers at, as the platform allocated
+          it. The blueprint binds it back into this node's dashboardPublicURL
+          input.
+        from:
+          endpoint: primary
+          property: publicURL
+      # The client the platform registers for `primary` (component §5.2,
+      # COMP-EP-012/014). Reading these means any blueprint deploying this
+      # component must select viewerIdentity OIDC there. The blueprint binds
+      # each output back into the input of the same name.
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Issuer URL of the platform's OpenID Connect provider.
+        from:
+          endpoint: primary
+          property: oidcIssuerURL
+      oidcClientID:
+        schema:
+          type: string
+        description: Client identifier the platform registered for the dashboard endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientID
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        description: Client secret the platform registered for the dashboard endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientSecret
