@@ -184,16 +184,16 @@
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
   "items/hermes-agent-computer/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "bde6505d400395424d5af4475099028d00a352962e83e2b2b89bc703aa931b94"
+    "revision": 2,
+    "sha256": "869d2403b98014db0502154c9538b953b65c1d064e336685512b365c2b5eae27"
   },
   "items/hermes-agent-computer/components/aio-sandbox.yaml": {
     "revision": 2,
     "sha256": "f24ac51c3ea40bcbe380d55f3c8af3c3a9b1b59d2b53bad871933650fce0b4ef"
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
-    "revision": 7,
-    "sha256": "76532ded19f4dbedb64482c6b83423e942a3f9fbeaa26d25ae9661023771b5b8"
+    "revision": 8,
+    "sha256": "e1b274d55f3614063a1083c1e06e5b16d3356d962bf814a298b0a56bbac28c98"
   },
   "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -212,12 +212,12 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hermes-agent/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "1afc0e6b23bab4b2dd8a1a4f64484fcadfcb259995fafc272cbd33674d6f9c85"
+    "revision": 8,
+    "sha256": "1e49ea60266d6ad3bb9ab287fa4a38d8e10f70b8e4065d3a762a9f206b9852c7"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
-    "revision": 7,
-    "sha256": "76532ded19f4dbedb64482c6b83423e942a3f9fbeaa26d25ae9661023771b5b8"
+    "revision": 8,
+    "sha256": "e1b274d55f3614063a1083c1e06e5b16d3356d962bf814a298b0a56bbac28c98"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -344,16 +344,16 @@
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
   },
   "items/mealie-meal-planner/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "a48d07a468dfe38fd8ef2f30e0cd3bdca512b44d4426466d25dca431b1a41886"
+    "revision": 4,
+    "sha256": "10d4dd30e2fb8a36c1aee7232661a58c769a3bb3c72b6c9f52cd6c47674ad787"
   },
   "items/mealie-meal-planner/components/llm.yaml": {
     "revision": 1,
     "sha256": "bfbf9bd59d02c659824fd4a996e672e3439c6bc291961876acfdf718921a49e3"
   },
   "items/mealie-meal-planner/components/meal-planner.yaml": {
-    "revision": 4,
-    "sha256": "2b41297cca33574ad8f7e5a901863cc93a4e0f880a00d9d8ae73fe4c50b6c968"
+    "revision": 5,
+    "sha256": "1110ce01a425eed19442dcbc34b00e6d4f71fec34983d5323392571caddd9cd3"
   },
   "items/mealie-meal-planner/components/mealie-mcp.yaml": {
     "revision": 1,
@@ -460,8 +460,8 @@
     "sha256": "136108f938eb3e01fe2b4b2c560b7168a4ae25e2d8f01f4d62447ad411b13a98"
   },
   "items/openclaw-computer/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "b1f98fed2053d2cb06b73a64fa908f95ba4447430f8d072bc9983c9c664d0038"
+    "revision": 2,
+    "sha256": "d0560c653c7062d2f57f327da26a382d58760aad72d9ed0e5a8eb89d3945c8e5"
   },
   "items/openclaw-computer/components/aio-sandbox.yaml": {
     "revision": 2,
@@ -472,20 +472,20 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw-computer/components/openclaw.yaml": {
-    "revision": 16,
-    "sha256": "8ea2cb0421d31eec4eaac188efe12bd29d50a1eea23b34d0acda45de5762555c"
+    "revision": 17,
+    "sha256": "0f4d891cc3c4da6c3de1cfb632f622db8d1562fe5e9f9c2043f939a0f628aa3f"
   },
   "items/openclaw/blueprint.yaml": {
-    "revision": 15,
-    "sha256": "761b8648c95ace70e6cafe32602b574ca891f61f35177c8d57409162df28f0a9"
+    "revision": 16,
+    "sha256": "f6fe5105f584068f6519dfa5301fb75c6b1e4b90b16562a52742ffadc0554b2c"
   },
   "items/openclaw/components/llm.yaml": {
     "revision": 4,
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw/components/openclaw.yaml": {
-    "revision": 16,
-    "sha256": "8ea2cb0421d31eec4eaac188efe12bd29d50a1eea23b34d0acda45de5762555c"
+    "revision": 17,
+    "sha256": "0f4d891cc3c4da6c3de1cfb632f622db8d1562fe5e9f9c2043f939a0f628aa3f"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,

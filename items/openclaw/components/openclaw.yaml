@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 16
+  revision: 17
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -569,7 +569,7 @@ spec:
       llmBaseURL:
         schema:
           type: string
-          pattern: '^http[!-#%-_a-z|~]*$'
+          pattern: '^http[!-#%-_a-z~]*$'
         presentationHint: ENDPOINT_URL
         target:
           envVar: LLM_BASE_URL
@@ -586,7 +586,7 @@ spec:
       llmModel:
         schema:
           type: string
-          pattern: '^[!-#%-_a-z|~]*$'
+          pattern: '^[!-#%-_a-z~]*$'
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.
@@ -605,7 +605,7 @@ spec:
               url:
                 type: string
                 maxLength: 2048
-                pattern: '^https://[!-#%-_a-z|~]*$'
+                pattern: '^https://[!-#%-_a-z~]*$'
               credential:
                 type: integer
                 minimum: 1
@@ -664,7 +664,7 @@ spec:
         schema:
           type: string
           maxLength: 2048
-          pattern: '^http[!-#%-_a-z|~]*$'
+          pattern: '^http[!-#%-_a-z~]*$'
         required: false
         presentationHint: ENDPOINT_URL
         target:

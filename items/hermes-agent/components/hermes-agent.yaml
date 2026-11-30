@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 7
+  revision: 8
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -512,7 +512,7 @@ spec:
       llmBaseURL:
         schema:
           type: string
-          pattern: '^http[!-#%-_a-z|~]*$'
+          pattern: '^http[!-#%-_a-z~]*$'
         presentationHint: ENDPOINT_URL
         target:
           envVar: LLM_BASE_URL
@@ -529,7 +529,7 @@ spec:
       llmModel:
         schema:
           type: string
-          pattern: '^[!-#%-_a-z|~]*$'
+          pattern: '^[!-#%-_a-z~]*$'
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.
@@ -574,7 +574,7 @@ spec:
               url:
                 type: string
                 maxLength: 2048
-                pattern: '^https://[!-#%-_a-z|~]*$'
+                pattern: '^https://[!-#%-_a-z~]*$'
               credential:
                 type: integer
                 minimum: 1
@@ -633,7 +633,7 @@ spec:
         schema:
           type: string
           maxLength: 2048
-          pattern: '^http[!-#%-_a-z|~]*$'
+          pattern: '^http[!-#%-_a-z~]*$'
         required: false
         presentationHint: ENDPOINT_URL
         target:
