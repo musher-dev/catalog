@@ -1,0 +1,14 @@
+# zizmor: the GitHub Actions security audit.
+# Read by: zizmor, via an explicit --config path (`task check:workflow:security`
+# and the validate workflow).
+# The floor (medium, persona regular) is set on the command line, as
+# engineering-conventions GHA-33 states it.
+# Docs: https://docs.zizmor.sh/configuration/
+
+rules:
+  # Every `uses:` is pinned to a full commit SHA, first-party actions included
+  # (GHA-24). zizmor's default lets `actions/*` float on a tag.
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin

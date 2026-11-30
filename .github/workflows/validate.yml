@@ -27,9 +27,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          # The secrets scan reads every commit, not just the tip.
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: '24'
           cache: npm
@@ -40,13 +44,34 @@ jobs:
         run: npm run typecheck
 
       - name: Lint the workflows
-        uses: rhysd/actionlint@main
+        uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12
 
       # Same pin as .devcontainer/mise.toml, which CI does not read.
       - name: Lint the YAML
         run: |
           pipx install yamllint==1.38.0
           git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -c .config/yaml/yamllint.yaml --strict
+
+      # Same pin as .devcontainer/mise.toml, which CI does not read.
+      - name: Audit the workflows for security issues
+        run: |
+          pipx install zizmor==1.30.1
+          zizmor --offline --min-severity medium --persona regular --config .config/actions/zizmor.yaml .github
+
+      # Same pin as .devcontainer/mise.toml, checked against the release's
+      # SHA-256 before it runs.
+      - name: Scan every commit for secrets
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks
+          "${RUNNER_TEMP}/gitleaks" git --redact --no-banner --config .config/security/gitleaks.toml
 
       - name: Lint the Markdown
         run: node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc "**/*.md" "#node_modules"
