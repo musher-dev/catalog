@@ -42,10 +42,12 @@ spec:
     This is the first, proof-of-concept step towards giving an AI teammate a
     computer of its own, and it is deliberately narrow:
 
-    - **Musher's own organization only.** The listing is offered to Musher's
-      organization and to no customer. The release flag that hides it
-      elsewhere is not part of the safety case: everything below holds
-      wherever it is deployed.
+    - **An experimental proof of concept.** It is listed as experimental, to
+      try the idea with test data. Nothing in the catalog limits who can
+      deploy it, so nothing below relies on that.
+    - **Stopping the deployment stops both.** The agent and its computer are
+      one deployment: stopping, restarting or deleting it stops or removes
+      the agent along with the computer, and neither can be paused alone.
     - **Admins only, and watching can control.** Only the people the
       deployment's access policy admits, by default its managers, can open
       the computer, and its view takes their mouse and keyboard as well as
@@ -57,10 +59,14 @@ spec:
     - **Downloads land in the shell's home.** Nothing quarantines a downloaded
       file before the agent's shell can open or run it.
     - **Egress is open and unlogged.** The computer can reach any public
-      address, and nothing records where it went.
+      address and the deployment's other services, such as the agent's memory API and its database, though it holds
+      none of their keys. Nothing records where it went.
     - **The key is replaced at teardown.** The computer's key is generated for
       this deployment alone and used for nothing else. Deleting the
       deployment discards it, and a new deployment gets a new one.
+    - **Commands on the computer can read its key.** The sandbox passes its
+      environment, key included, to every process it starts, so a command
+      the agent runs there, or a downloaded file it runs, can read the key.
 
     **Where this departs from the plan.** Musher's design gives a teammate's
     computer a deployment of its own, so it can be paused, restarted and
@@ -207,7 +213,7 @@ spec:
        screenshot. It uses the `computer` MCP server's tools to do it.
        Remember: test data only, and no real logins.
   category: AGENTS
-  lifecycleStage: BETA
+  lifecycleStage: EXPERIMENTAL
   tags:
     - ai
     - agents

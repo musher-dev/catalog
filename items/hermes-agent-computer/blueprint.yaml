@@ -47,7 +47,9 @@ spec:
       # memory limit is a hard one.
       compute:
         profile: general.standard.small
-      # No exposure: only the agent and `memory-ui` reach the memory API.
+      # No exposure: the memory API stays private to the deployment. The agent
+      # and `memory-ui` hold its key; the computer shares the private network
+      # but not the key, and the listing says it can reach the service.
       bindings:
         apiKey:
           parameter: memoryAPIKey

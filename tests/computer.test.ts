@@ -3,15 +3,19 @@
  *
  * A node deploying AIO Sandbox, the phase-0 computer, holds a browser and a
  * shell that act with whatever the sandbox is signed in to. The security
- * review set these conditions, and this suite holds every blueprint to them:
+ * review set these conditions, and this suite holds every blueprint that
+ * deploys the sandbox to them, whatever the item is called:
  *
  * - a public endpoint is `RESTRICTED` and selects no `accessExemptions`. The
  *   component offers a bearer exemption, and selecting it, or `PATHS`, would
  *   let a request past the platform's sign-in on the strength of the key alone;
- * - the sandbox's key is a generated parameter, so each deployment has its own;
- * - an item that pairs the computer with a harness wires the harness to the
- *   node's private `mcpURL` with that same key, never with a literal;
- * - no listing or blueprint text of such an item puts a key in a URL.
+ * - the key is a generated parameter, so each deployment has its own, bound to
+ *   exactly two inputs: the sandbox's `apiKey` and one harness credential;
+ * - JupyterLab and code-server are off;
+ * - a node that reads the sandbox reads only its `mcpURL`, which the component
+ *   builds from the private address, and no sandbox output carries the key;
+ * - no blueprint or listing text puts a key in a URL. A short-lived `ticket`
+ *   in a URL is the sanctioned way to watch, so it is not a key here.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,14 +26,17 @@ import { discoverItems, isRecord, loadItemDocuments } from './lib/catalog.ts';
 import { rel } from './lib/paths.ts';
 
 const SANDBOX_IMAGE = /^ghcr\.io\/agent-infra\/sandbox:/;
-const KEY_IN_URL = /[?&](api_key|apikey|key|token)=/i;
+const KEY_IN_URL =
+  /[?&#;](api[_-]?key|apikey|x-aio-api-key|access[_-]?token|auth[_-]?token|id[_-]?token|token|key|secret|password|bearer|jwt[_-]?token)=/i;
+/** Harness inputs that may carry the computer's key: #102's wired server, and agent-zero's own. */
+const HARNESS_KEY_INPUTS = new Set(['mcpServerCredential', 'sandboxAPIKey']);
 
 type Doc = Record<string, unknown>;
 const get = (value: unknown, ...keys: string[]): unknown =>
   keys.reduce<unknown>((acc, key) => (isRecord(acc) ? acc[key] : undefined), value);
 
-const cases: Array<{ label: string; slug: string; blueprint: Doc; node: string; nodeDoc: Doc; text: string[] }> =
-  [];
+type Case = { label: string; blueprint: Doc; node: string; nodeDoc: Doc; component: Doc; text: Array<[string, string]> };
+const cases: Case[] = [];
 for (const item of discoverItems()) {
   if (!item.blueprintPath) continue;
   const docs = await loadItemDocuments(item);
@@ -41,12 +48,23 @@ for (const item of discoverItems()) {
     if (!isRecord(nodeDoc) || typeof ref !== 'string') continue;
     const component = docs.components.get(path.resolve(item.root, ref))?.value;
     const image = get(component, 'spec', 'workload', 'source', 'image');
-    if (typeof image !== 'string' || !SANDBOX_IMAGE.test(image)) continue;
+    if (!component || typeof image !== 'string' || !SANDBOX_IMAGE.test(image)) continue;
     const text = [item.blueprintPath, item.listingPath]
       .filter((p): p is string => p !== null)
-      .map((p) => fs.readFileSync(p, 'utf8'));
-    cases.push({ label: `${rel(item.blueprintPath)} node ${name}`, slug: item.slug, blueprint, node: name, nodeDoc, text });
+      .map((p): [string, string] => [rel(p), fs.readFileSync(p, 'utf8')]);
+    cases.push({ label: `${rel(item.blueprintPath)} node ${name}`, blueprint, node: name, nodeDoc, component, text });
   }
+}
+
+/** Every `{node, input}` whose binding is `{parameter: name}`. */
+function parameterBindings(blueprint: Doc, name: string): Array<{ node: string; input: string }> {
+  const out: Array<{ node: string; input: string }> = [];
+  for (const [node, doc] of Object.entries((get(blueprint, 'spec', 'nodes') as Doc) ?? {})) {
+    for (const [input, binding] of Object.entries((get(doc, 'bindings') as Doc) ?? {})) {
+      if (get(binding, 'parameter') === name) out.push({ node, input });
+    }
+  }
+  return out;
 }
 
 describe('a teammate computer (AIO Sandbox node)', () => {
@@ -71,31 +89,57 @@ describe('a teammate computer (AIO Sandbox node)', () => {
         }
       });
 
-      it('takes its key from a generated parameter', () => {
-        const binding = get(c.nodeDoc, 'bindings', 'apiKey');
-        const param = get(binding, 'parameter');
-        assert.equal(typeof param, 'string', 'apiKey must be bound to a parameter, never a literal');
+      it('takes a generated key bound to the sandbox and one harness credential only', () => {
+        const key = get(c.nodeDoc, 'bindings', 'apiKey', 'parameter');
+        assert.equal(typeof key, 'string', 'apiKey must be bound to a parameter, never a literal');
         assert.ok(
-          isRecord(get(c.blueprint, 'spec', 'parameters', param as string, 'generator')),
-          `parameter ${String(param)} must be generated, so each deployment has its own key`,
+          isRecord(get(c.blueprint, 'spec', 'parameters', key as string, 'generator')),
+          `parameter ${String(key)} must be generated, so each deployment has its own key`,
         );
+        const bound = parameterBindings(c.blueprint, key as string);
+        const others = bound.filter((b) => !(b.node === c.node && b.input === 'apiKey'));
+        assert.equal(others.length, 1, `${String(key)} must reach exactly one other input; it reaches ${JSON.stringify(bound)}`);
+        assert.notEqual(others[0]!.node, c.node, `${String(key)} is bound to a second input of the sandbox itself`);
+        assert.ok(HARNESS_KEY_INPUTS.has(others[0]!.input), `${String(key)} reaches ${others[0]!.input}, not a harness credential`);
       });
 
-      if (!c.slug.endsWith('-computer')) return;
+      it('turns JupyterLab and code-server off', () => {
+        for (const flag of ['disableJupyter', 'disableCodeServer']) {
+          assert.deepEqual(get(c.nodeDoc, 'bindings', flag), { value: 'true' }, `${flag} must be bound to 'true'`);
+        }
+      });
 
-      it('is wired to the harness through mcpURL and the same key', () => {
-        const key = get(c.nodeDoc, 'bindings', 'apiKey', 'parameter');
+      it('is read only through its private mcpURL, and publishes no key', () => {
+        const template = get(c.component, 'spec', 'contract', 'outputs', 'mcpURL', 'from', 'template');
+        assert.equal(typeof template, 'string', 'mcpURL must be a template output');
+        assert.match(template as string, /\$\{\{\s*self\.endpoints\.[a-z0-9-]+\.privateAddress\s*\}\}/, 'mcpURL must use the private address');
+        for (const [name, output] of Object.entries((get(c.component, 'spec', 'contract', 'outputs') as Doc) ?? {})) {
+          assert.notEqual(get(output, 'from', 'input'), 'apiKey', `output ${name} forwards the key`);
+          const t = get(output, 'from', 'template');
+          assert.ok(typeof t !== 'string' || !/apiKey/.test(t), `output ${name} builds a value from the key`);
+        }
         const nodes = get(c.blueprint, 'spec', 'nodes') as Doc;
-        const harnesses = Object.entries(nodes).filter(([, n]) => get(n, 'bindings', 'mcpServerURL') !== undefined);
-        assert.equal(harnesses.length, 1, 'exactly one node takes the computer as its MCP server');
-        const [name, harness] = harnesses[0]!;
-        assert.deepEqual(get(harness, 'bindings', 'mcpServerURL'), { node: c.node, output: 'mcpURL' }, `${name}.mcpServerURL`);
-        assert.deepEqual(get(harness, 'bindings', 'mcpServerCredential'), { parameter: key }, `${name}.mcpServerCredential`);
+        const readers = Object.entries(nodes).flatMap(([node, doc]) =>
+          Object.entries((get(doc, 'bindings') as Doc) ?? {})
+            .filter(([, b]) => get(b, 'node') === c.node)
+            .map(([input, b]) => ({ node, input, output: get(b, 'output') })),
+        );
+        assert.ok(readers.length > 0, 'no node reads the sandbox; a computer nothing drives is not this pattern');
+        for (const r of readers) {
+          assert.equal(r.output, 'mcpURL', `${r.node}.${r.input} reads ${String(r.output)}, not mcpURL`);
+        }
+        const wired = Object.entries(nodes).filter(([, doc]) => get(doc, 'bindings', 'mcpServerURL') !== undefined);
+        for (const [node, doc] of wired) {
+          assert.deepEqual(get(doc, 'bindings', 'mcpServerURL'), { node: c.node, output: 'mcpURL' }, `${node}.mcpServerURL`);
+          const key = get(c.nodeDoc, 'bindings', 'apiKey', 'parameter');
+          assert.deepEqual(get(doc, 'bindings', 'mcpServerCredential'), { parameter: key }, `${node}.mcpServerCredential`);
+        }
       });
 
       it('never puts a key in a URL in its blueprint or listing', () => {
-        for (const text of c.text) {
-          assert.doesNotMatch(text, KEY_IN_URL);
+        for (const [file, text] of c.text) {
+          const hit = text.match(KEY_IN_URL);
+          assert.equal(hit, null, `${file} puts a key in a URL: ${hit?.[0]}`);
         }
       });
     });

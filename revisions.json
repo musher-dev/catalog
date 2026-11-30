@@ -185,15 +185,15 @@
   },
   "items/hermes-agent-computer/blueprint.yaml": {
     "revision": 1,
-    "sha256": "7345b0e5ccede2b881614333f1f99c66f096400d0b9ed227de13027f75d7572d"
+    "sha256": "8b556781a4486ddaebfbd06841a6cb1b7656013fca47bdea7815c63f4a7b3e38"
   },
   "items/hermes-agent-computer/components/aio-sandbox.yaml": {
     "revision": 2,
     "sha256": "f24ac51c3ea40bcbe380d55f3c8af3c3a9b1b59d2b53bad871933650fce0b4ef"
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
-    "revision": 6,
-    "sha256": "6619ec820f8492b3e707ebcd521cbb0ae0f0a20ac876c51baa4cb40ce305428c"
+    "revision": 7,
+    "sha256": "76532ded19f4dbedb64482c6b83423e942a3f9fbeaa26d25ae9661023771b5b8"
   },
   "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -472,8 +472,8 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw-computer/components/openclaw.yaml": {
-    "revision": 15,
-    "sha256": "e2e763ea963e9e0d081933c8fbced29c981b58f269a4035330fa273bede03d13"
+    "revision": 16,
+    "sha256": "8ea2cb0421d31eec4eaac188efe12bd29d50a1eea23b34d0acda45de5762555c"
   },
   "items/openclaw/blueprint.yaml": {
     "revision": 15,
