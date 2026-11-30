@@ -233,16 +233,16 @@ spec:
     # written first, under `mcpServerName` or `computer`, and a list entry
     # with the same name is ignored. Its credential is optional.
     #
-    # The agent's own commands can read the credentials. exec on the gateway
-    # host inherits the gateway's environment, and at this tag it scrubs only
-    # its GitHub identity (`credentialScrubEnv`,
-    # src/agents/bash-tools.exec-request-preparation.ts), so MUSHER_MCP_<n>_TOKEN
-    # and MUSHER_MCP_SERVER_TOKEN reach them as LLM_API_KEY and the gateway
-    # password already do. Observed: `env` in an agent turn printed the
-    # credential, and the turn's transcript then held it on the volume. MCP
-    # headers take only strings, so there is no SecretRef that would keep it
-    # out of the environment. The listing says so; the credential should
-    # grant no more than the agent's MCP tools already do.
+    # The agent's own commands can read these credentials: they inherit the
+    # gateway's environment, and MCP headers take only `${...}` strings, so
+    # nothing keeps a credential out of it. The listing says so.
+    #
+    # OpenClaw also expands `${...}` in a server's URL, so a URL naming a
+    # variable would send its value to that host. The input's pattern refuses
+    # `$`, `{`, `}`, backticks and whitespace, and the boot skips any URL that
+    # still carries a `$` or is not http(s), logging the server's name. A
+    # listed server must be https; only the wired server, an address inside
+    # the deployment, may be http.
     #
     # The boot records the names it wrote in musher-mcp-servers.json in the
     # state directory once `config set` succeeds, and unsets a recorded name
@@ -323,7 +323,12 @@ spec:
         const sets = [];
         for (const s of wanted) {
           if (written.includes(s.name)) { say("server " + s.name + " is listed twice; the first is used"); continue; }
-          const server = { url: s.url.trim(), transport: "streamable-http", enabled: true };
+          const url = s.url.trim();
+          if (url.includes("$") || !/^https?:\/\//.test(url)) {
+            say("server " + s.name + ": URL refused (not http(s), or carries a $)");
+            continue;
+          }
+          const server = { url: url, transport: "streamable-http", enabled: true };
           if (s.v) {
             if (!(env[s.v] || "").trim()) { say("server " + s.name + ": credential not set; skipped"); continue; }
             const ref = "${" + s.v + "}";
@@ -590,7 +595,7 @@ spec:
               url:
                 type: string
                 maxLength: 2048
-                pattern: '^https?://'
+                pattern: '^https://[!-#%-_a-z|~]*$'
               credential:
                 type: integer
                 minimum: 1
@@ -649,7 +654,7 @@ spec:
         schema:
           type: string
           maxLength: 2048
-          pattern: '^https?://'
+          pattern: '^http[!-#%-_a-z|~]*$'
         required: false
         presentationHint: ENDPOINT_URL
         target:

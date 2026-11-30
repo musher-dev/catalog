@@ -206,6 +206,13 @@ spec:
     # agent's shell would inherit the credential. Re-check that rule when
     # bumping.
     #
+    # Hermes also expands `${...}` in a server's URL, so a URL naming a
+    # variable would send its value to that host. The input's pattern refuses
+    # `$`, `{`, `}`, backticks and whitespace, and the boot skips any URL that
+    # still carries a `$` or is not http(s), logging the server's name. A
+    # listed server must be https; only the wired server, an address inside
+    # the deployment, may be http.
+    #
     # The boot records the names it wrote in musher-mcp-servers.json beside
     # config.yaml, so it can remove a server dropped from the input. A server
     # someone added in the dashboard under another name is left alone; one
@@ -284,7 +291,11 @@ spec:
                 if name in mcp_written:
                     print(f"MCP server {name}: listed twice; the first entry is used", flush=True)
                     continue
-                server = {"url": entry["url"].strip(), "enabled": True}
+                url = entry["url"].strip()
+                if "$" in url or not url.startswith(("http://", "https://")):
+                    print(f"MCP server {name}: URL refused (not http(s), or carries a $)", flush=True)
+                    continue
+                server = {"url": url, "enabled": True}
                 var = entry["var"]
                 if var:
                     if not os.environ.get(var, "").strip():
@@ -554,7 +565,7 @@ spec:
               url:
                 type: string
                 maxLength: 2048
-                pattern: '^https?://'
+                pattern: '^https://[!-#%-_a-z|~]*$'
               credential:
                 type: integer
                 minimum: 1
@@ -613,7 +624,7 @@ spec:
         schema:
           type: string
           maxLength: 2048
-          pattern: '^https?://'
+          pattern: '^http[!-#%-_a-z|~]*$'
         required: false
         presentationHint: ENDPOINT_URL
         target:

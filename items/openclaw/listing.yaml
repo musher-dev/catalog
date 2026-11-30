@@ -62,7 +62,8 @@ spec:
     The agent can take tools from up to four remote MCP servers that speak
     streamable HTTP, such as a computer it drives. They are optional and
     none is set by default. Under **MCP servers**, list each one as JSON
-    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`.
+    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`,
+    which must start with `https://`.
     If a server needs a credential, put the credential in one of the **MCP
     credential** fields and give the server that field's number as
     `credential`, for example
@@ -76,10 +77,11 @@ spec:
     the Control UI under one of these names is replaced on restart; servers
     under other names are kept. Credentials stay in the deployment's
     environment, and OpenClaw's configuration and Control UI show only a
-    reference to them. The agent's shell commands can read them, as they can
-    the model's key, so give an MCP server a credential that allows nothing
-    beyond the tools you mean the agent to have. A server whose credential
-    field is empty is skipped.
+    reference to them. The agent's shell commands can read them, and a
+    credential the agent prints stays in its session history on the data
+    volume, even after you rotate it. So give an MCP server a credential that
+    allows nothing beyond the tools you mean the agent to have. A server whose
+    credential field is empty is skipped.
 
     ## Access and security
     Signing in to Musher is what gets you in. The platform admits only people

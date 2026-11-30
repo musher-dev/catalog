@@ -102,7 +102,8 @@ spec:
     The agent can take tools from up to four remote MCP servers that speak
     streamable HTTP, such as a computer it drives. They are optional and
     none is set by default. Under **MCP servers**, list each one as JSON
-    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`.
+    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`,
+    which must start with `https://`.
     If a server needs a credential, put the credential in one of the **MCP
     credential** fields and give the server that field's number as
     `credential`, for example

@@ -189,7 +189,7 @@
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
     "revision": 6,
-    "sha256": "6dd4250a9c5fdbb90fe232c49dd91cf2b597d94a6ca37cb51f95074443233283"
+    "sha256": "6619ec820f8492b3e707ebcd521cbb0ae0f0a20ac876c51baa4cb40ce305428c"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -441,7 +441,7 @@
   },
   "items/openclaw/components/openclaw.yaml": {
     "revision": 15,
-    "sha256": "63f6084976276b4a2dec20faca123f0d3a244f4487728a41fd29df0ee4253759"
+    "sha256": "e2e763ea963e9e0d081933c8fbced29c981b58f269a4035330fa273bede03d13"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,
