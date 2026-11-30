@@ -185,7 +185,7 @@
   },
   "items/hermes-agent-computer/blueprint.yaml": {
     "revision": 1,
-    "sha256": "8b556781a4486ddaebfbd06841a6cb1b7656013fca47bdea7815c63f4a7b3e38"
+    "sha256": "bde6505d400395424d5af4475099028d00a352962e83e2b2b89bc703aa931b94"
   },
   "items/hermes-agent-computer/components/aio-sandbox.yaml": {
     "revision": 2,
@@ -461,7 +461,7 @@
   },
   "items/openclaw-computer/blueprint.yaml": {
     "revision": 1,
-    "sha256": "3ef666cca4b760b9455af3a4844a553bf3cb7f7b8e0a6889051a2adec8745520"
+    "sha256": "b1f98fed2053d2cb06b73a64fa908f95ba4447430f8d072bc9983c9c664d0038"
   },
   "items/openclaw-computer/components/aio-sandbox.yaml": {
     "revision": 2,

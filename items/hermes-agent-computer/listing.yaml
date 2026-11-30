@@ -30,7 +30,7 @@ spec:
 
     The computer also has an address of its own, listed with the
     deployment's endpoints. It sits behind the same Musher sign-in as the
-    agent, and the sandbox checks its key on every request as well. Nothing
+    agent, and the sandbox checks its key on every API request as well. Nothing
     lets the key alone through the sign-in. To watch the browser, reveal the
     **Computer API key** on the Installation tab. Then create a short-lived
     ticket with the key in a header, for example
@@ -48,7 +48,7 @@ spec:
     - **Stopping the deployment stops both.** The agent and its computer are
       one deployment: stopping, restarting or deleting it stops or removes
       the agent along with the computer, and neither can be paused alone.
-    - **Admins only, and watching can control.** Only the people the
+    - **Only who the access policy admits, and watching can control.** Only the people the
       deployment's access policy admits, by default its managers, can open
       the computer, and its view takes their mouse and keyboard as well as
       the agent's. There is no read-only watching yet.
@@ -59,8 +59,10 @@ spec:
     - **Downloads land in the shell's home.** Nothing quarantines a downloaded
       file before the agent's shell can open or run it.
     - **Egress is open and unlogged.** The computer can reach any public
-      address and the deployment's other services, such as the agent's memory API and its database, though it holds
-      none of their keys. Nothing records where it went.
+      address and this deployment's other services. It can act through any of
+      them that relies on the platform's sign-in alone, because that sign-in
+      sits at the edge, not between nodes of one deployment. Nothing records
+      where it went.
     - **The key is replaced at teardown.** The computer's key is generated for
       this deployment alone and used for nothing else. Deleting the
       deployment discards it, and a new deployment gets a new one.

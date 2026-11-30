@@ -47,9 +47,10 @@ spec:
       # memory limit is a hard one.
       compute:
         profile: general.standard.small
-      # No exposure: the memory API stays private to the deployment. The agent
-      # and `memory-ui` hold its key; the computer shares the private network
-      # but not the key, and the listing says it can reach the service.
+      # No exposure: the memory API stays private to the deployment. Private
+      # means every node of this deployment, the computer included, can open a
+      # connection to it (BP-ACCESS-011); the blueprint has no narrower rule
+      # between nodes. The listing states that limit.
       bindings:
         apiKey:
           parameter: memoryAPIKey
@@ -251,8 +252,8 @@ spec:
     # run as a node beside the harness (catalog#101) is wired instead through
     # the component's `mcpServerURL` and `mcpServerCredential`, from the
     # node's output and a generated parameter: a binding passes an output only
-    # as a string, never into this list (BP-BIND-010). This blueprint leaves
-    # those unbound. If #252 makes the computer a document of its own family,
+    # as a string, never into this list (BP-BIND-010), as the `computer` node
+    # is wired above. If #252 makes the computer a document of its own family,
     # the platform would bind the same string inputs, and nothing here moves.
     mcpServers:
       ui:

@@ -25,7 +25,8 @@ import { describe, it } from 'node:test';
 import { discoverItems, isRecord, loadItemDocuments } from './lib/catalog.ts';
 import { rel } from './lib/paths.ts';
 
-const SANDBOX_IMAGE = /^ghcr\.io\/agent-infra\/sandbox:/;
+/** Any registry or mirror, by tag or by digest. */
+const SANDBOX_IMAGE = /(^|\/)agent-infra\/sandbox(:|@|$)/;
 const KEY_IN_URL =
   /[?&#;](api[_-]?key|apikey|x-aio-api-key|access[_-]?token|auth[_-]?token|id[_-]?token|token|key|secret|password|bearer|jwt[_-]?token)=/i;
 /** Harness inputs that may carry the computer's key: #102's wired server, and agent-zero's own. */
@@ -48,20 +49,49 @@ for (const item of discoverItems()) {
     if (!isRecord(nodeDoc) || typeof ref !== 'string') continue;
     const component = docs.components.get(path.resolve(item.root, ref))?.value;
     const image = get(component, 'spec', 'workload', 'source', 'image');
-    if (!component || typeof image !== 'string' || !SANDBOX_IMAGE.test(image)) continue;
-    const text = [item.blueprintPath, item.listingPath]
+    const hardened = get(component, 'spec', 'contract', 'inputs', 'authHardeningHook') !== undefined;
+    if (!component || !((typeof image === 'string' && SANDBOX_IMAGE.test(image)) || hardened)) continue;
+    // Blueprint and listing as written; components as what they produce: the
+    // parsed document without comments and `description`s, which may document
+    // the forms upstream accepts without the item ever building one.
+    const text: Array<[string, string]> = [item.blueprintPath, item.listingPath]
       .filter((p): p is string => p !== null)
       .map((p): [string, string] => [rel(p), fs.readFileSync(p, 'utf8')]);
+    for (const [p, doc] of docs.components) {
+      text.push([rel(p), JSON.stringify(doc.value ?? {}, (k, v) => (k === 'description' ? undefined : v))]);
+    }
     cases.push({ label: `${rel(item.blueprintPath)} node ${name}`, blueprint, node: name, nodeDoc, component, text });
   }
 }
 
-/** Every `{node, input}` whose binding is `{parameter: name}`. */
+const placeholder = (namespace: string, name: string): RegExp =>
+  new RegExp(`\\$\\{\\{\\s*${namespace}\\.${name}(\\.[A-Za-z0-9_-]+)*\\s*\\}\\}`, 'g');
+
+/** Every `{node, input}` whose binding is `{parameter: name}`, or a template naming it. */
 function parameterBindings(blueprint: Doc, name: string): Array<{ node: string; input: string }> {
   const out: Array<{ node: string; input: string }> = [];
   for (const [node, doc] of Object.entries((get(blueprint, 'spec', 'nodes') as Doc) ?? {})) {
     for (const [input, binding] of Object.entries((get(doc, 'bindings') as Doc) ?? {})) {
-      if (get(binding, 'parameter') === name) out.push({ node, input });
+      const template = get(binding, 'template');
+      if (get(binding, 'parameter') === name || (typeof template === 'string' && placeholder('parameters', name).test(template))) {
+        out.push({ node, input });
+      }
+    }
+  }
+  return out;
+}
+
+/** Every binding that reads node `sandbox`, directly or through a template, with the output it reads. */
+function sandboxReaders(blueprint: Doc, sandbox: string): Array<{ node: string; input: string; output: unknown }> {
+  const out: Array<{ node: string; input: string; output: unknown }> = [];
+  for (const [node, doc] of Object.entries((get(blueprint, 'spec', 'nodes') as Doc) ?? {})) {
+    for (const [input, binding] of Object.entries((get(doc, 'bindings') as Doc) ?? {})) {
+      if (get(binding, 'node') === sandbox) out.push({ node, input, output: get(binding, 'output') });
+      const template = get(binding, 'template');
+      if (typeof template !== 'string') continue;
+      for (const m of template.matchAll(new RegExp(`\\$\\{\\{\\s*nodes\\.${sandbox}\\.outputs\\.([A-Za-z0-9_-]+)\\s*\\}\\}`, 'g'))) {
+        out.push({ node, input, output: `${m[1]} (in a template)` });
+      }
     }
   }
   return out;
@@ -103,27 +133,32 @@ describe('a teammate computer (AIO Sandbox node)', () => {
         assert.ok(HARNESS_KEY_INPUTS.has(others[0]!.input), `${String(key)} reaches ${others[0]!.input}, not a harness credential`);
       });
 
-      it('turns JupyterLab and code-server off', () => {
+      it('turns JupyterLab and code-server off, and keeps the auth hardening', () => {
         for (const flag of ['disableJupyter', 'disableCodeServer']) {
           assert.deepEqual(get(c.nodeDoc, 'bindings', flag), { value: 'true' }, `${flag} must be bound to 'true'`);
         }
+        assert.equal(
+          get(c.nodeDoc, 'bindings', 'authHardeningHook'),
+          undefined,
+          'authHardeningHook must stay unbound, so the component default that narrows unauthenticated routes applies',
+        );
       });
 
       it('is read only through its private mcpURL, and publishes no key', () => {
         const template = get(c.component, 'spec', 'contract', 'outputs', 'mcpURL', 'from', 'template');
         assert.equal(typeof template, 'string', 'mcpURL must be a template output');
-        assert.match(template as string, /\$\{\{\s*self\.endpoints\.[a-z0-9-]+\.privateAddress\s*\}\}/, 'mcpURL must use the private address');
+        assert.match(
+          template as string,
+          /^http:\/\/\$\{\{\s*self\.endpoints\.[a-z0-9-]+\.privateAddress\s*\}\}\/mcp$/,
+          'mcpURL must be the private address, and nothing else, as its host',
+        );
         for (const [name, output] of Object.entries((get(c.component, 'spec', 'contract', 'outputs') as Doc) ?? {})) {
           assert.notEqual(get(output, 'from', 'input'), 'apiKey', `output ${name} forwards the key`);
           const t = get(output, 'from', 'template');
           assert.ok(typeof t !== 'string' || !/apiKey/.test(t), `output ${name} builds a value from the key`);
         }
         const nodes = get(c.blueprint, 'spec', 'nodes') as Doc;
-        const readers = Object.entries(nodes).flatMap(([node, doc]) =>
-          Object.entries((get(doc, 'bindings') as Doc) ?? {})
-            .filter(([, b]) => get(b, 'node') === c.node)
-            .map(([input, b]) => ({ node, input, output: get(b, 'output') })),
-        );
+        const readers = sandboxReaders(c.blueprint, c.node);
         assert.ok(readers.length > 0, 'no node reads the sandbox; a computer nothing drives is not this pattern');
         for (const r of readers) {
           assert.equal(r.output, 'mcpURL', `${r.node}.${r.input} reads ${String(r.output)}, not mcpURL`);
@@ -136,7 +171,7 @@ describe('a teammate computer (AIO Sandbox node)', () => {
         }
       });
 
-      it('never puts a key in a URL in its blueprint or listing', () => {
+      it('never puts a key in a URL in its blueprint, listing or components', () => {
         for (const [file, text] of c.text) {
           const hit = text.match(KEY_IN_URL);
           assert.equal(hit, null, `${file} puts a key in a URL: ${hit?.[0]}`);

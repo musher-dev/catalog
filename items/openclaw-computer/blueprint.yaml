@@ -176,8 +176,8 @@ spec:
     # run as a node beside the harness (catalog#101) is wired instead through
     # the component's `mcpServerURL` and `mcpServerCredential`, from the
     # node's output and a generated parameter: a binding passes an output only
-    # as a string, never into this list (BP-BIND-010). This blueprint leaves
-    # those unbound. If #252 makes the computer a document of its own family,
+    # as a string, never into this list (BP-BIND-010), as the `computer` node
+    # is wired above. If #252 makes the computer a document of its own family,
     # the platform would bind the same string inputs, and nothing here moves.
     mcpServers:
       ui:
