@@ -58,6 +58,31 @@ spec:
     ignore any update notice in the Control UI: OpenClaw won't update itself
     inside a container.
 
+    ## MCP servers
+    The agent can take tools from up to four remote MCP servers that speak
+    streamable HTTP, such as a computer it drives. They are optional and
+    none is set by default. Under **MCP servers**, list each one as JSON
+    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`,
+    which must start with `https://`.
+    If a server needs a credential, put the credential in one of the **MCP
+    credential** fields and give the server that field's number as
+    `credential`, for example
+    `[{"name": "computer", "url": "https://computer.example.com/mcp", "credential": 1}]`.
+    The credential is sent as `Authorization: Bearer <credential>`, or as
+    the bare value of the header named in `credentialHeader`.
+
+    The servers are written into OpenClaw's configuration each time it
+    starts, so editing or clearing the list and redeploying connects or
+    drops them without touching the servers themselves. A server you add in
+    the Control UI under one of these names is replaced on restart; servers
+    under other names are kept. Credentials stay in the deployment's
+    environment, and OpenClaw's configuration and Control UI show only a
+    reference to them. The agent's shell commands can read them, and a
+    credential the agent prints stays in its session history on the data
+    volume, even after you rotate it. So give an MCP server a credential that
+    allows nothing beyond the tools you mean the agent to have. A server whose
+    credential field is empty is skipped.
+
     ## Access and security
     Signing in to Musher is what gets you in. The platform admits only people
     its access policy allows for this deployment. It tells OpenClaw who you

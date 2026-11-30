@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 5
+  revision: 6
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -177,10 +177,55 @@ spec:
     # write would omit an existing path, so the deliberate removals above (a
     # stale model.api_key, a stale providers.llm) would stop the
     # container from booting.
+    #
+    # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
+    # servers the agent takes tools from, such as a teammate's computer
+    # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
+    # its `url`; Hermes speaks streamable HTTP to it and names its tools
+    # `mcp_<name>_<tool>` (website/docs/user-guide/features/mcp.md). An entry
+    # that names a credential slot gets one header whose value is a
+    # `${...}` reference to that slot's variable: `Authorization: Bearer
+    # ${...}` by default, or the bare value in `credentialHeader`. Hermes
+    # expands the reference when it connects (mcp.md, "Runtime ${ENV_VAR}
+    # substitution"), so the credential is in neither config.yaml nor the
+    # dashboard. An entry whose slot is empty is skipped with a log line
+    # rather than connected without its credential.
+    #
+    # `mcpServerURL` and its three companions describe one more server as
+    # plain strings, so a blueprint can wire it from another node's output
+    # and a generated parameter (a binding never builds the list). It is
+    # written first, under `mcpServerName` or `computer`, and a list entry
+    # with the same name is ignored. Its credential is optional.
+    #
+    # The credentials' variables are named HERMES_CUSTOM_MUSHER_MCP_<n>_API_KEY,
+    # and HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY for the wired server, on
+    # purpose. Hermes strips that name pattern from every child it spawns,
+    # terminal and snapshot included (`_is_hermes_internal_secret`,
+    # tools/environments/local_env_policy.py), and it does not strip the
+    # variables an `mcp_servers` header references. Under any other name the
+    # agent's shell would inherit the credential. Re-check that rule when
+    # bumping.
+    #
+    # Hermes also expands `${...}` in a server's URL, so a URL naming a
+    # variable would send its value to that host. The input's pattern refuses
+    # `$`, `{`, `}`, backticks and whitespace, and the boot skips any URL that
+    # still carries a `$` or is not http(s), logging the server's name. A
+    # listed server must be https; only the wired server, an address inside
+    # the deployment, may be http.
+    #
+    # The boot records the names it wrote in musher-mcp-servers.json beside
+    # config.yaml, so it can remove a server dropped from the input. A server
+    # someone added in the dashboard under another name is left alone; one
+    # under a name the input uses is replaced on every boot. With the input
+    # unset and no record, mcp_servers is not touched, so a deployment that
+    # never set it boots exactly as before. A running gateway also watches
+    # config.yaml and connects or drops a changed server by itself (mcp.md,
+    # "Reloading").
     command:
       - python
       - -c
       - |
+        import json
         import os
         import subprocess
         from hermes_cli.config import (
@@ -220,7 +265,58 @@ spec:
             memory["provider"] = "hindsight"
             cfg["memory"] = memory
 
+        mcp_record = path.parent / "musher-mcp-servers.json"
+        mcp_wanted = []
+        if os.environ.get("MUSHER_MCP_SERVER_URL", "").strip():
+            var = "HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY"
+            mcp_wanted.append({
+                "name": os.environ.get("MUSHER_MCP_SERVER_NAME", "").strip() or "computer",
+                "url": os.environ["MUSHER_MCP_SERVER_URL"],
+                "var": var if os.environ.get(var, "").strip() else None,
+                "credentialHeader": os.environ.get("MUSHER_MCP_SERVER_CREDENTIAL_HEADER", "").strip()})
+        for entry in json.loads(os.environ.get("MUSHER_MCP_SERVERS") or "[]"):
+            slot = entry.get("credential")
+            mcp_wanted.append({**entry, "var": f"HERMES_CUSTOM_MUSHER_MCP_{slot}_API_KEY" if slot else None})
+        try:
+            mcp_wrote = json.loads(mcp_record.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            mcp_wrote = []
+        mcp_written = []
+        if mcp_wanted or mcp_wrote:
+            servers = cfg.get("mcp_servers") if isinstance(cfg.get("mcp_servers"), dict) else {}
+            for name in mcp_wrote:
+                servers.pop(name, None)
+            for entry in mcp_wanted:
+                name = entry["name"]
+                if name in mcp_written:
+                    print(f"MCP server {name}: listed twice; the first entry is used", flush=True)
+                    continue
+                url = entry["url"].strip()
+                if "$" in url or not url.startswith(("http://", "https://")):
+                    print(f"MCP server {name}: URL refused (not http(s), or carries a $)", flush=True)
+                    continue
+                server = {"url": url, "enabled": True}
+                var = entry["var"]
+                if var:
+                    if not os.environ.get(var, "").strip():
+                        print(f"MCP server {name}: credential {entry.get('credential')} is not set;"
+                              " skipped", flush=True)
+                        continue
+                    header = entry.get("credentialHeader")
+                    server["headers"] = ({header: "${" + var + "}"} if header
+                                         else {"Authorization": "Bearer ${" + var + "}"})
+                servers[name] = server
+                mcp_written.append(name)
+            cfg["mcp_servers"] = servers
+
         atomic_config_replace(path, cfg)
+
+        if mcp_written:
+            mcp_record.write_text(json.dumps(mcp_written), encoding="utf-8")
+            print(f"MCP servers configured: {', '.join(mcp_written)}", flush=True)
+        elif mcp_wrote:
+            mcp_record.unlink(missing_ok=True)
+            print("MCP servers removed: " + ", ".join(mcp_wrote), flush=True)
 
         if hindsight_url and not hindsight_plugin.exists():
             try:
@@ -454,6 +550,116 @@ spec:
         target:
           envVar: HINDSIGHT_API_KEY
         description: Bearer token for the Hindsight API.
+      # MCP servers (see the block above `command`). Optional, so a blueprint
+      # that binds nothing gets no server and no entry in the environment.
+      mcpServers:
+        schema:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                pattern: '^[a-z][a-z0-9_-]{0,31}$'
+              url:
+                type: string
+                maxLength: 2048
+                pattern: '^https://[!-#%-_a-z|~]*$'
+              credential:
+                type: integer
+                minimum: 1
+                maximum: 4
+              credentialHeader:
+                type: string
+                pattern: '^[A-Za-z0-9-]{1,64}$'
+            required:
+              - name
+              - url
+            additionalProperties: false
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVERS
+        description: >-
+          Remote MCP servers the agent takes tools from, over streamable HTTP.
+          Each names the server, its URL, and optionally which credential slot
+          (1 to 4) authenticates it and the header that carries it (default
+          `Authorization: Bearer`).
+      mcpCredential1:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_1_API_KEY
+        description: Credential slot 1, sent to the MCP servers that name it.
+      mcpCredential2:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_2_API_KEY
+        description: Credential slot 2, sent to the MCP servers that name it.
+      mcpCredential3:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_3_API_KEY
+        description: Credential slot 3, sent to the MCP servers that name it.
+      mcpCredential4:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_4_API_KEY
+        description: Credential slot 4, sent to the MCP servers that name it.
+      # One more server as plain strings, for a blueprint to wire from another
+      # node: a binding passes a node's output only as a string, never into
+      # the list above (blueprint BP-BIND-010).
+      mcpServerURL:
+        schema:
+          type: string
+          maxLength: 2048
+          pattern: '^http[!-#%-_a-z|~]*$'
+        required: false
+        presentationHint: ENDPOINT_URL
+        target:
+          envVar: MUSHER_MCP_SERVER_URL
+        description: >-
+          Streamable-HTTP URL of one MCP server wired from another node, such
+          as a computer in the same deployment. Unset for none.
+      mcpServerName:
+        schema:
+          type: string
+          pattern: '^[a-z][a-z0-9_-]{0,31}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_NAME
+        description: >-
+          Name the agent knows that server by, and its tools are named after;
+          `computer` when unset.
+      mcpServerCredential:
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY
+        description: Credential sent to that server. Unset for a server that takes none.
+      mcpServerCredentialHeader:
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,64}$'
+        required: false
+        target:
+          envVar: MUSHER_MCP_SERVER_CREDENTIAL_HEADER
+        description: >-
+          Header that carries that credential as its bare value. Unset to send
+          it as `Authorization: Bearer`.
     outputs:
       publicURL:
         schema:
