@@ -47,6 +47,8 @@ tasks:
       - task: check:catalog
       - task: check:shell
       - task: check:workflow
+      - task: check:workflow:security
+      - task: check:secrets
       - task: check:yaml
       - task: check:md
 
@@ -114,6 +116,18 @@ tasks:
     cmds:
       - actionlint
 
+  check:workflow:security:
+    desc: Audit the GitHub Actions workflows for security issues with zizmor (GHA-33)
+    cmds:
+      - zizmor --offline --min-severity medium --persona regular --config .config/actions/zizmor.yaml .github
+  check:secrets:
+    desc: Scan every commit for secrets against .config/security/gitleaks.toml
+    cmds:
+      - gitleaks git --redact --no-banner --config .config/security/gitleaks.toml
+  check:secrets:staged:
+    desc: Scan the staged changes for secrets (the pre-commit hook)
+    cmds:
+      - gitleaks git --pre-commit --staged --redact --no-banner --config .config/security/gitleaks.toml
   check:yaml:
     desc: Lint the YAML against .config/yaml/yamllint.yaml (warnings fail)
     status:

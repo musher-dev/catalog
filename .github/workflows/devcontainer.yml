@@ -44,8 +44,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: ludeeus/action-shellcheck@master
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38  # 2.0.0
         env:
           # SCRIPTDIR resolves `# shellcheck source=` from each script's own
           # directory. Without it every sourced library is SC1091 noise.
@@ -58,7 +60,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       # --frozen-lockfile fails if devcontainer-lock.json is missing or if its
       # resolved Feature digests drift from devcontainer.json. Building is also
       # the only real proof the Feature set still resolves together.
@@ -91,11 +95,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       # No repo-token. Nothing in this repository authenticates to GitHub: the
       # spec is public, and this workflow is path-filtered so it runs rarely
       # enough that the unauthenticated release-download limit is not a concern.
-      - uses: go-task/setup-task@v2
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
         with:
           version: 3.52.0
       - name: Verify .env and .env.example stay in sync

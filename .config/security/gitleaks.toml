@@ -1,0 +1,18 @@
+# gitleaks configuration.
+#
+# The maintained default rule set, with lockfile integrity hashes allowed.
+# Keep any later entry narrow: a path, and a reason beside it. Callers: the
+# pre-commit `secrets` job in .config/lefthook.yml (the staged diff),
+# `task check:secrets` and the validate workflow (every commit).
+# Docs: https://github.com/gitleaks/gitleaks#configuration
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "catalog allowlist"
+paths = [
+  # Lockfile integrity hashes.
+  '''(^|/)package-lock\.json''',
+  '''(^|/)devcontainer-lock\.json''',
+]

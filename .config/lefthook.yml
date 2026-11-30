@@ -30,6 +30,17 @@ pre-commit:
     - name: workflow
       glob: '.github/workflows/*.{yml,yaml}'
       run: task check:workflow
+    - name: workflow-security
+      glob: '.github/**/*.{yml,yaml}'
+      run: task check:workflow:security
+      fail_text: "zizmor found a workflow security issue. Run 'task check:workflow:security' for the report."
+    - name: secrets
+      # The staged diff only; CI scans every commit. No glob: a secret can
+      # land in any file type.
+      run: task check:secrets:staged
+      fail_text: >-
+        gitleaks found a possible secret in the staged changes. Remove it, or
+        add a reasoned allowlist entry to .config/security/gitleaks.toml.
 
     - name: yaml
       glob: '**/*.{yml,yaml}'
