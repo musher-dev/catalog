@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     Hermes Agent as a household meal planner: Mealie's MCP server wired in,
     every model the connection lists offered, and the dashboard signed in
@@ -316,7 +316,7 @@ spec:
           model requests to, ending in the version segment (for example /v1).
         schema:
           type: string
-          pattern: '^http[!-#%-_a-z|~]*$'
+          pattern: '^http[!-#%-_a-z~]*$'
         presentationHint: ENDPOINT_URL
         target:
           envVar: LLM_BASE_URL
@@ -333,7 +333,7 @@ spec:
           selected is no longer listed.
         schema:
           type: string
-          pattern: '^[!-#%-_a-z|~]*$'
+          pattern: '^[!-#%-_a-z~]*$'
         target:
           envVar: LLM_MODEL
       mealieMcpUrl:
