@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     MCP server for the Mealie API over streamable HTTP. At start it signs in to
     Mealie over the private network, claims the seeded admin for the deployer
@@ -13,11 +13,13 @@ spec:
       # PINNED, by digest as well as tag. rldiao/mealie-mcp-server (MIT)
       # publishes no image, so this is its own Dockerfile built unmodified at
       # commit 86ebf379536cf2b3a07c2007798db02894c51f21, the tip of `main`
-      # (2026-10-03). The image's OCI labels record that source and revision.
-      # The digest keeps a re-pushed tag from changing what deploys. A git
-      # source is not an option: building one needs the platform's GitHub App
-      # installed on the repository, and this is a third party's.
-      image: ghcr.io/justinmerrell/mealie-mcp-server:86ebf37@sha256:86a6c758f962f05ab178b54c98ebfa0c1cfb77a1d184633c2d44ffc16abe389c
+      # (2026-10-03), and copied byte for byte into Musher's registry, so the
+      # item depends on no personal account. The image's OCI labels record
+      # that source and revision. The digest keeps a re-pushed tag from
+      # changing what deploys. A git source is not an option: building one
+      # needs the platform's GitHub App installed on the repository, and this
+      # is a third party's.
+      image: ghcr.io/musher-dev/mealie-mcp-server:86ebf37@sha256:86a6c758f962f05ab178b54c98ebfa0c1cfb77a1d184633c2d44ffc16abe389c
     # BOOTSTRAP. Upstream's server needs MEALIE_API_KEY, a token minted inside
     # Mealie, which no deploy form can know. So this replaces the image's CMD
     # (`python src/server.py`, WORKDIR /app) with a short program that mints

@@ -356,8 +356,8 @@
     "sha256": "1110ce01a425eed19442dcbc34b00e6d4f71fec34983d5323392571caddd9cd3"
   },
   "items/mealie-meal-planner/components/mealie-mcp.yaml": {
-    "revision": 1,
-    "sha256": "1353d76dacafb3f8da33a78fbc5bc8839907299eb0b95492279850957ad4c02f"
+    "revision": 2,
+    "sha256": "32d599a509e7ff5185cd266980792fb88c68b4e96fa92b927ba37cade05bb718"
   },
   "items/mealie-meal-planner/components/mealie.yaml": {
     "revision": 2,
