@@ -10,8 +10,9 @@
  * specification release (README, Validation).
  *
  * A pair is listed here only when the copy is meant to be identical. A copy
- * that deliberately differs, such as an item's own trimmed `pgvector.yaml`, is
- * not a pair.
+ * that deliberately differs from its origin, such as `hermes-agent`'s
+ * `pgvector.yaml`, adapted from the `postgres` item's component, is not a pair
+ * with that origin (though `hermes-agent-computer`'s identical copy of it is).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +31,13 @@ export const COPIES: readonly CopyPair[] = [
     of: 'items/hermes-agent/components/hermes-agent.yaml',
   },
   { copy: 'items/hermes-agent-computer/components/hindsight.yaml', of: 'items/hermes-agent/components/hindsight.yaml' },
+  { copy: 'items/openclaw-computer/components/llm.yaml', of: 'items/openclaw/components/llm.yaml' },
+  { copy: 'items/hermes-agent-computer/components/llm.yaml', of: 'items/hermes-agent/components/llm.yaml' },
+  {
+    copy: 'items/hermes-agent-computer/components/hindsight-control-plane.yaml',
+    of: 'items/hermes-agent/components/hindsight-control-plane.yaml',
+  },
+  { copy: 'items/hermes-agent-computer/components/pgvector.yaml', of: 'items/hermes-agent/components/pgvector.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */
