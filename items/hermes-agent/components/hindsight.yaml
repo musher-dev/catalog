@@ -10,7 +10,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Hindsight agent-memory API with its embedding and reranking models built in,
     keeping memory banks in an external PostgreSQL with pgvector.
@@ -40,11 +40,31 @@ spec:
     #
     # If `memory-db` is still initialising on a first boot, the API exits and
     # the container restarts until the database answers.
+    #
+    # CHEAP MODEL (this item's own; the `hindsight` item has no such input).
+    # Retain makes a fact-extraction call on every turn, and consolidation a
+    # batched background call after it. When `cheapModel` differs from the
+    # connection's model and the connection lists it, both run on it through
+    # HINDSIGHT_API_RETAIN_LLM_MODEL and HINDSIGHT_API_CONSOLIDATION_LLM_MODEL;
+    # their provider, URL and key fall back to the HINDSIGHT_API_LLM_* values
+    # (hindsight_api/config.py, engine/memory_engine.py, v1.2.0). Reflect
+    # stays on the connection's model. If the list cannot be read, everything
+    # stays on the connection's model.
     command:
       - sh
       - -c
       - >-
         export HINDSIGHT_API_DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_ADDRESS}/${PG_DB}";
+        CHEAP="$(python3 -c 'import json, os, sys, urllib.request as u; e = os.environ;
+        c = e.get("MUSHER_CHEAP_MODEL", "").strip();
+        (c and c != e["HINDSIGHT_API_LLM_MODEL"].strip()) or sys.exit(0);
+        r = u.Request(e["HINDSIGHT_API_LLM_BASE_URL"].rstrip("/") + "/models",
+        headers={"Authorization": "Bearer " + e["HINDSIGHT_API_LLM_API_KEY"]});
+        ids = [m.get("id") for m in json.load(u.urlopen(r, timeout=5))["data"]];
+        print(c if c in ids else "")' 2>/dev/null || true)";
+        if [ -n "$CHEAP" ]; then
+        export HINDSIGHT_API_RETAIN_LLM_MODEL="$CHEAP" HINDSIGHT_API_CONSOLIDATION_LLM_MODEL="$CHEAP";
+        echo "hindsight: retain and consolidation run on $CHEAP"; fi;
         exec /app/start-all.sh
     endpoints:
       primary:
@@ -200,6 +220,16 @@ spec:
         target:
           envVar: HINDSIGHT_API_LLM_MODEL
         description: Model Hindsight processes memories with.
+      cheapModel:
+        schema:
+          type: string
+          pattern: '^[!-#%-_a-z~]*$'
+        default: anthropic/claude-haiku-5-5
+        target:
+          envVar: MUSHER_CHEAP_MODEL
+        description: >-
+          Model for retain and consolidation, when the connection lists it and
+          it differs from the model above.
     outputs:
       apiURL:
         schema:

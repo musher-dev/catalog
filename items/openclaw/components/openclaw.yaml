@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 17
+  revision: 18
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -214,6 +214,47 @@ spec:
     # says so. Another provider added under Settings does, because the batch
     # writes only `models.providers.llm`.
     #
+    # CACHED INPUT AND CHEAP CALLS. Checked against v2026.11.2's own source
+    # (src/config/zod-schema*.ts; the schema is strict, so `config set` refuses
+    # a misspelt key and fails the boot rather than ignoring it):
+    #
+    #   - Every model entry carries `compat.supportsUsageInStreaming: true`.
+    #     On a custom host it defaults to false, so OpenClaw never asks for
+    #     `stream_options.include_usage` and sees no usage, no cached tokens,
+    #     and compacts on estimates (packages/ai/src/transports/
+    #     openai-completions-compat.ts). `supportsPromptCacheKey` and
+    #     `cacheControlFormat` stay unset: the gateway answers 400 to
+    #     `prompt_cache_key` and drops content-part `cache_control`.
+    #   - `contextWindow` and `maxTokens` per model, because the gateway's
+    #     /models states neither and OpenClaw otherwise assumes 200k and 8192.
+    #     The windows are OpenClaw's own catalog values
+    #     (extensions/anthropic/openclaw.plugin.json, extensions/deepseek/
+    #     openclaw.plugin.json). `contextTokens` caps the working budget at
+    #     200k, the budget OpenClaw used before, so a 1M window does not let a
+    #     session grow five times larger (and every turn dearer) unnoticed.
+    #     `maxTokens` is the output budget OpenClaw asks for, capped at 32000
+    #     below the model's ceiling: the gateway holds credit for the whole
+    #     budget on every call. A value /models does state wins.
+    #   - `agents.defaults.params.cacheRetention`, from the `cacheRetention`
+    #     input (`long`, 1h, by default). It changes nothing on this
+    #     openai-completions route; it takes effect when the provider moves to
+    #     anthropic-messages, where OpenClaw then marks the stable system
+    #     block, the last tool and the latest turns, with `ttl: 1h` for long.
+    #     That move waits for the gateway: OpenClaw sends an `anthropic-beta`
+    #     header on that wire, and the gateway's /anthropic answers 400 to any.
+    #   - `agents.defaults.compaction.model`, `utilityModel` and
+    #     `subagents.model` are `llm/<cheapModel>` when the connection lists
+    #     that model and the primary is another; otherwise the primary itself,
+    #     written explicitly so a cheap model from an earlier boot never
+    #     lingers. Unset, the utility model stays empty for a custom provider
+    #     (src/agents/utility-model.ts).
+    #   - `agents.defaults.heartbeat.every: 0m` and `memory.search.provider:
+    #     none`, but only while unset, so a value someone set in the Control UI
+    #     survives a restart. Each heartbeat is a full billed agent turn every
+    #     30 minutes by default. Memory search defaults to the `openai`
+    #     embedding provider; `none` is keyword-only search with no embedding
+    #     calls (src/agents/memory-search.ts).
+    #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
     # (pelorus decision 0186). Each entry is written to `mcp.servers.<name>`
@@ -267,18 +308,35 @@ spec:
         node /app/dist/index.js doctor --fix --non-interactive
         || echo "openclaw: doctor --fix reported an incomplete repair; continuing" >&2;
         LLM_PICK="$(node /app/dist/index.js config get agents.defaults.model.primary 2>/dev/null || true)";
-        LLM_CONFIG="$(LLM_PICK="$LLM_PICK" node -e '
+        HEARTBEAT_SET="$(node /app/dist/index.js config get agents.defaults.heartbeat.every 2>/dev/null || true)";
+        MEMORY_SEARCH_SET="$(node /app/dist/index.js config get memory.search.provider 2>/dev/null || true)";
+        LLM_CONFIG="$(LLM_PICK="$LLM_PICK" HEARTBEAT_SET="$HEARTBEAT_SET"
+        MEMORY_SEARCH_SET="$MEMORY_SEARCH_SET" node -e '
         const env = process.env;
         const base = env.LLM_BASE_URL.replace(/\/+$/, "");
-        if (base.includes("$") || env.LLM_MODEL.includes("$")) {
+        const cheap = (env.MUSHER_CHEAP_MODEL || "").trim();
+        if (base.includes("$") || env.LLM_MODEL.includes("$") || cheap.includes("$")) {
           console.error("openclaw: the language-model connection base URL or model carries a $; refusing it");
           process.exit(1);
         }
-        const entry = (m) => ({
-          id: m.id, name: m.id, reasoning: false, input: ["text"],
-          ...(m.context_length > 0 ? { contextWindow: m.context_length } : {}),
-          ...(m.max_tokens > 0 ? { maxTokens: m.max_tokens } : {}),
-        });
+        const LIMITS = {
+          "anthropic/claude-haiku-4-5": [200000, 64000],
+          "anthropic/claude-haiku-5-5": [1000000, 128000],
+          "anthropic/claude-sonnet-5-5": [1000000, 128000],
+          "anthropic/claude-opus-5-5": [1000000, 128000],
+          "deepseek/deepseek-v4-pro": [1000000, 384000],
+        };
+        const entry = (m) => {
+          const known = LIMITS[m.id] || [];
+          const window = m.context_length > 0 ? m.context_length : known[0];
+          const ceiling = m.max_tokens > 0 ? m.max_tokens : known[1];
+          return {
+            id: m.id, name: m.id, reasoning: false, input: ["text"],
+            compat: { supportsUsageInStreaming: true },
+            ...(window > 0 ? { contextWindow: window, contextTokens: Math.min(window, 200000) } : {}),
+            ...(ceiling > 0 ? { maxTokens: Math.min(ceiling, 32000) } : {}),
+          };
+        };
         fetch(base + "/models", {
           headers: { Authorization: "Bearer " + env.LLM_API_KEY },
           signal: AbortSignal.timeout(5000),
@@ -295,13 +353,28 @@ spec:
             const held = listed.length === 0 && chosen ? [{ id: chosen.slice(4) }] : listed;
             const models = held.some((m) => m.id === env.LLM_MODEL) ? held : [{ id: env.LLM_MODEL }, ...held];
             const kept = chosen !== "" && models.some((m) => "llm/" + m.id === chosen);
-            console.log(JSON.stringify([
+            const primary = kept ? chosen : "llm/" + env.LLM_MODEL;
+            const cheapListed = cheap !== "" && listed.some((m) => m.id === cheap);
+            if (cheap !== "" && !cheapListed && "llm/" + cheap !== primary) {
+              console.error("openclaw: the cheap model " + cheap + " is not listed by the connection;"
+                + " compaction, utility and subagents stay on the primary");
+            }
+            const small = cheapListed ? "llm/" + cheap : primary;
+            const retention = env.MUSHER_CACHE_RETENTION === "short" ? "short" : "long";
+            const sets = [
               { path: "models.providers.llm", value: {
                 baseUrl: base, api: "openai-completions",
                 apiKey: { source: "env", provider: "default", id: "LLM_API_KEY" },
                 models: models.map(entry) } },
-              { path: "agents.defaults.model", value: { primary: kept ? chosen : "llm/" + env.LLM_MODEL } },
-            ]).slice(1, -1));
+              { path: "agents.defaults.model", value: { primary: primary } },
+              { path: "agents.defaults.params.cacheRetention", value: retention },
+              { path: "agents.defaults.compaction.model", value: small },
+              { path: "agents.defaults.utilityModel", value: small },
+              { path: "agents.defaults.subagents.model", value: small },
+            ];
+            if (!(env.HEARTBEAT_SET || "").trim()) sets.push({ path: "agents.defaults.heartbeat.every", value: "0m" });
+            if (!(env.MEMORY_SEARCH_SET || "").trim()) sets.push({ path: "memory.search.provider", value: "none" });
+            console.log(JSON.stringify(sets).slice(1, -1));
           });
         ')";
         MCP_CONFIG="$(node -e '
@@ -590,6 +663,29 @@ spec:
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.
+      # Cached input and cheap calls (see the block above `command`).
+      cheapModel:
+        schema:
+          type: string
+          pattern: '^[!-#%-_a-z~]*$'
+        default: anthropic/claude-haiku-5-5
+        target:
+          envVar: MUSHER_CHEAP_MODEL
+        description: >-
+          Model for compaction, titles and recaps, and subagents, when the
+          connection lists it and the agent's primary model is a different one.
+      cacheRetention:
+        schema:
+          type: string
+          enum:
+            - long
+            - short
+        default: long
+        target:
+          envVar: MUSHER_CACHE_RETENTION
+        description: >-
+          How long the model provider keeps the agent's cached prompt: long is
+          one hour, short five minutes.
       # MCP servers (see the block above `command`). Optional, so a blueprint
       # that binds nothing gets no server and no entry in the environment.
       mcpServers:
