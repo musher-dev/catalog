@@ -397,10 +397,20 @@ under each revision and refuses different text at that revision
 add or remove a document, run `npm run revisions:lock`. It refuses to record
 changed text at a revision that is already recorded.
 
+Some items carry a copy of another item's component, because a repo-local
+`componentRef` cannot leave its item directory: `openclaw-computer` and
+`hermes-agent-computer` run the same harness components as `openclaw` and
+`hermes-agent`. Each such pair is declared in `COPIES` in
+[`tests/copies.test.ts`](tests/copies.test.ts), and the test fails when a copy
+and its source differ by a byte, naming the file to copy where. Add a pair when
+an item copies a component it means to keep identical.
+
 Keep changes to one item per pull request, so a rejection that only the platform
-can raise is easy to attribute. Adopting a new specification release is the
-standing exception: a release that narrows what validates makes every
-unmigrated item fail at once, so the pins and the documents move together.
+can raise is easy to attribute. There are two standing exceptions. Adopting a
+new specification release is one: a release that narrows what validates makes
+every unmigrated item fail at once, so the pins and the documents move
+together. A declared copy is the other: its source and its copy change in the
+same pull request, at the same revision.
 
 ## Contributing
 
