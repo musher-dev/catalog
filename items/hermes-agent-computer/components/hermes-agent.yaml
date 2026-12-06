@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 8
+  revision: 9
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -178,6 +178,33 @@ spec:
     # stale model.api_key, a stale providers.llm) would stop the
     # container from booting.
     #
+    # CACHED INPUT AND CHEAP CALLS. Checked against v0.23.3's own source
+    # (hermes_cli/config_defaults*.py, agent/auxiliary_client.py,
+    # tools/delegate_tool_config.py). Hermes merges config.yaml over its
+    # defaults and ignores a key it does not know, so a misspelling here is
+    # silent: check spellings against those files when bumping.
+    #
+    #   - `auxiliary.compression`, `.title_generation` and `.approval`, and
+    #     `delegation` (subagents), take `{provider: custom:musher, model:
+    #     <cheapModel>}` when the connection lists that model and the agent's
+    #     model is another. `custom:musher` resolves through
+    #     `providers.musher`, so they share its URL and key. Otherwise each
+    #     stays on the main model; a cheap model an earlier boot wrote, and
+    #     recorded in musher-cheap-model, is taken out again. A value someone
+    #     set in the dashboard is left alone. `background_review` is not
+    #     touched: on `auto` it replays the conversation on the main model and
+    #     reuses its warm cache.
+    #   - `prompt_caching.cache_ttl: auto`, written only while unset. It is
+    #     already Hermes's default; stating it keeps the choice visible. On
+    #     this chat_completions route Hermes sends no cache markers to a
+    #     `custom:` provider, so it changes nothing today. Once the Claude
+    #     models move to the gateway's /anthropic (which waits for the gateway
+    #     to accept the bare model names Hermes sends there,
+    #     platform-api#2071), `auto` gives a session a person types into a 1h
+    #     cache and a machine-paced one 5m. It starts no keep-alive calls:
+    #     those depend on /models publishing cache prices, which the gateway
+    #     does not do today (agent/prompt_cache_lifecycle/warmer.py).
+    #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
     # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
@@ -228,6 +255,7 @@ spec:
         import json
         import os
         import subprocess
+        import urllib.request
         from hermes_cli.config import (
             atomic_config_replace, get_config_path, require_readable_config_before_write)
 
@@ -256,6 +284,43 @@ spec:
                                "api_mode": "chat_completions", "key_env": "LLM_API_KEY",
                                "default_model": model_id}
         cfg["providers"] = providers
+
+        cheap = os.environ.get("MUSHER_CHEAP_MODEL", "").strip()
+        if "$" in cheap:
+            raise SystemExit("hermes: the cheap model carries a '$'; refusing to write it into config.yaml")
+        cheap_on = False
+        if cheap and cheap != model_id:
+            try:
+                req = urllib.request.Request(base_url + "/models",
+                                             headers={"Authorization": "Bearer " + os.environ["LLM_API_KEY"]})
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    listed = [m.get("id") for m in json.load(resp).get("data", []) if isinstance(m, dict)]
+                cheap_on = cheap in listed
+            except (OSError, ValueError, KeyError) as exc:
+                print(f"hermes: could not list the gateway models: {exc}", flush=True)
+            if not cheap_on:
+                print(f"hermes: the cheap model {cheap} is not listed by the connection;"
+                      " auxiliary tasks and subagents stay on the main model", flush=True)
+        cheap_record = path.parent / "musher-cheap-model"
+        try:
+            cheap_wrote = cheap_record.read_text(encoding="utf-8").strip()
+        except OSError:
+            cheap_wrote = ""
+        auxiliary = cfg.get("auxiliary") if isinstance(cfg.get("auxiliary"), dict) else {}
+        cheap_blocks = [auxiliary, auxiliary, auxiliary, cfg]
+        for parent, key in zip(cheap_blocks, ("compression", "title_generation", "approval", "delegation")):
+            block = parent.get(key) if isinstance(parent.get(key), dict) else {}
+            if cheap_on:
+                block.update({"provider": "custom:musher", "model": cheap})
+            elif cheap_wrote and block.get("provider") == "custom:musher" and block.get("model") == cheap_wrote:
+                block.pop("provider", None)
+                block.pop("model", None)
+            parent[key] = block
+        cfg["auxiliary"] = auxiliary
+
+        prompt_caching = cfg.get("prompt_caching") if isinstance(cfg.get("prompt_caching"), dict) else {}
+        prompt_caching.setdefault("cache_ttl", "auto")
+        cfg["prompt_caching"] = prompt_caching
 
         terminal = cfg.get("terminal")
         if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
@@ -313,6 +378,11 @@ spec:
             cfg["mcp_servers"] = servers
 
         atomic_config_replace(path, cfg)
+
+        if cheap_on:
+            cheap_record.write_text(cheap, encoding="utf-8")
+        else:
+            cheap_record.unlink(missing_ok=True)
 
         if mcp_written:
             mcp_record.write_text(json.dumps(mcp_written), encoding="utf-8")
@@ -533,6 +603,17 @@ spec:
         target:
           envVar: LLM_MODEL
         description: Model the agent uses by default.
+      # Cached input and cheap calls (see the block above `command`).
+      cheapModel:
+        schema:
+          type: string
+          pattern: '^[!-#%-_a-z~]*$'
+        default: anthropic/claude-haiku-5-5
+        target:
+          envVar: MUSHER_CHEAP_MODEL
+        description: >-
+          Model for compression, titles, approvals and subagents, when the
+          connection lists it and the agent's model is a different one.
       # Long-term memory. The names are the Hindsight plugin's own, and it reads
       # them from this environment. A second profile would read its own .env
       # instead (`get_secret`, agent/secret_scope.py).

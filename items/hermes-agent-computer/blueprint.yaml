@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: hermes-agent-computer
-  revision: 2
+  revision: 3
   description: >-
     Hermes Agent with Hindsight memory and a computer of its own: an AIO
     Sandbox browser and shell beside it, which the agent drives through MCP
@@ -75,6 +75,8 @@ spec:
         llmModel:
           node: llm
           output: model
+        cheapModel:
+          parameter: cheapModel
     memory-ui:
       componentRef: ./components/hindsight-control-plane.yaml
       # A Next.js server; upstream gives it 128 MB, 256 MB recommended
@@ -184,6 +186,8 @@ spec:
         llmModel:
           node: llm
           output: model
+        cheapModel:
+          parameter: cheapModel
         # Long-term memory: the `memory` node's private URL and the key it
         # checks. The boot command selects Hindsight when the URL is present.
         hindsightAPIURL:
@@ -293,4 +297,13 @@ spec:
       ui:
         label: Computer API key
         order: 8
+        prominence: SECONDARY
+    # The cheap tier for compression, titles, approvals, subagents and
+    # Hindsight's retain and consolidation, used when the agent runs on a
+    # dearer model and the connection lists this one.
+    cheapModel:
+      default: anthropic/claude-haiku-5-5
+      ui:
+        label: Cheap model (memory, compression, titles, subagents)
+        order: 9
         prominence: SECONDARY
