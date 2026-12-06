@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openclaw-computer
-  revision: 2
+  revision: 3
   description: >-
     OpenClaw agent gateway with a computer of its own: an AIO Sandbox browser
     and shell beside it, which the agent drives through MCP over the
@@ -110,6 +110,12 @@ spec:
         llmModel:
           node: llm
           output: model
+        # The cheap tier for compaction, titles and subagents, and how long the
+        # provider keeps the cached prompt (components/openclaw.yaml).
+        cheapModel:
+          parameter: cheapModel
+        cacheRetention:
+          parameter: cacheRetention
         # Remote MCP servers and their credentials, from the deploy form or
         # whatever creates the deployment (catalog#99). All five are optional:
         # left unset, the agent has no MCP server, as before.
@@ -217,4 +223,21 @@ spec:
       ui:
         label: Computer API key
         order: 9
+        prominence: SECONDARY
+    # Cost settings. The cheap model takes compaction, titles and recaps, and
+    # subagents when the agent runs on a dearer one and the connection lists
+    # it. Cache retention is one hour by default: members leave minutes
+    # between turns, and a one-hour write pays back after one hit past the
+    # five-minute mark.
+    cheapModel:
+      default: anthropic/claude-haiku-5-5
+      ui:
+        label: Cheap model (compaction, titles, subagents)
+        order: 10
+        prominence: SECONDARY
+    cacheRetention:
+      default: long
+      ui:
+        label: Prompt cache retention
+        order: 11
         prominence: SECONDARY
