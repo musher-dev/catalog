@@ -1,0 +1,128 @@
+# Chat bridge wire contract (proposed, version 1)
+
+This is what passes between the chat bridge, inside a hosted agent's container, and platform-api's relay.
+[`chat-bridge.schema.json`](chat-bridge.schema.json) is its machine-readable form, and the bridge's tests
+validate everything it emits against it.
+
+> [!IMPORTANT]
+> **This copy is the proposal, not the source.** Once platform-api's `contracts/` holds the contract, that
+> becomes the source, and this directory becomes a vendored copy of it, replaced by a pull request here
+> whenever it changes.
+
+## Shape
+
+The bridge opens no port. It dials out to the relay's origin over HTTPS, and nowhere else:
+
+```text
+bridge ── GET  /v1/hosted-agent-bridge/commands  (SSE, held open) ──▶ relay   commands come down
+bridge ── POST /v1/hosted-agent-bridge/events    (JSON batches)   ──▶ relay   events go up
+```
+
+These are two HTTP flows, not one WebSocket, because platform-api serves no WebSockets.
+
+## Authentication
+
+- Every request carries `Authorization: Bearer <agent-chat key>`.
+  - The key is the `MUSHER_CHAT_KEY` input.
+  - Its audience is `agent-chat`, and it is bound to one deployment node.
+  - A key from another audience is refused.
+- The relay derives the agent from the key alone. No request names a deployment, and the bridge can act
+  only as its own agent.
+- Answer `401` for a missing or unknown key, and `403` for a key from another audience or a revoked one.
+  The bridge then waits at least 60 s before it tries again, so a bad key cannot make it spin.
+- Answer `410 Gone` on the command stream when chat is off for this agent. The bridge then exits, and its
+  restart loop stops with it. It starts again the next time the container boots.
+- The bridge follows no redirects.
+
+## `GET /v1/hosted-agent-bridge/commands`
+
+- **Response:** `200`, `Content-Type: text/event-stream`.
+- **Frames:** each command is one frame, `data: <Command JSON>\n\n`.
+- **Keepalive:** send a comment line (`: keepalive`) at least every 15 s. After 75 s with no byte, the
+  bridge treats the stream as dead and reconnects.
+- **One stream per agent:** a newer stream from the same key replaces the older one. The request carries
+  `X-Musher-Bridge-Instance`, and the relay closes a stream whose instance is no longer the newest.
+- **Delivery is at least once.** The bridge ignores a `commandId` it has already seen (it remembers the
+  last 500). `message.send` is also idempotent in both harnesses: OpenClaw's `idempotencyKey` and Hermes'
+  `Idempotency-Key` are both the `commandId`.
+- **Queueing:** deliver a command queued while no stream was open when the stream connects. Fail it if it
+  is older than about 30 s.
+- **Reconnects:** the bridge reconnects after a back-off of 0.5 s, doubling to a 30 s cap, with jitter.
+
+### Commands
+
+Every command gets exactly one `command.result` event, success or not.
+
+| `type` | Fields | `command.result.result` |
+| --- | --- | --- |
+| `thread.create` | (none) | `{ thread: { id } }` |
+| `thread.list` | (none) | `{ threads: [{ id, title, updatedAt }] }`, the bridge's own threads only |
+| `thread.messages` | `threadId` | `{ messages: [{ role: user\|assistant\|tool, text, toolName? }] }`, without harness-internal rows |
+| `message.send` | `threadId`, `text` | `{ turnId }`, after the harness has accepted the turn |
+| `turn.abort` | `threadId`, `turnId` | `{}` |
+| `approval.resolve` | `approvalId`, `choice` (`once`, `always` or `deny`) | `{}` |
+
+An error result names one of these codes:
+
+| `error.code` | Meaning |
+| --- | --- |
+| `harness-unavailable` | The harness is still starting, or has stopped |
+| `harness-error` | The harness refused the command or failed it |
+| `not-found` | No such thread or approval belongs to this bridge |
+| `invalid-command` | The command is malformed |
+| `unsupported` | The bridge does not know this command type |
+
+## `POST /v1/hosted-agent-bridge/events`
+
+- **Body:** `{ instance, harness, bridgeVersion, events: [...] }`, with 1 to 100 events. Bodies stay under
+  256 KiB.
+- **`instance`:** a UUID that is new each time the bridge process starts.
+- **`seq`:** counts from 1 within an instance, with no gaps.
+- **Success:** answer `2xx` once the whole batch is stored. Until then the bridge resends the batch.
+- **Duplicates:** store events idempotently by `(instance, seq)`. A batch the relay already holds is
+  answered `2xx` (or `409`), and the bridge treats both as delivered.
+- **Overflow:** when the relay is unreachable for long, the bridge drops the oldest `message.delta` and
+  `message.snapshot` events first, beyond 2,000 waiting. `turn.completed.text` makes up for them.
+- **New instance:** a turn still open under an older instance will never complete. When a new instance
+  first posts, fail those turns as `bridge-restarted` toward the console.
+
+### Events
+
+Every event carries `seq`, `at` and `type`. Thread and turn ids are the harness's own and opaque.
+
+| `type` | Fields | Notes |
+| --- | --- | --- |
+| `bridge.status` | `state`: `connected` or `harness-unavailable` | Sent on every stream connect and whenever it changes. It describes the harness, not the relay link. |
+| `command.result` | `commandId`, `ok`, then `result` or `error` | One for each command |
+| `turn.started` | `threadId`, `turnId`, `commandId` | `commandId` links the turn to the member's send |
+| `message.delta` | `threadId`, `turnId`, `text` | Appends text |
+| `message.snapshot` | `threadId`, `turnId`, `text` | Replaces the streamed text so far. Empty snapshots are never sent. |
+| `tool.started` | `threadId`, `turnId`, `toolCallId`, `name`, `summary?` | |
+| `tool.completed` | `threadId`, `turnId`, `toolCallId`, `name`, `status`: `ok` or `error` | |
+| `approval.requested` | `threadId`, `turnId`, `approvalId`, `kind`: `command` or `plugin`, `summary`, `choices`, `expiresAt` | `choices` lists only what the harness offers for this request |
+| `approval.settled` | `threadId`, `turnId`, `approvalId`, `choice` (`null` if the harness does not say) | Answered from anywhere, or timed out |
+| `turn.completed` | `threadId`, `turnId`, `text`, `usage` | **`text` is authoritative.** The console replaces its streamed buffer with it. |
+| `turn.failed` | `threadId`, `turnId`, `problem` | |
+| `turn.aborted` | `threadId`, `turnId` | |
+
+`usage` is `{ inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, modelCalls }`, or `null`, and any
+member may be `null`.
+
+- **What it counts:** the sum of the turn's own model calls. A turn with a tool call is two calls.
+- **What it leaves out:** the harness's utility calls, which the bridge cannot see:
+  - session titles;
+  - OpenClaw's activity recaps;
+  - Hermes' approval reviewer.
+
+  The gateway's own usage stays the figure that money is computed from.
+- **Where each harness's figure comes from:**
+  - **OpenClaw:** the assistant rows its `chat.history` records for the run.
+  - **Hermes:** `inputTokens` and `outputTokens` from `run.completed`, and the cache counts as the change in
+    its session row across the turn. `modelCalls` is `null`, because Hermes does not report it.
+
+## Versioning
+
+- **Additive changes** keep version 1: a new event type, or a new optional field. The relay ignores event
+  types it does not know, and the bridge ignores command fields it does not know.
+- **Anything else is version 2,** with a new path prefix.
+- **`bridgeVersion` in each batch** tells the relay which bridge it is talking to.
