@@ -48,9 +48,10 @@ spec:
 
     ## Access and security
     Postiz is behind the platform's sign-in, and then Postiz's own accounts.
-    Anyone you let into the deployment can create a Postiz account until you
-    set **Refuse new sign-ups** to true. That also stops an invited teammate
-    from creating one. Two routes skip the platform's sign-in:
+    Anyone you let into the deployment can create a Postiz account, unless you
+    set **Refuse new sign-ups** to true when you deploy. Postiz then accepts
+    the first account and refuses every later one, an invited teammate's
+    included. Two routes skip the platform's sign-in:
 
     - `/uploads`: the images and videos in your posts. Social networks fetch
       them from here when Postiz publishes, and the file names are random.
@@ -58,6 +59,8 @@ spec:
 
     ## Limitations
     - LinkedIn needs a developer app of your own, which LinkedIn reviews.
+      Create it before you deploy: the deploy form is where the Console takes
+      its client ID and secret.
     - X can't be connected with a developer app created since 1 December 2026.
       This version of Postiz signs in to X with OAuth 1.0a, which X no longer
       gives new apps.
@@ -79,12 +82,12 @@ spec:
        password (Bluesky's Settings, then App Passwords).
     4. Write a post, pick a time on the calendar and click **Add to
        Calendar**. Postiz publishes it at that time.
-    5. To connect LinkedIn, create a LinkedIn developer app with the products
-       Share on LinkedIn, Sign In with LinkedIn using OpenID Connect, and
-       Advertising API. Add two redirect URLs to it, this deployment's URL
-       followed by `/integrations/social/linkedin` and by
-       `/integrations/social/linkedin-page`. Then set this deployment's
-       **LinkedIn client ID** and **LinkedIn client secret**.
+    5. If you deployed with a LinkedIn app's keys, add two redirect URLs to
+       that app: this deployment's URL followed by
+       `/integrations/social/linkedin` and by
+       `/integrations/social/linkedin-page`. The app needs the products Share
+       on LinkedIn, Sign In with LinkedIn using OpenID Connect, and Advertising
+       API. Then connect LinkedIn under **Add Channel**.
     6. To use the public API, create an API key in Postiz's settings and
        call `/api/public/v1` on this deployment's URL with it.
   category: COMMUNICATION
