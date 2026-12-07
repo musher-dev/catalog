@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { MAX_SSE_BUFFER, RELAY_COMMANDS_PATH, RELAY_EVENTS_PATH, Relay, sseFrames, type Command } from '../src/bridge.ts';
 import { assertValid } from './helpers.ts';
 
-const ORIGIN = 'https://relay.example.test';
+const ORIGIN = 'https://relay.example.test/hosted-agent-bridge/v1';
 type Call = { url: string; init: RequestInit };
 
 function fakeFetch(answers: (Response | (() => Response))[]) {
@@ -53,7 +53,7 @@ function streamRelay(answers: (Response | (() => Response))[]) {
 }
 
 describe('agents/chat-bridge relay', () => {
-  it('posts batches to the relay origin only, with the key, no redirects, and a contract-shaped body', async () => {
+  it('posts batches under the relay base only, with the key, no redirects, and a contract-shaped body', async () => {
     const { fetcher, calls } = fakeFetch([new Response(null, { status: 202 })]);
     const relay = new Relay(ORIGIN, 'secret-key', 'openclaw', fetcher);
     relay.emit({ type: 'bridge.status', state: 'connected' });
@@ -62,6 +62,7 @@ describe('agents/chat-bridge relay', () => {
     assert.equal(calls.length, 1);
     const { url, init } = calls[0]!;
     assert.equal(url, ORIGIN + RELAY_EVENTS_PATH);
+    assert.equal(String(url), 'https://relay.example.test/hosted-agent-bridge/v1/events');
     assert.equal(init.method, 'POST');
     assert.equal(init.redirect, 'error');
     assert.equal((init.headers as Record<string, string>).authorization, 'Bearer secret-key');

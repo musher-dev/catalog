@@ -97,7 +97,9 @@ async function scenario(agent: Agent) {
 
   const { thread } = await command(agent, { type: 'thread.create' });
   const { threads } = await command(agent, { type: 'thread.list' });
-  assert.ok(threads.some((t: Ev) => t.id === thread.id), `${agent}: thread.list includes the new thread`);
+  const listed = threads.find((t: Ev) => t.id === thread.id);
+  assert.ok(listed, `${agent}: thread.list includes the new thread`);
+  assert.ok(listed.createdAt && !Number.isNaN(Date.parse(listed.createdAt)), `${agent}: the thread has the harness's createdAt`);
   say(agent, `thread ${thread.id}`);
 
   const marker = `smoke ${agent} ${crypto.randomUUID().slice(0, 8)}`;
@@ -137,6 +139,8 @@ async function scenario(agent: Agent) {
   const said = messages.filter((m: Ev) => m.role === 'user').map((m: Ev) => m.text).join('\n');
   for (const t of [marker, 'TOOL', 'APPROVE']) assert.ok(said.includes(t), `${agent}: history holds "${t}"`);
   assert.ok(messages.some((m: Ev) => m.role === 'tool'));
+  assert.ok(messages.every((m: Ev) => m.id && m.createdAt), `${agent}: every message has the harness's id and createdAt`);
+  assert.equal(new Set(messages.map((m: Ev) => m.id)).size, messages.length, `${agent}: message ids are distinct`);
   say(agent, `history: ${messages.length} messages`);
 
   const pids = bridgePids(agent);

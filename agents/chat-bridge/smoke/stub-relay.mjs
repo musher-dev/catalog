@@ -1,8 +1,8 @@
 // Stub of platform-api's relay for the chat bridge smoke test: the bridge-facing half of the contract
 // (../contract/README.md) over HTTPS, and a plain-HTTP test API for the driver.
 //
-//   HTTPS :9443   GET  /v1/hosted-agent-bridge/commands   SSE of commands, keepalive every 15 s
-//                 POST /v1/hosted-agent-bridge/events     batches, stored by (instance, seq)
+//   HTTPS :9443   GET  /hosted-agent-bridge/v1/commands   SSE of commands, keepalive every 15 s
+//                 POST /hosted-agent-bridge/v1/events     batches, stored by (instance, seq)
 //   HTTP  :9100   POST /test/<agent>/command              queue a command; answers its command.result (30 s)
 //                 GET  /test/<agent>/events?since=N        every event so far, in arrival order
 //                 GET  /test/<agent>/batches               every batch body, for schema validation
@@ -53,7 +53,7 @@ const bridgeFacing = https.createServer({
   if (!name) return send(res, 401, { error: "unknown key" });
   const a = agent(name);
   const url = new URL(req.url, "https://relay");
-  if (req.method === "GET" && url.pathname === "/v1/hosted-agent-bridge/commands") {
+  if (req.method === "GET" && url.pathname === "/hosted-agent-bridge/v1/commands") {
     if (a.stream) a.stream.end(); // a newer stream replaces the older one
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
     res.write(": connected\n\n");
@@ -66,7 +66,7 @@ const bridgeFacing = https.createServer({
     console.log(name, "bridge connected, instance", req.headers["x-musher-bridge-instance"]);
     return deliver(a);
   }
-  if (req.method === "POST" && url.pathname === "/v1/hosted-agent-bridge/events") {
+  if (req.method === "POST" && url.pathname === "/hosted-agent-bridge/v1/events") {
     let batch;
     try {
       batch = JSON.parse(await readBody(req));

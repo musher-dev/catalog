@@ -64,7 +64,7 @@ docker run -d --name "$RUN-relay" --network "$RUN" --network-alias relay -p 127.
 # Inputs the components require, and the stub model in place of a connection. Everything else is the
 # component's own default.
 common=(-e LLM_BASE_URL=http://model:9000/v1 -e LLM_API_KEY=stub-not-a-key -e LLM_MODEL=stub/model
-  -e MUSHER_CHEAP_MODEL= -e MUSHER_CHAT_RELAY_URL=https://relay:9443 -e NODE_EXTRA_CA_CERTS=/tls/ca.pem
+  -e MUSHER_CHEAP_MODEL= -e MUSHER_CHAT_RELAY_URL=https://relay:9443/hosted-agent-bridge/v1 -e NODE_EXTRA_CA_CERTS=/tls/ca.pem
   -v "$WORK/tls/ca.pem:/tls/ca.pem:ro")
 mapfile -d '' OC_ARGV < "$WORK/openclaw/argv"
 docker run -d --name "$RUN-openclaw" --network "$RUN" --memory 2g --env-file "$WORK/openclaw/env" "${common[@]}" \

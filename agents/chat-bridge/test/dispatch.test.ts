@@ -9,10 +9,10 @@ function adapter(ready = true): Adapter & { calls: string[] } {
   return {
     ready, calls, start() {},
     async createThread() { calls.push('create'); return { thread: { id: 't1' } }; },
-    async listThreads() { return { threads: [{ id: 't1', title: null, updatedAt: null }] }; },
+    async listThreads() { return { threads: [{ id: 't1', title: null, createdAt: '2026-12-06T00:00:00.000Z', updatedAt: null }] }; },
     async messages(threadId) {
       if (threadId !== 't1') throw new CommandError('not-found', 'no such thread');
-      return { messages: [{ role: 'user', text: 'hi' }] };
+      return { messages: [{ id: '1', createdAt: '2026-12-06T00:00:00.000Z', role: 'user', text: 'hi' }] };
     },
     async send(_t, _text, commandId) { calls.push('send ' + commandId); return { turnId: 'r1' }; },
     async abort() { return {}; },

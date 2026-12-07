@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  HermesAdapter, MAX_SSE_BUFFER, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, mapHermesEvent,
+  HermesAdapter, MAX_SSE_BUFFER, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, hermesThread, mapHermesEvent,
   type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
@@ -33,7 +33,7 @@ function replay(name: string) {
 async function follow(chunks: string[]): Promise<Draft[]> {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-hermes-'));
   fs.writeFileSync(path.join(home, '.env'), 'API_SERVER_KEY=test-key\n');
-  const cfg: Config = { harness: 'hermes', relayOrigin: 'https://r', key: 'k', stateDir: home, gatewayPassword: '',
+  const cfg: Config = { harness: 'hermes', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', stateDir: home, gatewayPassword: '',
     hermesEnvFile: path.join(home, '.env') };
   const fetcher = (async (_url: URL, init: RequestInit) => new Response(new ReadableStream({
     start(c) {
@@ -118,6 +118,25 @@ describe('agents/chat-bridge Hermes adapter', () => {
     assert.ok(messages.length > 0);
     assert.ok(messages.every((m) => ['user', 'assistant', 'tool'].includes(m.role)));
     assert.ok(messages.some((m) => m.role === 'tool' && m.toolName === 'read_file'));
+  });
+
+  it("gives each history message the harness's own row number and time, as the contract allows", () => {
+    const body = fixture('hermes', 'messages')[0]!.messages;
+    const messages = hermesMessages(body);
+    const first = body.data[0];
+    assert.deepEqual([messages[0]!.id, messages[0]!.createdAt],
+      [String(first.id), new Date(first.timestamp * 1000).toISOString()]);
+    assert.equal(new Set(messages.map((m) => m.id)).size, messages.length, 'ids are distinct');
+    assert.ok(messages.every((m) => m.id && m.createdAt), 'no recorded row lacks either');
+    asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { messages } }]);
+  });
+
+  it("lists a thread with the session's own start and last-activity times", () => {
+    const row = fixture('hermes', 'run-text').find((r) => r.sessions)!.sessions.data[0];
+    const thread = hermesThread(row);
+    assert.deepEqual(thread, { id: row.id, title: null, createdAt: new Date(row.started_at * 1000).toISOString(),
+      updatedAt: new Date(row.last_active * 1000).toISOString() });
+    asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { threads: [thread] } }]);
   });
 
   it('finds the session row in either answer shape', () => {
