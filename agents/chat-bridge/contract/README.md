@@ -11,14 +11,17 @@ validate everything it emits against it.
 
 ## Shape
 
-The bridge opens no port. It dials out to the relay's origin over HTTPS, and nowhere else:
+The bridge opens no port. It dials out over HTTPS to the relay's base URL, `MUSHER_CHAT_RELAY_URL`
+(`https://<api>/hosted-agent-bridge/v1`), and nowhere else. It appends `/commands` and `/events` to it:
 
 ```text
-bridge ── GET  /v1/hosted-agent-bridge/commands  (SSE, held open) ──▶ relay   commands come down
-bridge ── POST /v1/hosted-agent-bridge/events    (JSON batches)   ──▶ relay   events go up
+bridge ── GET  /hosted-agent-bridge/v1/commands  (SSE, held open) ──▶ relay   commands come down
+bridge ── POST /hosted-agent-bridge/v1/events    (JSON batches)   ──▶ relay   events go up
 ```
 
-These are two HTTP flows, not one WebSocket, because platform-api serves no WebSockets.
+These are two HTTP flows, not one WebSocket, because platform-api serves no WebSockets. They sit on an API
+surface of their own, `/hosted-agent-bridge/v1`, not under `/v1`: platform-api binds each key audience to
+one surface, and these routes take only the `agent-chat` audience.
 
 ## Authentication
 
@@ -34,7 +37,7 @@ These are two HTTP flows, not one WebSocket, because platform-api serves no WebS
   restart loop stops with it. It starts again the next time the container boots.
 - The bridge follows no redirects.
 
-## `GET /v1/hosted-agent-bridge/commands`
+## `GET /hosted-agent-bridge/v1/commands`
 
 - **Response:** `200`, `Content-Type: text/event-stream`.
 - **Frames:** each command is one frame, `data: <Command JSON>\n\n`.
@@ -61,11 +64,21 @@ Every command gets exactly one `command.result` event, success or not.
 | `type` | Fields | `command.result.result` |
 | --- | --- | --- |
 | `thread.create` | (none) | `{ thread: { id } }` |
-| `thread.list` | (none) | `{ threads: [{ id, title, updatedAt }] }`, the bridge's own threads only |
-| `thread.messages` | `threadId` | `{ messages: [{ role: user\|assistant\|tool, text, toolName? }] }`, without harness-internal rows |
+| `thread.list` | (none) | `{ threads: [{ id, title, createdAt, updatedAt }] }`, the bridge's own threads only, with the harness's own session times |
+| `thread.messages` | `threadId` | `{ messages: [{ id, createdAt, role: user\|assistant\|tool, text, toolName? }] }`, without harness-internal rows; `id` and `createdAt` are the harness's own |
 | `message.send` | `threadId`, `text` | `{ turnId }`, after the harness has accepted the turn |
 | `turn.abort` | `threadId`, `turnId` | `{}` |
 | `approval.resolve` | `approvalId`, `choice` (`once`, `always` or `deny`) | `{}`. `not-found` unless the approval was raised in one of the bridge's own threads |
+
+Threads and messages carry the harness's own ids and times, so the relay can serve Pelorus's `ChatThread`
+and `ChatMessage` (pelorus#797) without storing anything:
+
+- **Threads:** `createdAt` is the session's creation time (OpenClaw `createdAt`, Hermes `started_at`), and
+  `updatedAt` its last activity (OpenClaw `updatedAt`, Hermes `last_active`), which the relay serves as
+  `lastMessageAt`.
+- **Messages:** `id` is OpenClaw's message id or Hermes's row number, and `createdAt` the row's timestamp.
+  The relay fills `threadId` from the command and folds a `tool` row into the assistant message before it.
+- Either is null only when a harness row lacks it. The recorded frames and the smoke test have none.
 
 An error result names one of these codes:
 
@@ -77,7 +90,7 @@ An error result names one of these codes:
 | `invalid-command` | The command is malformed |
 | `unsupported` | The bridge does not know this command type |
 
-## `POST /v1/hosted-agent-bridge/events`
+## `POST /hosted-agent-bridge/v1/events`
 
 - **Body:** `{ instance, harness, bridgeVersion, events: [...] }`, with 1 to 100 events. Bodies stay under
   256 KiB.

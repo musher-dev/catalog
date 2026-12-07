@@ -10,7 +10,8 @@
 // imports nothing outside node:, because the generator inlines it into a component's `command`.
 //
 // Configuration (environment only; the two Musher values are never logged):
-//   MUSHER_CHAT_RELAY_URL   the relay's origin, https only. Absent or empty: the bridge does nothing.
+//   MUSHER_CHAT_RELAY_URL   the relay's base URL, https only (https://<api>/hosted-agent-bridge/v1). Absent or
+//                           empty: the bridge does nothing.
 //   MUSHER_CHAT_KEY         the agent-chat key the relay issued. Absent or empty: the bridge does nothing.
 //   argv[0]                 the harness: openclaw | hermes (set by the generated launcher, not by an input)
 //   OpenClaw: OPENCLAW_GATEWAY_PASSWORD (the component's loopback-only gateway password), OPENCLAW_STATE_DIR
@@ -21,8 +22,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const BRIDGE_VERSION = "0.1.0";
-export const RELAY_COMMANDS_PATH = "/v1/hosted-agent-bridge/commands";
-export const RELAY_EVENTS_PATH = "/v1/hosted-agent-bridge/events";
+// Appended to the relay base, which ends in the bridge surface's own prefix (/hosted-agent-bridge/v1).
+export const RELAY_COMMANDS_PATH = "/commands";
+export const RELAY_EVENTS_PATH = "/events";
 // Loopback only, and not configurable: the bridge never talks to a harness anywhere else.
 export const OPENCLAW_GATEWAY_URL = "ws://127.0.0.1:18789";
 export const HERMES_API_URL = "http://127.0.0.1:8642";
@@ -57,7 +59,17 @@ export type Command = {
   choice?: string;
 };
 
-export type ThreadMessage = { role: "user" | "assistant" | "tool"; text: string; toolName?: string | null };
+/** One history row. `id` and `createdAt` are the harness's own; null only if a harness row lacks them. */
+export type ThreadMessage = {
+  id: string | null;
+  createdAt: string | null;
+  role: "user" | "assistant" | "tool";
+  text: string;
+  toolName?: string | null;
+};
+
+/** One of the bridge's threads. `createdAt` and `updatedAt` are the harness's own session times. */
+export type ThreadSummary = { id: string; title: string | null; createdAt: string | null; updatedAt: string | null };
 
 export class CommandError extends Error {
   code: string;
@@ -71,15 +83,18 @@ export class CommandError extends Error {
 
 export type Config = {
   harness: Harness;
-  relayOrigin: string;
+  relayBase: string;
   key: string;
   stateDir: string;
   gatewayPassword: string;
   hermesEnvFile: string;
 };
 
-/** The relay origin from MUSHER_CHAT_RELAY_URL: https, no credentials, no path, query or fragment. */
-export function relayOrigin(raw: string): string {
+/**
+ * The relay base from MUSHER_CHAT_RELAY_URL: https, no credentials, query or fragment, and a path (the
+ * bridge surface's prefix, such as /hosted-agent-bridge/v1). Returned without a trailing slash.
+ */
+export function relayBase(raw: string): string {
   let url: URL;
   try {
     url = new URL(raw.trim());
@@ -88,10 +103,12 @@ export function relayOrigin(raw: string): string {
   }
   if (url.protocol !== "https:") throw new Error("MUSHER_CHAT_RELAY_URL must use https");
   if (url.username || url.password) throw new Error("MUSHER_CHAT_RELAY_URL must not carry credentials");
-  if ((url.pathname !== "/" && url.pathname !== "") || url.search || url.hash) {
-    throw new Error("MUSHER_CHAT_RELAY_URL must be an origin, with no path, query or fragment");
+  if (url.search || url.hash || raw.includes("?") || raw.includes("#")) {
+    throw new Error("MUSHER_CHAT_RELAY_URL must have no query or fragment");
   }
-  return url.origin;
+  const prefix = url.pathname.replace(/\/+$/, "");
+  if (!prefix) throw new Error("MUSHER_CHAT_RELAY_URL must name the bridge surface, such as https://<api>/hosted-agent-bridge/v1");
+  return url.origin + prefix;
 }
 
 /** null when the bridge is not configured, which means: do nothing. Throws when it is misconfigured. */
@@ -99,7 +116,7 @@ export function configFromEnv(argv: readonly string[], env: Record<string, strin
   const rawRelay = (env.MUSHER_CHAT_RELAY_URL ?? "").trim();
   const key = (env.MUSHER_CHAT_KEY ?? "").trim();
   if (!rawRelay || !key) return null;
-  const origin = relayOrigin(rawRelay);
+  const base = relayBase(rawRelay);
   const harness = argv[0];
   if (harness !== "openclaw" && harness !== "hermes") throw new Error("the harness argument must be openclaw or hermes");
   const home = harness === "openclaw" ? env.OPENCLAW_STATE_DIR : env.HERMES_HOME;
@@ -108,7 +125,7 @@ export function configFromEnv(argv: readonly string[], env: Record<string, strin
   if (harness === "openclaw" && !gatewayPassword) throw new Error("OPENCLAW_GATEWAY_PASSWORD is not set");
   return {
     harness,
-    relayOrigin: origin,
+    relayBase: base,
     key,
     stateDir: path.join(home, "musher-chat-bridge"),
     gatewayPassword,
@@ -128,6 +145,9 @@ export function textOfParts(content: unknown): string {
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
+/** A harness time (epoch seconds or milliseconds, or already a string) as ISO 8601. */
+const isoOf = (v: unknown): string | null =>
+  typeof v === "number" ? new Date(v > 1e12 ? v : v * 1000).toISOString() : typeof v === "string" ? v : null;
 const clip = (s: string, n = 300) => (s.length > n ? s.slice(0, n) + "…" : s);
 const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 /** Doubling from `base` to `cap`, with ±20% jitter. */
@@ -206,14 +226,21 @@ export function openClawUsage(rows: Obj[], runId: string): Usage | null {
 export function openClawMessages(rows: Obj[]): ThreadMessage[] {
   const out: ThreadMessage[] = [];
   for (const m of rows) {
+    const row = { id: str(m?.__openclaw?.id) ?? str(m?.id), createdAt: isoOf(m?.timestamp) };
     if (m?.role === "user" || m?.role === "assistant") {
       const text = textOfParts(m.content);
-      if (text || m.role === "user") out.push({ role: m.role, text });
+      if (text || m.role === "user") out.push({ ...row, role: m.role, text });
     } else if (m?.role === "toolResult" || m?.role === "tool") {
-      out.push({ role: "tool", text: textOfParts(m.content), toolName: str(m.toolName) ?? str(m.name) });
+      out.push({ ...row, role: "tool", text: textOfParts(m.content), toolName: str(m.toolName) ?? str(m.name) });
     }
   }
   return out;
+}
+
+/** An OpenClaw session row (`sessions.list`, or `chat.history`'s `sessionInfo`) as a thread. */
+export function openClawThread(s: Obj): ThreadSummary {
+  return { id: String(s.key), title: str(s.label) ?? str(s.title) ?? str(s.derivedTitle),
+    createdAt: isoOf(s.createdAt), updatedAt: isoOf(s.updatedAt) };
 }
 
 export type OpenClawFinal = { threadId: string; turnId: string; text: string };
@@ -384,11 +411,17 @@ export function hermesMessages(body: Obj): ThreadMessage[] {
   const rows: Obj[] = body?.data ?? body?.messages ?? [];
   return rows
     .filter((m) => m?.role === "user" || m?.role === "assistant" || m?.role === "tool")
-    .map((m) => {
+    .map((m): ThreadMessage => {
       const text = typeof m.content === "string" ? m.content : textOfParts(m.content);
-      return m.role === "tool" ? { role: "tool" as const, text, toolName: str(m.tool_name) } : { role: m.role, text };
+      const row = { id: m.id === null || m.id === undefined ? null : String(m.id), createdAt: isoOf(m.timestamp) };
+      return m.role === "tool" ? { ...row, role: "tool", text, toolName: str(m.tool_name) } : { ...row, role: m.role, text };
     })
     .filter((m) => m.role !== "assistant" || m.text !== "");
+}
+
+/** A Hermes session row (`GET /api/sessions`) as a thread. */
+export function hermesThread(s: Obj): ThreadSummary {
+  return { id: String(s.id), title: str(s.title), createdAt: isoOf(s.started_at), updatedAt: isoOf(s.last_active) };
 }
 
 export function hermesApiKey(envFileText: string): string | null {
@@ -422,7 +455,7 @@ export class Relay {
   // Events the console cannot do without: never shed, whatever the outbox holds.
   static readonly KEEP = new Set(["command.result", "turn.completed", "turn.failed", "turn.aborted"]);
 
-  private origin: string;
+  private base: string;
   private key: string;
   private harness: Harness;
   private fetcher: typeof fetch;
@@ -430,8 +463,8 @@ export class Relay {
   sleep: (ms: number) => Promise<void> = sleep;
   now: () => number = Date.now;
 
-  constructor(origin: string, key: string, harness: Harness, fetcher: typeof fetch = fetch) {
-    this.origin = origin;
+  constructor(base: string, key: string, harness: Harness, fetcher: typeof fetch = fetch) {
+    this.base = base.replace(/\/+$/, "");
     this.key = key;
     this.harness = harness;
     this.fetcher = fetcher;
@@ -449,8 +482,8 @@ export class Relay {
   };
 
   private request(pathname: string, init: RequestInit): Promise<Response> {
-    const url = new URL(pathname, this.origin);
-    if (url.origin !== this.origin) throw new Error("refusing a request outside the relay origin");
+    const url = new URL(this.base + pathname);
+    if (url.href !== this.base + pathname) throw new Error("refusing a request outside the relay base");
     return this.fetcher(url, {
       ...init,
       redirect: "error",
@@ -612,15 +645,12 @@ export interface Adapter {
   readonly ready: boolean;
   start(): void;
   createThread(): Promise<{ thread: { id: string } }>;
-  listThreads(): Promise<{ threads: { id: string; title: string | null; updatedAt: string | null }[] }>;
+  listThreads(): Promise<{ threads: ThreadSummary[] }>;
   messages(threadId: string): Promise<{ messages: ThreadMessage[] }>;
   send(threadId: string, text: string, commandId: string): Promise<{ turnId: string }>;
   abort(threadId: string, turnId: string): Promise<Obj>;
   resolveApproval(approvalId: string, choice: Choice): Promise<Obj>;
 }
-
-const isoOf = (v: unknown): string | null =>
-  typeof v === "number" ? new Date(v > 1e12 ? v : v * 1000).toISOString() : typeof v === "string" ? v : null;
 
 type Pending = { ok: (v: Obj) => void; no: (e: Error) => void; timer: NodeJS.Timeout };
 
@@ -808,8 +838,7 @@ export class OpenClawAdapter implements Adapter {
     const rows: Obj[] = r.sessions ?? r.rows ?? [];
     const mine = rows.filter((s) => s?.category === OPENCLAW_CATEGORY || this.mapper.known.has(s?.key));
     for (const s of mine) if (typeof s.key === "string") this.remember(s.key);
-    return { threads: mine.map((s) => ({ id: String(s.key), title: str(s.label) ?? str(s.title) ?? str(s.derivedTitle),
-      updatedAt: isoOf(s.updatedAt) })) };
+    return { threads: mine.map(openClawThread) };
   }
 
   private own(threadId: string): void {
@@ -921,7 +950,7 @@ export class HermesAdapter implements Adapter {
   async listThreads() {
     const r = await this.call("GET", "/api/sessions?source=api_server&limit=200");
     const rows: Obj[] = r.data ?? r.sessions ?? [];
-    return { threads: rows.map((s) => ({ id: String(s.id), title: str(s.title), updatedAt: isoOf(s.last_active) })) };
+    return { threads: rows.map(hermesThread) };
   }
 
   async messages(threadId: string) {
@@ -1079,7 +1108,7 @@ export async function main(argv = process.argv.slice(1), env = process.env): Pro
     return;
   }
   if (!cfg) return;
-  const relay = new Relay(cfg.relayOrigin, cfg.key, cfg.harness);
+  const relay = new Relay(cfg.relayBase, cfg.key, cfg.harness);
   const adapter: Adapter = cfg.harness === "openclaw" ? new OpenClawAdapter(cfg, relay.emit) : new HermesAdapter(cfg, relay.emit);
   log(`starting ${BRIDGE_VERSION} for ${cfg.harness}`);
   adapter.start();

@@ -10,7 +10,7 @@
     "Timestamp": { "type": "string", "format": "date-time" },
 
     "Command": {
-      "description": "One command, as the data of one SSE frame on GET /v1/hosted-agent-bridge/commands. The bridge answers every command with exactly one command.result event.",
+      "description": "One command, as the data of one SSE frame on GET /hosted-agent-bridge/v1/commands. The bridge answers every command with exactly one command.result event.",
       "type": "object",
       "required": ["commandId", "type"],
       "properties": {
@@ -32,7 +32,7 @@
     },
 
     "EventBatch": {
-      "description": "The body of POST /v1/hosted-agent-bridge/events.",
+      "description": "The body of POST /hosted-agent-bridge/v1/events.",
       "type": "object",
       "required": ["instance", "harness", "bridgeVersion", "events"],
       "properties": {
@@ -68,10 +68,31 @@
       "additionalProperties": false
     },
 
-    "ThreadMessage": {
+    "HarnessTime": {
+      "description": "A time the harness itself recorded, or null if its row has none.",
+      "type": ["string", "null"], "format": "date-time"
+    },
+
+    "ThreadSummary": {
+      "description": "One of the bridge's threads, with the harness's own session times.",
       "type": "object",
-      "required": ["role", "text"],
+      "required": ["id", "title", "createdAt", "updatedAt"],
       "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "title": { "type": ["string", "null"] },
+        "createdAt": { "$ref": "#/$defs/HarnessTime" },
+        "updatedAt": { "$ref": "#/$defs/HarnessTime" }
+      },
+      "additionalProperties": false
+    },
+
+    "ThreadMessage": {
+      "description": "One history row. id is the harness's own row id (OpenClaw's message id, Hermes's row number as a string).",
+      "type": "object",
+      "required": ["id", "createdAt", "role", "text"],
+      "properties": {
+        "id": { "type": ["string", "null"], "minLength": 1 },
+        "createdAt": { "$ref": "#/$defs/HarnessTime" },
         "role": { "enum": ["user", "assistant", "tool"] },
         "text": { "type": "string" },
         "toolName": { "type": ["string", "null"] }
@@ -113,9 +134,7 @@
           "type": "object",
           "properties": {
             "thread": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/Id" } }, "additionalProperties": false },
-            "threads": { "type": "array", "items": { "type": "object", "required": ["id", "title", "updatedAt"],
-              "properties": { "id": { "$ref": "#/$defs/Id" }, "title": { "type": ["string", "null"] }, "updatedAt": { "type": ["string", "null"] } },
-              "additionalProperties": false } },
+            "threads": { "type": "array", "items": { "$ref": "#/$defs/ThreadSummary" } },
             "messages": { "type": "array", "items": { "$ref": "#/$defs/ThreadMessage" } },
             "turnId": { "$ref": "#/$defs/Id" }
           },

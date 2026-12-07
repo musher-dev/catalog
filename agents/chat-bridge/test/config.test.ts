@@ -4,18 +4,22 @@ import fs from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { buildDist, SOURCE } from '../generate.ts';
-import { configFromEnv, main, relayOrigin } from '../src/bridge.ts';
+import { configFromEnv, main, relayBase } from '../src/bridge.ts';
 
 const KEY = 'agent-chat-key-that-must-never-be-logged';
-const base = { MUSHER_CHAT_RELAY_URL: 'https://relay.example.test', MUSHER_CHAT_KEY: KEY };
+const base = { MUSHER_CHAT_RELAY_URL: 'https://relay.example.test/hosted-agent-bridge/v1', MUSHER_CHAT_KEY: KEY };
 
 describe('agents/chat-bridge configuration', () => {
-  it('accepts only an https origin for the relay', () => {
-    assert.equal(relayOrigin('https://relay.example.test'), 'https://relay.example.test');
-    assert.equal(relayOrigin(' https://relay.example.test:8443/ '), 'https://relay.example.test:8443');
-    for (const bad of ['http://relay.example.test', 'https://u:p@relay.example.test', 'https://relay.example.test/v1',
-      'https://relay.example.test/?a=1', 'https://relay.example.test/#x', 'ws://relay.example.test', 'relay.example.test']) {
-      assert.throws(() => relayOrigin(bad), Error, bad);
+  it('accepts only an https base that names the bridge surface', () => {
+    assert.equal(relayBase('https://relay.example.test/hosted-agent-bridge/v1'),
+      'https://relay.example.test/hosted-agent-bridge/v1');
+    assert.equal(relayBase(' https://relay.example.test:8443/hosted-agent-bridge/v1/ '),
+      'https://relay.example.test:8443/hosted-agent-bridge/v1');
+    for (const bad of ['http://relay.example.test/hosted-agent-bridge/v1', 'https://u:p@relay.example.test/hosted-agent-bridge/v1',
+      'https://relay.example.test', 'https://relay.example.test/', 'https://relay.example.test/hosted-agent-bridge/v1?a=1',
+      'https://relay.example.test/hosted-agent-bridge/v1#x', 'https://relay.example.test/hosted-agent-bridge/v1?',
+      'ws://relay.example.test/hosted-agent-bridge/v1', 'relay.example.test/hosted-agent-bridge/v1']) {
+      assert.throws(() => relayBase(bad), Error, bad);
     }
   });
 

@@ -57,15 +57,15 @@ The bridge reads only the environment. It never logs or echoes either Musher val
 
 | Variable | From | Meaning |
 | --- | --- | --- |
-| `MUSHER_CHAT_RELAY_URL` | a new optional input | The relay's origin. It must be `https://` with no credentials, path, query or fragment. |
+| `MUSHER_CHAT_RELAY_URL` | a new optional input | The relay's base URL, `https://<api>/hosted-agent-bridge/v1`. It must be `https://` with a path and no credentials, query or fragment; the bridge appends `/commands` and `/events`. |
 | `MUSHER_CHAT_KEY` | a new optional, sensitive input | The `agent-chat` key the relay issued for this node |
 | `OPENCLAW_GATEWAY_PASSWORD`, `OPENCLAW_STATE_DIR` | the OpenClaw component's existing inputs | The loopback-only gateway password, and where the bridge keeps its device key |
 | `HERMES_HOME` | the Hermes component's existing input | Whose `.env` holds `API_SERVER_KEY`, Hermes' own loopback key, which the image generates |
 
 ## Security properties
 
-- **Outbound:** the relay origin only, HTTPS with certificate verification, and no redirects followed.
-  Every relay URL is built from the configured origin and checked against it.
+- **Outbound:** the relay base URL only, HTTPS with certificate verification, and no redirects followed.
+  Every relay URL is the configured base plus `/commands` or `/events`, and is checked against it.
 - **Harness:** `127.0.0.1` only, at fixed ports. No setting points the bridge anywhere else.
 - **Credentials:** the relay key and the gateway password come only from the environment. They are never
   logged, and an error message never includes a response body from the relay.

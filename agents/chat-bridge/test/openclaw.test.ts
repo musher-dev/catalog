@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  CommandError, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages,
+  CommandError, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages, openClawThread,
   openClawSignaturePayload, openClawUsage, type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
@@ -29,7 +29,7 @@ function replay(name: string, known = true) {
 /** An adapter on a throwaway state dir whose gateway requests are answered by `answer`. */
 function adapterWith(known: string[], answer: (method: string, params: any) => unknown) {
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-openclaw-'));
-  const cfg: Config = { harness: 'openclaw', relayOrigin: 'https://r', key: 'k', stateDir, gatewayPassword: 'p', hermesEnvFile: '' };
+  const cfg: Config = { harness: 'openclaw', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', stateDir, gatewayPassword: 'p', hermesEnvFile: '' };
   const adapter = new OpenClawAdapter(cfg, () => {});
   const mapper: OpenClawMapper = (adapter as any).mapper;
   for (const k of known) mapper.known.add(k);
@@ -117,6 +117,26 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
     const messages = openClawMessages(replay('turn-tool').history.messages);
     assert.deepEqual(messages.map((m) => m.role), ['user', 'tool', 'assistant'], 'the tool-call row has no text');
     assert.equal(messages.at(-1)!.text, 'I read the file. The stub says: done reading.');
+  });
+
+  it("gives each history message the harness's own id and time, as the contract allows", () => {
+    const rows = replay('turn-tool').history.messages;
+    const messages = openClawMessages(rows);
+    const user = rows.find((m: any) => m.role === 'user');
+    assert.deepEqual([messages[0]!.id, messages[0]!.createdAt],
+      [user.__openclaw.id, new Date(user.timestamp).toISOString()]);
+    assert.equal(new Set(messages.map((m) => m.id)).size, messages.length, 'ids are distinct');
+    assert.ok(messages.every((m) => m.id && m.createdAt), 'no recorded row lacks either');
+    asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { messages } }]);
+  });
+
+  it("lists a thread with the session's own creation and last-activity times", () => {
+    const info = replay('turn-tool').history.sessionInfo;
+    const thread = openClawThread(info);
+    assert.deepEqual(thread, { id: info.key, title: null, createdAt: new Date(info.createdAt).toISOString(),
+      updatedAt: new Date(info.updatedAt).toISOString() });
+    assert.ok(thread.createdAt! < thread.updatedAt!);
+    asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { threads: [thread] } }]);
   });
 
   it('falls back to the rows after the last user row when history carries no run ids', () => {
