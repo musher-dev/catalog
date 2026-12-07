@@ -1,0 +1,180 @@
+# Chat bridge
+
+The chat bridge lets a member chat with a hosted agent from the Musher console. It runs inside the agent's
+container, beside the harness and as the harness's own user. It talks to the harness on loopback only,
+turns the harness's events into one contract, and dials **out** to platform-api's relay over HTTPS. It
+opens no port.
+
+```text
+console ⇄ platform-api relay  ◀── HTTPS, outbound only ──  bridge ── loopback ──▶ OpenClaw gateway (ws :18789)
+                                                                      └─ loopback ──▶ Hermes Runs API (http :8642)
+```
+
+> [!NOTE]
+> **No published item runs the bridge yet.** The relay does not exist in platform-api yet, so a bridge
+> would only retry. Applying it is one command per component, plus two inputs (see
+> [Applying it to an item](#applying-it-to-an-item)).
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| [`src/bridge.ts`](src/bridge.ts) | The source: one file that imports nothing outside `node:`. It holds the OpenClaw and Hermes adapters. |
+| [`dist/bridge.mjs`](dist/bridge.mjs) | **Generated.** The source with its types erased by Node's own `stripTypeScriptTypes`, plus `await main()`. This is what ships. |
+| [`generate.ts`](generate.ts) | Builds `dist/`, inlines the bridge into a component's `command`, and checks that both are current |
+| [`contract/`](contract/README.md) | The proposed wire contract: relay routes, authentication, and the JSON Schema of commands and events |
+| [`test/`](test/) | Unit tests on frames recorded from the real images (`test/fixtures/`), run by `npm test` |
+| [`smoke/`](smoke/) | A Docker test against the pinned images, with a stub model and a stub relay: `task bridge:smoke` |
+
+## Delivery: inlined into the component's command
+
+Component spec v2 has no file or sidecar slot. Fetching the bridge at boot would need egress and a host
+to fetch it from. Both images already ship Node (24 and 26), so instead `npm run bridge:inline` puts a
+launcher into the component's own boot command, just above the final `exec` of the harness:
+
+- **OpenClaw (`sh`):** one line.
+  - If both `MUSHER_CHAT_RELAY_URL` and `MUSHER_CHAT_KEY` are set, it starts a background restart loop.
+  - The loop runs `node --input-type=module -e "await import('data:text/javascript;base64,…')" -- openclaw`.
+- **Hermes (`python`):** seven lines that check the same two settings, then run the same loop with
+  `subprocess.Popen`.
+
+How it behaves:
+
+- **Restarts:** exit 0 (nothing configured, or the relay answered 410 Gone) and exit 78 (misconfigured)
+  end the loop. Any other exit restarts the bridge after 5 s.
+- **Without the settings:** nothing starts at all, not even a subshell. It costs nothing.
+- **Why base64:** the bridge travels as one base64 `data:` URL because a multi-line source would not
+  survive OpenClaw's folded (`>-`) script. It also needs no temporary file, no quoting and no `base64`
+  tool in the image.
+- **Size:** each command argument stays under Linux's 128 KiB per-argument limit. The bridge is about
+  64 KB encoded.
+- **Integrity:** the block carries the source's SHA-256. `npm test` fails if any component carries a copy
+  that is not exactly what `src/bridge.ts` builds to.
+
+## Configuration
+
+The bridge reads only the environment. It never logs or echoes either Musher value.
+
+| Variable | From | Meaning |
+| --- | --- | --- |
+| `MUSHER_CHAT_RELAY_URL` | a new optional input | The relay's origin. It must be `https://` with no credentials, path, query or fragment. |
+| `MUSHER_CHAT_KEY` | a new optional, sensitive input | The `agent-chat` key the relay issued for this node |
+| `OPENCLAW_GATEWAY_PASSWORD`, `OPENCLAW_STATE_DIR` | the OpenClaw component's existing inputs | The loopback-only gateway password, and where the bridge keeps its device key |
+| `HERMES_HOME` | the Hermes component's existing input | Whose `.env` holds `API_SERVER_KEY`, Hermes' own loopback key, which the image generates |
+
+## Security properties
+
+- **Outbound:** the relay origin only, HTTPS with certificate verification, and no redirects followed.
+  Every relay URL is built from the configured origin and checked against it.
+- **Harness:** `127.0.0.1` only, at fixed ports. No setting points the bridge anywhere else.
+- **Credentials:** the relay key and the gateway password come only from the environment. They are never
+  logged, and an error message never includes a response body from the relay.
+- **Scope of what it forwards:**
+  - OpenClaw broadcasts every session's activity, the Control UI's included. The bridge forwards events
+    only for threads it created, which it files under the session category `musher-chat`.
+  - Hermes runs are followed one by one, so only the bridge's own are seen.
+  - An OpenClaw approval is answered only if it was raised in one of the bridge's threads (see
+    [OpenClaw approvals](#openclaw-2026112)), so the relay cannot answer one the Control UI shows.
+- **Recorded fixtures** hold no credential, and a test enforces that.
+
+## The harnesses
+
+### OpenClaw 2026.11.2
+
+The bridge connects to the gateway with no pairing step:
+
+- **Connection:** WebSocket protocol 4, client `gateway-client` in `backend` mode, role `operator`.
+- **Scopes:** `operator.read`, `operator.write`, `operator.approvals`.
+- **Authentication:** the component's gateway password, which OpenClaw honours only for loopback-direct
+  clients, plus an Ed25519 device that signs the v3 payload:
+  `v3|deviceId|gateway-client|backend|operator|scopes|signedAt||nonce|linux|`.
+- **What the gateway does:** it admits the bridge with exactly those scopes. It writes no pairing record
+  and issues no device token.
+- **Cold boot:** the gateway answers `UNAVAILABLE` ("gateway starting") for about 90 s, and the bridge
+  retries.
+
+What the bridge does with OpenClaw's events:
+
+- **Usage:** the live `final` frame carries none, so the bridge reads `chat.history` and sums the
+  assistant rows recorded for the run. Each row carries `__openclaw.runId`.
+- **Empty snapshot:** the empty `replace` snapshot OpenClaw sends before every `final` is dropped.
+- **Approvals:** OpenClaw asks only when `tools.exec.mode` is `ask` (or `auto`, or set per session).
+  - The catalog leaves upstream's default, `full`, under which nothing ever asks.
+  - The choices offered follow the request's `allowedDecisions`. With `ask: "always"`, `allow-always` is
+    unavailable, so only `once` and `deny` are offered.
+  - `approval.resolve` answers only an approval raised in one of the bridge's threads. The bridge holds
+    each one it forwarded, with its kind (`exec` or `plugin`).
+  - After a bridge restart it no longer holds them. It then looks the id up with `exec.approval.list` and
+    `plugin.approval.list` (scope `operator.approvals`), whose rows carry `request.sessionKey`. It answers
+    only if that session is one of its threads, with the kind of the list that held it. Anything else is
+    `not-found`, and the gateway is not asked to resolve it.
+  - `approval.get` is not used for this: for a pending approval it returns no session.
+- **Activity recaps:** after every turn, OpenClaw makes a recap call to its utility model (up to 240
+  output tokens).
+  - Setting `agents.defaults.utilityModel` to `""` turns recaps off. The gateway skips them when no utility
+    model resolves (`canTrack`, `src/gateway/session-activity-summaries.ts`).
+  - Titles then go to the primary model instead.
+  - The boot command today writes the cheap model, or the primary, into that key on every boot. Choosing
+    is a template decision, left to the task that applies the bridge.
+
+### Hermes v0.23.3
+
+The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes into `$HERMES_HOME/.env`.
+
+| Bridge action | Hermes call |
+| --- | --- |
+| Create a thread | `POST /api/sessions` |
+| Start a turn | `POST /v1/runs`, with `Idempotency-Key` set to the commandId |
+| Follow the turn | `GET /v1/runs/{id}/events` (SSE) |
+| Answer an approval | `POST /v1/runs/{id}/approval`, with `{ request_id, execution_generation, choice }` |
+| Read history | `GET /api/sessions/{id}/messages`, without its `session_meta` row |
+
+- **Usage:** input and output come from `run.completed`. Cache counts and calls are the change in the
+  session row across the run.
+- **Approvals:** Hermes asks by default for a command its guard flags, such as `rm -r`.
+  - It offers `once`, `deny`, `session` and `always`. The bridge drops `session`, which has no counterpart
+    in the contract.
+  - Before asking a person, Hermes asks its own "smart approval" reviewer, one more utility model call.
+- **Markdown:** the API-server platform hint tells the agent to write plain text. The template should set
+  `platform_hints.api_server.replace` so replies use Markdown, which the console renders.
+
+## Testing
+
+```sh
+npm test                      # includes agents/chat-bridge/test: adapters on recorded frames, relay, launcher, contract
+npm run bridge:build          # after changing src/bridge.ts; npm test fails until dist/ is rebuilt
+task bridge:smoke             # Docker; in the dev container: heavy --light -- agents/chat-bridge/smoke/smoke.sh
+```
+
+The smoke test boots both pinned images with their real component commands, with the current bridge
+inlined. It uses a stub model, so nothing is paid for, and a stub relay over HTTPS with a throwaway CA.
+For each harness it checks:
+
+- create and list a thread;
+- a text turn, a tool turn, and a turn whose command needs approval (answered `once`);
+- read the history;
+- kill the bridge, and continue the thread once the restart loop has brought it back;
+- every batch the relay received matches the contract;
+- the model's request prefix stayed byte-stable from turn to turn.
+
+It takes about four minutes once the images are pulled. It is not in CI: the two images are about
+7.6 GB, more than CI should pull on every pull request.
+
+## Bumping a harness pin
+
+1. Change the image in the component.
+2. Re-read the adapter's upstream sources, listed in `src/bridge.ts`'s OpenClaw and Hermes sections.
+3. Run `task bridge:smoke`.
+4. If frames changed, record new fixtures and update the adapter in the same pull request.
+
+## Applying it to an item
+
+Do this once platform-api serves the relay. For each harness component:
+
+1. Run `npm run bridge:inline -- items/<item>/components/<component>.yaml`.
+2. Add two optional inputs: `chatRelayURL` (to `MUSHER_CHAT_RELAY_URL`) and `chatKey` (sensitive, to
+   `MUSHER_CHAT_KEY`).
+3. Bind both from the platform in the blueprint.
+4. Bump the revisions.
+
+Without the inputs bound, the launcher starts nothing.

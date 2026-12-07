@@ -79,10 +79,34 @@ tasks:
         "tests/**/*.test.ts"
 
   typecheck:
-    desc: Typecheck the test suite
+    desc: Typecheck the test suite and the chat bridge
     aliases: [check:types]
     cmds:
       - npm run typecheck
+
+  # ===========================================================================
+  # Chat bridge (agents/chat-bridge/README.md)
+  #
+  # `npm test` already fails when dist/bridge.mjs, or a component carrying the
+  # bridge, is stale. bridge:smoke is not part of `check`: it needs Docker and
+  # about 8 GB of harness images, so it runs locally, under `heavy --light` in
+  # the dev container, whenever the bridge or a harness pin changes.
+  # ===========================================================================
+
+  bridge:build:
+    desc: Rebuild agents/chat-bridge/dist/bridge.mjs from its source
+    cmds:
+      - npm run bridge:build
+
+  bridge:inline:
+    desc: Inline the chat bridge into components — task bridge:inline -- items/openclaw/components/openclaw.yaml
+    cmds:
+      - npm run bridge:inline -- {{.CLI_ARGS}}
+
+  bridge:smoke:
+    desc: Run the chat bridge against the pinned OpenClaw and Hermes images (Docker, stub model, stub relay)
+    cmds:
+      - agents/chat-bridge/smoke/smoke.sh
 
   # ===========================================================================
   # Linting

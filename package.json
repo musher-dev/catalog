@@ -7,9 +7,12 @@
   "type": "module",
   "engines": { "node": ">=23.6" },
   "scripts": {
-    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\"",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\" \"agents/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "revisions:lock": "node --disable-warning=ExperimentalWarning tests/lock-revisions.ts"
+    "revisions:lock": "node --disable-warning=ExperimentalWarning tests/lock-revisions.ts",
+    "bridge:build": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts build",
+    "bridge:check": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts check",
+    "bridge:inline": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts inline"
   },
   "devDependencies": {
     "@types/commonmark": "^0.27.9",

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/musher-dev/catalog/blob/main/agents/chat-bridge/contract/chat-bridge.schema.json",
+  "title": "Musher chat bridge wire contract (proposed, version 1)",
+  "description": "What crosses between the chat bridge in a hosted agent's container and platform-api's relay. PROPOSED: platform-api's contracts/ becomes the source once it holds this; this copy then becomes a vendored one. See README.md beside this file.",
+  "$defs": {
+    "Id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "Uuid": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+    "Choice": { "enum": ["once", "always", "deny"] },
+    "Timestamp": { "type": "string", "format": "date-time" },
+
+    "Command": {
+      "description": "One command, as the data of one SSE frame on GET /v1/hosted-agent-bridge/commands. The bridge answers every command with exactly one command.result event.",
+      "type": "object",
+      "required": ["commandId", "type"],
+      "properties": {
+        "commandId": { "$ref": "#/$defs/Uuid", "description": "Chosen by platform-api. Re-delivery with the same id is ignored by the bridge, and a message.send with the same id is idempotent in the harness." },
+        "type": { "enum": ["thread.create", "thread.list", "thread.messages", "message.send", "turn.abort", "approval.resolve"] },
+        "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "$ref": "#/$defs/Id" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 32768 },
+        "approvalId": { "$ref": "#/$defs/Id" },
+        "choice": { "$ref": "#/$defs/Choice" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "thread.messages" } } }, "then": { "required": ["threadId"] } },
+        { "if": { "properties": { "type": { "const": "message.send" } } }, "then": { "required": ["threadId", "text"] } },
+        { "if": { "properties": { "type": { "const": "turn.abort" } } }, "then": { "required": ["threadId", "turnId"] } },
+        { "if": { "properties": { "type": { "const": "approval.resolve" } } }, "then": { "required": ["approvalId", "choice"] } }
+      ],
+      "additionalProperties": false
+    },
+
+    "EventBatch": {
+      "description": "The body of POST /v1/hosted-agent-bridge/events.",
+      "type": "object",
+      "required": ["instance", "harness", "bridgeVersion", "events"],
+      "properties": {
+        "instance": { "$ref": "#/$defs/Uuid", "description": "New each time the bridge process starts. seq counts from 1 within one instance." },
+        "harness": { "enum": ["openclaw", "hermes"] },
+        "bridgeVersion": { "type": "string", "maxLength": 32 },
+        "events": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/$defs/Event" } }
+      },
+      "additionalProperties": false
+    },
+
+    "Usage": {
+      "description": "The turn's own model calls, summed. Harness utility calls (titles, OpenClaw activity recaps, Hermes approval reviews) are not in it: the gateway's usage is the money figure.",
+      "type": ["object", "null"],
+      "required": ["inputTokens", "outputTokens", "cacheReadTokens", "cacheWriteTokens", "modelCalls"],
+      "properties": {
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cacheReadTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cacheWriteTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "modelCalls": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+
+    "Problem": {
+      "type": "object",
+      "required": ["code", "detail"],
+      "properties": {
+        "code": { "enum": ["harness-unavailable", "harness-error", "not-found", "invalid-command", "unsupported"] },
+        "detail": { "type": "string", "maxLength": 1024 }
+      },
+      "additionalProperties": false
+    },
+
+    "ThreadMessage": {
+      "type": "object",
+      "required": ["role", "text"],
+      "properties": {
+        "role": { "enum": ["user", "assistant", "tool"] },
+        "text": { "type": "string" },
+        "toolName": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+
+    "Event": {
+      "type": "object",
+      "required": ["seq", "at", "type"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "at": { "$ref": "#/$defs/Timestamp" },
+        "type": {
+          "enum": ["bridge.status", "command.result", "turn.started", "message.delta", "message.snapshot", "tool.started",
+            "tool.completed", "approval.requested", "approval.settled", "turn.completed", "turn.failed", "turn.aborted"]
+        }
+      },
+      "oneOf": [
+        { "$ref": "#/$defs/BridgeStatus" }, { "$ref": "#/$defs/CommandResult" }, { "$ref": "#/$defs/TurnStarted" },
+        { "$ref": "#/$defs/MessageText" }, { "$ref": "#/$defs/ToolStarted" }, { "$ref": "#/$defs/ToolCompleted" },
+        { "$ref": "#/$defs/ApprovalRequested" }, { "$ref": "#/$defs/ApprovalSettled" }, { "$ref": "#/$defs/TurnCompleted" },
+        { "$ref": "#/$defs/TurnFailed" }, { "$ref": "#/$defs/TurnAborted" }
+      ]
+    },
+
+    "BridgeStatus": {
+      "description": "Whether the harness answers. Sent on every relay connection and whenever it changes.",
+      "properties": { "seq": true, "at": true, "type": { "const": "bridge.status" }, "state": { "enum": ["connected", "harness-unavailable"] } },
+      "required": ["state"], "additionalProperties": false
+    },
+    "CommandResult": {
+      "description": "The answer to one command. For message.send, result is { turnId }.",
+      "properties": {
+        "seq": true, "at": true, "type": { "const": "command.result" },
+        "commandId": { "$ref": "#/$defs/Uuid" },
+        "ok": { "type": "boolean" },
+        "result": {
+          "type": "object",
+          "properties": {
+            "thread": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/Id" } }, "additionalProperties": false },
+            "threads": { "type": "array", "items": { "type": "object", "required": ["id", "title", "updatedAt"],
+              "properties": { "id": { "$ref": "#/$defs/Id" }, "title": { "type": ["string", "null"] }, "updatedAt": { "type": ["string", "null"] } },
+              "additionalProperties": false } },
+            "messages": { "type": "array", "items": { "$ref": "#/$defs/ThreadMessage" } },
+            "turnId": { "$ref": "#/$defs/Id" }
+          },
+          "additionalProperties": false
+        },
+        "error": { "$ref": "#/$defs/Problem" }
+      },
+      "required": ["commandId", "ok"],
+      "oneOf": [
+        { "properties": { "ok": { "const": true } }, "required": ["result"], "not": { "required": ["error"] } },
+        { "properties": { "ok": { "const": false } }, "required": ["error"], "not": { "required": ["result"] } }
+      ],
+      "additionalProperties": false
+    },
+    "TurnStarted": {
+      "description": "The turn a message.send started. commandId links it to the member's send.",
+      "properties": { "seq": true, "at": true, "type": { "const": "turn.started" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "$ref": "#/$defs/Id" }, "commandId": { "$ref": "#/$defs/Uuid" } },
+      "required": ["threadId", "turnId", "commandId"], "additionalProperties": false
+    },
+    "MessageText": {
+      "description": "message.delta appends text; message.snapshot replaces the streamed text so far. Neither is authoritative: turn.completed.text is.",
+      "properties": { "seq": true, "at": true, "type": { "enum": ["message.delta", "message.snapshot"] },
+        "threadId": { "$ref": "#/$defs/Id" }, "turnId": { "$ref": "#/$defs/Id" }, "text": { "type": "string", "minLength": 1 } },
+      "required": ["threadId", "turnId", "text"], "additionalProperties": false
+    },
+    "ToolStarted": {
+      "properties": { "seq": true, "at": true, "type": { "const": "tool.started" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "type": ["string", "null"] }, "toolCallId": { "type": ["string", "null"] }, "name": { "type": ["string", "null"] },
+        "summary": { "type": ["string", "null"] } },
+      "required": ["threadId", "turnId", "toolCallId", "name"], "additionalProperties": false
+    },
+    "ToolCompleted": {
+      "properties": { "seq": true, "at": true, "type": { "const": "tool.completed" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "type": ["string", "null"] }, "toolCallId": { "type": ["string", "null"] }, "name": { "type": ["string", "null"] },
+        "status": { "enum": ["ok", "error"] } },
+      "required": ["threadId", "turnId", "toolCallId", "name", "status"], "additionalProperties": false
+    },
+    "ApprovalRequested": {
+      "description": "The harness waits for a person. choices are the ones this harness offers for this request.",
+      "properties": { "seq": true, "at": true, "type": { "const": "approval.requested" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "type": ["string", "null"] }, "approvalId": { "$ref": "#/$defs/Id" }, "kind": { "enum": ["command", "plugin"] },
+        "summary": { "type": "string", "maxLength": 2001 },
+        "choices": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/Choice" } },
+        "expiresAt": { "type": ["string", "null"] } },
+      "required": ["threadId", "turnId", "approvalId", "kind", "summary", "choices", "expiresAt"], "additionalProperties": false
+    },
+    "ApprovalSettled": {
+      "description": "Answered, by anyone: the console, the Control UI, or a timeout. choice is null when the harness does not say.",
+      "properties": { "seq": true, "at": true, "type": { "const": "approval.settled" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "type": ["string", "null"] }, "approvalId": { "$ref": "#/$defs/Id" },
+        "choice": { "anyOf": [{ "$ref": "#/$defs/Choice" }, { "type": "null" }] } },
+      "required": ["threadId", "turnId", "approvalId", "choice"], "additionalProperties": false
+    },
+    "TurnCompleted": {
+      "description": "The end of a turn. text is authoritative: the console replaces whatever it streamed with it.",
+      "properties": { "seq": true, "at": true, "type": { "const": "turn.completed" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "$ref": "#/$defs/Id" }, "text": { "type": ["string", "null"] }, "usage": { "$ref": "#/$defs/Usage" } },
+      "required": ["threadId", "turnId", "text", "usage"], "additionalProperties": false
+    },
+    "TurnFailed": {
+      "properties": { "seq": true, "at": true, "type": { "const": "turn.failed" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "$ref": "#/$defs/Id" }, "problem": { "$ref": "#/$defs/Problem" } },
+      "required": ["threadId", "turnId", "problem"], "additionalProperties": false
+    },
+    "TurnAborted": {
+      "properties": { "seq": true, "at": true, "type": { "const": "turn.aborted" }, "threadId": { "$ref": "#/$defs/Id" },
+        "turnId": { "$ref": "#/$defs/Id" } },
+      "required": ["threadId", "turnId"], "additionalProperties": false
+    }
+  }
+}
