@@ -47,7 +47,7 @@ How it behaves:
   survive OpenClaw's folded (`>-`) script. It also needs no temporary file, no quoting and no `base64`
   tool in the image.
 - **Size:** each command argument stays under Linux's 128 KiB per-argument limit. The bridge is about
-  55 KB encoded.
+  64 KB encoded.
 - **Integrity:** the block carries the source's SHA-256. `npm test` fails if any component carries a copy
   that is not exactly what `src/bridge.ts` builds to.
 
@@ -73,6 +73,8 @@ The bridge reads only the environment. It never logs or echoes either Musher val
   - OpenClaw broadcasts every session's activity, the Control UI's included. The bridge forwards events
     only for threads it created, which it files under the session category `musher-chat`.
   - Hermes runs are followed one by one, so only the bridge's own are seen.
+  - An OpenClaw approval is answered only if it was raised in one of the bridge's threads (see
+    [OpenClaw approvals](#openclaw-2026112)), so the relay cannot answer one the Control UI shows.
 - **Recorded fixtures** hold no credential, and a test enforces that.
 
 ## The harnesses
@@ -100,6 +102,13 @@ What the bridge does with OpenClaw's events:
   - The catalog leaves upstream's default, `full`, under which nothing ever asks.
   - The choices offered follow the request's `allowedDecisions`. With `ask: "always"`, `allow-always` is
     unavailable, so only `once` and `deny` are offered.
+  - `approval.resolve` answers only an approval raised in one of the bridge's threads. The bridge holds
+    each one it forwarded, with its kind (`exec` or `plugin`).
+  - After a bridge restart it no longer holds them. It then looks the id up with `exec.approval.list` and
+    `plugin.approval.list` (scope `operator.approvals`), whose rows carry `request.sessionKey`. It answers
+    only if that session is one of its threads, with the kind of the list that held it. Anything else is
+    `not-found`, and the gateway is not asked to resolve it.
+  - `approval.get` is not used for this: for a pending approval it returns no session.
 - **Activity recaps:** after every turn, OpenClaw makes a recap call to its utility model (up to 240
   output tokens).
   - Setting `agents.defaults.utilityModel` to `""` turns recaps off. The gateway skips them when no utility

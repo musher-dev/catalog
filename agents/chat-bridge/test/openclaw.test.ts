@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  OPENCLAW_DECISION_OF, OpenClawMapper, openClawChoices, openClawMessages, openClawSignaturePayload, openClawUsage,
-  type Draft,
+  CommandError, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages,
+  openClawSignaturePayload, openClawUsage, type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
 
@@ -22,6 +25,24 @@ function replay(name: string, known = true) {
   }
   return { events: asSent(drafts), threadId, history };
 }
+
+/** An adapter on a throwaway state dir whose gateway requests are answered by `answer`. */
+function adapterWith(known: string[], answer: (method: string, params: any) => unknown) {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-openclaw-'));
+  const cfg: Config = { harness: 'openclaw', relayOrigin: 'https://r', key: 'k', stateDir, gatewayPassword: 'p', hermesEnvFile: '' };
+  const adapter = new OpenClawAdapter(cfg, () => {});
+  const mapper: OpenClawMapper = (adapter as any).mapper;
+  for (const k of known) mapper.known.add(k);
+  const requests: [string, any][] = [];
+  (adapter as any).request = async (method: string, params: any) => {
+    requests.push([method, params]);
+    return answer(method, params);
+  };
+  return { adapter, mapper, requests };
+}
+
+const pending = (id: string, sessionKey: string, kind = 'exec') =>
+  ({ id, approvalKind: kind, request: { command: 'rm -r x', sessionKey, runId: 'run-1' }, createdAtMs: 1, expiresAtMs: 2 });
 
 const types = (events: Draft[]) => events.map((e) => e.type);
 const streamed = (events: Draft[]) => events.reduce((t, e) =>
@@ -117,5 +138,56 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
     const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
     const signature = crypto.sign(null, Buffer.from(payload), privateKey);
     assert.ok(crypto.verify(null, Buffer.from(payload), publicKey, signature));
+  });
+
+  it('resolves an approval it holds with the kind it was raised as', async () => {
+    const { adapter, mapper, requests } = adapterWith(['mine'], () => ({}));
+    mapper.map('plugin.approval.requested', { id: 'a-1', request: { sessionKey: 'mine', title: 't' } });
+    await adapter.resolveApproval('a-1', 'once');
+    assert.deepEqual(requests, [['approval.resolve', { id: 'a-1', kind: 'plugin', decision: 'allow-once' }]]);
+  });
+
+  it('after a restart, resolves an approval only once the gateway shows it was raised in one of its threads', async () => {
+    const { adapter, requests } = adapterWith(['mine'], (method) =>
+      method === 'exec.approval.list' ? [pending('other', 'agent:main:dashboard:ui')] :
+      method === 'plugin.approval.list' ? [pending('p-1', 'mine', 'plugin')] : {});
+    await adapter.resolveApproval('p-1', 'deny');
+    assert.deepEqual(requests.map(([m]) => m), ['exec.approval.list', 'plugin.approval.list', 'approval.resolve']);
+    assert.deepEqual(requests.at(-1)![1], { id: 'p-1', kind: 'plugin', decision: 'deny' }, 'the kind comes from the gateway');
+  });
+
+  it('refuses an approval raised in a thread that is not its own, such as a Control UI session', async () => {
+    const { adapter, mapper, requests } = adapterWith(['mine'], (method) =>
+      method === 'exec.approval.list' ? [pending('ui-1', 'agent:main:dashboard:ui')] : []);
+    mapper.map('exec.approval.requested', pending('ui-2', 'agent:main:dashboard:ui'));
+    for (const id of ['ui-1', 'ui-2', 'unknown']) {
+      await assert.rejects(adapter.resolveApproval(id, 'always'),
+        (e: unknown) => e instanceof CommandError && e.code === 'not-found', id);
+    }
+    assert.ok(requests.every(([m]) => m !== 'approval.resolve'), 'nothing was resolved');
+  });
+
+  it('gives up on a gateway that never sends connect.challenge, and closes the socket', async () => {
+    const real = globalThis.WebSocket;
+    const before = OpenClawAdapter.HANDSHAKE_TIMEOUT_MS;
+    let closed = 0;
+    class SilentSocket {
+      static OPEN = 1;
+      readyState = 0;
+      onmessage: unknown; onclose: (() => void) | null = null; onerror: unknown;
+      send() {}
+      close() { closed++; this.onclose?.(); }
+    }
+    (globalThis as any).WebSocket = SilentSocket;
+    OpenClawAdapter.HANDSHAKE_TIMEOUT_MS = 20;
+    try {
+      const { adapter } = adapterWith([], () => ({}));
+      await assert.rejects((adapter as any).connect({ deviceId: 'd', publicKey: 'p', privateKeyPem: '' }), /no connect\.challenge/);
+      assert.equal(closed, 1);
+      assert.equal(adapter.ready, false);
+    } finally {
+      (globalThis as any).WebSocket = real;
+      OpenClawAdapter.HANDSHAKE_TIMEOUT_MS = before;
+    }
   });
 });

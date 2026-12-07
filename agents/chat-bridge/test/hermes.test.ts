@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, mapHermesEvent, type Draft,
+  HermesAdapter, MAX_SSE_BUFFER, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, mapHermesEvent,
+  type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
 
@@ -25,7 +29,42 @@ function replay(name: string) {
   return { events: asSent(drafts), approvals, before: hermesSessionRow(before, threadId)!, after: hermesSessionRow(after, threadId)! };
 }
 
+/** Follows one run whose event stream sends `chunks` and then stays open until it is aborted. */
+async function follow(chunks: string[]): Promise<Draft[]> {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-hermes-'));
+  fs.writeFileSync(path.join(home, '.env'), 'API_SERVER_KEY=test-key\n');
+  const cfg: Config = { harness: 'hermes', relayOrigin: 'https://r', key: 'k', stateDir: home, gatewayPassword: '',
+    hermesEnvFile: path.join(home, '.env') };
+  const fetcher = (async (_url: URL, init: RequestInit) => new Response(new ReadableStream({
+    start(c) {
+      for (const ch of chunks) c.enqueue(new TextEncoder().encode(ch));
+      init.signal?.addEventListener('abort', () => c.error(init.signal!.reason));
+    },
+  }), { status: 200 })) as typeof fetch;
+  const emitted: Draft[] = [];
+  await (new HermesAdapter(cfg, (d) => emitted.push(d), fetcher) as any).follow({ threadId: 's', turnId: 'r' }, null);
+  return emitted;
+}
+
 describe('agents/chat-bridge Hermes adapter', () => {
+  it('fails a turn whose event stream goes silent, keepalives aside', async () => {
+    const before = HermesAdapter.FOLLOW_IDLE_MS;
+    HermesAdapter.FOLLOW_IDLE_MS = 30;
+    try {
+      const events = await follow([': keepalive\n\n', 'data: {"event":"message.delta","delta":"hi"}\n\n']);
+      assert.deepEqual(events.map((e) => e.type), ['message.delta', 'turn.failed']);
+      assert.match(events.at(-1)!.problem.detail, /silent/);
+    } finally {
+      HermesAdapter.FOLLOW_IDLE_MS = before;
+    }
+  });
+
+  it('fails a turn whose event stream sends over 1 MiB without ending a frame', async () => {
+    const events = await follow(['data: ' + 'x'.repeat(MAX_SSE_BUFFER)]);
+    assert.deepEqual(events.map((e) => e.type), ['turn.failed']);
+    assert.match(events[0]!.problem.detail, /over 1 MiB/);
+  });
+
   it('maps a text run: deltas, then turn.completed with the run output', () => {
     const { events } = replay('run-text');
     const done = events.at(-1)!;

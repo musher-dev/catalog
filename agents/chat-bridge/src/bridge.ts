@@ -130,22 +130,30 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 const clip = (s: string, n = 300) => (s.length > n ? s.slice(0, n) + "…" : s);
 const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
-export const backoff = (attempt: number, cap = 30_000) =>
-  Math.min(cap, 500 * 2 ** Math.min(attempt, 16)) * (0.8 + Math.random() * 0.4);
+/** Doubling from `base` to `cap`, with ±20% jitter. */
+export const backoff = (attempt: number, cap = 30_000, base = 500) =>
+  Math.min(cap, base * 2 ** Math.min(attempt, 16)) * (0.8 + Math.random() * 0.4);
+/** An SSE stream that sends this much without ending a frame is dropped: it is broken or hostile. */
+export const MAX_SSE_BUFFER = 1024 * 1024;
 
 function log(message: string): void {
   process.stderr.write(`${new Date().toISOString()} musher-chat-bridge: ${message}\n`);
 }
 
-/** Split an SSE byte stream's text into the data payloads of complete frames; returns the remainder. */
-export function sseFrames(buffer: string): { frames: string[]; rest: string } {
+/**
+ * Split an SSE byte stream's text into the data payloads of complete frames; returns the remainder.
+ * `blocks` counts every complete block, comments (keepalives) included.
+ */
+export function sseFrames(buffer: string): { frames: string[]; rest: string; blocks: number } {
   const frames: string[] = [];
+  let blocks = 0;
   const normalised = buffer.replace(/\r\n/g, "\n");
   let rest = normalised;
   let i: number;
   while ((i = rest.indexOf("\n\n")) >= 0) {
     const block = rest.slice(0, i);
     rest = rest.slice(i + 2);
+    blocks++;
     const data = block
       .split("\n")
       .filter((l) => l.startsWith("data:"))
@@ -153,7 +161,7 @@ export function sseFrames(buffer: string): { frames: string[]; rest: string } {
       .join("\n");
     if (data) frames.push(data);
   }
-  return { frames, rest };
+  return { frames, rest, blocks };
 }
 
 // ------------------------------------------------------------------------------------- OpenClaw: pure mapping
@@ -258,13 +266,11 @@ export class OpenClawMapper {
       return { events: [] };
     }
     if (event === "exec.approval.requested" || event === "plugin.approval.requested") {
-      const r: Obj = p.request ?? {};
-      const threadId = str(r.sessionKey) ?? str(p.sessionKey);
-      const id = str(p.id) ?? str(p.approvalId);
-      if (!id || !threadId || !this.known.has(threadId)) return { events: [] };
       const kind = event.startsWith("exec") ? "exec" : "plugin";
-      const turnId = str(r.runId) ?? str(p.runId);
-      this.approvals.set(id, { kind, threadId, turnId });
+      const held = this.hold(kind, p);
+      if (!held) return { events: [] };
+      const { id, threadId, turnId } = held;
+      const r: Obj = p.request ?? {};
       return { events: [{
         type: "approval.requested", threadId, turnId, approvalId: id,
         kind: kind === "exec" ? "command" : "plugin",
@@ -282,6 +288,20 @@ export class OpenClawMapper {
         choice: OPENCLAW_DECISIONS[String(p.decision)] ?? null }] };
     }
     return { events: [] };
+  }
+
+  /**
+   * Holds an approval, from a requested event or a pending-approval listing (the same shape), if it was
+   * raised in one of the bridge's threads. Returns null for any other: the Control UI's are not ours.
+   */
+  hold(kind: "exec" | "plugin", p: Obj): { id: string; kind: string; threadId: string; turnId: string | null } | null {
+    const r: Obj = p?.request ?? {};
+    const threadId = str(r.sessionKey) ?? str(p?.sessionKey);
+    const id = str(p?.id) ?? str(p?.approvalId);
+    if (!id || !threadId || !this.known.has(threadId)) return null;
+    const held = { kind, threadId, turnId: str(r.runId) ?? str(p.runId) };
+    this.approvals.set(id, held);
+    return { id, ...held };
   }
 }
 
@@ -392,14 +412,23 @@ export class Relay {
   private seq = 0;
   private flushing = false;
   private timer: NodeJS.Timeout | null = null;
+  private failures = 0; // consecutive 5xx or network failures posting events
+  private split: { size: number; until: number } | null = null; // after a 413: smaller batches up to `until`
   readonly instance = crypto.randomUUID();
   static readonly MAX_OUTBOX = 2000;
   static readonly MAX_BATCH = 100;
+  /** A stream that lived this long was healthy even if it sent nothing: its end does not grow the back-off. */
+  static readonly HEALTHY_STREAM_MS = 30_000;
+  // Events the console cannot do without: never shed, whatever the outbox holds.
+  static readonly KEEP = new Set(["command.result", "turn.completed", "turn.failed", "turn.aborted"]);
 
   private origin: string;
   private key: string;
   private harness: Harness;
   private fetcher: typeof fetch;
+  // Seams for the tests.
+  sleep: (ms: number) => Promise<void> = sleep;
+  now: () => number = Date.now;
 
   constructor(origin: string, key: string, harness: Harness, fetcher: typeof fetch = fetch) {
     this.origin = origin;
@@ -411,9 +440,10 @@ export class Relay {
   emit: Emit = (draft) => {
     this.outbox.push({ ...draft, seq: ++this.seq, at: new Date().toISOString() });
     if (this.outbox.length > Relay.MAX_OUTBOX) {
-      // Shed streamed text first: turn.completed carries the whole text anyway.
-      const i = this.outbox.findIndex((e) => e.type === "message.delta" || e.type === "message.snapshot");
-      this.outbox.splice(i >= 0 ? i : 0, 1);
+      // Shed streamed text first (turn.completed carries the whole text anyway), then anything but KEEP.
+      let i = this.outbox.findIndex((e) => e.type === "message.delta" || e.type === "message.snapshot");
+      if (i < 0) i = this.outbox.findIndex((e) => !Relay.KEEP.has(e.type));
+      if (i >= 0) this.outbox.splice(i, 1);
     }
     if (!this.timer) this.timer = setTimeout(() => void this.flush(), 50);
   };
@@ -429,11 +459,26 @@ export class Relay {
     });
   }
 
-  async flush(): Promise<void> {
+  private settle(batch: Obj[]): void {
+    const last = batch[batch.length - 1]?.seq ?? 0;
+    this.outbox = this.outbox.filter((e) => e.seq > last);
+    if (this.split && last >= this.split.until) this.split = null;
+  }
+
+  /**
+   * Posts the oldest waiting events. Returns how long until the next attempt (ms), or -1 when nothing waits.
+   * 2xx and 409 deliver the batch. 413 halves it, and drops a single event the relay still refuses. 400 and
+   * 422 drop it: resending the same events would block every later one. 401 and 403 wait 60 s. Anything
+   * else, and a network failure, backs off from 2 s to 60 s.
+   */
+  async flush(): Promise<number> {
+    if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    if (this.flushing || this.outbox.length === 0) return;
+    if (this.flushing || this.outbox.length === 0) return -1;
     this.flushing = true;
-    const batch = this.outbox.slice(0, Relay.MAX_BATCH);
+    const batch = this.outbox.slice(0, this.split?.size ?? Relay.MAX_BATCH);
+    const first = batch[0]!.seq;
+    const last = batch[batch.length - 1]!.seq;
     let wait = 0;
     try {
       const r = await this.request(RELAY_EVENTS_PATH, {
@@ -445,19 +490,39 @@ export class Relay {
       await r.body?.cancel();
       if (r.ok || r.status === 409) {
         // 409: the relay already holds these sequence numbers. Either way, they are delivered.
-        const last = batch[batch.length - 1]?.seq ?? 0;
-        this.outbox = this.outbox.filter((e) => e.seq > last);
+        this.failures = 0;
+        this.settle(batch);
+      } else if (r.status === 413) {
+        this.failures = 0;
+        if (batch.length > 1) {
+          this.split = { size: Math.ceil(batch.length / 2), until: Math.max(last, this.split?.until ?? 0) };
+          log(`the relay refused ${batch.length} events as too large (413); sending ${this.split.size} at a time`);
+        } else {
+          log(`the relay refused event seq ${first} (${clip(String(batch[0]!.type), 64)}) as too large (413); dropped it`);
+          this.settle(batch);
+        }
+      } else if (r.status === 400 || r.status === 422) {
+        this.failures = 0;
+        log(`the relay rejected ${batch.length} events, seq ${first}-${last} (${r.status}); dropped them`);
+        this.settle(batch);
+      } else if (r.status === 401 || r.status === 403) {
+        wait = 60_000;
+        log(`the relay refused events (${r.status}); retrying in 60 s`);
       } else {
-        wait = r.status === 401 || r.status === 403 ? 60_000 : 2_000;
+        wait = backoff(this.failures++, 60_000, 2_000);
         log(`the relay refused events (${r.status}); retrying`);
       }
     } catch (e) {
-      wait = 2_000;
+      wait = backoff(this.failures++, 60_000, 2_000);
       log(`posting events failed (${(e as Error).name}); retrying`);
     } finally {
       this.flushing = false;
     }
-    if (this.outbox.length) this.timer = setTimeout(() => void this.flush(), wait);
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (this.outbox.length === 0) return -1;
+    this.timer = setTimeout(() => void this.flush(), wait);
+    return wait;
   }
 
   /** Holds the command stream open for good. Resolves only when the relay answers 410 Gone. */
@@ -470,6 +535,11 @@ export class Relay {
         if (watchdog) clearTimeout(watchdog);
         watchdog = setTimeout(() => abort.abort(), 75_000); // the relay sends a comment every 15 s
       };
+      // A 200 that closes at once must not reset the back-off, or a misbehaving proxy gets two
+      // connections a second for good. A stream is healthy once it has sent one whole frame, a
+      // keepalive comment included, or has lived HEALTHY_STREAM_MS.
+      let healthy = false;
+      let openedAt: number | null = null;
       try {
         arm();
         const r = await this.request(RELAY_COMMANDS_PATH, {
@@ -485,22 +555,30 @@ export class Relay {
           await r.body?.cancel();
           const authProblem = r.status === 401 || r.status === 403;
           log(`the relay refused the command stream (${r.status})`);
-          await sleep(authProblem ? Math.max(60_000, backoff(attempt, 300_000)) : backoff(attempt));
+          await this.sleep(authProblem ? Math.max(60_000, backoff(attempt, 300_000)) : backoff(attempt));
           continue;
         }
-        attempt = 0;
+        openedAt = this.now();
         log("connected to the relay");
         onConnect();
         const reader = r.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
+        let overflow = false;
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
           arm();
           buffer += decoder.decode(value, { stream: true });
-          const { frames, rest } = sseFrames(buffer);
+          const { frames, rest, blocks } = sseFrames(buffer);
           buffer = rest;
+          if (blocks > 0) healthy = true;
+          if (buffer.length > MAX_SSE_BUFFER) {
+            overflow = true;
+            log("the command stream sent over 1 MiB without ending a frame; reconnecting");
+            abort.abort();
+            break;
+          }
           for (const data of frames) {
             let c: Command;
             try {
@@ -516,13 +594,14 @@ export class Relay {
             onCommand(c);
           }
         }
-        log("the relay closed the command stream");
+        if (!overflow) log("the relay closed the command stream");
       } catch (e) {
         log(`the command stream failed (${(e as Error).name})`);
       } finally {
         if (watchdog) clearTimeout(watchdog);
       }
-      await sleep(backoff(attempt));
+      if (healthy || (openedAt !== null && this.now() - openedAt >= Relay.HEALTHY_STREAM_MS)) attempt = 0;
+      await this.sleep(backoff(attempt));
     }
   }
 }
@@ -546,6 +625,8 @@ const isoOf = (v: unknown): string | null =>
 type Pending = { ok: (v: Obj) => void; no: (e: Error) => void; timer: NodeJS.Timeout };
 
 export class OpenClawAdapter implements Adapter {
+  /** How long a new socket may wait for the gateway's connect.challenge before it is dropped and retried. */
+  static HANDSHAKE_TIMEOUT_MS = 30_000;
   ready = false;
   private ws: WebSocket | null = null;
   private pending = new Map<string, Pending>();
@@ -611,6 +692,12 @@ export class OpenClawAdapter implements Adapter {
       const ws = new WebSocket(OPENCLAW_GATEWAY_URL);
       let settled = false;
       let admitted = false; // only an admitted socket becomes this.ws or triggers a reconnect
+      const handshake = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        ws.close();
+        reject(new Error("the gateway sent no connect.challenge"));
+      }, OpenClawAdapter.HANDSHAKE_TIMEOUT_MS);
       ws.onmessage = (m: MessageEvent) => {
         let f: Obj;
         try {
@@ -619,6 +706,8 @@ export class OpenClawAdapter implements Adapter {
           return;
         }
         if (f.type === "event" && f.event === "connect.challenge") {
+          clearTimeout(handshake);
+          if (settled) return;
           const nonce = String(f.payload?.nonce ?? "");
           const signedAt = Number(f.payload?.ts ?? Date.now());
           const client = { id: "gateway-client", version: BRIDGE_VERSION, platform: "linux", mode: "backend" };
@@ -657,6 +746,7 @@ export class OpenClawAdapter implements Adapter {
         if (f.type === "event") this.onEvent(String(f.event), f.payload ?? {});
       };
       ws.onclose = () => {
+        clearTimeout(handshake);
         if (!admitted) {
           if (!settled) {
             settled = true;
@@ -746,15 +836,33 @@ export class OpenClawAdapter implements Adapter {
     return {};
   }
 
+  /**
+   * Only an approval raised in one of the bridge's own threads: the relay must not be able to answer one
+   * the Control UI is showing. One the bridge does not hold (it restarted since the request) is looked up
+   * among the gateway's pending approvals, which carry their session and kind.
+   */
   async resolveApproval(approvalId: string, choice: Choice) {
-    // After a bridge restart the approval's kind is no longer held: exec is by far the usual one.
-    const kind = this.mapper.approvals.get(approvalId)?.kind ?? "exec";
-    await this.request("approval.resolve", { id: approvalId, kind, decision: OPENCLAW_DECISION_OF[choice] });
+    const held = this.mapper.approvals.get(approvalId) ?? await this.lookupApproval(approvalId);
+    if (!held) throw new CommandError("not-found", "no such approval");
+    await this.request("approval.resolve", { id: approvalId, kind: held.kind, decision: OPENCLAW_DECISION_OF[choice] });
     return {};
+  }
+
+  /** exec.approval.list and plugin.approval.list answer [{ id, request: { sessionKey, runId, … }, … }]. */
+  private async lookupApproval(approvalId: string) {
+    for (const kind of ["exec", "plugin"] as const) {
+      const r: unknown = await this.request(`${kind}.approval.list`, {});
+      const rows: Obj[] = Array.isArray(r) ? r : ((r as Obj)?.approvals ?? []);
+      const row = rows.find((a) => a?.id === approvalId);
+      if (row) return this.mapper.hold(kind, row);
+    }
+    return null;
   }
 }
 
 export class HermesAdapter implements Adapter {
+  /** Hermes sends a keepalive comment every 10 s on a run's events; this long with no byte means it is gone. */
+  static FOLLOW_IDLE_MS = 60_000;
   ready = false;
   private approvals = new Map<string, { turnId: string; generation: unknown }>();
 
@@ -850,9 +958,21 @@ export class HermesAdapter implements Adapter {
   }
 
   private async follow(run: HermesRun, before: Obj | null): Promise<void> {
+    const abort = new AbortController();
+    let idle = false;
+    let watchdog: NodeJS.Timeout | null = null;
+    const arm = () => {
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        idle = true;
+        abort.abort();
+      }, HermesAdapter.FOLLOW_IDLE_MS);
+    };
     try {
+      arm();
       const res = await this.fetcher(new URL(`/v1/runs/${encodeURIComponent(run.turnId)}/events`, HERMES_API_URL), {
-        redirect: "error", headers: { authorization: `Bearer ${this.key()}`, accept: "text/event-stream" } });
+        redirect: "error", signal: abort.signal,
+        headers: { authorization: `Bearer ${this.key()}`, accept: "text/event-stream" } });
       if (!res.ok || !res.body) throw new Error(`the run's events answered ${res.status}`);
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -860,9 +980,14 @@ export class HermesAdapter implements Adapter {
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
+        arm();
         buffer += decoder.decode(value, { stream: true });
         const { frames, rest } = sseFrames(buffer);
         buffer = rest;
+        if (buffer.length > MAX_SSE_BUFFER) {
+          abort.abort();
+          throw new Error("the run's event stream sent over 1 MiB without ending a frame");
+        }
         for (const data of frames) {
           let ev: Obj;
           try {
@@ -873,18 +998,23 @@ export class HermesAdapter implements Adapter {
           const out = mapHermesEvent(ev, run);
           if (out.approval) this.approvals.set(out.approval.id, { turnId: run.turnId, generation: out.approval.generation });
           for (const e of out.events) this.emit(e);
+          if (out.terminal && watchdog) clearTimeout(watchdog); // the run is over: nothing more to wait for
           if (out.terminal === "completed") {
             this.emit(hermesCompleted(ev, run, before, await this.sessionRow(run.threadId)));
           }
           if (out.terminal) {
-            await reader.cancel();
+            await reader.cancel().catch(() => {});
             return;
           }
         }
       }
       throw new Error("the run's event stream ended before the run did");
     } catch (e) {
-      this.emit({ type: "turn.failed", ...run, problem: { code: "harness-error", detail: clip((e as Error).message) } });
+      const detail = idle ? `the run's event stream was silent for ${HermesAdapter.FOLLOW_IDLE_MS / 1000} s`
+        : (e as Error).message;
+      this.emit({ type: "turn.failed", ...run, problem: { code: "harness-error", detail: clip(detail) } });
+    } finally {
+      if (watchdog) clearTimeout(watchdog);
     }
   }
 

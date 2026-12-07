@@ -13,10 +13,12 @@ import {
 } from '../generate.ts';
 import { BRIDGE_DIR } from './helpers.ts';
 
-const REPO = path.resolve(BRIDGE_DIR, '..', '..');
+// Copies, not the live items: an unrelated edit to an item must not fail these tests (fixtures/README.md).
+// Only check() reads items/**, because proving every live copy of the bridge current is its job.
+const COMPONENT_FIXTURES = path.join(BRIDGE_DIR, 'test', 'fixtures', 'components');
 const COMPONENTS = {
-  openclaw: path.join(REPO, 'items/openclaw/components/openclaw.yaml'),
-  hermes: path.join(REPO, 'items/hermes-agent/components/hermes-agent.yaml'),
+  openclaw: path.join(COMPONENT_FIXTURES, 'openclaw.yaml'),
+  hermes: path.join(COMPONENT_FIXTURES, 'hermes-agent.yaml'),
 } as const;
 const dist = buildDist(fs.readFileSync(SOURCE, 'utf8'));
 const commandOf = (text: string): string[] => parse(text).spec.workload.command;
@@ -51,6 +53,20 @@ describe('agents/chat-bridge generator', () => {
       assert.ok(block > 0 && block < script.lastIndexOf(harness === 'openclaw' ? 'exec node' : 'os.execvp('));
     });
   }
+
+  it('check() names a component that carries an older bridge, and passes one that carries the current one', () => {
+    const items = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-items-'));
+    const older = buildDist(fs.readFileSync(SOURCE, 'utf8') + '\n// an older bridge\n');
+    for (const [slug, harness, d] of [['old', 'openclaw', older], ['current', 'hermes', dist]] as const) {
+      fs.mkdirSync(path.join(items, slug, 'components'), { recursive: true });
+      fs.writeFileSync(path.join(items, slug, 'components', `${harness}.yaml`),
+        inlineIntoComponentText(fs.readFileSync(COMPONENTS[harness], 'utf8'), d));
+    }
+    const stale = check(items);
+    assert.equal(stale.length, 1);
+    assert.match(stale[0]!.file, /old[/\\]components[/\\]openclaw\.yaml$/);
+    assert.match(stale[0]!.problem, /carries an older bridge/);
+  });
 
   it('the sh launcher starts nothing without both relay settings, and the bridge with them', () => {
     const { dir, record } = fakeNode(0);

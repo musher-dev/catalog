@@ -40,6 +40,8 @@ These are two HTTP flows, not one WebSocket, because platform-api serves no WebS
 - **Frames:** each command is one frame, `data: <Command JSON>\n\n`.
 - **Keepalive:** send a comment line (`: keepalive`) at least every 15 s. After 75 s with no byte, the
   bridge treats the stream as dead and reconnects.
+- **Frame size:** a frame must end within 1 MiB. A stream that sends more without ending a frame is
+  dropped and reopened.
 - **One stream per agent:** a newer stream from the same key replaces the older one. The request carries
   `X-Musher-Bridge-Instance`, and the relay closes a stream whose instance is no longer the newest.
 - **Delivery is at least once.** The bridge ignores a `commandId` it has already seen (it remembers the
@@ -47,7 +49,10 @@ These are two HTTP flows, not one WebSocket, because platform-api serves no WebS
   `Idempotency-Key` are both the `commandId`.
 - **Queueing:** deliver a command queued while no stream was open when the stream connects. Fail it if it
   is older than about 30 s.
-- **Reconnects:** the bridge reconnects after a back-off of 0.5 s, doubling to a 30 s cap, with jitter.
+- **Reconnects:** the bridge reconnects after a back-off of 0.5 s, doubling to a 30 s cap, with ±20%
+  jitter. The back-off starts over only after a stream has sent one whole frame (a keepalive comment
+  counts) or has lived 30 s. A `200` that closes at once therefore keeps backing off. Send the first
+  keepalive as soon as the stream opens.
 
 ### Commands
 
@@ -60,7 +65,7 @@ Every command gets exactly one `command.result` event, success or not.
 | `thread.messages` | `threadId` | `{ messages: [{ role: user\|assistant\|tool, text, toolName? }] }`, without harness-internal rows |
 | `message.send` | `threadId`, `text` | `{ turnId }`, after the harness has accepted the turn |
 | `turn.abort` | `threadId`, `turnId` | `{}` |
-| `approval.resolve` | `approvalId`, `choice` (`once`, `always` or `deny`) | `{}` |
+| `approval.resolve` | `approvalId`, `choice` (`once`, `always` or `deny`) | `{}`. `not-found` unless the approval was raised in one of the bridge's own threads |
 
 An error result names one of these codes:
 
@@ -77,12 +82,26 @@ An error result names one of these codes:
 - **Body:** `{ instance, harness, bridgeVersion, events: [...] }`, with 1 to 100 events. Bodies stay under
   256 KiB.
 - **`instance`:** a UUID that is new each time the bridge process starts.
-- **`seq`:** counts from 1 within an instance, with no gaps.
-- **Success:** answer `2xx` once the whole batch is stored. Until then the bridge resends the batch.
+- **`seq`:** counts from 1 within an instance and only rises. It has gaps where the bridge dropped
+  events (below), so a gap is not a lost batch to wait for.
+- **Success:** answer `2xx` once the whole batch is stored.
+- **Other answers:**
+
+  | Status | What the bridge does |
+  | --- | --- |
+  | `413` | Halves the batch and resends, down to one event. One event still refused is dropped, and the bridge logs its `type` and `seq`. |
+  | `400`, `422` | Drops the batch and logs its count and `seq` range. Resending it would block every later event. |
+  | `401`, `403` | Resends after 60 s. |
+  | anything else, or no answer | Resends after a back-off of 2 s, doubling to 60 s, with ±20% jitter. A delivered batch resets it. |
+
+  Reserve `400` and `422` for a batch that can never be stored: an answer the bridge should retry is a
+  `5xx`.
 - **Duplicates:** store events idempotently by `(instance, seq)`. A batch the relay already holds is
   answered `2xx` (or `409`), and the bridge treats both as delivered.
 - **Overflow:** when the relay is unreachable for long, the bridge drops the oldest `message.delta` and
-  `message.snapshot` events first, beyond 2,000 waiting. `turn.completed.text` makes up for them.
+  `message.snapshot` events first, beyond 2,000 waiting. `turn.completed.text` makes up for them. When
+  none is left, it drops the oldest other event, but never a `command.result`, `turn.completed`,
+  `turn.failed` or `turn.aborted`.
 - **New instance:** a turn still open under an older instance will never complete. When a new instance
   first posts, fail those turns as `bridge-restarted` toward the console.
 
