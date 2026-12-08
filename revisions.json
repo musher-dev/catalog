@@ -343,6 +343,18 @@
     "revision": 6,
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
   },
+  "items/matomo/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "1ed365ae0f3ae182b1b8d8a8c690aeb0fc9d2c194b4986fddbb3082b00f54393"
+  },
+  "items/matomo/components/mariadb.yaml": {
+    "revision": 1,
+    "sha256": "3c316e51462db1b43270c9b50e372f811d05d3e193cd4e94671f5dac4589af82"
+  },
+  "items/matomo/components/matomo.yaml": {
+    "revision": 1,
+    "sha256": "65a7ee700c138f1c405bfba4007dad8289d74c4416a383d87890317f2db17e19"
+  },
   "items/mealie-meal-planner/blueprint.yaml": {
     "revision": 4,
     "sha256": "10d4dd30e2fb8a36c1aee7232661a58c769a3bb3c72b6c9f52cd6c47674ad787"

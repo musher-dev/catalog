@@ -1,0 +1,70 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: MariaDB relational database with a single persistent data volume, set up for Matomo.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED to the 11.8 long-term series.
+      image: mariadb:11.8.10
+    # The image's entrypoint passes these flags to mariadbd.
+    # - max-allowed-packet: Matomo's system check asks for at least 64 MB.
+    # - ignore-db-dirs: a block volume's root may carry lost+found, which
+    #   MariaDB would otherwise list as a database.
+    command:
+      - docker-entrypoint.sh
+      - mariadbd
+      - --max-allowed-packet=64M
+      - --ignore-db-dirs=lost+found
+    endpoints:
+      primary:
+        targetPort: 3306
+        protocol: TCP
+    volumes:
+      data:
+        minSizeGiB: 10
+        mountPath: /var/lib/mysql
+  contract:
+    inputs:
+      # The image reads these only while it initialises an empty data
+      # directory. Changing one later does not change the database.
+      password:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: MARIADB_PASSWORD
+        description: Password Matomo's database user is created with on first boot.
+      rootPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: MARIADB_ROOT_PASSWORD
+        description: Password the database's root user is created with on first boot.
+      user:
+        schema:
+          type: string
+        default: matomo
+        target:
+          envVar: MARIADB_USER
+        description: Database user created on first boot, with every right on the database below.
+      database:
+        schema:
+          type: string
+        default: matomo
+        target:
+          envVar: MARIADB_DATABASE
+        description: Database created on first boot for Matomo.
+    outputs:
+      hostname:
+        schema:
+          type: string
+        description: Mesh-internal hostname of the database, resolvable only in the same deployment.
+        from:
+          endpoint: primary
+          property: privateHostname
