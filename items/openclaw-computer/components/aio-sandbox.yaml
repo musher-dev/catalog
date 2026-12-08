@@ -1,12 +1,12 @@
 # The teammate's computer for phase 0 of musher-dev/catalog#101: a Chromium
 # browser, a shell and file and code-execution APIs in a container of their
 # own. A copy of the `aio-sandbox` item's component
-# (items/aio-sandbox/components/aio-sandbox.yaml, revision 2): a repo-local
+# (items/aio-sandbox/components/aio-sandbox.yaml, revision 3): a repo-local
 # componentRef cannot leave its item directory. Keep the copies in step.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     AIO Sandbox, one container that gives AI agents a Chromium browser, a shell,
     file and code-execution APIs and an MCP server behind one API key, with the
@@ -17,7 +17,10 @@ spec:
     source:
       # PINNED. 1.11.0 is the latest stable release (2026-06-23). Tags on ghcr
       # carry no `v` prefix. `latest` and the floating `v1` tag move with every
-      # release, and the `1.0.0.<build>` tags are older pre-1.9 builds.
+      # release, and the `1.0.0.<build>` tags are older pre-1.9 builds. The
+      # digest is the multi-arch index's (linux/amd64 and linux/arm64), read
+      # with `crane digest ghcr.io/agent-infra/sandbox:1.11.0` on 2026-12-08,
+      # so a re-pushed tag cannot change what runs; the tag stays for readers.
       #
       # The image is about 3.6 GB compressed (Ubuntu 22.04, Chromium
       # 146.0.7680.31, noVNC, JupyterLab, code-server, Node.js and Python
@@ -39,7 +42,7 @@ spec:
       # the start is unaffected. But sudo is setuid, so `gem`'s sudo fails:
       # the shell, Jupyter, code-server and any agent in them cannot become
       # root or install system packages.
-      image: ghcr.io/agent-infra/sandbox:1.11.0
+      image: ghcr.io/agent-infra/sandbox:1.11.0@sha256:6328d7fd2f0ff0b4c147c3d05b3df1ce331f4a482eb6e550ecd64ed1fcf906e7
     endpoints:
       primary:
         # PUBLIC_PORT=8080 in the image. nginx is the only listener on it and
