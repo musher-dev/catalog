@@ -36,8 +36,8 @@
     "sha256": "c8921c1863937acee10b1cbade7e18a6ea6312fc97ea413762f416f348f641d8"
   },
   "items/aio-sandbox/components/aio-sandbox.yaml": {
-    "revision": 2,
-    "sha256": "aeef26e5807ebe3022e110928cd4622f06cf2d33ca69acd5357b469111434a5f"
+    "revision": 3,
+    "sha256": "ba93df946a46651298300ba392e882175608f30cf08760884df6ca7a3cecf5d9"
   },
   "items/anythingllm/blueprint.yaml": {
     "revision": 1,
@@ -184,12 +184,12 @@
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
   "items/hermes-agent-computer/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "639f194fd11428b8d1185d70fe49e105649e5cd1e092ba6049df8c8a8b9a3b0e"
+    "revision": 4,
+    "sha256": "8afc4431fd1a3d16aecf3683f49b6afa716deeb7f8c91b984adfcd5b6f2ec9f6"
   },
   "items/hermes-agent-computer/components/aio-sandbox.yaml": {
-    "revision": 2,
-    "sha256": "f24ac51c3ea40bcbe380d55f3c8af3c3a9b1b59d2b53bad871933650fce0b4ef"
+    "revision": 3,
+    "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
     "revision": 9,
@@ -460,12 +460,12 @@
     "sha256": "136108f938eb3e01fe2b4b2c560b7168a4ae25e2d8f01f4d62447ad411b13a98"
   },
   "items/openclaw-computer/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "61b303b7904be52c80aa47d2f2628776b57cc5ae1aeac8f85214c7669a6c5487"
+    "revision": 4,
+    "sha256": "9fb843a18076f5a7b9326ce5ab8b83c22a7ea153c87b521bcce300902b7eccf5"
   },
   "items/openclaw-computer/components/aio-sandbox.yaml": {
-    "revision": 2,
-    "sha256": "f24ac51c3ea40bcbe380d55f3c8af3c3a9b1b59d2b53bad871933650fce0b4ef"
+    "revision": 3,
+    "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "items/openclaw-computer/components/llm.yaml": {
     "revision": 4,
