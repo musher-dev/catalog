@@ -10,10 +10,10 @@ console ⇄ platform-api relay  ◀── HTTPS, outbound only ──  bridge �
                                                                       └─ loopback ──▶ Hermes Runs API (http :8642)
 ```
 
-> [!NOTE]
-> **No published item runs the bridge yet.** The relay does not exist in platform-api yet, so a bridge
-> would only retry. Applying it is one command per component, plus two inputs (see
-> [Applying it to an item](#applying-it-to-an-item)).
+Two items run it: `openclaw` and `hermes-agent`, the items behind Musher's OpenClaw and Hermes Agent
+hosted-agent templates. Their `-computer` variants carry the same components, so the same launcher, but
+bind neither input, so it starts nothing there. platform-api fills the two inputs when it commissions a
+hosted agent (see [Applying it to an item](#applying-it-to-an-item)).
 
 ## Layout
 
@@ -34,7 +34,8 @@ launcher into the component's own boot command, just above the final `exec` of t
 
 - **OpenClaw (`sh`):** one line.
   - If both `MUSHER_CHAT_RELAY_URL` and `MUSHER_CHAT_KEY` are set, it starts a background restart loop.
-  - The loop runs `node --input-type=module -e "await import('data:text/javascript;base64,…')" -- openclaw`.
+  - The loop runs `node --input-type=module -e "…gunzipSync(…'H4sI…')…" -- openclaw`, which inflates the
+    bridge with Node's own zlib and imports it as a `data:` URL.
 - **Hermes (`python`):** seven lines that check the same two settings, then run the same loop with
   `subprocess.Popen`.
 
@@ -46,10 +47,11 @@ How it behaves:
 - **Why base64:** the bridge travels as one base64 `data:` URL because a multi-line source would not
   survive OpenClaw's folded (`>-`) script. It also needs no temporary file, no quoting and no `base64`
   tool in the image.
-- **Size:** each command argument stays under Linux's 128 KiB per-argument limit. The bridge is about
-  64 KB encoded.
+- **Why gzip:** the Musher YAML profile bounds a scalar at 64 KiB, and the whole boot script is one
+  scalar. The bridge is about 66 KB in plain base64 and 18 KB gzipped, so each command stays near 26 KB.
 - **Integrity:** the block carries the source's SHA-256. `npm test` fails if any component carries a copy
-  that is not exactly what `src/bridge.ts` builds to.
+  that does not inflate to exactly what `src/bridge.ts` builds to. It compares the inflated source, not
+  the compressed bytes, so another zlib producing other bytes is not reported as stale.
 
 ## Configuration
 
@@ -169,12 +171,16 @@ It takes about four minutes once the images are pulled. It is not in CI: the two
 
 ## Applying it to an item
 
-Do this once platform-api serves the relay. For each harness component:
+For each harness component:
 
 1. Run `npm run bridge:inline -- items/<item>/components/<component>.yaml`.
 2. Add two optional inputs: `chatRelayURL` (to `MUSHER_CHAT_RELAY_URL`) and `chatKey` (sensitive, to
    `MUSHER_CHAT_KEY`).
-3. Bind both from the platform in the blueprint.
-4. Bump the revisions.
+3. In the blueprint, bind both to parameters of the same names that carry no default and no `ui`.
+   platform-api fills them at commission: `chatKey` with the agent-chat key it issues, and
+   `chatRelayURL` with its own `/hosted-agent-bridge/v1` URL. The template revision names both
+   parameters (`chat_key_parameter`, `chat_relay_url_parameter`), and platform-api refuses to publish
+   one whose key parameter reaches any input that is not sensitive.
+4. Bump the revisions and copy the component to any item that declares a copy of it.
 
 Without the inputs bound, the launcher starts nothing.
