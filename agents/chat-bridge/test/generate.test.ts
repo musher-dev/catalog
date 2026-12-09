@@ -47,7 +47,7 @@ describe('agents/chat-bridge generator', () => {
       assert.ok(carriesBridge(after) && !carriesBridge(before));
       assert.deepEqual(withoutBridge(after), before, 'taking the block out gives the original command back');
       assert.deepEqual(after, inlineIntoCommand(before, harness, dist));
-      assert.equal(once.split('\n').length - text.split('\n').length, harness === 'openclaw' ? 1 : 7);
+      assert.equal(once.split('\n').length - text.split('\n').length, harness === 'openclaw' ? 1 : 9);
       assert.ok(Buffer.byteLength(after[2]!) < 128 * 1024, 'one argument stays under Linux MAX_ARG_STRLEN');
       const script = after[2]!;
       const block = script.indexOf(harness === 'openclaw' ? BEGIN : '# >>> musher-chat-bridge');
@@ -80,6 +80,37 @@ describe('agents/chat-bridge generator', () => {
     const args = fs.readFileSync(record, 'utf8').split('\n');
     assert.deepEqual([args[0], args[3], args[4]], ['--input-type=module', '--', 'openclaw']);
     assert.ok(args[2]!.startsWith(LOADER_HEAD), 'the exit status 0 ended the loop');
+  });
+
+  it('the sh launcher hands the key to the bridge only: the harness exec\'d after it, and its shells, lack it', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-env-'));
+    const record = path.join(dir, 'record');
+    fs.writeFileSync(path.join(dir, 'node'),
+      `#!/bin/sh\nprintf 'bridge:%s:%s\\n' "\${MUSHER_CHAT_KEY:-unset}" "\${MUSHER_CHAT_RELAY_URL:-unset}" >> "${record}"\n`,
+      { mode: 0o755 });
+    const harness = 'sh -c \'printf "harness:%s:%s\\n" "${MUSHER_CHAT_KEY:-unset}" "${MUSHER_CHAT_RELAY_URL:-unset}"\'';
+    const r = spawnSync('sh', ['-c', `export MUSHER_CHAT_KEY MUSHER_CHAT_RELAY_URL; ${shBlock('openclaw', dist)} wait; exec ${harness}`],
+      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }, encoding: 'utf8',
+        timeout: 20_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'harness:unset:unset\n');
+    assert.equal(fs.readFileSync(record, 'utf8'), 'bridge:k:https://r\n');
+  });
+
+  it('the python launcher hands the key to the bridge only: the harness exec\'d after it lacks it', (t) => {
+    if (spawnSync('python3', ['--version']).status !== 0) return t.skip('no python3');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-env-'));
+    const record = path.join(dir, 'record');
+    fs.writeFileSync(path.join(dir, 'node'),
+      `#!/bin/sh\nprintf 'bridge:%s\\n' "\${MUSHER_CHAT_KEY:-unset}" >> "${record}"\n`, { mode: 0o755 });
+    const wait = `import time\nfor _ in range(100):\n    if os.path.exists(${JSON.stringify(record)}): break\n    time.sleep(0.05)\n`;
+    const harness = 'os.execvp("sh", ["sh", "-c", "printf \'harness:%s\\\\n\' \\"${MUSHER_CHAT_KEY:-unset}\\""])\n';
+    const r = spawnSync('python3', ['-c', `import os\nimport subprocess\n${pyBlock('hermes', dist)}${wait}${harness}`],
+      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }, encoding: 'utf8',
+        timeout: 20_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'harness:unset\n');
+    assert.equal(fs.readFileSync(record, 'utf8'), 'bridge:k\n');
   });
 
   it('the sh launcher does not restart a misconfigured bridge (exit 78)', () => {

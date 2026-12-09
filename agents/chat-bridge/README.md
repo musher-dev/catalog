@@ -71,6 +71,14 @@ The bridge reads only the environment. It never logs or echoes either Musher val
 - **Harness:** `127.0.0.1` only, at fixed ports. No setting points the bridge anywhere else.
 - **Credentials:** the relay key and the gateway password come only from the environment. They are never
   logged, and an error message never includes a response body from the relay.
+- **The key stays with the bridge:** the launcher unsets `MUSHER_CHAT_KEY` and `MUSHER_CHAT_RELAY_URL` (sh) or pops
+  them from `os.environ` (Python) after it starts the bridge and before it execs the harness. So the harness, and
+  every tool shell its model runs, does not inherit them: `env` in a tool call does not show the key.
+  - **What is left:** the bridge's own process still holds the key, and it runs as the harness's uid. A process of
+    that uid that goes looking can read it from `/proc/<bridge pid>/environ`. A prompt-injected agent that does
+    so could open the command stream as this agent until the key expires (89 days; rotation is
+    musher-dev/platform-api#2140). Closing that needs the bridge under another uid, or the key in a file only it
+    can read, which neither image offers today.
 - **Scope of what it forwards:**
   - OpenClaw broadcasts every session's activity, the Control UI's included. The bridge forwards events
     only for threads it created, which it files under the session category `musher-chat`.

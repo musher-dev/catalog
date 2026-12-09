@@ -62,7 +62,7 @@
       "type": "object",
       "required": ["code", "detail"],
       "properties": {
-        "code": { "enum": ["harness-unavailable", "harness-error", "not-found", "invalid-command", "unsupported"] },
+        "code": { "enum": ["harness-unavailable", "harness-error", "not-found", "invalid-command", "unsupported", "command-reused"] },
         "detail": { "type": "string", "maxLength": 1024 }
       },
       "additionalProperties": false
