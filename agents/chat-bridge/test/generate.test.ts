@@ -3,13 +3,14 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { describe, it } from 'node:test';
 
 import { parse } from 'yaml';
 
 import {
-  BEGIN, buildDist, carriesBridge, check, inlineIntoCommand, inlineIntoComponentText, pyBlock, shBlock, SOURCE,
-  withoutBridge,
+  BEGIN, buildDist, carriesBridge, check, inlineIntoCommand, inlineIntoComponentText, LOADER_HEAD, LOADER_TAIL, pack,
+  payloadOf, pyBlock, shBlock, SOURCE, unpack, withoutBridge,
 } from '../generate.ts';
 import { BRIDGE_DIR } from './helpers.ts';
 
@@ -46,7 +47,7 @@ describe('agents/chat-bridge generator', () => {
       assert.ok(carriesBridge(after) && !carriesBridge(before));
       assert.deepEqual(withoutBridge(after), before, 'taking the block out gives the original command back');
       assert.deepEqual(after, inlineIntoCommand(before, harness, dist));
-      assert.equal(once.split('\n').length - text.split('\n').length, harness === 'openclaw' ? 1 : 7);
+      assert.equal(once.split('\n').length - text.split('\n').length, harness === 'openclaw' ? 1 : 9);
       assert.ok(Buffer.byteLength(after[2]!) < 128 * 1024, 'one argument stays under Linux MAX_ARG_STRLEN');
       const script = after[2]!;
       const block = script.indexOf(harness === 'openclaw' ? BEGIN : '# >>> musher-chat-bridge');
@@ -78,7 +79,38 @@ describe('agents/chat-bridge generator', () => {
     assert.equal(run({ MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }).status, 0);
     const args = fs.readFileSync(record, 'utf8').split('\n');
     assert.deepEqual([args[0], args[3], args[4]], ['--input-type=module', '--', 'openclaw']);
-    assert.ok(args[2]!.startsWith("await import('data:text/javascript;base64,"), 'the exit status 0 ended the loop');
+    assert.ok(args[2]!.startsWith(LOADER_HEAD), 'the exit status 0 ended the loop');
+  });
+
+  it('the sh launcher hands the key to the bridge only: the harness exec\'d after it, and its shells, lack it', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-env-'));
+    const record = path.join(dir, 'record');
+    fs.writeFileSync(path.join(dir, 'node'),
+      `#!/bin/sh\nprintf 'bridge:%s:%s\\n' "\${MUSHER_CHAT_KEY:-unset}" "\${MUSHER_CHAT_RELAY_URL:-unset}" >> "${record}"\n`,
+      { mode: 0o755 });
+    const harness = 'sh -c \'printf "harness:%s:%s\\n" "${MUSHER_CHAT_KEY:-unset}" "${MUSHER_CHAT_RELAY_URL:-unset}"\'';
+    const r = spawnSync('sh', ['-c', `export MUSHER_CHAT_KEY MUSHER_CHAT_RELAY_URL; ${shBlock('openclaw', dist)} wait; exec ${harness}`],
+      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }, encoding: 'utf8',
+        timeout: 20_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'harness:unset:unset\n');
+    assert.equal(fs.readFileSync(record, 'utf8'), 'bridge:k:https://r\n');
+  });
+
+  it('the python launcher hands the key to the bridge only: the harness exec\'d after it lacks it', (t) => {
+    if (spawnSync('python3', ['--version']).status !== 0) return t.skip('no python3');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-env-'));
+    const record = path.join(dir, 'record');
+    fs.writeFileSync(path.join(dir, 'node'),
+      `#!/bin/sh\nprintf 'bridge:%s\\n' "\${MUSHER_CHAT_KEY:-unset}" >> "${record}"\n`, { mode: 0o755 });
+    const wait = `import time\nfor _ in range(100):\n    if os.path.exists(${JSON.stringify(record)}): break\n    time.sleep(0.05)\n`;
+    const harness = 'os.execvp("sh", ["sh", "-c", "printf \'harness:%s\\\\n\' \\"${MUSHER_CHAT_KEY:-unset}\\""])\n';
+    const r = spawnSync('python3', ['-c', `import os\nimport subprocess\n${pyBlock('hermes', dist)}${wait}${harness}`],
+      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }, encoding: 'utf8',
+        timeout: 20_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'harness:unset\n');
+    assert.equal(fs.readFileSync(record, 'utf8'), 'bridge:k\n');
   });
 
   it('the sh launcher does not restart a misconfigured bridge (exit 78)', () => {
@@ -102,6 +134,31 @@ describe('agents/chat-bridge generator', () => {
     assert.match(fs.readFileSync(record, 'utf8'), /^--input-type=module\n[\s\S]*\n--\nhermes\n$/);
   });
 
+  it('carries the bridge gzipped, and the loader really inflates and imports it with Node alone', () => {
+    const module = "console.log('loaded ' + process.argv.at(-1));\n";
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', LOADER_HEAD + pack(module) + LOADER_TAIL, '--', 'hermes'],
+      { encoding: 'utf8', timeout: 20_000 });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'loaded hermes\n');
+    assert.equal(unpack(pack(dist)), dist);
+    const command = inlineIntoCommand(commandOf(fs.readFileSync(COMPONENTS.openclaw, 'utf8')), 'openclaw', dist);
+    assert.equal(unpack(payloadOf(command)!), dist);
+  });
+
+  it('check() accepts a payload another zlib compressed differently, and refuses one that inflates to other code', () => {
+    const items = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-zlib-'));
+    fs.mkdirSync(path.join(items, 'x', 'components'), { recursive: true });
+    const file = path.join(items, 'x', 'components', 'openclaw.yaml');
+    const base = fs.readFileSync(COMPONENTS.openclaw, 'utf8');
+    const current = inlineIntoComponentText(base, dist);
+    const other = zlibOther(dist);
+    assert.notEqual(other, pack(dist));
+    fs.writeFileSync(file, current.replace(pack(dist), other));
+    assert.deepEqual(check(items), []);
+    fs.writeFileSync(file, current.replace(pack(dist), pack(dist + '// tampered\n')));
+    assert.equal(check(items).length, 1);
+  });
+
   it('keeps every recorded fixture free of credentials', () => {
     const dir = path.join(BRIDGE_DIR, 'test', 'fixtures');
     const files = fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.jsonl'));
@@ -112,3 +169,8 @@ describe('agents/chat-bridge generator', () => {
     }
   });
 });
+
+/** The same source compressed at another level: what a different zlib might produce. */
+function zlibOther(source: string): string {
+  return gzipSync(Buffer.from(source, 'utf8'), { level: 1 }).toString('base64');
+}

@@ -192,8 +192,8 @@
     "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
-    "revision": 9,
-    "sha256": "bf1499b4bac2dd4777e608581a51df31d4b8557c686c44b496a48c953522adcf"
+    "revision": 11,
+    "sha256": "5e53836fb56ef5ec3e4b66ce0ca57a95c80357f679ca75b2154cccd23670e651"
   },
   "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -212,12 +212,12 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hermes-agent/blueprint.yaml": {
-    "revision": 9,
-    "sha256": "ec308c994fcb4f062e6b2a5abe16efe4cbbea3471593581c05fea41c02a91f8a"
+    "revision": 10,
+    "sha256": "94c397317dfb19831893d3513f9603f8c4ed936e447d5320c5c9ece3646ebe31"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
-    "revision": 9,
-    "sha256": "bf1499b4bac2dd4777e608581a51df31d4b8557c686c44b496a48c953522adcf"
+    "revision": 11,
+    "sha256": "5e53836fb56ef5ec3e4b66ce0ca57a95c80357f679ca75b2154cccd23670e651"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -472,20 +472,20 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw-computer/components/openclaw.yaml": {
-    "revision": 18,
-    "sha256": "829fb9c584021098e1cc69d5fd8e4201c0524a1fd792758de6a1bb97781147ce"
+    "revision": 20,
+    "sha256": "7a04861049be0294cdd494f607f7634a6dcfc5447866f7b0699f5578d88ad9fb"
   },
   "items/openclaw/blueprint.yaml": {
-    "revision": 17,
-    "sha256": "5d96c95ffe4a9e1a21c8db9db4aae961d5ea034f86221b46f38d45b906205a65"
+    "revision": 18,
+    "sha256": "ecec4dae49078f83e8ea797ce0eeb010e50ae859cf458fb2ff9947e709e27ec9"
   },
   "items/openclaw/components/llm.yaml": {
     "revision": 4,
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw/components/openclaw.yaml": {
-    "revision": 18,
-    "sha256": "829fb9c584021098e1cc69d5fd8e4201c0524a1fd792758de6a1bb97781147ce"
+    "revision": 20,
+    "sha256": "7a04861049be0294cdd494f607f7634a6dcfc5447866f7b0699f5578d88ad9fb"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,

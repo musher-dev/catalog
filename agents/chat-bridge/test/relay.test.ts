@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MAX_SSE_BUFFER, RELAY_COMMANDS_PATH, RELAY_EVENTS_PATH, Relay, sseFrames, type Command } from '../src/bridge.ts';
+import {
+  MAX_SSE_BUFFER, RELAY_COMMANDS_PATH, RELAY_EVENTS_PATH, Relay, sseFrames, supersededWaitMs, type Command,
+} from '../src/bridge.ts';
 import { assertValid } from './helpers.ts';
 
 const ORIGIN = 'https://relay.example.test/hosted-agent-bridge/v1';
@@ -95,7 +97,7 @@ describe('agents/chat-bridge relay', () => {
     clearTimeout((relay as any).timer);
   });
 
-  it('reads commands from the SSE stream, once each, and stops on 410 Gone', async () => {
+  it('reads commands from the SSE stream, repeats included, and stops on 410 Gone', async () => {
     const a = crypto.randomUUID();
     const b = crypto.randomUUID();
     const { fetcher, calls } = fakeFetch([
@@ -107,10 +109,13 @@ describe('agents/chat-bridge relay', () => {
     const got: Command[] = [];
     let connects = 0;
     await relay.commands((c) => got.push(c), () => connects++);
-    assert.deepEqual(got.map((c) => [c.commandId, c.type]), [[a, 'thread.list'], [b, 'thread.create']]);
+    // A repeat is delivered: the CommandWindow answers it with its first result.
+    assert.deepEqual(got.map((c) => [c.commandId, c.type]), [[a, 'thread.list'], [a, 'thread.list'], [b, 'thread.create']]);
     assert.equal(connects, 1);
-    assert.equal(calls[0]!.url, ORIGIN + RELAY_COMMANDS_PATH);
-    assert.equal((calls[0]!.init.headers as Record<string, string>).accept, 'text/event-stream');
+    assert.equal(calls[0]!.url, `${ORIGIN}${RELAY_COMMANDS_PATH}?instance=${relay.instance}`);
+    const headers = calls[0]!.init.headers as Record<string, string>;
+    assert.equal(headers.accept, 'text/event-stream');
+    assert.equal(headers['x-musher-bridge-instance'], undefined, 'the instance goes in the query, not a header');
     assert.equal(calls[0]!.init.redirect, 'error');
   });
 
@@ -237,6 +242,28 @@ describe('agents/chat-bridge relay', () => {
     assert.equal(calls.length, 3);
     assert.deepEqual(got, [a], 'nothing from the oversized stream');
     assert.match(log, /over 1 MiB without ending a frame; reconnecting/);
+  });
+
+  it('stops reading on stream.superseded and stays off for retryAfterSec before connecting again', async () => {
+    const a = crypto.randomUUID();
+    const late = crypto.randomUUID();
+    const { relay, calls, delays } = streamRelay([
+      sse([`data: ${JSON.stringify(command(a))}\n\ndata: {"type":"stream.superseded","retryAfterSec":300}\n\n`,
+        `data: ${JSON.stringify(command(late))}\n\n`]),
+      status(410)]);
+    const got: string[] = [];
+    const log = await logged(() => relay.commands((c) => got.push(c.commandId), () => {}));
+    assert.deepEqual(got, [a], 'nothing after the superseded frame');
+    assert.equal(calls.length, 2);
+    assert.deepEqual(delays, [300_000]);
+    assert.match(log, /a newer command stream replaced this one; connecting again in 300 s/);
+  });
+
+  it('bounds the wait stream.superseded asks for', () => {
+    assert.equal(supersededWaitMs(300), 300_000);
+    assert.equal(supersededWaitMs(undefined), 300_000);
+    assert.equal(supersededWaitMs(0), 300_000);
+    assert.equal(supersededWaitMs(86_400), 3_600_000);
   });
 
   it('splits SSE frames across chunks and line endings', () => {

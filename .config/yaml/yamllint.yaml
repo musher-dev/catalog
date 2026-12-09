@@ -12,6 +12,15 @@ rules:
     max: 120
     allow-non-breakable-words: true
     allow-non-breakable-inline-mappings: true
+    # The chat bridge's launcher (agents/chat-bridge/generate.ts) is one generated
+    # line holding the gzipped bridge, about 18 KB: a scalar line cannot carry a
+    # yamllint comment, and a break would change the boot script. npm test checks
+    # that each one inflates to exactly what src/bridge.ts builds.
+    ignore: |
+      items/openclaw/components/openclaw.yaml
+      items/openclaw-computer/components/openclaw.yaml
+      items/hermes-agent/components/hermes-agent.yaml
+      items/hermes-agent-computer/components/hermes-agent.yaml
 
   # GitHub Actions requires the key `on:`, which YAML 1.1 reads as boolean
   # true. Every workflow would fail this rule for doing the only correct thing.
