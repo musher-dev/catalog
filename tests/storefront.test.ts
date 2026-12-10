@@ -52,6 +52,12 @@ const LONG_SUMMARY_ALLOWLIST = new Set([
  */
 const OVERLAP_ALLOWLIST = new Set(['hermes-agent|hermes-agent-computer', 'openclaw|openclaw-computer']);
 
+/**
+ * Path segments musher.dev serves under /catalog/ that are not listings. An item
+ * with one of these slugs would be shadowed by the site's own route.
+ */
+const RESERVED_SLUGS = new Set(['collections']);
+
 type Spec = {
   itemType?: string;
   summary?: string;
@@ -93,6 +99,13 @@ function overlap(left: Set<string>, right: Set<string>): number {
 describe('storefront quality', () => {
   it('finds the BLUEPRINT listings the storefront shows', () => {
     assert.ok(storefront.length > 0);
+  });
+
+  it('leaves the storefront\'s own route names free', () => {
+    const taken = discoverItems()
+      .map((item) => item.slug)
+      .filter((slug) => RESERVED_SLUGS.has(slug));
+    assert.deepEqual(taken, [], `slugs the storefront reserves: ${taken.join(', ')}`);
   });
 
   it('keeps every summary inside a search snippet', () => {
