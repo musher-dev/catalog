@@ -75,6 +75,18 @@
     "revision": 3,
     "sha256": "cd166383ad992025166bedbdca8bc13713780a6cac92523d0017ee19992abcb0"
   },
+  "items/cognee/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "fe7e485ee7e1515948318bdaef822aee6da52a7fd87741a20efc32455bf66bbc"
+  },
+  "items/cognee/components/cognee.yaml": {
+    "revision": 1,
+    "sha256": "13aafefe9f1c031807bd3357e93e9bbea7ba7cd81e2b0249cf99ea9c12d9c970"
+  },
+  "items/cognee/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "027ff75a5b124b0e0fcd71f61f4d53b2d8000138048bae06312d1d875887cdbc"
+  },
   "items/contextforge/blueprint.yaml": {
     "revision": 2,
     "sha256": "b78ad60582fe5e3d173709474b5894bd9fc4b4bae8d91177900f3d6e33d29492"

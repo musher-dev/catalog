@@ -1,0 +1,293 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Cognee's memory API server, with SQLite, LanceDB and its embedded graph
+    database on one volume, a local CPU embedding model, and sign-in required
+    on every memory route.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 1.6.12 is the latest release (v1.6.12, 2026-12-04), an index
+      # for linux/amd64 and linux/arm64 at
+      # sha256:c4768f0165da67649b77f18ac9207aebbd2a45163d0e5bb7ec01f3222bee375e.
+      # `latest` and `main` move with every merge, and the `.devYYYYMMDD` tags
+      # are nightly builds.
+      #
+      # The image runs as `cognee`, uid 1000 (Dockerfile, v1.6.12). Its
+      # entrypoint runs Cognee's own migrations and then gunicorn with one
+      # uvicorn worker on BIND_ADDRESS:HTTP_PORT (entrypoint.sh). It installs
+      # every database driver it can use and fastembed, the local embedder.
+      image: cognee/cognee:1.6.12
+    endpoints:
+      primary:
+        targetPort: 8000
+        protocol: HTTP
+    health:
+      # Nothing listens until migrations finish: entrypoint.sh runs them before
+      # it starts gunicorn. On an empty volume that builds the schema; after an
+      # upgrade it applies the deltas and the graph and vector data chain. The
+      # Helm chart allows 30 x 10 s (deployment/helm/values.yaml, v1.6.12);
+      # this allows a little more for a slow first start. `/` answers
+      # "Hello, World, I am alive!" and touches nothing.
+      startup:
+        http:
+          endpoint: primary
+          path: /
+        initialDelaySeconds: 20
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 40
+      # /health checks the relational, vector and graph databases and file
+      # storage, and answers 503 when one is unhealthy. It does not call the
+      # model or the embedder; only /health/detailed does
+      # (cognee/api/v1/health/health.py). It needs no sign-in. Upstream's
+      # Dockerfile HEALTHCHECK and Helm probes use the same path.
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 10
+        successThreshold: 1
+        failureThreshold: 3
+      liveness:
+        http:
+          endpoint: primary
+          path: /
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 3
+    volumes:
+      # Upstream's own single-container recipe persists everything with one
+      # named volume at the image's storage path (docs/minimal-docker-compose.md,
+      # v1.6.12). SYSTEM_ROOT_DIRECTORY holds the SQLite database (users, API
+      # keys, datasets), the LanceDB vectors and the graph database files;
+      # DATA_ROOT_DIRECTORY holds the documents as they were ingested. HF_HOME
+      # below keeps the embedding model here too, so it is downloaded once.
+      #
+      # The image creates /cognee-storage owned by uid 1000 so that a fresh
+      # Docker volume inherits it. Whether a platform volume is writable by
+      # that uid depends on how the platform mounts it, not on anything this
+      # document can state.
+      storage:
+        minSizeGiB: 10
+        mountPath: /cognee-storage
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them and the deploy form gains no field.
+      bindAddress:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: BIND_ADDRESS
+        description: Address gunicorn binds inside the container.
+      httpPort:
+        schema:
+          type: string
+        default: '8000'
+        target:
+          envVar: HTTP_PORT
+        description: Port the API listens on, the `primary` endpoint's target port.
+      # Anything but `dev` or `local` starts gunicorn without --reload
+      # (entrypoint.sh), and only `prod` turns FastAPI's debug mode off
+      # (`FastAPI(debug=app_environment != "prod")`, cognee/api/client.py).
+      environment:
+        schema:
+          type: string
+        default: prod
+        target:
+          envVar: ENV
+        description: Cognee's run mode; `prod` disables auto-reload and debug responses.
+      systemRootDirectory:
+        schema:
+          type: string
+        default: /cognee-storage/system
+        target:
+          envVar: SYSTEM_ROOT_DIRECTORY
+        description: Directory on the volume for Cognee's databases.
+      dataRootDirectory:
+        schema:
+          type: string
+        default: /cognee-storage/data
+        target:
+          envVar: DATA_ROOT_DIRECTORY
+        description: Directory on the volume for ingested documents.
+      # fastembed caches its models in the Hugging Face hub cache, by default
+      # under HOME (/app) and so lost on every restart (resolve_fastembed_cache_dir,
+      # FastembedEmbeddingEngine.py; .env.template asks for a persistent volume).
+      hfHome:
+        schema:
+          type: string
+        default: /cognee-storage/huggingface
+        target:
+          envVar: HF_HOME
+        description: Hugging Face cache directory on the volume, where the embedding model is kept.
+      # Multi-tenant mode, upstream's default stated explicitly: each user's
+      # datasets live in their own databases and every API route requires an
+      # authenticated user (.env.template, "ENABLE_BACKEND_ACCESS_CONTROL is
+      # the canonical posture switch"). Supported by the embedded SQLite,
+      # LanceDB and graph databases this component uses.
+      enableBackendAccessControl:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: ENABLE_BACKEND_ACCESS_CONTROL
+        description: >-
+          Whether each user's data is isolated and every API route requires
+          sign-in (`true`).
+      requireAuthentication:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: REQUIRE_AUTHENTICATION
+        description: Whether every API route requires an authenticated user (`true`).
+      # The three secrets fastapi-users signs with. Unset, Cognee generates a
+      # random one per process, so every token and session ends at a restart
+      # (cognee/modules/users/authentication/get_auth_secret.py).
+      jwtSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: FASTAPI_USERS_JWT_SECRET
+        description: Secret that signs access tokens.
+      resetPasswordTokenSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: FASTAPI_USERS_RESET_PASSWORD_TOKEN_SECRET
+        description: Secret that signs password reset tokens.
+      verificationTokenSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: FASTAPI_USERS_VERIFICATION_TOKEN_SECRET
+        description: Secret that signs email verification tokens.
+      # The one account the server creates. With a password set, the lifespan
+      # creates the default user, a superuser, and gives it this password once,
+      # if it has none; it never changes a password the account already has
+      # (set_default_user_password_if_unset, cognee/api/client.py).
+      defaultUserEmail:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DEFAULT_USER_EMAIL
+        description: Email address of the account Cognee creates on first start.
+      defaultUserPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DEFAULT_USER_PASSWORD
+        description: >-
+          Password given to that account on first start, and never changed by
+          a later start.
+      # "Also stops dlt's own telemetry" (.env.template).
+      telemetryDisabled:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: TELEMETRY_DISABLED
+        description: Turns off Cognee's and dlt's usage telemetry.
+      # Console logs only. File logs would go to ~/.cognee/logs inside the
+      # container, up to 300 MB, and be lost on restart anyway.
+      logFile:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: COGNEE_LOG_FILE
+        description: Whether Cognee also writes log files (`false` keeps console logs only).
+      # The model. LLM_PROVIDER `openai` with LLM_ENDPOINT set is upstream's
+      # route for an OpenAI-compatible endpoint; litellm_native passes the
+      # endpoint to LiteLLM as `api_base` and the model name as given
+      # (get_native_client.py, v1.6.12), so the blueprint supplies it with the
+      # `openai/` prefix.
+      llmProvider:
+        schema:
+          type: string
+        default: openai
+        target:
+          envVar: LLM_PROVIDER
+        description: Provider name Cognee configures its model client with.
+      llmEndpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: LLM_ENDPOINT
+        description: Base URL of the OpenAI-compatible model API, ending in its version segment.
+      llmAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: LLM_API_KEY
+        description: Credential for the model API.
+      llmModel:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: LLM_MODEL
+        description: >-
+          Model as a LiteLLM model string, for example `openai/<model>` for an
+          OpenAI-compatible endpoint.
+      # Embeddings run in this process on CPU, with fastembed, which is a core
+      # dependency of the image. Left unset, Cognee would reuse LLM_API_KEY
+      # against OpenAI's text-embedding-3-large (config.py, embeddings), which
+      # a model connection that is not OpenAI's cannot answer. The model is
+      # upstream's own local default, pplx-embed-v1-0.6b: 8-bit ONNX weights of
+      # about 0.7 GB, 1024 dimensions, multilingual, MIT-licensed
+      # (fastembed_models.py). Naming it keeps upstream's 512-token chunk cap
+      # for it (get_embedding_engine.py). It is downloaded from Hugging Face on
+      # first use into HF_HOME.
+      embeddingProvider:
+        schema:
+          type: string
+        default: fastembed
+        target:
+          envVar: EMBEDDING_PROVIDER
+        description: Embedding provider; `fastembed` runs the model locally on CPU.
+      embeddingModel:
+        schema:
+          type: string
+        default: perplexity-ai/pplx-embed-v1-0.6b
+        target:
+          envVar: EMBEDDING_MODEL
+        description: Local embedding model fastembed loads.
+      embeddingDimensions:
+        schema:
+          type: string
+        default: '1024'
+        target:
+          envVar: EMBEDDING_DIMENSIONS
+        description: Length of the vectors the embedding model produces.
+    outputs:
+      apiURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Mesh-internal URL of the API, for other workloads to call. Wire it
+          into a consuming component's input.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"
