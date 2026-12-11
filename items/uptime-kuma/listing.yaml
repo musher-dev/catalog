@@ -6,13 +6,14 @@ spec:
   itemType: BLUEPRINT
   displayName: Uptime Kuma
   summary: >-
-    Self-hosted uptime monitoring with alerts and public status pages — watch
-    websites, APIs, ports, DNS and more from one dashboard
+    Uptime Kuma is a self-hosted uptime monitor with alerts and public status
+    pages. It watches websites, APIs, ports and DNS, and tells you when one
+    fails
   overview: |
     ## What it is
-    Uptime Kuma is an open-source uptime monitor. It checks your websites,
-    APIs and services on a schedule and alerts you when one goes down or comes
-    back. Monitors cover HTTP(S) and keyword checks, TCP ports, ping, DNS,
+    Uptime Kuma is an open-source uptime monitor, licensed under MIT. It
+    checks your websites, APIs and services on a schedule and alerts you when
+    one goes down or comes back. Monitors cover HTTP(S) and keyword checks, TCP ports, ping, DNS,
     certificate expiry, databases, Docker hosts and real-browser page loads.
     Push monitors flip it around: a cron job or script calls a URL, and an
     alert fires when the calls stop. Alerts go to more than 90 services,
@@ -56,7 +57,7 @@ spec:
       custom domain setting needs a domain routed to this deployment, which
       it does not set up.
     - Ping monitors need raw sockets inside the container, which a hosted
-      container may not have. Use TCP or HTTP monitors if ping always fails.
+      container may not have. Use TCP or HTTP monitors if every ping fails.
 
     ## Upgrades
     The version is pinned. A newer catalog revision moves to the next Uptime

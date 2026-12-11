@@ -5,24 +5,31 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Doom
-  summary: Play classic Doom in your browser, no install and no extra login
+  summary: >-
+    Play the 1993 Doom shareware episode in a browser tab, streamed from a
+    self-hosted Chocolate Doom over KasmVNC, with no install and no second
+    login
   overview: |
     ## What it is
-    Chocolate Doom, a faithful source port of the original 1993 Doom,
-    running in a streamed Linux desktop that you play from a browser tab.
-    Kasm's KasmVNC image renders the game on the server and streams the
-    picture over HTTPS, so you play with keyboard and mouse and need no
-    plugin. **There is no sound:** KasmVNC's standalone web client does
+    Doom is id Software's 1993 first-person shooter. This deployment runs it
+    in Chocolate Doom, a source port that aims to reproduce the original game
+    exactly. The engine is licensed under GPL-2.0 or later. The game data is
+    the shareware episode, which id Software released as shareware, not under
+    a free licence. It all runs in a streamed Linux desktop that you play from
+    a browser tab: Kasm's KasmVNC image renders the game on the server and
+    streams the picture over HTTPS, so you play with keyboard and mouse and
+    need no plugin. **There is no sound:** KasmVNC's standalone web client does
     not play audio.
 
     ## When to use
     - You want a quick round of Doom from any machine with a browser.
-    - You want a lightweight, shareable demo of a streamed desktop app.
+    - You want a small, shareable demo of a streamed desktop program.
 
     ## Defaults
-    Single-container deployment of `kasmweb/doom:1.19.0` with the KasmVNC
-    web client published on port 6901 behind the platform's HTTPS edge.
-    **There is no app login:** KasmVNC's own login prompt is disabled.
+    Single-container deployment of `kasmweb/doom:1.19.0` on 2 vCPU and
+    4 GiB, with the KasmVNC web client published on port 6901 behind the
+    platform's HTTPS edge. **There is no second login:** KasmVNC's own login
+    prompt is disabled.
     Instead, only people signed in to Musher as members of the
     deployment's organization can open the session and play; having the
     URL alone is not enough. An internal VNC password is

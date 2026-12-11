@@ -6,12 +6,12 @@ spec:
   itemType: COMPONENT
   displayName: SeaweedFS
   summary: >-
-    S3-compatible object storage in one container, with its bucket and access
-    key set up when it starts
+    SeaweedFS as private, S3-compatible object storage for the services beside
+    it, with one bucket and an access key created when the container starts
   overview: |
     ## What it is
-    SeaweedFS is an Apache-licensed distributed storage system for files and
-    objects. This component runs it as a single node that answers the Amazon
+    SeaweedFS is an open-source distributed storage system for files and
+    objects, licensed under Apache-2.0. This component runs it as a single node that answers the Amazon
     S3 API, so applications that store uploads, attachments, exports or
     traces in S3 can keep them inside your deployment.
 
@@ -34,7 +34,8 @@ spec:
     by your other workloads and not by the public internet. Objects and
     metadata live on a 10 GiB persistent volume at `/data`. WebDAV, the admin
     web UI, the Iceberg catalog, the Lance namespace and upstream's anonymous
-    telemetry are turned off.
+    telemetry are turned off. The component sets no compute size: the
+    blueprint or deployment that runs it chooses one.
 
     The component hands other nodes the endpoint URL, bucket, region
     (`us-east-1`), access key ID and secret access key. Clients must use
@@ -70,7 +71,6 @@ spec:
   tags:
     - s3
     - object-storage
-    - storage
     - minio-alternative
     - seaweedfs
   homepageURL: https://seaweedfs.com
