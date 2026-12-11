@@ -75,6 +75,35 @@ spec:
        deployment's URL, without a Musher account.
     4. Keep the **Admin password** from the deployment's Installation tab in
        case you switch Uptime Kuma's login back on.
+  faqs:
+    - question: Do I need a password to open Uptime Kuma on Musher?
+      answer: >-
+        No. A setup job creates an `admin` account and turns Uptime Kuma's own login off, so
+        Musher's sign-in is the only one, and anyone in your organization who opens the
+        dashboard acts as the admin. To require the **Admin password** too, switch login back on
+        under **Settings > Security**.
+    - question: Are Uptime Kuma status pages public?
+      answer: >-
+        Yes. Status pages (`/status/...`), badges (`/api/badge/...`) and push URLs
+        (`/api/push/...`) skip Musher's sign-in. A status page shows only the monitors you put on
+        it, and `/metrics` stays behind the sign-in.
+    - question: Where does Uptime Kuma keep its monitors and history?
+      answer: >-
+        In a SQLite database on a 5 GiB volume mounted at `/app/data`, with settings and
+        status-page logos.
+    - question: Why do Uptime Kuma ping monitors fail?
+      answer: >-
+        Ping monitors need raw sockets inside the container, which a hosted container may not
+        have. Use TCP or HTTP monitors if every ping fails.
+    - question: How is Uptime Kuma upgraded on Musher?
+      answer: >-
+        The version is pinned at `louislam/uptime-kuma:2.5.11`. A newer catalog revision moves to
+        the next release and keeps the volume, and Uptime Kuma migrates the database on start.
+  alternatives:
+    - name: UptimeRobot
+      url: https://uptimerobot.com
+    - name: Gatus
+      url: https://gatus.io
   category: OBSERVABILITY
   lifecycleStage: BETA
   tags:

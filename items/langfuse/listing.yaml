@@ -117,6 +117,39 @@ spec:
        project** to see its traces arrive.
     4. To use the playground or LLM-as-a-judge evaluators, add a model under
        **Project settings > LLM Connections**.
+  faqs:
+    - question: How do I send traces to Langfuse on Musher?
+      answer: >-
+        Copy the **Project public key** and **Project secret key** from the Installation tab into
+        `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, and set the deployment's URL as
+        `LANGFUSE_HOST`. Requests under `/api/public`, OpenTelemetry at `/api/public/otel`
+        included, pass Musher's sign-in, and Langfuse checks the key on each one.
+    - question: Does Langfuse need a language model?
+      answer: >-
+        Only for its own AI features, Halo and Ask AI, which use the **Language model** chosen
+        on the deploy form (your organization's model connection by default). Tracing, prompts
+        and evaluations work without it; the playground and LLM-as-a-judge use models you add
+        per project.
+    - question: Where does Langfuse store traces?
+      answer: >-
+        In a single-node ClickHouse on a 20 GiB volume. Every ingested event is first written to
+        SeaweedFS (10 GiB), and users, projects, keys and prompts are in PostgreSQL 17 (10 GiB).
+        ClickHouse has no replicas, so back up its volume if the traces matter.
+    - question: How do teammates sign in to Langfuse?
+      answer: >-
+        Through Musher: choose **Musher** on Langfuse's sign-in page. Anyone your organization
+        allows into the deployment joins the **Musher** organization as a member, and you can
+        change their roles in Langfuse.
+    - question: Does self-hosted Langfuse include the enterprise features?
+      answer: >-
+        No. SCIM, audit logs, project-level roles and data retention policies need a licence key
+        from Langfuse. Media attachments and batch exports to S3 are also off here.
+  alternatives:
+    - listingRef: mlflow
+    - name: LangSmith
+      url: https://www.langchain.com/langsmith
+    - name: Arize Phoenix
+      url: https://phoenix.arize.com
   category: OBSERVABILITY
   lifecycleStage: BETA
   tags:

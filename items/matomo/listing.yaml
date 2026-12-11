@@ -54,6 +54,35 @@ spec:
        deployment's Installation tab.
     3. Create your Matomo account, then add the first website to measure.
     4. Copy the tracking code Matomo gives you into your site's pages.
+  faqs:
+    - question: Can visitors' browsers reach Matomo's tracking script on Musher?
+      answer: >-
+        Yes. The tracking script (`/matomo.js` and everything under `/js`) and the endpoint that
+        records a visit (`/matomo.php`) skip Musher's sign-in. Everything else, the reports
+        included, is behind it.
+    - question: Which database does Matomo use on Musher?
+      answer: >-
+        MariaDB 11.8 (`mariadb:11.8.10`) with your analytics on a 10 GiB volume, reachable only
+        from Matomo's own container. On **Database Setup**, use the **Database password** from
+        the Installation tab if the field is empty.
+    - question: Does the Matomo reporting API or mobile app work from outside?
+      answer: >-
+        No. Both need an address that skips Musher's sign-in, which this deployment doesn't give
+        them.
+    - question: How do I update Matomo?
+      answer: >-
+        From Matomo's own **Administration > System** page. A new revision of this listing does
+        not change the version in an existing deployment, which starts on `matomo:6.0.0-apache`
+        with its files on a 5 GiB volume at `/var/www/html`.
+    - question: Are Matomo heatmaps and funnels included?
+      answer: >-
+        No. Funnels, heatmaps, session recordings and multi-channel attribution are paid plugins
+        from Matomo.
+  alternatives:
+    - name: Google Analytics
+      url: https://marketingplatform.google.com/about/analytics/
+    - name: Plausible Analytics
+      url: https://plausible.io
   category: OBSERVABILITY
   lifecycleStage: BETA
   tags:

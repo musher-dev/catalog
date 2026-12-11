@@ -98,6 +98,39 @@ spec:
 
     Changing the Owner password parameter later doesn't change the account.
     Change the password inside Activepieces.
+  faqs:
+    - question: How do I sign in to Activepieces on Musher?
+      answer: >-
+        Sign in to Musher first, then to Activepieces with your verified email and the **Owner
+        password** from the deployment's Installation tab. The app creates that owner account on
+        its first start. Others join by invitation from Activepieces' settings and must also be
+        allowed into the deployment on Musher.
+    - question: Can outside services call Activepieces webhooks and its MCP server?
+      answer: >-
+        Yes. `/api/v1/webhooks`, `/api/v1/app-events`, `/api/v1/flow-runs`, `/mcp` and the OAuth
+        routes MCP clients use skip Musher's sign-in, and each checks its own credential or needs
+        an unguessable ID. The builder, its API and the hosted form and chat pages stay behind
+        sign-in.
+    - question: What happens if I lose the Activepieces encryption key?
+      answer: >-
+        The **Encryption key** encrypts every saved connection, and connections can't be read
+        without it. Keep a copy with any database backup.
+    - question: Which edition of Activepieces does Musher run?
+      answer: >-
+        The MIT-licensed community edition, from `ghcr.io/activepieces/activepieces:0.93.0`.
+        Single sign-on, custom branding, audit logs and the other enterprise features need an
+        Activepieces licence and aren't included.
+    - question: Does the Activepieces worker need internet access?
+      answer: >-
+        Yes. Pieces install from the npm registry the first time a flow uses them, and the
+        worker keeps them, with compiled code steps, on a 5 GiB volume at `/usr/src/app/cache`.
+  alternatives:
+    - listingRef: n8n
+    - listingRef: n8n-queue
+    - name: Zapier
+      url: https://zapier.com
+    - name: Make
+      url: https://www.make.com
   category: AUTOMATION
   lifecycleStage: BETA
   tags:

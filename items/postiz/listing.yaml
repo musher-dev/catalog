@@ -90,6 +90,36 @@ spec:
        API. Then connect LinkedIn under **Add Channel**.
     6. To use the public API, create an API key in Postiz's settings and
        call `/api/public/v1` on this deployment's URL with it.
+  faqs:
+    - question: Which social networks can Postiz connect to on Musher?
+      answer: >-
+        Bluesky, Nostr and Lemmy work right away with credentials you type into Postiz.
+        LinkedIn needs your own LinkedIn developer app, entered as **LinkedIn client ID** and
+        **LinkedIn client secret** on the deploy form. Facebook, Instagram, YouTube, TikTok and
+        others aren't settings of this item yet, and Reddit has no settings.
+    - question: Can I connect X to Postiz?
+      answer: >-
+        Not with a developer app created since 1 December 2026. This version of Postiz signs in
+        to X with OAuth 1.0a, which X no longer gives new apps.
+    - question: How do I stop strangers creating Postiz accounts?
+      answer: >-
+        Set **Refuse new sign-ups** to true when you deploy. Postiz then accepts the first
+        account and refuses every later one, an invited teammate's included. Either way, only
+        people allowed into the deployment reach the sign-up page.
+    - question: Why does Postiz run a Temporal server?
+      answer: >-
+        Postiz runs each scheduled post as a Temporal workflow (`temporalio/server:1.32.2`), so a
+        post due while Postiz restarts is still published when it comes back. Temporal's own web
+        UI isn't included.
+    - question: Where does Postiz store uploaded media?
+      answer: >-
+        On a 10 GiB volume, served at `/uploads` without Musher's sign-in so social networks can
+        fetch it when Postiz publishes. File names are random.
+  alternatives:
+    - name: Buffer
+      url: https://buffer.com
+    - name: Hootsuite
+      url: https://www.hootsuite.com
   category: COMMUNICATION
   lifecycleStage: BETA
   tags:
