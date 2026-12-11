@@ -1,0 +1,115 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: cognee
+  revision: 1
+  description: >-
+    Cognee's memory API as a private service on the deployer's model
+    connection, with its databases and a local embedding model on one volume
+    and a generated sign-in for the deployment's creator.
+# Two nodes, one of which runs nothing. Producers first: map order is graph
+# order.
+#
+# Cognee's defaults are file-based: SQLite for users and datasets, LanceDB for
+# vectors and an embedded graph database (Ladybug, the Kuzu successor), all
+# under SYSTEM_ROOT_DIRECTORY (.env.template, "TIER 1", v1.6.12). Upstream's
+# single-container recipe persists them on one volume
+# (docs/minimal-docker-compose.md), so the deployment needs no database node.
+# Postgres with pgvector and Neo4j are options upstream supports, not
+# requirements; its Helm chart adds Postgres but runs with access control off.
+#
+# Embeddings run inside the `cognee` node with fastembed. The platform's
+# connections offer chat-completions and Messages protocols only, so an
+# OPENAI_EMBEDDINGS connection parameter would have nothing to select today.
+spec:
+  nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
+    cognee:
+      componentRef: ./components/cognee.yaml
+      # Upstream's compose caps the server at 4 CPUs and 8 GB, and its Helm
+      # chart at 2 GiB with embeddings sent to OpenAI. Here the embedding model
+      # runs in the same process: about 0.7 GB of weights plus ONNX Runtime's
+      # working memory, which upstream puts at about 1 s per 512-token chunk on
+      # CPU (embeddings/config.py). 4 GiB covers the model, the API and the
+      # embedded databases; move to general.standard.medium for large imports.
+      compute:
+        profile: general.standard.small
+      volumes:
+        # Databases, ingested documents and the 0.7 GB model share it.
+        storage:
+          sizeGiB: 20
+      # No exposure: the endpoint stays PRIVATE, reachable by the
+      # organization's other workloads and not by the internet. Cognee checks
+      # a token or API key on every memory route, but its registration route,
+      # POST /api/v1/auth/register, is fastapi-users' stock router and is open
+      # to anyone who can reach it (get_register_router.py, v1.6.12), with no
+      # setting to turn it off. A public endpoint would let a stranger create
+      # an account and spend the model connection. The platform's sign-in
+      # cannot stand in front of it either: agents hold no viewer session, and
+      # a BEARER exemption would admit any bearer header to that same route.
+      bindings:
+        # The three members of the one connection the `llm` node holds.
+        llmEndpoint:
+          node: llm
+          output: baseURL
+        llmAPIKey:
+          node: llm
+          output: apiKey
+        # LiteLLM's generic OpenAI-compatible route. A bare name would be
+        # routed by its spelling instead: `claude-…` to Anthropic's own API,
+        # an unknown name to an error (get_native_client.py, v1.6.12).
+        llmModel:
+          template: "openai/${{ nodes.llm.outputs.model }}"
+          format: TEXT
+        jwtSecret:
+          parameter: jwtSecret
+        resetPasswordTokenSecret:
+          parameter: resetPasswordTokenSecret
+        verificationTokenSecret:
+          parameter: verificationTokenSecret
+        defaultUserEmail:
+          parameter: ownerEmail
+        defaultUserPassword:
+          parameter: ownerPassword
+  parameters:
+    # A connection parameter: it names one atomic connection the organization
+    # has configured, and binds only to the `llm` node's connection input
+    # (BP-CONNECTION-001).
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1
+    # The deployment's creator owns the account: their verified email,
+    # captured once when the deployment is created (BP-PARAM-011).
+    ownerEmail:
+      from: "${{ deployment.creator.email }}"
+    # Disclosed to whoever manages the deployment. HEX keeps it safe in a
+    # form-encoded login body without escaping.
+    ownerPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Cognee password
+        order: 2
+    # Needed by the server alone, so not disclosed.
+    jwtSecret:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    resetPasswordTokenSecret:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    verificationTokenSecret:
+      generator:
+        byteLength: 32
+        encoding: HEX
