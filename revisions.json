@@ -556,16 +556,16 @@
     "sha256": "73f48c15bbca6cb62c34ca5fc89f1ec9429e6bd605681d5b49fa6700b66135f5"
   },
   "items/postiz/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "85ab27ac62e800bd9c575c3c7645ae7e0a05855a0809c216924e831cd3bdfb1b"
+    "revision": 2,
+    "sha256": "128790cecc5788aadb76ec1cce692f940d4e3c3d5d3719ac4333c479c6c8b94f"
   },
   "items/postiz/components/postgres.yaml": {
     "revision": 2,
     "sha256": "d1ec35d47b459bab6ca891b4bda70b16f62d07e720c67ef4f874b6bceffd33a4"
   },
   "items/postiz/components/postiz.yaml": {
-    "revision": 1,
-    "sha256": "e933725583353d83fcc31ebc3e6d0eff867bcb74d73b9e959f386c13daa28634"
+    "revision": 2,
+    "sha256": "8f760728ce6d8f685152595b373a392da128f0164760a9a2fd09f572cb25fbc0"
   },
   "items/postiz/components/redis.yaml": {
     "revision": 8,
