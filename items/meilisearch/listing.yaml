@@ -5,13 +5,15 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Meilisearch
-  summary: Millisecond full-text search engine with typo tolerance, facets, and filters
+  summary: >-
+    Self-hosted Meilisearch: a full-text search engine with typo tolerance,
+    facets and filters, for search-as-you-type on your site or product
   overview: |
     ## What it is
-    Meilisearch is an open-source search engine written in Rust. It serves
-    millisecond-latency full-text search with native typo tolerance,
-    faceted filters, synonyms, and relevance ranking — all from a single
-    binary with no external dependencies.
+    Meilisearch is an open-source search engine written in Rust and licensed
+    under MIT. It serves full-text search with built-in typo tolerance,
+    faceted filters, synonyms and relevance ranking from a single binary with
+    no external dependencies.
 
     ## When to use
     - You want Algolia-style search-as-you-type on infrastructure you
@@ -24,8 +26,8 @@ spec:
     ## Defaults
     Single-container deployment of `getmeili/meilisearch:v1.56.2` with the
     HTTP API on port 7700 behind the platform's HTTPS edge, running in
-    production mode with telemetry disabled. A master key is
-    auto-generated for admin and indexing access — copy it from the
+    production mode with telemetry disabled, on 1 vCPU and 1 GiB. A master
+    key is generated for admin and indexing access. Copy it from the
     deployment's Installation tab and mint scoped tenant tokens for
     client-facing searches. An 8 GiB persistent volume mounted at
     `/meili_data` keeps indexes across restarts.
@@ -53,7 +55,7 @@ spec:
   lifecycleStage: STABLE
   tags:
     - search
-    - full-text
+    - search-engine
     - indexing
     - typo-tolerance
   homepageURL: https://www.meilisearch.com

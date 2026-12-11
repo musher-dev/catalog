@@ -6,11 +6,13 @@ spec:
   itemType: BLUEPRINT
   displayName: Metabase
   summary: >-
-    Open-source business intelligence: dashboards, charts and SQL over your
-    databases, with a built-in MCP server so AI agents can query them too
+    Business intelligence for your team's databases: Metabase's dashboards,
+    charts and SQL editor, self-hosted, with an MCP server that AI agents can
+    query
   overview: |
     ## What it is
-    Metabase is an open-source business intelligence tool. You connect it to
+    Metabase is an open-source business intelligence tool, licensed under
+    AGPL-3.0. You connect it to
     your databases, such as PostgreSQL, MySQL, BigQuery, Snowflake or
     ClickHouse, and then explore the data with a point-and-click query
     builder or SQL. Answers become questions, charts and dashboards that you
@@ -40,7 +42,7 @@ spec:
     ## Defaults
     Two containers and a one-time setup job. The first container runs
     `metabase/metabase:v0.65.4.3`, the open-source edition, on 2 vCPU and
-    4 GiB, with the web app and API on port 3000 behind the platform's HTTPS
+    4 GiB, with the web UI and API on port 3000 behind the platform's HTTPS
     edge and sign-in. The second container is a private PostgreSQL 17 server,
     on 1 vCPU and 1 GiB, that only Metabase can reach. It holds all of
     Metabase's own data (people, questions, dashboards, saved connections) on
@@ -54,7 +56,7 @@ spec:
     database backup, because saved connections can't be read without it.
 
     ## Access and security
-    The web app sits behind Musher's sign-in, so only people in your
+    The web UI sits behind Musher's sign-in, so only people in your
     organization can open it. These paths pass straight through to
     Metabase without that sign-in, because programs rather than people call
     them, and Metabase checks their credentials itself:

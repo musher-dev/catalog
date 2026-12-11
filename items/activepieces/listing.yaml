@@ -6,12 +6,14 @@ spec:
   itemType: BLUEPRINT
   displayName: Activepieces
   summary: >-
-    MIT-licensed, Zapier-style automation builder with hundreds of pieces, AI
-    agents and an MCP server, with a separate flow worker, PostgreSQL and
-    Valkey.
+    Self-hosted Activepieces, a no-code automation builder with hundreds of
+    integrations, AI agents and an MCP server, for Zapier-style flows you
+    control
   overview: |
     ## What it is
-    Activepieces is an open-source automation builder. You chain triggers and
+    Activepieces is a no-code automation builder. Its core is licensed under
+    MIT, and its enterprise features under Activepieces' own commercial
+    licence. You chain triggers and
     actions from its library of pieces (integrations for SaaS apps,
     databases, AI providers and HTTP) on a visual canvas, drop into
     TypeScript code steps where you need to, and publish the result as a

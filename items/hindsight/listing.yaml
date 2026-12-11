@@ -6,11 +6,12 @@ spec:
   itemType: COMPONENT
   displayName: Hindsight
   summary: >-
-    Long-term memory for AI agents — stores what they learn as a knowledge graph
-    and recalls it with multi-strategy search
+    A self-hosted memory service for AI agents: Hindsight keeps facts and
+    entities in a knowledge graph and recalls them over a REST API or MCP
   overview: |
     ## What it is
-    Hindsight, from Vectorize, is an open-source memory service for AI agents.
+    Hindsight is an open-source memory service for AI agents, made by
+    Vectorize and licensed under MIT.
     An agent retains conversations and documents into a memory bank. Hindsight
     extracts facts and entities from them and links them into a knowledge
     graph. The agent can then recall what is relevant, or ask Hindsight to
@@ -35,7 +36,8 @@ spec:
     ## Defaults
     A single container runs `ghcr.io/vectorize-io/hindsight-api:1.2.0` on port
     8888 as a private endpoint, reachable by your other workloads and not by
-    the public internet. The API key is set when you deploy, and you can reveal
+    the public internet. The component sets no compute size: the blueprint or
+    deployment that runs it chooses one. The API key is set when you deploy, and you can reveal
     it on the deployment's Installation tab later.
 
     Embeddings and reranking run on CPU, with models built into the image,
@@ -46,7 +48,8 @@ spec:
     A 10 GiB volume at `/home/hindsight/.pg0` holds Hindsight's embedded
     PostgreSQL. To use your own server, supply a PostgreSQL connection URL
     with pgvector available, which upstream recommends for production. The
-    catalog's PostgreSQL item doesn't include pgvector.
+    catalog's PostgreSQL item doesn't include pgvector; its PostgreSQL with
+    pgvector item does.
 
     The Control Plane, Hindsight's web UI for browsing memory banks, is not
     part of this component.
@@ -63,7 +66,7 @@ spec:
   category: DATABASES
   lifecycleStage: BETA
   tags:
-    - memory
+    - agent-memory
     - agents
     - knowledge-graph
     - mcp

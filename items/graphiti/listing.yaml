@@ -6,12 +6,12 @@ spec:
   itemType: BLUEPRINT
   displayName: Graphiti
   summary: >-
-    Zep's open-source temporal knowledge graph as agent memory — an MCP server
-    your agents add episodes to and search, with Neo4j, private embeddings and
-    your model connection
+    Self-host Graphiti, Zep's temporal knowledge graph for agent memory, as an
+    MCP server your agents add to and search, with Neo4j and private embeddings
   overview: |
     ## What it is
-    Graphiti is Zep's open-source engine for agent memory. It turns what your
+    Graphiti is an open-source temporal knowledge graph engine for agent
+    memory, made by Zep and licensed under Apache-2.0. It turns what your
     agents tell it, as text, messages or JSON "episodes", into a knowledge
     graph of entities and the facts between them. Every fact records when it
     became true and when it stopped being true, so the graph answers what is

@@ -49,25 +49,17 @@ const OVERLAP_MAX = 0.5;
 
 /** Summaries over the limit today, each to be shortened and then removed (#121). */
 const LONG_SUMMARY_ALLOWLIST = new Set([
-  'graphiti',
-  'langfuse',
-  'mealie-meal-planner',
   'ollama',
   'open-webui-stack',
-  'postiz',
 ]);
 
 /** Summaries under the floor today, each to be lengthened and then removed. */
 const SHORT_SUMMARY_ALLOWLIST = new Set([
-  'doom',
   'label-studio',
   'litellm',
   'litellm-stack',
-  'meilisearch',
   'mlflow',
-  'n8n',
   'open-webui',
-  'qdrant',
   'voicestudio',
 ]);
 
@@ -114,7 +106,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'langfuse', 'ollama']);
+const OPEN_SOURCE_ALLOWLIST = new Set(['ollama']);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');

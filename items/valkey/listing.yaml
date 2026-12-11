@@ -6,15 +6,15 @@ spec:
   itemType: COMPONENT
   displayName: Valkey
   summary: >-
-    BSD-licensed, Redis-compatible in-memory data store for caching, queues,
-    sessions, and pub/sub
+    Valkey, the BSD-licensed fork of Redis, as a private cache and key-value
+    store that your services reach with any Redis client and a password
   overview: |
     ## What it is
-    Valkey is an open-source in-memory data store, a fork of Redis 7.2.4 kept
-    under the BSD 3-Clause licence by the Linux Foundation. It speaks the
-    Redis protocol (RESP) and its commands, so Redis clients, libraries, and
-    `redis://` URLs work against it unchanged. Teams reach for it as a cache,
-    session store, message broker, and lightweight queue.
+    Valkey is an open-source in-memory data store, licensed under BSD
+    3-Clause: a fork of Redis 7.2.4 kept by the Linux Foundation. It speaks
+    the Redis protocol (RESP) and its commands, so Redis clients, libraries
+    and `redis://` URLs work against it unchanged. Teams reach for it as a
+    cache, session store, message broker and lightweight queue.
 
     ## When to use
     - You're adding a cache or session store in front of a slower primary
@@ -26,14 +26,15 @@ spec:
 
     ## Defaults
     Single-container deployment of `valkey/valkey:9.1.3-alpine` listening on
-    the standard port 6379 as a private TCP endpoint — reachable by your other
-    workloads, not exposed to the public internet. The server runs with
+    the standard port 6379 as a private TCP endpoint, reachable by your other
+    workloads and not by the public internet. The server runs with
     append-only-file persistence enabled, journaling writes to the 5 GiB
     persistent volume mounted at `/data` so data survives restarts. The one
-    thing you set at deploy is the password.
+    thing you set at deploy is the password. The component sets no compute
+    size: the blueprint or deployment that runs it chooses one.
 
-    The component publishes the same outputs as the Redis component —
-    `address`, `hostname` and `port` — so a blueprint can switch a node
+    The component publishes the same outputs as the Redis component,
+    `address`, `hostname` and `port`, so a blueprint can switch a node
     between the two without rewiring its consumers.
 
     ## Access and security
@@ -57,7 +58,6 @@ spec:
   lifecycleStage: BETA
   tags:
     - cache
-    - key-value
     - valkey
     - redis-compatible
     - message-broker
