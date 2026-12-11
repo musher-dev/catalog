@@ -1,0 +1,26 @@
+# This repository's voice, owned here: the engineering-conventions charter
+# leaves voice to each product. Policy: .claude/rules/marketing-design-system.md.
+extends: existence
+message: "'%s' is banned in public copy. Name the behavior or the number instead."
+level: error
+ignorecase: true
+tokens:
+  - "seamless(?:ly|ness)?"
+  - "robust(?:ly|ness)?"
+  - "leverag(?:e|es|ed|ing)"
+  - "empower(?:s|ed|ing|ment)?"
+  - "supercharg(?:e|es|ed|ing)"
+  - "unleash(?:es|ed|ing)?"
+  - "revolutioni[sz](?:e|es|ed|ing)"
+  - "revolutionary"
+  - "AI[- ]powered"
+  - "intelligent"
+  - "effortless(?:ly)?"
+  - "frictionless"
+  - "holistic"
+  - "game[- ]chang(?:er|ers|ing)"
+  - "disruptive"
+  - "synergi[sz](?:e|es|ed|ing)"
+  - "turnkey"
+  - "magical(?:ly)?"
+  - "lightning[- ]fast"

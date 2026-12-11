@@ -1,0 +1,9 @@
+# Marketing copy states; it does not exclaim. Scoped to prose by Vale's HTML
+# view of Svelte files, so `!==`, `<!-- -->` and script code are not read.
+# Policy: platform-marketing/src/AGENTS.md.
+extends: existence
+message: "Drop the exclamation mark. Let the claim carry the weight."
+level: error
+nonword: true
+tokens:
+  - "\\w!(?=\\s|$)"

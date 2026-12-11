@@ -28,6 +28,10 @@
 # `task check:workflow:security`); the validate workflow pins the same two.
 "aqua:gitleaks/gitleaks"  = "8.30.1"
 "aqua:zizmorcore/zizmor"  = "1.30.1"
+# The listing copy lints (`task lint:prose`, `task lint:spelling`); the
+# validate workflow pins the same two.
+"aqua:errata-ai/vale" = "3.22.0"
+"aqua:crate-ci/typos" = "1.50.2"
 # Codex, the coding agent the container offers beside Claude Code; its login
 # lives on the codex-config volume. npm's package, because Node is already here
 # as a Feature.

@@ -1,0 +1,24 @@
+# Headings are sentence case: "Run it as one system", not "Run It As One
+# System". Policy: platform-marketing/src/AGENTS.md.
+extends: capitalization
+message: "'%s' should be in sentence case."
+level: error
+scope: heading
+match: $sentence
+# A Svelte expression such as {listing.displayName} is a value, not a word:
+# Vale reads the identifier without its braces, so any identifier-shaped word
+# that starts lower case is let through (a lower-case word is never the
+# title-case fault this rule exists for).
+exceptions:
+  - '(?-i:\b[a-z][\w.]*)'
+  - Musher
+  - Musher Fabric
+  - Blueprint
+  - Blueprints
+  - API
+  - APIs
+  - LLM
+  - GPU
+  - CPU
+  - OCI
+  - DMCA

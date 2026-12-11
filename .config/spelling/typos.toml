@@ -1,0 +1,17 @@
+# typos over listing prose: every items/*/listing.yaml (`task lint:spelling`).
+# Read by: typos, via an explicit --config path, never by discovery. Rules:
+# docs/listing-copy.md.
+#
+# A listing is mostly product names, image references and URLs, and typos
+# already reads identifiers, paths and URLs as code rather than words. Today's
+# listings raise nothing. When it misreads a real product or project name as a
+# misspelling, allow the name below, spelled as the project spells it, with the
+# item it comes from. Never allow a misspelling of an ordinary word: fix the
+# listing.
+
+[default.extend-words]
+# Product and project names, one per line:
+#   <name> = "<name>"  # items/<slug>
+
+[default.extend-identifiers]
+# Whole identifiers typos splits wrongly (an image name, a CLI flag), if any.

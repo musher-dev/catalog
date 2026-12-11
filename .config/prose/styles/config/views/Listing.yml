@@ -1,0 +1,10 @@
+engine: dasel
+scopes:
+  - expr: spec.summary
+    type: text
+  - expr: spec.overview
+    type: md
+  - expr: spec.property(gettingStarted?)
+    type: md
+  - expr: spec.property(screenshots?).all().caption
+    type: text

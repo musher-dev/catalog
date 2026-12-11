@@ -22,6 +22,11 @@ vars:
   YAML_CONFIG: .config/yaml/yamllint.yaml
   MD_CONFIG: .config/markdown/markdownlint.jsonc
   MARKDOWNLINT: node_modules/.bin/markdownlint-cli2
+  # Vale styles copied verbatim from upstream: their bytes are pinned by a lock,
+  # so they keep upstream's formatting (.config/prose/README.md).
+  MD_IGNORE: '"#node_modules" "#.config/prose/styles"'
+  VALE_CONFIG: .config/prose/vale.ini
+  TYPOS_CONFIG: .config/spelling/typos.toml
 
 tasks:
   default:
@@ -51,6 +56,8 @@ tasks:
       - task: check:secrets
       - task: check:yaml
       - task: check:md
+      - task: lint:prose
+      - task: lint:spelling
 
   # ===========================================================================
   # Validation
@@ -120,7 +127,7 @@ tasks:
   # ===========================================================================
 
   check:shell:
-    desc: Lint the dev container scripts
+    desc: Lint the dev container scripts and the prose lint's copy check
     status:
       - '! command -v shellcheck'
     cmds:
@@ -132,6 +139,7 @@ tasks:
         shellcheck -x -S style
         -P {{.SHELL_SOURCES}}:{{.SHELL_SOURCES}}/lib
         {{.SHELL_SOURCES}}/*.sh {{.SHELL_SOURCES}}/lib/*.sh
+        .config/prose/check-copies.sh
 
   check:workflow:
     desc: Lint the GitHub Actions workflows
@@ -162,12 +170,41 @@ tasks:
   check:md:
     desc: Lint the Markdown against .config/markdown/markdownlint.jsonc
     cmds:
-      - '{{.MARKDOWNLINT}} --config {{.MD_CONFIG}} "**/*.md" "#node_modules"'
+      - '{{.MARKDOWNLINT}} --config {{.MD_CONFIG}} "**/*.md" {{.MD_IGNORE}}'
 
   fmt:md:
     desc: Apply the Markdown fixes markdownlint can make itself
     cmds:
-      - '{{.MARKDOWNLINT}} --fix --config {{.MD_CONFIG}} "**/*.md" "#node_modules"'
+      - '{{.MARKDOWNLINT}} --fix --config {{.MD_CONFIG}} "**/*.md" {{.MD_IGNORE}}'
+
+  # ===========================================================================
+  # Listing copy (docs/listing-copy.md)
+  #
+  # Vale and typos read only items/*/listing.yaml: the copy the storefront
+  # shows. Both are pinned in .devcontainer/mise.toml and in the validate
+  # workflow, which installs them itself.
+  # ===========================================================================
+
+  lint:prose:vendor:check:
+    desc: Check the copied Vale styles against .config/prose/vendor.lock and copied.lock (offline)
+    cmds:
+      - .config/prose/check-copies.sh
+
+  lint:prose:
+    desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
+    cmds:
+      - task: lint:prose:vendor:check
+      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml
+
+  lint:prose:all:
+    desc: Print every Vale finding in listing prose, warnings and suggestions included (never fails)
+    cmds:
+      - vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit items/*/listing.yaml
+
+  lint:spelling:
+    desc: Spell-check listing prose with typos (.config/spelling/typos.toml)
+    cmds:
+      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml
 
   # ===========================================================================
   # Setup internals

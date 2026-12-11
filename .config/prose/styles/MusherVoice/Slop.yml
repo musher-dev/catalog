@@ -1,0 +1,23 @@
+# This repository's voice, owned here: the engineering-conventions charter
+# leaves voice to each product. Policy: platform-marketing/src/AGENTS.md.
+# The deterministic tells of machine-written copy. Words already banned in
+# Banned.yml (empower, supercharge, effortless, game-changer), Generic.yml
+# (cutting-edge, world-class) or Filler.yml are not repeated here.
+extends: existence
+message: "'%s' reads as filler. Say what the product does, with the number or the name."
+level: error
+ignorecase: true
+tokens:
+  - "delv(?:e|es|ed|ing)"
+  - "tapestr(?:y|ies)"
+  - "(?:a|is a|stands as a) testament"
+  - "pivotal"
+  - "unlock(?:s|ed|ing)?"
+  - "elevat(?:e|es|ed|ing)"
+  - "next[- ]level"
+  - "industry[- ]leading"
+  - "in today's fast[- ]paced"
+  - "whether you're"
+  - "let's dive"
+  - "dive (?:in|into)"
+  - "not just\\b[^.!?]*?\\bbut\\b"

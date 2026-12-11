@@ -1,0 +1,16 @@
+# Listing headings are sentence case (docs/listing-copy.md), the rule
+# MusherVoice.HeadingCase states for the marketing site. That rule's exceptions
+# are the site's own words, so it reports a heading that opens with an acronym
+# or names one ("MCP servers", "Memory UI"), which listing prose does all the
+# time. This copy is MusherVoice.HeadingCase with any all-capitals word
+# (an acronym, plural or not) also let through, and vale.ini runs it in place
+# of the vendored rule.
+extends: capitalization
+message: "'%s' should be in sentence case."
+level: error
+scope: heading
+match: $sentence
+exceptions:
+  - '(?-i:\b[a-z][\w.]*)'
+  - '(?-i:\b[A-Z][A-Z0-9]+s?\b)'
+  - Musher
