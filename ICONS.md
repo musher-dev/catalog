@@ -72,6 +72,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `metabase` | <https://github.com/metabase.png?size=512> | GitHub org avatar (served at its native 256 px, the listing v2 minimum; used as is) | Metabase mark via the metabase GitHub org avatar (AGPL-3.0-licensed open-source edition); nominative use. |
 | `mlflow` | <https://github.com/mlflow.png?size=512> | GitHub org avatar | MLflow mark via the mlflow GitHub org avatar; nominative use. |
 | `n8n` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar | n8n mark via the n8n-io GitHub org avatar; nominative use. |
+| `n8n-queue` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar (the same file as `n8n`) | The same n8n mark as `n8n`; nominative use. |
 | `ollama` | <https://github.com/ollama.png?size=512> | GitHub org avatar, resampled from its native 460 px to 512 px | Ollama llama mark via the ollama GitHub org avatar (MIT-licensed project); nominative use. |
 | `open-webui` | <https://github.com/open-webui.png?size=512> | GitHub org avatar | Open WebUI mark via the open-webui GitHub org avatar; nominative use. |
 | `open-webui-stack` | <https://github.com/open-webui.png?size=512> | GitHub org avatar, served at its native 460 px (the same file as `open-webui`) | Open WebUI mark via the open-webui GitHub org avatar; nominative use. The Open WebUI License's branding clause (clause 4) asks that the Open WebUI name and logo stay intact, which this item does. |

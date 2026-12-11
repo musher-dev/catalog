@@ -1,0 +1,296 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: n8n-queue
+  revision: 1
+  description: >-
+    n8n in queue mode behind the platform's sign-in: a main instance, two
+    workers each with its own task runners, PostgreSQL and Redis, owned by
+    its deployer, with webhooks reachable.
+# Seven nodes, the shape of n8n's queue-mode guide (docs.n8n.io, Enable queue
+# mode) with external task runners (Set up task runners), at n8n@2.46.7:
+#
+#   db, queue          PostgreSQL for everything n8n stores, Redis for the queue
+#   main               editor, APIs, webhooks, schedules; queues executions
+#   worker-1/2         run executions; each hosts a task broker
+#   runners-1/2        run Code nodes for worker-1/2, one pair each
+#
+# No webhook processors: main receives webhooks, which the guide allows and
+# which keeps one public endpoint. No multi-main: it is an Enterprise feature.
+#
+# Workers and runners come in fixed pairs. A runner dials its worker's broker
+# at that worker node's private address, and a private address stands for
+# every replica of the node, so a pair is only a pair at one replica each.
+# Scale by adding a pair (a worker node and a runner node bound to it) or by
+# raising a worker's concurrency, not by adding replicas to a worker or runner
+# node.
+#
+# Producers first: map order is graph order.
+spec:
+  nodes:
+    db:
+      componentRef: ./components/postgres.yaml
+      # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
+      # the machine. Three n8n processes, each with a pool of two connections
+      # by default (DB_POSTGRESDB_POOL_SIZE, database.config.ts), sit far
+      # inside its default 100.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      # No exposure: PRIVATE, reachable only from this deployment.
+      bindings:
+        postgresPassword:
+          parameter: databasePassword
+        postgresUser:
+          value: n8n
+        postgresDb:
+          value: n8n
+    queue:
+      # A byte-for-byte copy of the `redis` item's component, declared in
+      # tests/copies.test.ts. Redis, because it is the server n8n's queue-mode
+      # guide documents.
+      componentRef: ./components/redis.yaml
+      # Bull keeps only execution IDs and short-lived messages in Redis; the
+      # execution data itself is in PostgreSQL (Enable queue mode, "How it
+      # works"). Redis's default `noeviction` is what a queue needs.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 5
+      # No exposure: PRIVATE, like `db`, and behind a password as well.
+      bindings:
+        redisPassword:
+          parameter: queuePassword
+    main:
+      componentRef: ./components/n8n-main.yaml
+      # One notch above the `n8n` item's general.economy.nano: main no longer
+      # runs executions, but the editor, the APIs and every webhook's response
+      # relay still pass through it.
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 2
+      # The platform signs viewers in before forwarding. Webhooks, forms, MCP
+      # triggers and the public API are exempt, because the services that call
+      # them never hold a viewer session (components/n8n-main.yaml), as in the
+      # `n8n` item.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          accessExemptions:
+            - PATHS
+      bindings:
+        timezone:
+          parameter: timezone
+        ownerEmail:
+          parameter: ownerEmail
+        ownerPasswordHash:
+          parameter: ownerPasswordHash
+        # This node's own allocated address, as in the `n8n` item. A node
+        # reading its own endpoint output is a discovery dependency and not a
+        # value cycle (BP-BIND-002).
+        n8nHost:
+          node: main
+          output: publicHostname
+        webhookURL:
+          node: main
+          output: publicURL
+        editorBaseURL:
+          node: main
+          output: publicURL
+        encryptionKey:
+          parameter: encryptionKey
+        # The role and database `db` is initialised with, and one generated
+        # password shared by both ends: one parameter, so the two always agree.
+        databaseHost:
+          node: db
+          output: hostname
+        databasePort:
+          node: db
+          output: port
+        databaseName:
+          value: n8n
+        databaseUser:
+          value: n8n
+        databasePassword:
+          parameter: databasePassword
+        redisHost:
+          node: queue
+          output: hostname
+        redisPort:
+          node: queue
+          output: port
+        redisPassword:
+          parameter: queuePassword
+    # Each worker runs up to ten executions at once (the `worker` command's
+    # default). Two GiB leaves room for that and for the workflows' data; the
+    # Code nodes themselves run in the runner node.
+    worker-1:
+      componentRef: ./components/n8n-worker.yaml
+      compute:
+        profile: general.standard.nano
+      # No exposure: a WORKER is never public, and its broker is private.
+      bindings:
+        runnersAuthToken:
+          parameter: runnersAuthToken
+        encryptionKey:
+          parameter: encryptionKey
+        databaseHost:
+          node: db
+          output: hostname
+        databasePort:
+          node: db
+          output: port
+        databaseName:
+          value: n8n
+        databaseUser:
+          value: n8n
+        databasePassword:
+          parameter: databasePassword
+        redisHost:
+          node: queue
+          output: hostname
+        redisPort:
+          node: queue
+          output: port
+        redisPassword:
+          parameter: queuePassword
+        webhookURL:
+          node: main
+          output: publicURL
+        editorBaseURL:
+          node: main
+          output: publicURL
+        timezone:
+          parameter: timezone
+    # worker-1's runners, and only worker-1's. Upstream's chart gives the
+    # sidecar 128 MiB and a 512 MiB limit (charts/n8n decision 0014).
+    runners-1:
+      componentRef: ./components/n8n-runners.yaml
+      compute:
+        profile: general.economy.nano
+      bindings:
+        brokerURI:
+          node: worker-1
+          output: brokerURL
+        authToken:
+          parameter: runnersAuthToken
+        timezone:
+          parameter: timezone
+    worker-2:
+      componentRef: ./components/n8n-worker.yaml
+      compute:
+        profile: general.standard.nano
+      bindings:
+        runnersAuthToken:
+          parameter: runnersAuthToken
+        encryptionKey:
+          parameter: encryptionKey
+        databaseHost:
+          node: db
+          output: hostname
+        databasePort:
+          node: db
+          output: port
+        databaseName:
+          value: n8n
+        databaseUser:
+          value: n8n
+        databasePassword:
+          parameter: databasePassword
+        redisHost:
+          node: queue
+          output: hostname
+        redisPort:
+          node: queue
+          output: port
+        redisPassword:
+          parameter: queuePassword
+        webhookURL:
+          node: main
+          output: publicURL
+        editorBaseURL:
+          node: main
+          output: publicURL
+        timezone:
+          parameter: timezone
+    runners-2:
+      componentRef: ./components/n8n-runners.yaml
+      compute:
+        profile: general.economy.nano
+      bindings:
+        brokerURI:
+          node: worker-2
+          output: brokerURL
+        authToken:
+          parameter: runnersAuthToken
+        timezone:
+          parameter: timezone
+  parameters:
+    # The deployment's creator owns it: their verified email, captured once
+    # when the deployment is created (BP-PARAM-011).
+    ownerEmail:
+      from: "${{ deployment.creator.email }}"
+    # Disclosed to whoever manages the deployment, and never bound: n8n
+    # receives only the bcrypt hash below. 24 bytes in BASE64URL is 32
+    # characters, inside the 72 bcrypt reads (BP-PARAM-012).
+    ownerPassword:
+      generator:
+        byteLength: 24
+        encoding: BASE64URL
+      ui:
+        label: Owner password
+        order: 2
+    ownerPasswordHash:
+      hash:
+        parameter: ownerPassword
+        algorithm: BCRYPT
+    timezone:
+      default: UTC
+      ui:
+        label: Timezone
+        order: 1
+        examples:
+          - UTC
+          - Europe/London
+          - America/New_York
+    # One key for main and every worker (Enable queue mode, "Set encryption
+    # key"). Disclosed because every saved credential is encrypted with it:
+    # keep a copy with any database backup.
+    encryptionKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Encryption key
+        order: 3
+    # Shared by each worker's broker and its runner node.
+    runnersAuthToken:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Task runner token
+        order: 4
+    # HEX keeps the password free of characters a connection string would
+    # treat specially. Disclosed for direct database access and backups.
+    databasePassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 5
+    # HEX, because Redis reads the password as one word of its configuration.
+    queuePassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Queue password
+        order: 6

@@ -38,6 +38,7 @@ export const COPIES: readonly CopyPair[] = [
     of: 'items/hermes-agent/components/hindsight-control-plane.yaml',
   },
   { copy: 'items/hermes-agent-computer/components/pgvector.yaml', of: 'items/hermes-agent/components/pgvector.yaml' },
+  { copy: 'items/n8n-queue/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */

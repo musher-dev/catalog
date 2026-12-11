@@ -1,0 +1,263 @@
+# An n8n worker: `n8n worker`, the same image as main. It takes execution IDs
+# from the Redis queue, loads each workflow from PostgreSQL, runs it, writes
+# the result back and tells main through Redis (docs.n8n.io, Enable queue
+# mode, "How it works"). Nothing calls it from outside the deployment.
+#
+# Code nodes do not run in this process. The worker hosts a task broker, and a
+# task-runner launcher in its own node (components/n8n-runners.yaml) connects
+# to it and runs the code: "When using queue mode, each worker needs to have
+# its own sidecar container for task runners" (Set up task runners). Internal
+# mode, where n8n starts the runner as a child process with n8n's own access,
+# is deprecated at n8n@2.46.7 (deprecation.service.ts) and "isn't recommended
+# for production".
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    n8n queue-mode worker: runs the executions main queues in Redis, and hosts
+    the task broker its own code runner connects to.
+spec:
+  type: WORKER
+  workload:
+    source:
+      # PINNED. The same tag as main (components/n8n-main.yaml): main and every
+      # worker run one n8n version.
+      image: n8nio/n8n:2.46.7
+    # `command` replaces the image's CMD and keeps its ENTRYPOINT,
+    # `tini -- /docker-entrypoint.sh`, which runs `n8n "$@"`
+    # (docker/images/n8n/docker-entrypoint.sh, n8n@2.46.7): this is the
+    # `docker run n8nio/n8n worker` of the queue-mode guide. Concurrency stays
+    # at the command's default, 10 executions at once (commands/worker.ts);
+    # n8n recommends 5 or more per worker.
+    command:
+      - worker
+    endpoints:
+      # The worker server: /healthz once the process serves, /healthz/readiness
+      # once its database and Redis connections are ready, both only with
+      # QUEUE_HEALTH_CHECK_ACTIVE (Enable queue mode, "Worker server";
+      # scaling-mode.config.ts). It starts after migrations.
+      health:
+        targetPort: 5678
+        protocol: HTTP
+      # The task broker the runner node dials (N8N_RUNNERS_BROKER_PORT,
+      # runners.config.ts). Private, like every endpoint of a WORKER, and every
+      # runner must present the shared auth token.
+      broker:
+        targetPort: 5679
+        protocol: HTTP
+    health:
+      # The worker server answers only after the migrations, and a worker may
+      # wait for main or the other worker to release the migration lock first
+      # (n8n-io/n8n-hosting, charts/n8n decision 0013). 30s, then thirty
+      # failures at 10s, the budget upstream's chart gives a worker.
+      startup:
+        http:
+          endpoint: health
+          path: /healthz
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 30
+      readiness:
+        http:
+          endpoint: health
+          path: /healthz/readiness
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # A worker forces queue mode on itself (commands/worker.ts); stated
+      # anyway, as the queue-mode guide sets it on every process.
+      executionsMode:
+        schema:
+          type: string
+        default: queue
+        target:
+          envVar: EXECUTIONS_MODE
+        description: >-
+          Whether n8n runs executions itself (regular) or through the queue;
+          a worker always uses the queue.
+      healthCheckActive:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: QUEUE_HEALTH_CHECK_ACTIVE
+        description: >-
+          Whether the worker serves its health endpoints, as the literal string
+          the image parses. The platform's probes need them.
+      healthCheckPort:
+        schema:
+          type: string
+        default: '5678'
+        target:
+          envVar: QUEUE_HEALTH_CHECK_PORT
+        description: >-
+          Port the worker server listens on, as the literal string the image
+          parses. Must match the `health` endpoint's targetPort.
+      runnersMode:
+        schema:
+          type: string
+        default: external
+        target:
+          envVar: N8N_RUNNERS_MODE
+        description: >-
+          Where code nodes run: external, in the launcher that dials this
+          worker's task broker.
+      # The broker listens on 127.0.0.1 by default, for a runner in the same
+      # network namespace. The runner here is another node, so it listens on
+      # every interface, as upstream's external-mode compose sets it (Set up
+      # task runners).
+      brokerListenAddress:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: N8N_RUNNERS_BROKER_LISTEN_ADDRESS
+        description: Address the task broker listens on.
+      # n8n@2.46.7 defaults to 300 seconds and warns that the default will
+      # fall to 60 (deprecation.service.ts). Set explicitly, and to the same
+      # value on the runner node, so a code node keeps the single-container
+      # item's limit.
+      taskTimeout:
+        schema:
+          type: string
+        default: '300'
+        target:
+          envVar: N8N_RUNNERS_TASK_TIMEOUT
+        description: >-
+          Seconds a code node may run before it is stopped, as the literal
+          string the image parses.
+      runnersAuthToken:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: N8N_RUNNERS_AUTH_TOKEN
+        description: >-
+          Shared secret a task-runner launcher presents to this worker's
+          broker; the runner node holds the same one.
+      encryptionKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: N8N_ENCRYPTION_KEY
+        description: >-
+          Main's credential encryption key. Without the same key a worker
+          cannot read the credentials its workflows use.
+      databaseType:
+        schema:
+          type: string
+        default: postgresdb
+        target:
+          envVar: DB_TYPE
+        description: Database n8n keeps its data in; queue mode needs PostgreSQL.
+      databaseHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_HOST
+        description: Hostname of the PostgreSQL server main uses.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_PORT
+        description: Port of that PostgreSQL server.
+      databaseName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_DATABASE
+        description: PostgreSQL database main keeps its data in.
+      databaseUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_USER
+        description: Role n8n connects to PostgreSQL as.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_PASSWORD
+        description: Password of that role.
+      redisHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_HOST
+        description: Hostname of the Redis server that holds the execution queue.
+      redisPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_PORT
+        description: Port of that Redis server.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_PASSWORD
+        description: Password n8n presents to Redis (AUTH).
+      # A workflow running here still builds public links: a Wait node's
+      # resume URL, a form's URL, a link back to the editor. They come from
+      # main's public address, as on main.
+      webhookURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: N8N_WEBHOOK_URL
+        description: >-
+          Main's public base URL, which links to webhooks and forms built
+          during an execution start with.
+      editorBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: N8N_EDITOR_BASE_URL
+        description: Main's public URL, for links to the editor built during an execution.
+      timezone:
+        schema:
+          type: string
+        presentationHint: TIMEZONE
+        default: UTC
+        required: false
+        target:
+          envVar: GENERIC_TIMEZONE
+        description: >-
+          IANA timezone workflows run in, the same as main's, so dates in an
+          execution agree with the schedule that started it.
+    outputs:
+      brokerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          URL of this worker's task broker inside the deployment's private
+          network, for the runner node paired with it.
+        from:
+          template: "http://${{ self.endpoints.broker.privateAddress }}"

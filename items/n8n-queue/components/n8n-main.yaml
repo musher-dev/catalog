@@ -1,0 +1,333 @@
+# The n8n main instance in queue mode: the editor, the REST and public APIs,
+# webhooks, forms and MCP triggers, schedules and pollers. It creates each
+# execution and queues it in Redis; the workers run it (docs.n8n.io, Enable
+# queue mode, "How it works").
+#
+# Adapted from the `n8n` item's component (items/n8n/components/n8n.yaml,
+# revision 13), whose sign-in, owner and URL inputs it keeps word for word.
+# What differs is queue mode: PostgreSQL instead of SQLite, Redis, a shared
+# encryption key, and manual executions sent to the workers too.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    n8n main instance in queue mode: editor, APIs and webhooks, handing every
+    execution to workers through Redis and keeping its data in PostgreSQL.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. The same tag as the `n8n` item. Main and every worker must run
+      # the same n8n version (Enable queue mode, "Multi-main setup"), so the
+      # worker component pins this tag too, and the runners image matches it
+      # ("The runners image version must match that of the n8nio/n8n image",
+      # Set up task runners).
+      image: n8nio/n8n:2.46.7
+    endpoints:
+      primary:
+        targetPort: 5678
+        protocol: HTTP
+        # The routes machines call, which no viewer session can reach. A
+        # blueprint may let them past the platform's sign-in; every other route
+        # keeps it (component §5.2, ADR 0035). Each is the path's default in
+        # endpoints.config.ts and public-api.config.ts (n8n@2.46.7):
+        # production, test and waiting webhooks and forms, workflow MCP
+        # triggers, the public API (every data route checks X-N8N-API-KEY or a
+        # bearer token), and the instance MCP server, whose handler checks its
+        # own bearer token (modules/mcp/mcp.controller.ts). Not `bearerToken`:
+        # /rest and the editor's pages check a session cookie, never a bearer
+        # token.
+        exemptibleRequests:
+          paths:
+            - /webhook
+            - /webhook-test
+            - /webhook-waiting
+            - /form
+            - /form-test
+            - /form-waiting
+            - /mcp
+            - /mcp-test
+            - /api
+            - /mcp-server
+    health:
+      readiness:
+        # /healthz/readiness answers 200 only once the DB is connected and
+        # migrated and server initialisation has finished (abstract-server.ts,
+        # n8n@2.46.7); bare /healthz answers as soon as the process is
+        # reachable, which would declare readiness before n8n can serve
+        # traffic (docs.n8n.io monitor-n8n).
+        http:
+          endpoint: primary
+          path: /healthz/readiness
+        # n8n runs its migrations before it becomes ready, and in queue mode it
+        # may first wait for a worker holding the migration lock, which n8n
+        # takes as a Postgres advisory lock so concurrent starts migrate one
+        # at a time (DbConnection.migrateWithAdvisoryLock, @n8n/db,
+        # n8n@2.46.7). 45s, then eighteen failures at the spec's default 10s
+        # period, about three and a half minutes in all.
+        initialDelaySeconds: 45
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 18
+    volumes:
+      # Workflows, credentials and executions live in PostgreSQL, and the
+      # encryption key comes from the environment, so this volume holds only
+      # what n8n still writes under its user folder: the instance settings
+      # file, the event log and community nodes installed from the editor.
+      data:
+        minSizeGiB: 2
+        mountPath: /home/node/.n8n
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them and the deploy form gains no field.
+      #
+      # n8n builds webhook URLs from N8N_PROTOCOL + N8N_HOST; the platform
+      # fronts every public endpoint with HTTPS, so pin the protocol.
+      protocol:
+        schema:
+          type: string
+        default: https
+        target:
+          envVar: N8N_PROTOCOL
+        description: Scheme n8n builds its webhook URLs with.
+      # One TLS-terminating proxy hop (the gateway) sits in front of n8n; this
+      # makes n8n trust X-Forwarded-* from it (docs.n8n.io
+      # configure-webhook-urls-with-reverse-proxy).
+      proxyHops:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: N8N_PROXY_HOPS
+        description: >-
+          How many reverse-proxy hops n8n trusts X-Forwarded-* from, as the
+          literal string the image parses.
+      n8nHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: false
+        target:
+          envVar: N8N_HOST
+        description: Public hostname n8n uses for webhook URLs.
+      # N8N_WEBHOOK_URL, not WEBHOOK_URL. 2.46.7 lists WEBHOOK_URL as
+      # deprecated ("Use N8N_WEBHOOK_URL instead, which sets the base URL for
+      # both test and production webhooks", cli/src/deprecation/
+      # deprecation.service.ts). UrlService prefers the new name for both
+      # kinds. The old one fed only production webhooks, so test webhooks were
+      # right only because N8N_EDITOR_BASE_URL happened to be the same URL.
+      webhookURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: N8N_WEBHOOK_URL
+        description: >-
+          Full public base URL n8n registers test and production webhooks
+          under. Without it n8n composes protocol://host:port and leaks the
+          internal container port into webhook URLs behind the TLS-terminating
+          gateway.
+      editorBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: N8N_EDITOR_BASE_URL
+        description: >-
+          Public URL of the n8n editor, used in emails and OAuth/SAML
+          redirects.
+      # The owner account comes from the environment rather than the setup
+      # screen. With N8N_INSTANCE_OWNER_MANAGED_BY_ENV on, n8n validates the
+      # pair below and applies it on every start with overwriteExisting: true
+      # (instance-settings-loader/loaders/owner.instance-settings-loader.ts,
+      # n8n@2.46.7), and refuses owner email and password changes meanwhile
+      # (controllers/me.controller.ts). The first and last name keep n8n's
+      # defaults.
+      ownerManagedByEnv:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: N8N_INSTANCE_OWNER_MANAGED_BY_ENV
+        description: >-
+          Whether n8n takes its owner account from the environment, as the
+          literal string the image parses.
+      ownerEmail:
+        schema:
+          type: string
+        presentationHint: EMAIL
+        required: true
+        target:
+          envVar: N8N_INSTANCE_OWNER_EMAIL
+        description: Email address of the owner account n8n creates and signs in with.
+      # A hash, never the password: n8n stores the value as the password hash
+      # and rejects anything not matching /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.
+      # The pattern below admits the same strings with the cost digits spelled
+      # out, because the logical pattern profile allows one quantified atom
+      # (component v1 §6.3).
+      ownerPasswordHash:
+        schema:
+          type: string
+          pattern: ^\$2[aby]\$[0-9][0-9]\$[./A-Za-z0-9]{53}$
+        sensitive: true
+        required: true
+        target:
+          envVar: N8N_INSTANCE_OWNER_PASSWORD_HASH
+        description: bcrypt hash of the owner account's password.
+      timezone:
+        schema:
+          type: string
+        presentationHint: TIMEZONE
+        default: UTC
+        required: false
+        target:
+          envVar: GENERIC_TIMEZONE
+        description: IANA timezone for scheduled workflows
+      # Queue mode. Below here every input is new to this component: the
+      # settings the queue-mode guide names for main (docs.n8n.io, Enable
+      # queue mode), each read by @n8n/config at n8n@2.46.7.
+      executionsMode:
+        schema:
+          type: string
+        default: queue
+        target:
+          envVar: EXECUTIONS_MODE
+        description: >-
+          Whether n8n runs executions itself (regular) or queues them for
+          workers (queue).
+      # Without this, main runs manual executions itself, and n8n 2.46.7 warns
+      # that this is deprecated and that n8n 3 always sends them to workers
+      # (deprecation.service.ts). With it, main starts no task runner at all
+      # (commands/start.ts), so it needs no runners beside it, and every
+      # execution, manual or production, runs on a worker.
+      offloadManualExecutions:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS
+        description: >-
+          Whether manual executions from the editor also run on workers, as
+          the literal string the image parses.
+      # Main starts no runner (above), but n8n warns at startup whenever the
+      # mode resolves to `internal`, the default, and internal mode is
+      # deprecated (deprecation.service.ts). `external` only names where a
+      # runner would come from; n8n reads a runner token only when it starts
+      # a runner, so main needs none (n8n-io/n8n-hosting, charts/n8n decision
+      # 0031).
+      runnersMode:
+        schema:
+          type: string
+        default: external
+        target:
+          envVar: N8N_RUNNERS_MODE
+        description: >-
+          Where n8n's task runners run; external, because main runs no code
+          nodes in this deployment.
+      # The key every saved credential is encrypted with. Main and every
+      # worker must hold the same one (Enable queue mode, "Set encryption
+      # key"), so it comes from the environment rather than from the key n8n
+      # would generate into its user folder.
+      encryptionKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: N8N_ENCRYPTION_KEY
+        description: >-
+          Key n8n encrypts saved credentials with, shared with every worker.
+      databaseType:
+        schema:
+          type: string
+        default: postgresdb
+        target:
+          envVar: DB_TYPE
+        description: Database n8n keeps its data in; queue mode needs PostgreSQL.
+      databaseHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_HOST
+        description: Hostname of the PostgreSQL server.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_PORT
+        description: Port of the PostgreSQL server.
+      databaseName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_DATABASE
+        description: PostgreSQL database n8n keeps its data in.
+      databaseUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_USER
+        description: Role n8n connects to PostgreSQL as.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DB_POSTGRESDB_PASSWORD
+        description: Password of that role.
+      redisHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_HOST
+        description: Hostname of the Redis server that holds the execution queue.
+      redisPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_PORT
+        description: Port of that Redis server.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: QUEUE_BULL_REDIS_PASSWORD
+        description: Password n8n presents to Redis (AUTH).
+    outputs:
+      publicHostname:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        description: >-
+          Bare public hostname this deployment answers on, as the platform
+          allocated it — no scheme, which is what N8N_HOST wants.
+        from:
+          endpoint: primary
+          property: publicHostname
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Public base URL this deployment answers at, for the two settings n8n
+          composes absolute webhook and editor links from.
+        from:
+          endpoint: primary
+          property: publicURL

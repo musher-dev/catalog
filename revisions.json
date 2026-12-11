@@ -407,6 +407,30 @@
     "revision": 13,
     "sha256": "2eb130f52cd402a5d2a168c92e77054befb3e51917f617670a02bfb7f59158be"
   },
+  "items/n8n-queue/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "690539e2091174f66cad854b4d6d76f9231ae532584a53df4edb51321ed1525f"
+  },
+  "items/n8n-queue/components/n8n-main.yaml": {
+    "revision": 1,
+    "sha256": "9467d1f6ae0507d02b254ceb52c12a170191c1628903236482e52d1b518deb2f"
+  },
+  "items/n8n-queue/components/n8n-runners.yaml": {
+    "revision": 1,
+    "sha256": "6a2d838e00535cbda9aa50d3bfeb3cef1162660dad9fced9494d344ef955c92c"
+  },
+  "items/n8n-queue/components/n8n-worker.yaml": {
+    "revision": 1,
+    "sha256": "717ffe02a18352f93d8f1fe172baeb0b9b7e8e6f45f86b32f73c9c2f7d2d735c"
+  },
+  "items/n8n-queue/components/postgres.yaml": {
+    "revision": 1,
+    "sha256": "6a253d92dfa1a194f7657a715eaa9bdbd87dc1d74a693eca6e9382208ca62c72"
+  },
+  "items/n8n-queue/components/redis.yaml": {
+    "revision": 8,
+    "sha256": "37553632beda64c348193268662a0643c627135b9143a52ec1e3feba3655245f"
+  },
   "items/n8n/blueprint.yaml": {
     "revision": 11,
     "sha256": "327e22f60509ab7f1bae9ec33839bb4855f1d2dc669eb96e764d59bae714914f"
