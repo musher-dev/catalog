@@ -21,8 +21,9 @@
  * against GitHub before adopting it.
  *
  * Adopting a new release is a deliberate change of the archive and that
- * family's entry in `RELEASES`, in the same pull request. Every core release
- * re-releases every family, so the four sit on one core release.
+ * family's entry in `RELEASES`, in the same pull request. Each family numbers
+ * its own releases, so the versions differ, but the three document families
+ * sit on one core release, the one `RELEASES.core` pins.
  *
  * Nothing about the source is configurable. A knob for the version, a mirror, or
  * a local checkout would each be a second answer to "what is the contract",
@@ -145,7 +146,14 @@ export const releaseDir = (family: ArchiveFamily): string => path.join(releasesR
 /** One record of component's protocol registry, reduced to the members the semantic phase reads. */
 export type ProtocolRecord = {
   id: string;
-  members: { name: string; presence: 'required' | 'optional' | 'derived'; sensitive: boolean; default?: unknown }[];
+  members: {
+    name: string;
+    role?: string;
+    presence: 'required' | 'optional' | 'derived';
+    sensitive: boolean;
+    default?: unknown;
+    schema?: { type?: string };
+  }[];
 };
 
 /**
