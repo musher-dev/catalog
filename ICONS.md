@@ -35,8 +35,9 @@ to storefront visitors — nominative use — and remains the property of its
 respective owner. Inclusion here is not an endorsement by those projects, and
 these files are **not** covered by this repository's `LICENSE`. See `NOTICE`.
 
-Every item except `llm-endpoint`, which runs nothing, carries an icon; none
-currently ship screenshots.
+Every item except `llm-endpoint`, which runs nothing, carries an icon. `openclaw`
+and `langflow` ship screenshots, captured from a deployment of the listing on
+Musher (2026-12-10); the rest ship none yet.
 
 | Item | Source | Method | License note |
 | --- | --- | --- | --- |
