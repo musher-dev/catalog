@@ -5,18 +5,23 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LiteLLM Stack
-  summary: LiteLLM with its own Postgres and Redis — virtual keys, teams, and per-client spend that outlive a restart
+  summary: >-
+    Self-hosted LiteLLM gateway with its own Postgres and Redis: one
+    OpenAI-compatible API over 100+ LLM providers, with virtual keys and
+    per-team budgets.
   overview: |
     ## What it is
-    The LiteLLM proxy deployed the way it is meant to run in production:
-    with a database behind it and a shared cache beside it. LiteLLM fronts
-    100+ LLM providers (OpenAI, Anthropic, Bedrock, Vertex, Mistral,
-    Azure, local Ollama) behind one OpenAI-compatible endpoint. Postgres
-    is what turns that into an accountable service — virtual API keys,
-    teams, budgets, rate limits and a per-key spend ledger are rows, and
-    without a database none of them exist. Redis is the shared state a
-    second replica needs: response cache, cross-replica rate-limit
-    counters, and router health.
+    LiteLLM is an MIT-licensed proxy that puts 100+ LLM providers (OpenAI,
+    Anthropic, Bedrock, Vertex, Mistral, Azure, local Ollama) behind one
+    OpenAI-compatible endpoint. This item runs it with a database behind it
+    and a shared cache beside it, the layout LiteLLM's production setup
+    uses.
+
+    Postgres is what turns the proxy into an accountable service. Virtual
+    API keys, teams, budgets, rate limits and a per-key spend ledger are
+    rows, and without a database none of them exist. Redis is the shared
+    state a second replica needs: response cache, cross-replica rate-limit
+    counters and router health.
 
     ## When to use
     - You are re-billing model access to clients or teams and need
@@ -27,31 +32,44 @@ spec:
       model traffic, with models managed from the dashboard.
 
     ## Defaults
-    Three nodes. `db` runs `postgres:17.12-alpine` on a private endpoint
-    with a 10 GiB volume; `cache` runs `redis:8.10.3-alpine` with
-    append-only persistence on a 5 GiB volume; `web` runs
-    `ghcr.io/berriai/litellm:v1.108.3` on port 4000 behind the platform's
-    HTTPS edge. The database and cache addresses and their credentials are
-    wired between the nodes, so nothing is typed at deploy. The four
-    secrets the stack runs on — the master key, the credential-encryption
-    salt key, the database password and the cache password — are
-    auto-generated at deploy; copy them from the deployment's Installation
-    tab. Redis refuses any client without that password. LiteLLM applies its
-    own schema to the empty database on first boot, which is why the first
-    deploy takes a few minutes longer than a restart.
+    Three nodes:
 
-    Sign in to the dashboard at `/ui` as `admin`, with the master key as
-    the password, and add provider upstreams there. Model definitions are
-    stored in the database rather than a config file, so they survive a
-    redeploy. Response caching is the one thing that is not on by
-    default: LiteLLM has no environment variable for the switch, so turn
-    it on once — from the dashboard, or with a single POST to
-    `/config/update`. Either way the setting is written to Postgres and
-    applies on every start, using the Redis address and password already
-    in the environment.
+    - **db**: `postgres:17.12-alpine` on 1 vCPU and 1 GiB, on a private
+      endpoint with a 10 GiB volume.
+    - **cache**: `redis:8.10.3-alpine` on 1 vCPU and 1 GiB, private, with
+      append-only persistence on a 5 GiB volume.
+    - **web**: `ghcr.io/berriai/litellm:v1.108.3` on 1 vCPU and 2 GiB, on
+      port 4000 behind the platform's HTTPS edge.
+
+    The database and cache addresses and their credentials are wired
+    between the nodes, so nothing is typed at deploy. Four secrets are
+    generated at deploy: the master key, the credential-encryption salt
+    key, the database password and the cache password. Copy them from the
+    deployment's Installation tab. Redis refuses any client without its
+    password. LiteLLM applies its own schema to the empty database on first
+    boot, which is why the first deploy takes a few minutes longer than a
+    restart.
+
+    ## Access and security
+    The platform's sign-in does not sit in front of the proxy: LiteLLM's
+    keys are the sign-in. API clients present the master key or a virtual
+    key as a bearer token. Sign in to the dashboard at `/ui` as `admin`,
+    with the master key as the password, and add provider upstreams there.
 
     Rotating the salt key after any provider credential has been saved
     makes those credentials unreadable. Treat it as fixed.
+
+    ## Configuration
+    Model definitions are stored in the database rather than a config file,
+    so they survive a redeploy. Response caching is the one thing that is
+    not on by default. LiteLLM has no environment variable for the switch,
+    so turn it on once, from the dashboard or with a single POST to
+    `/config/update`. Either way the setting is written to Postgres and
+    applies on every start, using the Redis address and password already in
+    the environment.
+
+    LiteLLM is MIT-licensed. PostgreSQL ships under the PostgreSQL License,
+    and Redis 8 under a choice of AGPL-3.0, RSALv2 or SSPLv1.
   gettingStarted: |
     1. Allow a few extra minutes on the first deploy while LiteLLM applies its
        database schema.

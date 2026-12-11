@@ -49,50 +49,31 @@ const OVERLAP_MAX = 0.5;
 
 /** Summaries over the limit today, each to be shortened and then removed (#121). */
 const LONG_SUMMARY_ALLOWLIST = new Set([
-  'agent-zero',
   'graphiti',
   'langfuse',
   'mealie-meal-planner',
-  'ollama',
-  'open-webui-stack',
   'postiz',
-  'sim',
 ]);
 
 /** Summaries under the floor today, each to be lengthened and then removed. */
 const SHORT_SUMMARY_ALLOWLIST = new Set([
   'doom',
-  'flowise',
-  'label-studio',
-  'langflow',
-  'litellm',
-  'litellm-stack',
   'meilisearch',
-  'mlflow',
   'n8n',
-  'open-webui',
-  'openclaw',
-  'opencode',
-  'paperclip',
   'qdrant',
-  'voicestudio',
 ]);
 
 /** Fields a BLUEPRINT listing needs beyond the ones the upstream-links test checks. */
 const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 
-/** `slug: field` pairs missing today. Neither project publishes a support page we have found yet. */
-const MISSING_COPY_FIELD_ALLOWLIST = new Set(['paperclip: supportURL', 'voicestudio: supportURL']);
+/** `slug: field` pairs missing today: none. Kept for the ratchet, so it can only stay empty. */
+const MISSING_COPY_FIELD_ALLOWLIST = new Set<string>([]);
 
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
 
-/**
- * Listings that say it today. The two -computer variants describe their own
- * proof of concept; zeroclaw counts a browser pairing click. Each is reworded
- * and then removed.
- */
-const ONE_CLICK_ALLOWLIST = new Set(['hermes-agent-computer', 'openclaw-computer', 'zeroclaw']);
+/** Listings that say it today: none. Kept for the ratchet, so it can only stay empty. */
+const ONE_CLICK_ALLOWLIST = new Set<string>([]);
 
 const OPEN_SOURCE = /\bopen[- ]source\b/i;
 
@@ -125,7 +106,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'langfuse', 'ollama', 'sim']);
+const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'langfuse']);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
@@ -144,11 +125,11 @@ const MEDIA_PROVENANCE_ALLOWLIST = new Set(['openclaw-computer']);
 const PLATFORM_REFUSED_FIELDS = ['faqs', 'alternatives', 'ogImage', 'agentParts'] as const;
 
 /**
- * Variant items that share most of their base item's overview. Neither variant
- * is on the storefront today; before one is, it either says what differs in its
- * own words or the site canonicalises it to the base listing (#121).
+ * Pairs of overviews allowed to share more than OVERLAP_MAX: none. The two
+ * -computer variants now say what differs from their base item in their own
+ * words (#121).
  */
-const OVERLAP_ALLOWLIST = new Set(['hermes-agent|hermes-agent-computer', 'openclaw|openclaw-computer']);
+const OVERLAP_ALLOWLIST = new Set<string>([]);
 
 /**
  * Path segments musher.dev serves under /catalog/ that are not listings. An item

@@ -6,15 +6,16 @@ spec:
   itemType: BLUEPRINT
   displayName: LibreChat
   summary: >-
-    Self-hosted team chat for language models, with agents, MCP tools and
-    conversation search, on FerretDB and PostgreSQL instead of MongoDB
+    LibreChat is a self-hosted, ChatGPT-style chat for teams, with agents, MCP
+    tools and message search, here on FerretDB and PostgreSQL instead of
+    MongoDB.
   overview: |
     ## What it is
-    LibreChat is an open-source, ChatGPT-style chat app for teams. People chat
-    with your language model, branch and edit conversations, save presets and
-    prompts, and build agents that call tools, including MCP servers. A search
-    box finds any past message. Agents can also be called from other software
-    through an OpenAI-compatible API.
+    LibreChat is an open-source, ChatGPT-style chat interface for teams,
+    licensed MIT. People chat with your language model, branch and edit
+    conversations, save presets and prompts, and build agents that call tools,
+    including MCP servers. A search box finds any past message. Agents can also
+    be called from other software through an OpenAI-compatible API.
 
     This deployment runs it as a full stack. LibreChat keeps its data in a
     MongoDB-compatible database, which here is FerretDB on PostgreSQL rather
@@ -39,10 +40,10 @@ spec:
     Four containers, plus the model connection:
 
     - **LibreChat** (`registry.librechat.ai/librechat-ai/librechat-api:v0.8.8`)
-      serves the web app and API on port 3080 behind the platform's HTTPS edge
-      and sign-in. It has 1 vCPU and 2 GiB of memory. Attached files are kept
-      on a 5 GiB volume at `/app/uploads`, and avatars and generated images on
-      a 2 GiB volume at `/app/client/public/images`.
+      serves the web interface and API on port 3080 behind the platform's HTTPS
+      edge and sign-in. It has 1 vCPU and 2 GiB of memory. Attached files are
+      kept on a 5 GiB volume at `/app/uploads`, and avatars and generated images
+      on a 2 GiB volume at `/app/client/public/images`.
     - **FerretDB** (`ghcr.io/ferretdb/ferretdb:2.7.0`) speaks the MongoDB
       protocol to LibreChat and stores every document in PostgreSQL. It has
       1 vCPU and 1 GiB. Its telemetry is off.

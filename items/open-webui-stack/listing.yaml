@@ -6,9 +6,9 @@ spec:
   itemType: BLUEPRINT
   displayName: Open WebUI (full stack)
   summary: >-
-    Open WebUI for your team on its own PostgreSQL with pgvector and Valkey:
-    chats, accounts and document embeddings in a real database, behind Musher
-    sign-in, wired to your language model.
+    Open WebUI for a growing team, with chats, accounts and RAG embeddings in
+    PostgreSQL with pgvector and sessions in Valkey, in a database you can back
+    up.
   overview: |
     ## What it is
     Open WebUI is a self-hosted web interface for chatting with LLMs through
@@ -27,7 +27,7 @@ spec:
     - You're giving a team a shared chat interface and want its data in a
       database you can query, back up and restore on its own.
     - You want RAG over your own documents with the embeddings in PostgreSQL,
-      beside the rest of the app's data.
+      beside the rest of Open WebUI's data.
     - You want signing out to revoke the session token, which Open WebUI
       does only when Redis is configured.
     - For a single user or a quick trial, the lighter **Open WebUI** item
@@ -74,6 +74,12 @@ spec:
     The session-token signing key, the database password and the Valkey
     password are generated at deploy. The web node reports ready only while
     it can reach both the database and Valkey.
+
+    ## Licence
+    Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
+    terms plus a clause that forbids altering or removing its "Open WebUI"
+    branding in deployments with more than 50 users in a 30-day period,
+    unless the copyright holder allows it.
 
     ## Limitations
     - Web search is not set up. SearXNG, the usual self-hosted engine for

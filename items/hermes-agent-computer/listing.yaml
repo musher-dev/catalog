@@ -6,27 +6,27 @@ spec:
   itemType: BLUEPRINT
   displayName: Hermes with a computer
   summary: >-
-    Hermes Agent with long-term memory and a computer of its own: a sandboxed
-    browser and shell it drives through MCP. Phase 0, test data only
+    An experimental Hermes Agent deployment that pairs the agent with a
+    sandboxed Chromium browser and shell it drives over MCP. For trials with
+    test data only.
   overview: |
     ## What it is
-    Hermes Agent, from Nous Research, is an open-source agent that keeps
-    memory across sessions and writes its own reusable skills as it works.
-    It has a terminal-style chat, scheduled jobs and tool use. A long-running
-    gateway connects it to messaging apps such as Telegram, Discord and Slack.
-    This deployment runs the gateway together with Hermes's web dashboard,
-    where you chat with the agent and manage its configuration, keys,
-    sessions, skills and channels. Hindsight runs beside it as the agent's
-    long-term memory.
+    Hermes with a computer is an experimental deployment of Hermes Agent, the
+    MIT-licensed AI agent from Nous Research, beside a sandboxed computer the
+    agent drives. The agent is set up as in the Hermes Agent listing: a web
+    dashboard and messaging gateway, Hindsight as long-term memory, and your
+    organization's language model. This page covers the computer, the limits
+    that come with it, and a short account of the rest.
 
     ## The computer
     Beside the agent runs an AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`)
-    with a Chromium browser, a shell and file APIs. JupyterLab and
-    code-server are turned off. The agent reaches it as the MCP server named
-    `computer`, over the deployment's private network, sending the computer's
-    key as a bearer header. It can browse, click, type, take screenshots and
-    run commands there. A 10 GiB volume keeps the browser profile, downloads
-    and the shell's files across restarts.
+    with a Chromium browser, a shell and file APIs, on 1 vCPU and 2 GiB of
+    memory. JupyterLab and code-server are turned off. The agent reaches it
+    as the MCP server named `computer`, over the deployment's private
+    network, sending the computer's key as a bearer header. It can browse,
+    click, type, take screenshots and run commands there. A 10 GiB volume
+    keeps the browser profile, downloads and the shell's files across
+    restarts.
 
     The computer also has an address of its own, listed with the
     deployment's endpoints. It sits behind the same Musher sign-in as the
@@ -48,10 +48,10 @@ spec:
     - **Stopping the deployment stops both.** The agent and its computer are
       one deployment: stopping, restarting or deleting it stops or removes
       the agent along with the computer, and neither can be paused alone.
-    - **Only who the access policy admits, and watching can control.** Only the people the
-      deployment's access policy admits, by default its managers, can open
-      the computer, and its view takes their mouse and keyboard as well as
-      the agent's. There is no read-only watching yet.
+    - **Only who the access policy admits, and watching can control.** Only
+      the people the deployment's access policy admits, by default its
+      managers, can open the computer, and its view takes their mouse and
+      keyboard as well as the agent's. There is no read-only watching yet.
     - **Test data only, and no real logins.** Don't sign the computer in to
       any real account or give it any real data. Its browser profile, its
       files and anything typed into it are readable by whoever holds the key,
@@ -74,134 +74,63 @@ spec:
     computer a deployment of its own, so it can be paused, restarted and
     replaced apart from the agent, and so the agent never holds the
     computer's credential (pelorus decision 0186, section 2). Here both run in
-    one deployment and the agent holds the key, which is what makes a
-    one-click proof of concept possible. The next phase restores the
+    one deployment and the agent holds the key, which is what lets a single
+    deployment carry the proof of concept. The next phase restores the
     separation, and replaces these listings.
 
     ## When to use
-    - You want a persistent agent on infrastructure you control, reachable
-      from a browser and from the messaging apps you already use.
-    - You want an agent that runs scheduled jobs and keeps learning between
-      conversations, not a chat tab that forgets.
-    - You want to set the agent up, chat with it and watch what it does from
-      a browser, without a terminal on the host.
+    - You want to see an agent with memory browse, click and run commands
+      on a computer of its own, using test data.
+    - You want to watch that computer's browser while the agent works, and
+      take over its mouse and keyboard when you need to.
+    - You accept that the agent and its computer stop, restart and are
+      deleted together in this phase.
 
-    ## What you'll be asked for
-    A **language model**, chosen once. It defaults to your organization's
-    model connection. The address, the credential and the model name travel
-    together as a single connection. Anything speaking the OpenAI
-    chat-completions protocol with streaming and tool calls will do,
-    including an engine you run yourself.
+    ## The agent and its memory
+    `nousresearch/hermes-agent:v0.23.3` serves the dashboard on port 9119,
+    on 2 vCPU and 4 GiB of memory, with the messaging gateway supervised
+    beside it. A 10 GiB volume at `/opt/data` keeps configuration, saved
+    keys and channel tokens, sessions, skills, cron jobs and logs. No
+    messaging channel is connected at first, and Hermes's OpenAI-compatible
+    API server and browser Webapp are not exposed.
 
-    The connection is written into Hermes's configuration each time it
-    starts, so a replaced connection takes effect on the next restart. For
-    the same reason, a different main model picked in the dashboard reverts
-    to the connection's model on restart. The credential itself is read from
-    the deployment's environment and is not written to Hermes's configuration.
-    The agent's shell commands can read it, and Hermes's terminal snapshots
-    under `/opt/data/cache/terminal` can hold a copy, so treat the data volume
-    as sensitive.
+    Hindsight (`ghcr.io/vectorize-io/hindsight-api:1.2.0`) stores what the
+    agent learns as a knowledge graph, in a PostgreSQL 17 server with
+    pgvector on its own 10 GiB volume, whose password you can reveal on the
+    Installation tab. Its Control Plane
+    (`ghcr.io/vectorize-io/hindsight-control-plane:1.2.0`) is a web UI at a
+    separate address, behind the same Musher sign-in. Whoever it admits can
+    edit and delete memories and banks.
 
-    ## Defaults
-    A single container runs `nousresearch/hermes-agent:v0.23.3` with the
-    dashboard on port 9119, behind the platform's HTTPS edge and sign-in. The
-    messaging gateway runs beside it, supervised so that a crash restarts the
-    gateway, not the container. No messaging channel is connected at first.
-    Add Telegram, Discord, Slack or another channel on the dashboard's
-    **Channels** page and restart the gateway from there.
+    You choose a **language model** once, defaulting to your organization's
+    model connection. It must speak the OpenAI chat-completions protocol
+    with streaming and tool calls, and Hindsight's reflect also needs strict
+    JSON-schema output. Hindsight adds a model call on every turn to extract
+    facts, on the cheap model you set (Claude Haiku 5.5 by default) when
+    your connection offers it. The connection and Hindsight are written into
+    Hermes's configuration on every start, so a different main model or
+    memory provider picked in the dashboard reverts on restart. The **MCP
+    servers** field can add up to four other remote MCP servers, as in the
+    Hermes Agent listing.
 
-    Hermes's OpenAI-compatible API server is not exposed. It stays on the
-    container's loopback interface, where the dashboard uses it, and other
-    apps cannot call it. Hermes's browser Webapp, which serves the Desktop
-    workspace on its own port, stays off and is not exposed either.
-
-    A 10 GiB volume at `/opt/data` keeps configuration, saved keys and
-    channel tokens, sessions, built-in memories, skills, cron jobs and logs
-    across restarts. The agent's shell commands run inside this container.
-
-    ## Long-term memory
-    Hindsight stores what the agent learns as a knowledge graph. After each
-    turn Hermes sends the conversation to it, and before the next turn it
-    recalls what is relevant. The agent also gets tools to retain, recall and
-    reflect on memories. Hermes's built-in memory keeps working alongside it.
-
-    Two more containers run for this, and only this deployment can reach
-    them. One runs `ghcr.io/vectorize-io/hindsight-api:1.2.0`, with its
-    embedding and reranking models built in. The other is a PostgreSQL 17
-    server with pgvector on its own 10 GiB volume. Its password is generated
-    for you, and you can reveal it on the deployment's Installation tab.
-
-    ## Memory UI
-    A fourth container runs Hindsight's Control Plane
-    (`ghcr.io/vectorize-io/hindsight-control-plane:1.2.0`), a web UI for what
-    the agent remembers. It has its own address, listed with the deployment's
-    endpoints, behind the same Musher sign-in as the dashboard. There you can
-    browse memory banks, documents, entities and the knowledge graph, and try
-    recall and reflect against a bank. The UI calls the memory API from its
-    own server, so the API itself stays private.
-
-    The memory UI has full control of the agent's memory. Whoever it admits
-    can edit and delete memories and banks, and recall, reflect and retain
-    there run on your language model like the agent's own memory processing.
-
-    Hindsight processes memories on the language model you chose, so expect
-    an extra model call on every turn to extract facts, and batched calls to
-    consolidate them. When you pick a dearer model, those calls run on the
-    cheap model you set (Claude Haiku 5.5 by default) if your connection
-    offers it. Reflecting on memories asks for strict JSON-schema output, so
-    the model must support it, or reflect fails. Memory processing sends your
-    conversations to that model and nowhere else.
-
-    Hermes downloads its Hindsight plugin from GitHub the first time it
-    starts, and later upgrades leave the plugin where it is. If the download
-    fails, the agent runs on its built-in memory and retries at the next
-    restart. Hindsight is written into Hermes's configuration each time it
-    starts, so a different memory provider picked in the dashboard reverts on
-    restart.
-
-    ## MCP servers
-    The agent can take tools from up to four remote MCP servers that speak
-    streamable HTTP, such as a computer it drives. They are optional and
-    none is set by default. Under **MCP servers**, list each one as JSON
-    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`,
-    which must start with `https://`.
-    If a server needs a credential, put the credential in one of the **MCP
-    credential** fields and give the server that field's number as
-    `credential`, for example
-    `[{"name": "computer", "url": "https://computer.example.com/mcp", "credential": 1}]`.
-    The credential is sent as `Authorization: Bearer <credential>`, or as
-    the bare value of the header named in `credentialHeader`.
-
-    The servers are written into Hermes's configuration each time it
-    starts, so editing or clearing the list and redeploying connects or
-    drops them without touching the servers themselves. A server you add in
-    the dashboard under one of these names is replaced on restart; servers
-    under other names are kept. Credentials stay in the deployment's
-    environment: Hermes's configuration and dashboard show only a reference
-    to them, and the agent's shell commands don't receive them. A server
-    whose credential field is empty is skipped. The agent finds each
-    server's tools through its tool search, named after the server.
+    The model credential is read from the deployment's environment. The
+    agent's shell commands can read it, and Hermes's terminal snapshots
+    under `/opt/data/cache/terminal` can hold a copy, so treat the data
+    volume as sensitive.
 
     ## Access and security
-    Signing in to Musher is what gets you in. The platform admits only people
-    its access policy allows for this deployment. Hermes then signs you in
-    through the platform as well, which normally happens without a prompt.
-    When a dashboard session expires, Hermes may show its own sign-in page
-    with a single button.
-
-    Everyone the platform admits has full control of the agent. That includes
-    the keys and channel tokens saved in the dashboard, and an agent that can
-    run shell commands in the container and reach the network. Limit who can
-    open the deployment accordingly. Upstream recommends never exposing this
-    dashboard without authentication. Here it is never reachable without
-    signing in.
+    Signing in to Musher is what gets you in, and Hermes then signs you in
+    through the platform as well. Everyone the platform admits has full
+    control of the agent, including its saved keys and channel tokens, and
+    of an agent that runs shell commands and reaches the network. Limit who
+    can open the deployment accordingly.
 
     Channels that connect outward, such as Telegram, Discord and Slack, need
-    no extra exposure. Channels that wait for inbound webhooks, such as
-    Microsoft Teams or Hermes's generic webhook endpoint, cannot be reached,
-    because only the dashboard and the memory UI are exposed. Each connected channel lets the
-    people it allows talk to the agent. Use the channel's allowlist or the
-    dashboard's **Pairing** page to control who that is.
+    no extra exposure. Channels that wait for inbound webhooks cannot reach
+    the deployment, because the dashboard, the memory UI and the computer
+    are the only addresses exposed, and each requires the platform's
+    sign-in. Use a channel's allowlist or the dashboard's **Pairing** page to
+    control who can talk to the agent.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. Hermes signs you in
        through the platform too, and the agent is already on the language model
@@ -220,11 +149,13 @@ spec:
   category: AGENTS
   lifecycleStage: EXPERIMENTAL
   tags:
-    - ai
     - agents
     - assistant
-    - automation
-    - messaging
+    - agent-memory
+    - sandbox
+    - browser-automation
+    - mcp
+    - vnc
   homepageURL: https://hermes-agent.nousresearch.com
   sourceRepositoryURL: https://github.com/NousResearch/hermes-agent
   supportURL: https://hermes-agent.nousresearch.com/docs/

@@ -5,29 +5,35 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LiteLLM
-  summary: OpenAI-compatible proxy that fronts 100+ LLM providers with keys, budgets, and logging
+  summary: >-
+    LiteLLM, the OpenAI-compatible LLM gateway, in one stateless container for
+    a first look. It serves no models; deploy LiteLLM Stack for keys and
+    budgets.
   overview: |
     ## What it is
-    LiteLLM is an OpenAI-compatible proxy that fronts 100+ LLM providers
-    (OpenAI, Anthropic, Bedrock, Vertex, Mistral, Azure, local Ollama)
-    behind one API. Add virtual API keys, per-key budgets, rate limits,
-    request logging, and streaming routing without rewriting your
-    application.
+    LiteLLM is an MIT-licensed proxy that puts 100+ LLM providers (OpenAI,
+    Anthropic, Bedrock, Vertex, Mistral, Azure, local Ollama) behind one
+    OpenAI-compatible API. With a database behind it, it adds virtual API
+    keys, per-key budgets, rate limits, request logging and routing between
+    providers, without rewriting your application.
 
     ## When to use
-    - You want a single OpenAI-compatible endpoint that swaps providers
-      without changing client code.
-    - You need centralized API-key management, spend tracking, and
-      per-team budgets across multiple LLM vendors.
-    - You want provider fallbacks and load balancing in front of your
-      model traffic.
+    - You want to see the proxy start and answer before you commit to the
+      full **LiteLLM Stack**.
+    - You're checking how a client authenticates to LiteLLM's
+      OpenAI-compatible API with the master key.
+    - For one endpoint that swaps providers without changing client code,
+      with fallbacks, load balancing and per-team budgets, deploy **LiteLLM
+      Stack**: this item has no way to register a model.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/berriai/litellm:v1.108.3`
-    with the proxy on port 4000 behind the platform's HTTPS edge. A master
-    key is auto-generated and is required for admin endpoints. Reveal it on
-    the deployment's Installation tab and present it exactly as shown, as a
-    bearer token to the API.
+    A single container of `ghcr.io/berriai/litellm:v1.108.3` on 1 vCPU and
+    1 GiB, with the proxy on port 4000 behind the platform's HTTPS edge. It
+    has no persistent volume. The platform's sign-in does not sit in front
+    of it: LiteLLM's own master key is the sign-in. The key is generated at
+    deploy and required for admin endpoints. Reveal it on the deployment's
+    Installation tab and present it exactly as shown, as a bearer token to
+    the API.
 
     ## Limitations
     This deployment runs stateless: no database, no persistent volume and
