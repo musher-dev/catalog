@@ -25,6 +25,10 @@ metadata:
 # raising a worker's concurrency, not by adding replicas to a worker or runner
 # node.
 #
+# Every node waits for what it connects to (`startAfter`). With a start order
+# in place, the paths exempt from sign-in open only once every node is ready
+# (BP-ACCESS-012), so webhooks answer once the whole deployment is up.
+#
 # Producers first: map order is graph order.
 spec:
   nodes:
@@ -66,6 +70,17 @@ spec:
           parameter: queuePassword
     main:
       componentRef: ./components/n8n-main.yaml
+      # n8n gives Redis 10 s (QUEUE_BULL_REDIS_TIMEOUT_THRESHOLD) and then
+      # exits, and a node's private hostname does not resolve until it runs:
+      # a test deployment's workers restarted four times on "getaddrinfo
+      # ENOTFOUND" before `queue` was up. So main and the workers wait for
+      # both (BP-ORDER-004). PostgreSQL and Redis declare no readiness probe,
+      # so READY here means started.
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
       # One notch above the `n8n` item's general.economy.nano: main no longer
       # runs executions, but the editor, the APIs and every webhook's response
       # relay still pass through it.
@@ -132,6 +147,11 @@ spec:
     # Code nodes themselves run in the runner node.
     worker-1:
       componentRef: ./components/n8n-worker.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
       compute:
         profile: general.standard.nano
       # No exposure: a WORKER is never public, and its broker is private.
@@ -172,6 +192,12 @@ spec:
     # sidecar 128 MiB and a 512 MiB limit (charts/n8n decision 0014).
     runners-1:
       componentRef: ./components/n8n-runners.yaml
+      # After its worker is ready, because the worker's broker exists by then:
+      # n8n starts it during init, before the worker server that answers
+      # /healthz/readiness (commands/base-command.ts, commands/worker.ts).
+      startAfter:
+        - node: worker-1
+          condition: READY
       compute:
         profile: general.economy.nano
       bindings:
@@ -184,6 +210,11 @@ spec:
           parameter: timezone
     worker-2:
       componentRef: ./components/n8n-worker.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
       compute:
         profile: general.standard.nano
       bindings:
@@ -221,6 +252,12 @@ spec:
           parameter: timezone
     runners-2:
       componentRef: ./components/n8n-runners.yaml
+      # After its worker is ready, because the worker's broker exists by then:
+      # n8n starts it during init, before the worker server that answers
+      # /healthz/readiness (commands/base-command.ts, commands/worker.ts).
+      startAfter:
+        - node: worker-2
+          condition: READY
       compute:
         profile: general.economy.nano
       bindings:

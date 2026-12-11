@@ -229,6 +229,18 @@ spec:
         description: >-
           Where n8n's task runners run; external, because main runs no code
           nodes in this deployment.
+      # Main runs no code nodes, but n8n@2.46.7 warns at startup on every
+      # process that leaves this unset, because the default will fall from
+      # 300 to 60 (deprecation.service.ts). The same value as the workers'.
+      taskTimeout:
+        schema:
+          type: string
+        default: '300'
+        target:
+          envVar: N8N_RUNNERS_TASK_TIMEOUT
+        description: >-
+          Seconds a code node may run before it is stopped, as the literal
+          string the image parses; the same as the workers'.
       # The key every saved credential is encrypted with. Main and every
       # worker must hold the same one (Enable queue mode, "Set encryption
       # key"), so it comes from the environment rather than from the key n8n

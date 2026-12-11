@@ -42,6 +42,15 @@ spec:
       # whose runner does, so a probe needs to catch only a hung launcher
       # (n8n-io/n8n-hosting, charts/n8n decision 0002, whose 5 s delay and
       # six failures these keep; the timeout stays inside the period).
+      #
+      # No readiness probe, because the image offers none that means "connected
+      # to the broker": the launcher's /healthz answers ok from its first
+      # second whatever the broker is doing, and the runners' own health
+      # servers (5681, 5682) start only when there is a task. So this node is
+      # READY once it has started, not once its broker answers. The blueprint
+      # starts it after its worker is ready instead, and the launcher itself
+      # polls the broker until it is ready before it registers
+      # (internal/http/check_until_broker_ready.go, launcher 1.5.1).
       liveness:
         http:
           endpoint: health

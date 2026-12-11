@@ -81,8 +81,9 @@ spec:
     - n8n's licence limits offering n8n to third parties as a service. Read
       n8n's [Sustainable Use License](https://docs.n8n.io/n8n-community-license)
       before you let clients build workflows on this deployment.
-    - Experimental: this item has not yet been verified in a running
-      deployment.
+    - Experimental: one test deployment has started, queued work to both
+      workers and connected their runners. Python Code nodes and community
+      nodes installed from the editor have not been tested here yet.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Sign in to n8n with your verified email and the **Owner password** from

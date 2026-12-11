@@ -409,15 +409,15 @@
   },
   "items/n8n-queue/blueprint.yaml": {
     "revision": 1,
-    "sha256": "690539e2091174f66cad854b4d6d76f9231ae532584a53df4edb51321ed1525f"
+    "sha256": "da8f5bff1ae9d43fa10ce48d8f2bddce926f51afa52cc71f2e1eb32ba4aac80b"
   },
   "items/n8n-queue/components/n8n-main.yaml": {
     "revision": 1,
-    "sha256": "9467d1f6ae0507d02b254ceb52c12a170191c1628903236482e52d1b518deb2f"
+    "sha256": "b951cec7facc29cdc38a322315cf35da238e22677801b61706106a438ba92f95"
   },
   "items/n8n-queue/components/n8n-runners.yaml": {
     "revision": 1,
-    "sha256": "6a2d838e00535cbda9aa50d3bfeb3cef1162660dad9fced9494d344ef955c92c"
+    "sha256": "f740152113c98560f81039818021487a7edc60bf9b172b3621657f83398b06ce"
   },
   "items/n8n-queue/components/n8n-worker.yaml": {
     "revision": 1,
