@@ -48,6 +48,7 @@ game
 gateway
 gguf
 git
+google-analytics-alternative
 gpu
 headless-browser
 hugging-face
@@ -138,6 +139,7 @@ vnc
 voice
 voice-cloning
 vscode
+web-analytics
 web-crawler
 web-scraping
 web-search
