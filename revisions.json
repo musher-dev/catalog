@@ -81,7 +81,7 @@
   },
   "items/cognee/components/cognee.yaml": {
     "revision": 1,
-    "sha256": "13aafefe9f1c031807bd3357e93e9bbea7ba7cd81e2b0249cf99ea9c12d9c970"
+    "sha256": "cbf5ec873d481e15ec5e1067f105cf497d55f188fc18da79f0ba16b960c2577e"
   },
   "items/cognee/components/llm.yaml": {
     "revision": 1,

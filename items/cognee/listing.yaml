@@ -48,9 +48,9 @@ spec:
 
     Embeddings are computed inside the container on CPU by
     `perplexity-ai/pplx-embed-v1-0.6b` (MIT, 1,024 dimensions, multilingual),
-    the local model Cognee itself ships as its default. It is downloaded from
-    Hugging Face once, about 0.7 GB, the first time something is stored, and
-    uses none of your model quota.
+    the local model Cognee itself ships as its default. Cognee downloads it
+    from Hugging Face while it starts, about 710 MB on the first start only,
+    and it uses none of your model quota.
 
     Each user's datasets are kept apart, and every memory route needs an API
     key or a sign-in token. Telemetry is off.

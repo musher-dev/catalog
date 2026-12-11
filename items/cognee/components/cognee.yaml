@@ -258,8 +258,9 @@ spec:
       # upstream's own local default, pplx-embed-v1-0.6b: 8-bit ONNX weights of
       # about 0.7 GB, 1024 dimensions, multilingual, MIT-licensed
       # (fastembed_models.py). Naming it keeps upstream's 512-token chunk cap
-      # for it (get_embedding_engine.py). It is downloaded from Hugging Face on
-      # first use into HF_HOME.
+      # for it (get_embedding_engine.py). Cognee downloads it from Hugging Face
+      # into HF_HOME while it starts, about 710 MB in 6 files, on the first
+      # start only (test deployment, 2026-12-11).
       embeddingProvider:
         schema:
           type: string
