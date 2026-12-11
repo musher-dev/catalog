@@ -80,3 +80,8 @@ spec:
   supportURL: https://docs.langflow.org
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-welcome.jpg
+      caption: The welcome screen after signing in through Musher
+    - file: media/screenshots/02-simple-agent.jpg
+      caption: The Simple Agent starter flow open on the canvas
