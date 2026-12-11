@@ -6,18 +6,18 @@ spec:
   itemType: BLUEPRINT
   displayName: Firecrawl
   summary: >-
-    Self-hosted Firecrawl: turn any web page into clean markdown for agents and
-    RAG through the scrape, crawl and map API, rendered in its own headless
-    Chromium and behind a generated API key.
+    Self-host Firecrawl's scrape, crawl and map API to turn websites into clean
+    Markdown for AI agents and RAG, rendered in headless Chromium behind an API
+    key
   overview: |
     ## What it is
-    [Firecrawl](https://www.firecrawl.dev) is an open-source API that turns
-    websites into LLM-ready data. Give it a URL and it returns the page as
-    clean markdown, HTML, links or metadata; give it a site and it crawls the
-    pages under it. This item runs the whole self-hosted stack upstream ships
-    in its Docker Compose file, as six nodes in one deployment, and puts an
-    API-key check in front of it, because self-hosted Firecrawl has none of
-    its own.
+    [Firecrawl](https://www.firecrawl.dev) is an open-source API, licensed
+    under AGPL-3.0, that turns websites into LLM-ready data. Give it a URL and
+    it returns the page as clean markdown, HTML, links or metadata; give it a
+    site and it crawls the pages under it. This item runs the whole
+    self-hosted stack upstream ships in its Docker Compose file, as six nodes
+    in one deployment, and puts an API-key check in front of it, because
+    self-hosted Firecrawl has none of its own.
 
     ## When to use
     - Your agents, RAG pipelines or MCP clients need web pages as markdown,
@@ -57,8 +57,8 @@ spec:
 
     ## Access and security
     Only the `gateway` node is public. The Firecrawl API behind it serves
-    every request it receives as one unlimited team, which is how upstream
-    runs self-hosted, so the gateway's key check is the only thing between it
+    every request it receives as one team with no usage limits, which is how
+    upstream runs self-hosted, so the gateway's key check is the only thing between it
     and the internet. Treat the API key like a password: anyone holding it
     can make this deployment fetch any public URL. The Playwright service
     refuses to load private network addresses. The queue's admin UI is off.
@@ -106,12 +106,11 @@ spec:
   lifecycleStage: BETA
   tags:
     - web-scraping
-    - crawler
+    - web-crawler
     - markdown
     - rag
     - agents
     - playwright
-    - api
   homepageURL: https://www.firecrawl.dev
   sourceRepositoryURL: https://github.com/firecrawl/firecrawl
   supportURL: https://docs.firecrawl.dev/contributing/self-host

@@ -6,17 +6,16 @@ spec:
   itemType: COMPONENT
   displayName: Crawl4AI
   summary: >-
-    Open-source web crawler for agents and RAG — turns pages into clean
-    Markdown and structured JSON with a built-in headless Chromium, over a REST
-    API and MCP
+    Web crawler and scraper for LLM pipelines, self-hosted. Crawl4AI renders
+    pages in headless Chromium and returns Markdown or JSON over a REST API and
+    MCP
   overview: |
     ## What it is
-    Crawl4AI is an open-source crawler and scraper built for language-model
-    workloads. Its server loads pages in a headless Chromium, runs their
-    JavaScript, and returns clean Markdown, cleaned HTML, links, media and
-    metadata. It can also extract structured JSON with CSS or XPath schemas,
-    or with a language model. Agents reach it through a REST API or its
-    built-in MCP server.
+    Crawl4AI is a web crawler and scraper built for language-model workloads.
+    Its server loads pages in a headless Chromium, runs their JavaScript, and
+    returns clean Markdown, cleaned HTML, links, media and metadata. It can
+    also extract structured JSON with CSS or XPath schemas, or with a language
+    model. Agents reach it through a REST API or its built-in MCP server.
 
     ## When to use
     - Your agents or RAG pipeline need web pages as clean Markdown rather
@@ -68,7 +67,9 @@ spec:
       another endpoint.
     - Some sites block or challenge requests from cloud IP addresses.
     - Crawl4AI's licence is Apache-2.0 with an added attribution
-      requirement: products and sites that use it must credit the project.
+      requirement: products and sites that use it must credit the project,
+      as [upstream's licence](https://github.com/unclecode/crawl4ai/blob/main/LICENSE)
+      words it.
   gettingStarted: |
     1. Reveal the **API token** on the deployment's Installation tab if you
        need it again.
@@ -82,7 +83,7 @@ spec:
   lifecycleStage: BETA
   tags:
     - web-crawler
-    - scraping
+    - web-scraping
     - markdown
     - rag
     - mcp

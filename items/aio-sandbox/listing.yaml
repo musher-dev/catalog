@@ -6,17 +6,18 @@ spec:
   itemType: COMPONENT
   displayName: AIO Sandbox
   summary: >-
-    An all-in-one computer for AI agents: Chromium, a shell, files, Jupyter,
-    code-server and an MCP server in one container, behind one API key
+    Self-hosted sandbox computer for AI agents: Chromium, a shell, a file API,
+    JupyterLab and code-server in one container, with an MCP server behind an
+    API key
   overview: |
     ## What it is
-    AIO Sandbox, from the agent-infra project, packs everything an AI agent
-    needs to act on a computer into one container. A Chromium browser it can
-    drive over CDP or REST, a shell, a file API, Python and Node.js code
-    execution, JupyterLab and code-server all sit behind a single gateway on
-    port 8080. An MCP server at `/mcp` bundles the browser, shell and file
-    tools for any MCP client. A VNC view lets a person watch the desktop and
-    take over.
+    AIO Sandbox is a sandbox computer for AI agents, from the agent-infra
+    project, released under Apache-2.0. It puts the tools an agent uses to act
+    on a computer into one container. A Chromium browser it can drive over CDP
+    or REST, a shell, a file API, Python and Node.js code execution,
+    JupyterLab and code-server all sit behind a single gateway on port 8080.
+    An MCP server at `/mcp` bundles the browser, shell and file tools for any
+    MCP client. A VNC view lets a person watch the desktop and take over.
 
     ## When to use
     - Your agent needs to browse, fill in forms or take screenshots in a real
@@ -38,11 +39,11 @@ spec:
     the key as `Authorization: Bearer <key>` or `X-AIO-API-Key: <key>`, or as
     `?api_key=<key>` on VNC and WebSocket URLs.
 
-    A 10 GiB volume at `/home/gem` holds the sandbox user's home: the agent's
-    working files, the browser profile and its downloads. Everything else in
-    the container is rebuilt on each restart, including software an agent
-    installs outside that directory. There is no root for agents, so system
-    packages must already be in the image.
+    A volume of at least 10 GiB at `/home/gem` holds the sandbox user's home:
+    the agent's working files, the browser profile and its downloads.
+    Everything else in the container is rebuilt on each restart, including
+    software an agent installs outside that directory. There is no root for
+    agents, so system packages must already be in the image.
 
     Upstream's Kubernetes example limits it to 1 vCPU and 2 GiB, and its
     Compose file to 4 vCPUs and 8 GiB. Give it at least 2 vCPUs and 4 GiB with
@@ -92,7 +93,7 @@ spec:
   lifecycleStage: BETA
   tags:
     - sandbox
-    - browser
+    - browser-automation
     - agents
     - mcp
     - code-execution

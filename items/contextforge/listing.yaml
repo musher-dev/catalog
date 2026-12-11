@@ -6,19 +6,20 @@ spec:
   itemType: BLUEPRINT
   displayName: ContextForge MCP Gateway
   summary: >-
-    IBM's MCP gateway and registry with its own Postgres and Valkey. Federate
-    MCP servers, wrap REST APIs as tools and give agents one authenticated
-    endpoint.
+    Self-hosted MCP gateway and registry from IBM. Federate MCP servers and
+    REST APIs into virtual servers, so each agent gets one endpoint and one
+    token
   overview: |
     ## What it is
     ContextForge is IBM's open-source gateway and registry for the Model
-    Context Protocol (MCP). Register remote MCP servers (streamable HTTP or
-    SSE) and plain REST APIs once. ContextForge discovers their tools,
-    prompts and resources, and lets you group any subset into a *virtual
-    server*. Each virtual server has its own MCP endpoint, so an agent needs
-    one URL and one token instead of a credential per upstream. Users, teams,
-    role-based access, scoped API tokens, rate limits and per-tool metrics
-    are built in. You manage all of it from an admin UI or the REST API.
+    Context Protocol (MCP), licensed under Apache-2.0. Register remote MCP
+    servers (streamable HTTP or SSE) and plain REST APIs once. ContextForge
+    discovers their tools, prompts and resources, and lets you group any
+    subset into a *virtual server*. Each virtual server has its own MCP
+    endpoint, so an agent needs one URL and one token instead of a credential
+    per upstream. Users, teams, role-based access, scoped API tokens, rate
+    limits and per-tool metrics are built in. You manage all of it from an
+    admin UI or the REST API.
 
     ## When to use
     - Your agents (Hermes Agent, OpenClaw, opencode, Claude Code or your own)
@@ -34,11 +35,11 @@ spec:
 
     - `gateway` runs `ghcr.io/ibm/mcp-context-forge:v1.1.1` on port 4444
       behind the platform's HTTPS edge, with two gunicorn workers on 2 vCPUs
-      and 4 GB. It keeps no volume.
+      and 4 GiB. It keeps no volume.
     - `db` runs `postgres:17.12-alpine` with a 10 GiB volume, on 1 vCPU and
-      1 GB.
+      1 GiB.
     - `cache` runs `valkey/valkey:9.1.3-alpine` behind a password, with
-      append-only persistence on a 5 GiB volume, on 1 vCPU and 1 GB.
+      append-only persistence on a 5 GiB volume, on 1 vCPU and 1 GiB.
 
     Only `gateway` is reachable from outside. ContextForge applies its
     schema to the empty database on first boot, so the first deploy takes a
@@ -98,7 +99,6 @@ spec:
     - mcp
     - gateway
     - agents
-    - tools
     - registry
     - postgres
     - valkey

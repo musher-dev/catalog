@@ -6,18 +6,18 @@ spec:
   itemType: BLUEPRINT
   displayName: Gitea
   summary: >-
-    Self-hosted Git forge with repositories, issues, pull requests, code
-    review and a package registry, behind your Musher sign-in. A private Git
-    remote for your team and your coding agents.
+    Private Git hosting for teams and coding agents: Gitea's self-hosted forge
+    with repositories, pull requests, code review, issues and a package
+    registry
   overview: |
     ## What it is
-    Gitea is a lightweight, open-source Git forge. It hosts Git repositories
-    and adds issues, pull requests with code review, wikis, project boards,
-    releases, a package registry (container images, npm, PyPI, Maven and
-    more), webhooks and Gitea Actions, a CI system compatible with GitHub
-    Actions workflows. A REST API covers almost everything the web UI does,
-    so scripts and AI coding agents can create repositories, push branches
-    and open pull requests with a personal access token.
+    Gitea is an open-source Git forge, licensed under MIT. It hosts Git
+    repositories and adds issues, pull requests with code review, wikis,
+    project boards, releases, a package registry (container images, npm, PyPI,
+    Maven and more), webhooks and Gitea Actions, a CI system compatible with
+    GitHub Actions workflows. A REST API covers almost everything the web UI
+    does, so scripts and AI coding agents can create repositories, push
+    branches and open pull requests with a personal access token.
 
     ## When to use
     - You want a private Git remote that you control, for a team or for coding

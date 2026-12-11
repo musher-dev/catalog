@@ -6,16 +6,17 @@ spec:
   itemType: COMPONENT
   displayName: Playwright MCP
   summary: >-
-    Microsoft's Playwright MCP server with headless Chromium, giving your agents
-    a browser they can navigate, read and click through over MCP
+    Give AI agents a headless Chromium browser over MCP. Microsoft's Playwright
+    MCP server lets them navigate, read and click pages from accessibility
+    snapshots
   overview: |
     ## What it is
-    Playwright MCP is Microsoft's official Model Context Protocol server for
-    browser automation. It runs a headless Chromium and gives MCP clients
-    tools to open pages, read them as accessibility snapshots, click, type,
-    fill forms, manage tabs and take screenshots. Agents work from the
-    structured page snapshot rather than from pixels, so any model that can
-    call tools can use it without vision.
+    Playwright MCP is Microsoft's Model Context Protocol server for browser
+    automation, licensed under Apache-2.0. It runs a headless Chromium and
+    gives MCP clients tools to open pages, read them as accessibility
+    snapshots, click, type, fill forms, manage tabs and take screenshots.
+    Agents work from the structured page snapshot rather than from pixels, so
+    any model that can call tools can use it without vision.
 
     ## When to use
     - An agent in your stack needs to read or act on web pages, and a full
