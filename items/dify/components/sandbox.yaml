@@ -1,0 +1,130 @@
+# DifySandbox: the service that runs a workflow's Code nodes (Python and
+# Node.js), the `sandbox` service of upstream's docker/docker-compose.yaml at
+# Dify 1.21.0. Only the API and the worker call it, with its API key.
+#
+# It needs root. The image runs as root (no USER), and for every run the
+# server chroots into /var/sandbox/sandbox-<language>, sets no-new-privileges,
+# installs a seccomp allowlist and switches to the `sandbox` user, uid 65537
+# (internal/core/lib/python/add_seccomp.go, internal/static/user.go,
+# dify-sandbox 0.2.15). That uses CAP_SYS_CHROOT, CAP_SETUID and CAP_SETGID,
+# all in a container's default set, and nothing beyond it: upstream's compose
+# grants no capability and no privileged mode. A container started with
+# no-new-privileges can still drop to another user, so the platform's policy
+# (component v2 COMP-SECURITY-005) does not stop it; the code it runs is held
+# by the sandbox's own seccomp filter inside the runtime's default one.
+#
+# Code that makes network requests goes through the SSRF proxy, which refuses
+# private addresses, so a Code node cannot reach the database, Redis or the
+# other nodes of this deployment.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    DifySandbox: runs Dify's Python and Node.js Code nodes, each in a chroot
+    under a seccomp filter as an unprivileged user.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 0.2.15 is the tag Dify 1.21.0's compose runs; index digest
+      # sha256:750e1111426ef31a9217b81c98cccfb750f17b182af3221102e420afa9f0928e,
+      # amd64 and arm64.
+      image: langgenius/dify-sandbox:0.2.15
+    # No `command`: /entrypoint.sh unpacks Node.js and starts /main, which
+    # reads /conf/config.yaml from the image and overrides it from the
+    # environment below (internal/static/config.go, 0.2.15). Upstream mounts
+    # two host directories over /conf and /dependencies to edit them; this
+    # node keeps the image's copies, so it needs no volume.
+    endpoints:
+      primary:
+        targetPort: 8194
+        protocol: HTTP
+    health:
+      # GET /health answers outside the key check (internal/controller/
+      # router.go, 0.2.15), the path upstream's compose healthcheck curls.
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      apiKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: API_KEY
+        description: >-
+          Key the API and the worker must send (X-Api-Key) before the sandbox
+          runs anything.
+      port:
+        schema:
+          type: string
+        default: '8194'
+        target:
+          envVar: SANDBOX_PORT
+        description: Port the sandbox listens on; must match the endpoint's targetPort.
+      # The image's /conf/config.yaml says `debug: True`; DEBUG overrides it
+      # when it parses as a boolean (internal/static/config.go, 0.2.15).
+      debug:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: DEBUG
+        description: Whether the sandbox logs in debug mode, as the literal string it parses.
+      ginMode:
+        schema:
+          type: string
+        default: release
+        target:
+          envVar: GIN_MODE
+        description: Mode of the sandbox's HTTP framework.
+      workerTimeout:
+        schema:
+          type: string
+        default: '15'
+        target:
+          envVar: WORKER_TIMEOUT
+        description: Seconds one Code node run may take, as the literal string the sandbox parses.
+      enableNetwork:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: ENABLE_NETWORK
+        description: >-
+          Whether Code nodes may make network requests, through the SSRF proxy
+          below.
+      httpProxy:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: HTTP_PROXY
+        description: Forward proxy the sandbox sends Code nodes' HTTP requests through.
+      httpsProxy:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: HTTPS_PROXY
+        description: Forward proxy the sandbox sends Code nodes' HTTPS requests through.
+    outputs:
+      url:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Mesh-internal URL of the sandbox, for the API and the worker.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"

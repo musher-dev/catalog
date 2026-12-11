@@ -1,0 +1,197 @@
+# The one public entry point. Upstream fronts Dify with nginx on path routes
+# (docker/nginx/conf.d/default.conf.template, 1.21.0), so that the console,
+# the published web apps and every API share one origin, and the browser
+# calls the API with relative paths and session cookies. This node keeps
+# those routes, with Caddy in place of nginx, as the catalog's other
+# gateways (the `firecrawl` and `graphiti` items) do: a shell writes the
+# Caddyfile, so the node needs no file mount, and Caddy fills in the private
+# addresses from the environment when it parses it
+# (caddyserver.com/docs/caddyfile/concepts, "Environment variables").
+#
+# Routes, in nginx's order of precedence (longest prefix wins there; the
+# prefixes do not overlap, so order does not matter here):
+#
+#   /console/api, /api, /v1, /openapi, /files, /mcp, /triggers,
+#   /callbacks/human-input/v2/im/, /.well-known/oauth-protected-resource,
+#   /.well-known/oauth-authorization-server       -> api:5001
+#   /e/                                            -> plugin daemon:5002,
+#                                                     with Dify-Hook-Url
+#   everything else                                -> web:3000
+#
+# Left out: /socket.io/, the collaboration websocket, whose service is not
+# deployed, and the HTTPS and certbot parts, since the platform's edge
+# terminates TLS.
+#
+# Like nginx, Caddy passes the client's Host through and sets
+# X-Forwarded-For and X-Forwarded-Proto. `trusted_proxies private_ranges`
+# keeps the scheme the platform's edge reports, so the API sees https. Caddy
+# streams responses as they arrive (`flush_interval -1`, nginx's
+# `proxy_buffering off`), sets no upstream timeout (nginx's is an hour) and
+# no body size limit (nginx's is 100 MB; Dify enforces its own upload limits).
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Caddy reverse proxy giving Dify one origin: API paths to the API, plugin
+    endpoints to the plugin daemon, everything else to the web frontend.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 2.11.9 is the latest stable Caddy release, the tag the
+      # catalog's other gateways run.
+      image: caddy:2.11.9-alpine
+    # The image has no ENTRYPOINT, so `command` is the whole argv. The
+    # heredoc is quoted, so the shell expands nothing; Caddy substitutes the
+    # {$...} placeholders. `admin off` leaves no admin API listening.
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/Caddyfile <<'EOF'
+        {
+          admin off
+          auto_https off
+          persist_config off
+          servers {
+            trusted_proxies static private_ranges
+          }
+        }
+
+        :8080 {
+          @api {
+            path /console/api /console/api/* /api /api/*
+            path /v1 /v1/* /openapi /openapi/*
+            path /files /files/* /mcp /mcp/*
+            path /triggers /triggers/* /callbacks/human-input/v2/im/*
+            path /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+            path /.well-known/oauth-authorization-server /.well-known/oauth-authorization-server/*
+          }
+          handle @api {
+            reverse_proxy {$DIFY_API_UPSTREAM} {
+              flush_interval -1
+            }
+          }
+
+          handle /e/* {
+            reverse_proxy {$DIFY_PLUGIN_DAEMON_UPSTREAM} {
+              header_up Dify-Hook-Url {$DIFY_PUBLIC_URL}{uri}
+              flush_interval -1
+            }
+          }
+
+          handle {
+            reverse_proxy {$DIFY_WEB_UPSTREAM} {
+              flush_interval -1
+            }
+          }
+        }
+        EOF
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    endpoints:
+      primary:
+        targetPort: 8080
+        protocol: HTTP
+        # Everything a published web app, an API client, a webhook or a
+        # plugin endpoint is sent to, none of which holds a platform session.
+        # The console's pages and /console/api are not here, so they stay
+        # behind the platform's sign-in when a blueprint grants these.
+        #
+        # - APIs that authenticate every request themselves: /v1 (an app's
+        #   API key), /openapi (a personal access token), /api (the web-app
+        #   API, which checks each app's access mode and passport), /files
+        #   (signed URLs), /mcp (an app's MCP server, by its server code),
+        #   /triggers and /e (by their webhook or hook ID), the human-input
+        #   callbacks and the two OAuth discovery documents MCP clients read.
+        # - The pages of published web apps, from web/app/(webapp) and
+        #   (human-input) at 1.21.0, and the static files they load.
+        exemptibleRequests:
+          paths:
+            - /api
+            - /v1
+            - /openapi
+            - /files
+            - /mcp
+            - /triggers
+            - /e
+            - /callbacks/human-input/v2/im
+            - /.well-known/oauth-protected-resource
+            - /.well-known/oauth-authorization-server
+            - /chat
+            - /chatbot
+            - /completion
+            - /workflow
+            - /agent
+            - /webapp-signin
+            - /webapp-reset-password
+            - /form
+            - /form-v2
+            - /human-input
+            - /_next
+            - /logo
+            - /emoji
+            - /images
+            - /vs
+            - exact: /embed.js
+            - exact: /embed.min.js
+            - exact: /favicon.ico
+            - exact: /pdf.worker.min.mjs
+    health:
+      # Proxied to the API's GET /console/api/setup, which needs no session
+      # (controllers/console/setup.py, 1.21.0): a 200 proves Caddy and the
+      # API together. Until the API answers, Caddy returns 502.
+      readiness:
+        http:
+          endpoint: primary
+          path: /console/api/setup
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      apiUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DIFY_API_UPSTREAM
+        description: Mesh-internal `host:port` of the Dify API.
+      webUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DIFY_WEB_UPSTREAM
+        description: Mesh-internal `host:port` of the Dify web frontend.
+      pluginDaemonUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DIFY_PLUGIN_DAEMON_UPSTREAM
+        description: Mesh-internal `host:port` of the plugin daemon.
+      # nginx builds this header from the request ($scheme://$host
+      # $request_uri); behind the platform's edge the scheme Caddy sees is
+      # http, so the public URL supplies it.
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: DIFY_PUBLIC_URL
+        description: >-
+          Public base URL of this deployment, which plugin endpoints receive
+          in the Dify-Hook-Url header.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Public https base URL of Dify, the one origin of the console, web apps and APIs.
+        from:
+          endpoint: primary
+          property: publicURL
