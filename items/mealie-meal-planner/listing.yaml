@@ -105,3 +105,10 @@ spec:
   supportURL: https://docs.mealie.io
   license: AGPL-3.0-only AND MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-recipe-search.webp
+      caption: The recipe search page, with category, tag, tool and food filters above recipe cards
+    - file: media/screenshots/02-recipe.webp
+      caption: A recipe page with its photo, times, servings, ingredients checklist and numbered steps
+    - file: media/screenshots/03-meal-planner.webp
+      caption: The Meal Planner's week view, with breakfast, lunch and dinner recipes planned for each day

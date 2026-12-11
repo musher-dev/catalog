@@ -95,3 +95,6 @@ spec:
   supportURL: https://docs.temporal.io/self-hosted-guide
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-event-history.webp
+      caption: "The Web UI's Event History: a failed activity, a retry signal, then the activities that complete"

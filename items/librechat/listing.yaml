@@ -107,3 +107,6 @@ spec:
   supportURL: https://www.librechat.ai/docs
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-new-chat.png
+      caption: A new chat, with projects, pinned and dated conversations in the sidebar

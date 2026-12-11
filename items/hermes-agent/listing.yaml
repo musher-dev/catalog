@@ -169,3 +169,10 @@ spec:
   supportURL: https://hermes-agent.nousresearch.com/docs/
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-kanban.webp
+      caption: The dashboard's Kanban board, with agent tasks across triage, todo, ready, in progress, blocked and done
+    - file: media/screenshots/02-models.webp
+      caption: The dashboard's Models page, with tokens, estimated cost and sessions for each model used
+    - file: media/screenshots/03-sessions.webp
+      caption: The dashboard's Sessions page, listing sessions from cron, Discord, Telegram and the CLI
