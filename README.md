@@ -110,6 +110,11 @@ Component and blueprint documents each carry a required `metadata.description`:
 plain text, at most 280 characters, describing the thing itself. The listing's
 `summary` remains the storefront copy.
 
+Listing copy (`displayName`, `summary`, `overview`, `gettingStarted`, tags and
+captions) is held to the written standard in
+[`docs/listing-copy.md`](docs/listing-copy.md): `npm test` checks the fields,
+and `task lint:prose` (Vale) and `task lint:spelling` (typos) check the prose.
+
 ## Adding an item
 
 Create `items/<slug>/` with a component file per building block.
