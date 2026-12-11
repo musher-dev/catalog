@@ -6,18 +6,18 @@ spec:
   itemType: COMPONENT
   displayName: Docling Serve
   summary: >-
-    Document conversion API on CPU — turns PDFs, Word, PowerPoint, Excel, HTML
-    and scanned images into clean Markdown, JSON or text with layout, table
-    and OCR models, for RAG ingestion and agents that read documents
+    Convert PDFs, Office files and scanned pages to Markdown or JSON with a
+    self-hosted Docling API on CPU, for RAG ingestion and agents that read
+    documents
   overview: |
     ## What it is
     Docling Serve is the API server for Docling, the open-source document
     parser started at IBM Research and now hosted by the LF AI & Data
-    Foundation. Send it a document, by URL or as base64, and it returns the
-    content as Markdown, Docling JSON, HTML or plain text. It reads the page
-    layout, keeps reading order, rebuilds tables and runs OCR on scanned
-    pages. This component runs its CPU build with the models built into the
-    image, behind an API key.
+    Foundation. Docling Serve is MIT-licensed. Send it a document, by URL or
+    as base64, and it returns the content as Markdown, Docling JSON, HTML or
+    plain text. It reads the page layout, keeps reading order, rebuilds tables
+    and runs OCR on scanned pages. This component runs its CPU build with the
+    models built into the image, behind an API key.
 
     ## When to use
     - A RAG pipeline or agent needs the text and tables out of PDFs, Office

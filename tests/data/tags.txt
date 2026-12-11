@@ -10,7 +10,6 @@ ai-agents
 alerting
 analytics
 annotation
-api
 assistant
 automation
 autonomous-agent
@@ -29,7 +28,6 @@ code-review
 codex
 coding
 content-calendar
-crawler
 dashboards
 data-visualization
 database
@@ -109,7 +107,6 @@ rust
 s3
 sandbox
 scheduling
-scraping
 search
 search-engine
 seaweedfs
@@ -123,7 +120,6 @@ status-page
 storage
 terminal
 terraform
-tools
 tracing
 training-data
 transcription

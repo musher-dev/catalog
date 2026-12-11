@@ -50,8 +50,6 @@ const OVERLAP_MAX = 0.5;
 /** Summaries over the limit today, each to be shortened and then removed (#121). */
 const LONG_SUMMARY_ALLOWLIST = new Set([
   'agent-zero',
-  'firecrawl',
-  'gitea',
   'graphiti',
   'langfuse',
   'mealie-meal-planner',
@@ -61,7 +59,6 @@ const LONG_SUMMARY_ALLOWLIST = new Set([
 
 /** Summaries under the floor today, each to be lengthened and then removed. */
 const SHORT_SUMMARY_ALLOWLIST = new Set([
-  'code-server',
   'doom',
   'flowise',
   'langflow',
@@ -120,7 +117,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'coder', 'crawl4ai', 'langfuse', 'sim']);
+const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'langfuse', 'sim']);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
