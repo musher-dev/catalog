@@ -122,11 +122,14 @@ tells and retired positioning vocabulary.
 
 ## Listing 2.2 fields
 
-> **Not yet accepted by the platform.** Listing 2.2 adds these fields, but the
-> catalog validates against listing 2.1.0 (`tests/lib/spec-schemas.ts`), so a
-> listing that carries one fails `npm test` until the catalog adopts 2.2. The
-> rules below are for when it does. Source: listing v2 §4.3, §4.4 and §5 in
-> `musher-dev/specifications`.
+> **Not yet accepted by the platform.** Listing 2.2 adds these fields, and the
+> catalog's own schema (listing 2.2.1, `tests/lib/spec-schemas.ts`) accepts
+> them, but the platform's importer is pinned at listing 2.1.4 and refuses a
+> listing that carries any of them
+> ([platform-api#2329](https://github.com/musher-dev/platform-api/issues/2329)).
+> Until that lands, `storefront.test.ts` fails on any listing that uses one.
+> The rules below are for when it does. Source: listing v2 §4.3, §4.4 and §5
+> in `musher-dev/specifications`.
 
 - **`faqs`: 3 to 6 questions a person would type into a search box**: "Does
   Langfuse need a GPU?", "How do I update n8n?", "What does it cost to

@@ -140,6 +140,13 @@ const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MEDIA_PROVENANCE_ALLOWLIST = new Set(['hermes-agent-computer', 'openclaw-computer']);
 
 /**
+ * Listing 2.2 fields the catalog's schema accepts but the platform's importer,
+ * pinned at listing 2.1.4, refuses (musher-dev/platform-api#2329). Delete this
+ * and its test when that lands.
+ */
+const PLATFORM_REFUSED_FIELDS = ['faqs', 'alternatives', 'ogImage', 'agentParts'] as const;
+
+/**
  * Variant items that share most of their base item's overview. Neither variant
  * is on the storefront today; before one is, it either says what differs in its
  * own words or the site canonicalises it to the base listing (#121).
@@ -392,6 +399,18 @@ describe('storefront quality', () => {
       );
       assert.deepEqual(unknown, [], `tags not in tests/data/tags.txt (add them there if they are meant): ${unknown.join(', ')}`);
     });
+  });
+
+  it('uses no listing 2.2 field the platform still refuses', () => {
+    const used = listings.flatMap(({ slug, spec }) =>
+      PLATFORM_REFUSED_FIELDS.filter((field) => field in spec).map((field) => `${slug}: ${field}`),
+    );
+    assert.deepEqual(
+      used,
+      [],
+      `the platform's importer (listing 2.1.4) refuses these fields until musher-dev/platform-api#2329 lands; ` +
+        `remove them, or delete this check once it has landed: ${used.join(', ')}`,
+    );
   });
 
   describe('media provenance', () => {
