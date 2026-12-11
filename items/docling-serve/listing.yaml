@@ -91,3 +91,6 @@ spec:
   supportURL: https://github.com/docling-project/docling-serve/blob/main/docs/usage.md
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-api-reference.png
+      caption: Docling Serve's API reference, listing its health, process and task endpoints

@@ -125,3 +125,8 @@ spec:
   supportURL: https://github.com/agent0ai/agent-zero/tree/main/docs
   license: MIT AND Apache-2.0
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-chat.png
+      caption: A chat in which Agent Zero clones a Git repository, streaming each terminal step it runs
+    - file: media/screenshots/02-plugin-hub.png
+      caption: The Install Plugin dialog browsing the community plugin hub

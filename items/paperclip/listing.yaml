@@ -83,3 +83,8 @@ spec:
   sourceRepositoryURL: https://github.com/paperclipai/paperclip
   license: MIT
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-task-detail.png
+      caption: A task's page with its description, sub-tasks and properties such as the assignee agent and blockers
+    - file: media/screenshots/02-workspace-changes.png
+      caption: An execution workspace's Changes tab, with the changed files and a split diff

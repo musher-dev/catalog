@@ -62,3 +62,6 @@ spec:
   supportURL: https://docs.flowiseai.com
   license: Apache-2.0
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-agentflow-nodes.png
+      caption: Agentflow V2 node types on the canvas, from Start, Agent and LLM to Human Input and Direct Reply
