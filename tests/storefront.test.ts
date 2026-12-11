@@ -55,8 +55,6 @@ const LONG_SUMMARY_ALLOWLIST = new Set([
   'graphiti',
   'langfuse',
   'mealie-meal-planner',
-  'ollama',
-  'open-webui-stack',
   'postiz',
   'sim',
 ]);
@@ -66,26 +64,20 @@ const SHORT_SUMMARY_ALLOWLIST = new Set([
   'code-server',
   'doom',
   'flowise',
-  'label-studio',
   'langflow',
-  'litellm',
-  'litellm-stack',
   'meilisearch',
-  'mlflow',
   'n8n',
-  'open-webui',
   'openclaw',
   'opencode',
   'paperclip',
   'qdrant',
-  'voicestudio',
 ]);
 
 /** Fields a BLUEPRINT listing needs beyond the ones the upstream-links test checks. */
 const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 
 /** `slug: field` pairs missing today. Neither project publishes a support page we have found yet. */
-const MISSING_COPY_FIELD_ALLOWLIST = new Set(['paperclip: supportURL', 'voicestudio: supportURL']);
+const MISSING_COPY_FIELD_ALLOWLIST = new Set(['paperclip: supportURL']);
 
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
@@ -128,7 +120,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'coder', 'crawl4ai', 'langfuse', 'ollama', 'sim']);
+const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'coder', 'crawl4ai', 'langfuse', 'sim']);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');

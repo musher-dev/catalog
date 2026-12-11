@@ -6,8 +6,8 @@ spec:
   itemType: BLUEPRINT
   displayName: VoiceStudio
   summary: >-
-    Self-hosted ElevenLabs alternative — voice cloning, text-to-speech,
-    transcription and dubbing in 646 languages
+    VoiceStudio is a self-hosted speech toolkit: clone voices, generate speech,
+    transcribe and dub in 646 languages, from a web UI, an audio API or MCP.
   overview: |
     ## What it is
     VoiceStudio is an open-source voice platform that runs every model itself,
@@ -51,7 +51,7 @@ spec:
     platform signs you in. API and MCP clients send it as
     `Authorization: Bearer <key>`, and those requests reach VoiceStudio
     without a platform sign-in. The key is VoiceStudio's root credential and
-    also unlocks its settings, so give it only to clients you trust.
+    also opens its settings, so give it only to clients you trust.
 
     Product analytics are switched off. A 30 GiB volume at
     `/app/omnivoice_data` keeps projects, voice profiles, renders and
@@ -82,5 +82,6 @@ spec:
     - voice-cloning
   homepageURL: https://voicestudio.sh
   sourceRepositoryURL: https://github.com/debpalash/VoiceStudio
+  supportURL: https://voicestudio.sh/docs
   license: AGPL-3.0-only
   icon: media/icon.png
