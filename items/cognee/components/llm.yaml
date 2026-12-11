@@ -1,0 +1,65 @@
+# The language model Cognee extracts its knowledge graph with and answers
+# recall from, as a node this platform does not run (component spec §5.6).
+# Modelled on the `llm-endpoint` item's building block: a repo-local
+# componentRef cannot leave its item directory, so a blueprint that needs one
+# carries its own.
+#
+# The connection enters here and nowhere else (COMP-CONNECTION-002). The
+# `cognee` node declares three ordinary string inputs and the blueprint wires
+# them to the three outputs below, so the endpoint, the credential and the
+# model always come from one acquired connection.
+#
+# Nothing resolves the address, connects to it, or checks that anything answers
+# there (component spec §11).
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    The OpenAI-compatible chat-completions API Cognee sends its extraction,
+    summarisation and answer prompts to, taken whole as one connection.
+spec:
+  type: EXTERNAL
+  contract:
+    inputs:
+      llm:
+        description: >-
+          Language-model connection Cognee builds and queries memory with:
+          endpoint, credential and model, acquired together.
+        connection:
+          # OPENAI_CHAT_COMPLETIONS. Cognee's default structured-output
+          # framework, litellm_native, sends every prompt through LiteLLM with
+          # the base URL as `api_base` (native_adapter.py, v1.6.12), and the
+          # blueprint names the model with LiteLLM's `openai/` prefix, LiteLLM's
+          # generic route for any OpenAI-compatible endpoint. It asks for a
+          # JSON schema in `response_format` and falls back to prompted JSON
+          # where the endpoint refuses one. Streaming is off by default
+          # (LLM_STREAMING) and memory building calls no tools, so no
+          # capability is required.
+          protocol: OPENAI_CHAT_COMPLETIONS
+    outputs:
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of the OpenAI-compatible chat-completions API, from the
+          connection this node was given.
+        from:
+          input: llm
+          member: baseURL
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer credential for the API above, from the same connection.
+        from:
+          input: llm
+          member: apiKey
+      model:
+        schema:
+          type: string
+        description: Model Cognee sends every prompt to, from the same connection.
+        from:
+          input: llm
+          member: model
