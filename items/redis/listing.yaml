@@ -47,6 +47,17 @@ spec:
     2. Connect from another of your workloads on port 6379, for example with the
        URL `redis://:<password>@<host>:6379`. The endpoint is private, so the
        public internet can't reach it.
+  faqs:
+    - question: What licence is Redis 8 under?
+      answer: >-
+        A choice of three: RSALv2, SSPL v1 or the GNU AGPL v3. You may use it under any one of them,
+        and only the AGPL v3 is OSI-approved.
+    - question: Can the Redis password contain spaces or quotes?
+      answer: >-
+        No. Redis reads the password as one word of its configuration. Use at least 16 letters,
+        digits or `._~+/=-`.
+  alternatives:
+    - listingRef: valkey
   category: DATABASES
   lifecycleStage: STABLE
   tags:

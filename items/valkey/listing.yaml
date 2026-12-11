@@ -54,6 +54,18 @@ spec:
     2. Connect from another of your workloads on port 6379 with any Redis
        client, for example with the URL `redis://:<password>@<host>:6379`. The
        endpoint is private, so the public internet can't reach it.
+  faqs:
+    - question: Does Valkey work with Redis clients?
+      answer: >-
+        Yes. Valkey speaks the Redis protocol and its commands, so Redis clients and `redis://` URLs
+        work unchanged. It publishes the same outputs as the Redis component, so a blueprint can
+        switch between the two without rewiring.
+    - question: Does Valkey include the JSON, Bloom or Search modules?
+      answer: >-
+        No. This is the plain Valkey server. Those modules ship in the separate `valkey-bundle`
+        image and are not loaded.
+  alternatives:
+    - listingRef: redis
   category: DATABASES
   lifecycleStage: BETA
   tags:

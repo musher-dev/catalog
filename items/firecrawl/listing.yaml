@@ -102,6 +102,36 @@ spec:
     4. Start crawls with `POST /v2/crawl` and read their pages back with
        `GET /v2/crawl/<id>`. The first request after a deploy can take a few
        seconds longer while the browser warms up.
+  faqs:
+    - question: Does self-hosted Firecrawl on Musher need an API key?
+      answer: >-
+        Yes. Self-hosted Firecrawl has no key check of its own, so a gateway in front of it forwards
+        only requests that carry `Authorization: Bearer <API key>`. Copy the **API key** from the
+        Installation tab. There is one key for every client, and rotating it means redeploying.
+    - question: Does Firecrawl's /extract work when self-hosted on Musher?
+      answer: >-
+        No. `/extract`, JSON-format scrapes and summaries call OpenAI's Responses API, which the
+        platform's language-model connection does not offer, so no model is wired in and those
+        requests fail.
+    - question: Can I point the Firecrawl MCP server or SDK at my Musher deployment?
+      answer: >-
+        Yes. Set the API URL to the deployment's URL (`FIRECRAWL_API_URL` for the CLI and the MCP
+        server) and the API key to the key from the Installation tab.
+    - question: Does self-hosted Firecrawl render JavaScript?
+      answer: >-
+        Yes. Requests go through Firecrawl's Playwright service in headless Chromium first, up to
+        four pages at once, with a plain HTTP fetch as the fallback. Fire-engine, the cloud-only
+        anti-bot engine, is not included.
+    - question: Where does Firecrawl keep its crawl results?
+      answer: >-
+        In Firecrawl's NuQ PostgreSQL 17 database on a 10 GiB volume, beside a Redis cache on a
+        5 GiB volume and a RabbitMQ queue with no volume.
+  alternatives:
+    - listingRef: crawl4ai
+    - name: Apify
+      url: https://apify.com
+    - name: Jina Reader
+      url: https://jina.ai/reader/
   category: DEVELOPER_TOOLS
   lifecycleStage: BETA
   tags:

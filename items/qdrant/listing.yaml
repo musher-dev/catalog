@@ -48,6 +48,31 @@ spec:
     3. Point your application at the deployment's URL over HTTP, sending the key
        with each request. The gRPC port is not exposed.
     4. Create a collection and upload your first vectors.
+  faqs:
+    - question: Does Qdrant need a GPU?
+      answer: >-
+        No. It runs on CPU, on `general.economy.nano` (1 vCPU and 1 GiB).
+    - question: How do I open the Qdrant dashboard?
+      answer: >-
+        Add `/dashboard` to the deployment's URL and paste the **API key** from the Installation tab
+        into its key field. The URL on its own returns only Qdrant's JSON version banner.
+    - question: Can I use Qdrant's gRPC API on Musher?
+      answer: >-
+        No. Only the HTTP API on port 6333 is exposed. The gRPC port, 6334, is not.
+    - question: Where does Qdrant store collections and snapshots?
+      answer: >-
+        On an 8 GiB volume at `/qdrant/storage`, which survives restarts. Snapshots are written to
+        `/qdrant/storage/snapshots` on the same volume.
+    - question: How do clients authenticate to Qdrant?
+      answer: >-
+        With a generated API key sent on each request. You can copy or rotate it on the
+        deployment's Installation tab.
+  alternatives:
+    - listingRef: pgvector
+    - name: Pinecone
+      url: https://www.pinecone.io
+    - name: Weaviate
+      url: https://weaviate.io
   category: DATABASES
   lifecycleStage: STABLE
   tags:

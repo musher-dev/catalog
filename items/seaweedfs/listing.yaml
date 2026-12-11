@@ -66,6 +66,23 @@ spec:
        access key ID and secret set and path-style addressing on. The public
        internet can't reach it.
     3. Write a first object, then read it back.
+  faqs:
+    - question: Does SeaweedFS replicate my data?
+      answer: >-
+        No. It runs as one node on one 10 GiB volume at `/data`, so losing the volume loses the
+        data.
+    - question: Which S3 settings does a client need for SeaweedFS?
+      answer: >-
+        The endpoint URL on port 8333, the bucket, the region `us-east-1`, the access key ID and
+        secret, and path-style addressing (`forcePathStyle: true` in the AWS SDKs).
+    - question: Does SeaweedFS have a web console?
+      answer: >-
+        No. The admin web UI is off. Manage objects with any S3 client.
+  alternatives:
+    - name: Amazon S3
+      url: https://aws.amazon.com/s3/
+    - name: Cloudflare R2
+      url: https://www.cloudflare.com/developer-platform/products/r2/
   category: STORAGE
   lifecycleStage: BETA
   tags:

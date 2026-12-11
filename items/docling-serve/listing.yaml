@@ -77,6 +77,24 @@ spec:
        can't reach it.
     3. To upload a file instead, send it as multipart form data to
        `POST /v1/convert/file` in a `files` field, with the same header.
+  faqs:
+    - question: Does Docling Serve need a GPU?
+      answer: >-
+        No. This is the CPU build, sized at 2 vCPU and 4 GiB or more. Expect seconds per page, more
+        with OCR.
+    - question: Why does Docling Serve time out on a long document?
+      answer: >-
+        The synchronous convert routes wait at most 120 seconds. Send long documents to the
+        `/async` variants, poll `/v1/status/poll/{task_id}`, then fetch `/v1/result/{task_id}`.
+    - question: Does Docling Serve download models when it starts?
+      answer: >-
+        No. The layout, table structure and OCR models ship in the image, so there is no volume and
+        nothing is downloaded at boot.
+  alternatives:
+    - name: Unstructured
+      url: https://unstructured.io
+    - name: LlamaParse
+      url: https://www.llamaindex.ai/llamaparse
   category: DEVELOPER_TOOLS
   lifecycleStage: BETA
   tags:

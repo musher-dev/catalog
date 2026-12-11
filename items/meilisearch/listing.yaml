@@ -51,6 +51,30 @@ spec:
 
     Keep your documents in their source system too, so you can re-index them if
     you ever need to.
+  faqs:
+    - question: Is Meilisearch on Musher reachable from the internet?
+      answer: >-
+        Yes. The HTTP API is public, and Meilisearch runs in production mode, which requires the
+        **Master key** from the Installation tab. Keep that key on trusted servers and mint scoped
+        tenant tokens for anything client-facing.
+    - question: Does Meilisearch on Musher have a web interface?
+      answer: >-
+        No. In production mode Meilisearch serves no web interface, so you work with it through
+        the API.
+    - question: How much memory and disk does Meilisearch get?
+      answer: >-
+        It runs on `general.economy.nano` (1 vCPU and 1 GiB), with indexing capped at 512 MiB so
+        search has room beside a large import. Indexes live on an 8 GiB volume at `/meili_data`.
+    - question: How do I upgrade Meilisearch?
+      answer: >-
+        When the listing moves to a newer version, the database upgrades in place on first start,
+        as an `upgradeDatabase` task. It is one-way, and this deployment cannot restore a snapshot
+        or dump, so keep your documents in their source system and be ready to re-index.
+  alternatives:
+    - name: Algolia
+      url: https://www.algolia.com
+    - name: Typesense
+      url: https://typesense.org
   category: DATABASES
   lifecycleStage: STABLE
   tags:

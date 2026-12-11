@@ -96,6 +96,37 @@ spec:
        staging database moved to Frankfurt in March". It calls `add_memory`.
     4. After a minute, ask "Where is the staging database?". The agent calls
        `search_memory_facts` and answers from the graph.
+  faqs:
+    - question: How do I connect Claude Code to Graphiti on Musher?
+      answer: >-
+        Add it as a streamable HTTP MCP server at the deployment's URL followed by `/mcp`, with the
+        **MCP API key** from the Installation tab as `Authorization: Bearer <key>`. A gateway in
+        front of Graphiti admits nothing without that key.
+    - question: Which graph database does Graphiti use?
+      answer: >-
+        Neo4j Community (`neo4j:2026.10.2-community`, GPL-3.0), private to the deployment, with its
+        data on a 10 GiB volume at `/data`.
+    - question: Which language models work with Graphiti?
+      answer: >-
+        Any **Language model** with an OpenAI-compatible chat-completions API that honours
+        `response_format: json_schema`, defaulting to your organization's LLM connection. An
+        episode whose answers don't match the schema is dropped.
+    - question: Does Graphiti need a GPU?
+      answer: >-
+        No. Embeddings come from Text Embeddings Inference on CPU, serving the English model
+        `BAAI/bge-small-en-v1.5` with 384-dimensional vectors.
+    - question: Why doesn't a new memory show up in Graphiti right away?
+      answer: >-
+        Adding a memory returns at once and is processed in the background. It appears in searches
+        once the model calls finish, typically tens of seconds, and episodes in one graph group are
+        processed one at a time.
+  alternatives:
+    - listingRef: cognee
+    - listingRef: hindsight
+    - name: Zep
+      url: https://www.getzep.com
+    - name: Mem0
+      url: https://mem0.ai
   category: DATABASES
   lifecycleStage: BETA
   tags:
