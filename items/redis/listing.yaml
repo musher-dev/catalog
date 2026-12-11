@@ -70,3 +70,4 @@ spec:
   supportURL: https://redis.io/docs/latest/
   license: LicenseRef-RSALv2 OR SSPL-1.0 OR AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png

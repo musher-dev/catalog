@@ -118,6 +118,7 @@ spec:
   supportURL: https://docs.paperclip.ing
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-task-detail.png
       caption: A task's page with its description, sub-tasks and properties such as the assignee agent and blockers

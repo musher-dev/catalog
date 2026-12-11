@@ -95,3 +95,4 @@ spec:
   supportURL: https://github.com/seaweedfs/seaweedfs/wiki
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

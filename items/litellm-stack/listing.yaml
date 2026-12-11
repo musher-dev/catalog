@@ -132,3 +132,4 @@ spec:
   supportURL: https://docs.litellm.ai
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

@@ -77,9 +77,9 @@ spec:
         On a 4 GiB volume mounted at `/home/node/.n8n`, which keeps workflows, credentials and
         execution history across restarts. The container runs `n8nio/n8n:2.46.7` on
         `general.economy.nano` (1 vCPU, 1 GiB).
-    - question: Is n8n open source?
+    - question: What licence is n8n under?
       answer: >-
-        No. n8n is under the Sustainable Use License, with enterprise features under n8n's own
+        The Sustainable Use License, with enterprise features under n8n's own
         licence; upstream calls this "fair-code", and the source is available. The licence
         limits offering n8n to third parties as a service.
   alternatives:
@@ -101,3 +101,4 @@ spec:
   supportURL: https://docs.n8n.io
   license: SUL-1.0 AND LicenseRef-n8n-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png

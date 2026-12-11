@@ -108,6 +108,9 @@ spec:
     - name: E2B
       url: https://e2b.dev
   category: DEVELOPER_TOOLS
+  agentParts:
+    - COMPUTER
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - sandbox
@@ -121,6 +124,7 @@ spec:
   supportURL: https://sandbox.agent-infra.com/guide/start/introduction
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-home.webp
       caption: The sandbox home with code-server, the browser, a terminal and JupyterLab side by side

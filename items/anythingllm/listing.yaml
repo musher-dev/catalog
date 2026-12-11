@@ -142,6 +142,7 @@ spec:
   supportURL: https://docs.anythingllm.com
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-workspace-chats.webp
       caption: Workspace Chats in the admin settings, listing each prompt and response by workspace

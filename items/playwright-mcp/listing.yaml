@@ -92,6 +92,8 @@ spec:
     - name: Browserbase
       url: https://www.browserbase.com
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - mcp
@@ -104,3 +106,4 @@ spec:
   supportURL: https://playwright.dev/docs/getting-started-mcp
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

@@ -87,6 +87,8 @@ spec:
     - name: Pinecone
       url: https://www.pinecone.io
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: BETA
   tags:
     - postgres
@@ -99,3 +101,4 @@ spec:
   supportURL: https://github.com/pgvector/pgvector#getting-started
   license: PostgreSQL
   icon: media/icon.png
+  ogImage: media/og.png

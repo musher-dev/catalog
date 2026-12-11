@@ -141,3 +141,4 @@ spec:
   supportURL: https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode
   license: SUL-1.0 AND LicenseRef-n8n-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png

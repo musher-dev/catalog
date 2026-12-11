@@ -83,6 +83,8 @@ spec:
     - name: Mem0
       url: https://mem0.ai
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: BETA
   tags:
     - agent-memory
@@ -95,3 +97,4 @@ spec:
   supportURL: https://hindsight.vectorize.io/developer/installation
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

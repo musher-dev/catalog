@@ -162,6 +162,7 @@ spec:
   supportURL: https://docs.sim.ai
   license: Apache-2.0 AND LicenseRef-Sim-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-chat-and-workflow.png
       caption: 'A chat that builds a workflow, with its Start, Enrich lead and Post to #sales blocks on the canvas'

@@ -117,3 +117,4 @@ spec:
   supportURL: https://docs.openwebui.com
   license: LicenseRef-Open-WebUI
   icon: media/icon.png
+  ogImage: media/og.png

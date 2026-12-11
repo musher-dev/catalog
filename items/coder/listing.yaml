@@ -144,6 +144,7 @@ spec:
   supportURL: https://coder.com/docs
   license: AGPL-3.0-only AND LicenseRef-Coder-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-template-editor.webp
       caption: The template editor, with a template's Terraform main.tf open beside its files and a successful build

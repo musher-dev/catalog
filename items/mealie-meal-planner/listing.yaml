@@ -139,6 +139,7 @@ spec:
   supportURL: https://docs.mealie.io
   license: AGPL-3.0-only AND MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-recipe-search.webp
       caption: The recipe search page, with category, tag, tool and food filters above recipe cards

@@ -145,3 +145,4 @@ spec:
   supportURL: https://docs.ollama.com
   license: MIT AND LicenseRef-Open-WebUI
   icon: media/icon.png
+  ogImage: media/og.png

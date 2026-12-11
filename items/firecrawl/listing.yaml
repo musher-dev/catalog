@@ -133,6 +133,8 @@ spec:
     - name: Jina Reader
       url: https://jina.ai/reader/
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - web-scraping
@@ -146,3 +148,4 @@ spec:
   supportURL: https://docs.firecrawl.dev/contributing/self-host
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png

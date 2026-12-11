@@ -129,6 +129,8 @@ spec:
     - name: Zep
       url: https://www.getzep.com
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: EXPERIMENTAL
   tags:
     - agent-memory
@@ -142,3 +144,4 @@ spec:
   supportURL: https://docs.cognee.ai
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

@@ -128,6 +128,8 @@ spec:
     - name: Mem0
       url: https://mem0.ai
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: BETA
   tags:
     - agent-memory
@@ -141,3 +143,4 @@ spec:
   supportURL: https://help.getzep.com/graphiti/getting-started/mcp-server
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

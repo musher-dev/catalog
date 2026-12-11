@@ -122,6 +122,8 @@ spec:
     - name: Docker MCP Gateway
       url: https://github.com/docker/mcp-gateway
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - mcp
@@ -135,3 +137,4 @@ spec:
   supportURL: https://ibm.github.io/mcp-context-forge/
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

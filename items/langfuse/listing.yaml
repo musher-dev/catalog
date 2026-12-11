@@ -164,3 +164,4 @@ spec:
   supportURL: https://langfuse.com/self-hosting
   license: MIT AND LicenseRef-Langfuse-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png

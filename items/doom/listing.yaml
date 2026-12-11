@@ -92,3 +92,4 @@ spec:
   supportURL: https://docs.kasm.com
   license: GPL-2.0-or-later AND LicenseRef-Doom-Shareware
   icon: media/icon.png
+  ogImage: media/og.png

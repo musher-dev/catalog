@@ -61,3 +61,4 @@ spec:
   supportURL: https://www.postgresql.org/docs/
   license: PostgreSQL
   icon: media/icon.png
+  ogImage: media/og.png

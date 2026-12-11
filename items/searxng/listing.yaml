@@ -96,3 +96,4 @@ spec:
   supportURL: https://docs.searxng.org
   license: AGPL-3.0-or-later
   icon: media/icon.png
+  ogImage: media/og.png

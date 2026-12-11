@@ -139,6 +139,7 @@ spec:
   supportURL: https://docs.gitea.com
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-actions-job.webp
       caption: A repository's Actions tab with a workflow job running and its step logs expanded

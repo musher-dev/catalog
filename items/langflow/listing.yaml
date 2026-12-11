@@ -116,6 +116,7 @@ spec:
   supportURL: https://docs.langflow.org
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-welcome.jpg
       caption: The welcome screen after signing in through Musher

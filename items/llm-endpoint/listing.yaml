@@ -84,3 +84,4 @@ spec:
     - inference
     - endpoint
     - openai-compatible
+  ogImage: media/og.png

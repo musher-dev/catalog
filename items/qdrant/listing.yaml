@@ -86,3 +86,4 @@ spec:
   supportURL: https://qdrant.tech/documentation
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

@@ -133,3 +133,4 @@ spec:
   supportURL: https://docs.postiz.com
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png

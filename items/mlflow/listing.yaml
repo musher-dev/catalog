@@ -106,8 +106,8 @@ spec:
     - listingRef: langfuse
     - name: Weights & Biases
       url: https://wandb.ai
-    - name: Neptune
-      url: https://neptune.ai
+    - name: Comet
+      url: https://www.comet.com
   category: MODELS
   lifecycleStage: STABLE
   tags:
@@ -120,6 +120,7 @@ spec:
   supportURL: https://mlflow.org/docs/latest/
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-experiment-charts.webp
       caption: An experiment's Chart tab, comparing runs in a parallel coordinates plot and metric charts

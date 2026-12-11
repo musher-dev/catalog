@@ -132,6 +132,7 @@ spec:
   supportURL: https://www.metabase.com/docs/latest/
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-explore-dimension.png
       caption: Exploring a metric over time, choosing the dimension to break it down by from the linked tables

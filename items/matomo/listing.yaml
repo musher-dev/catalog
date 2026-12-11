@@ -96,3 +96,4 @@ spec:
   supportURL: https://matomo.org/help/
   license: GPL-3.0-or-later
   icon: media/icon.png
+  ogImage: media/og.png

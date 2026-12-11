@@ -121,6 +121,8 @@ spec:
     - listingRef: hermes-agent
     - listingRef: agent-zero
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -134,3 +136,4 @@ spec:
   supportURL: https://docs.zeroclaw.com
   license: MIT OR Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

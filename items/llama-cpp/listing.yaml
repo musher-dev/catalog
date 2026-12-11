@@ -113,3 +113,4 @@ spec:
   supportURL: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

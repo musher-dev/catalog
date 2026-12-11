@@ -192,6 +192,8 @@ spec:
     - listingRef: zeroclaw
     - listingRef: agent-zero
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -205,6 +207,7 @@ spec:
   supportURL: https://hermes-agent.nousresearch.com/docs/
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-kanban.webp
       caption: The dashboard's Kanban board, with agent tasks across triage, todo, ready, in progress, blocked and done

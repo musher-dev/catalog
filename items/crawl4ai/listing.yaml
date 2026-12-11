@@ -101,6 +101,8 @@ spec:
     - name: Apify
       url: https://apify.com
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - web-crawler
@@ -114,3 +116,4 @@ spec:
   supportURL: https://docs.crawl4ai.com/core/self-hosting/
   license: LicenseRef-Crawl4AI
   icon: media/icon.png
+  ogImage: media/og.png

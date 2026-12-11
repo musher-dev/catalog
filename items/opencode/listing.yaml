@@ -120,6 +120,8 @@ spec:
     - name: Cursor
       url: https://cursor.com
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -132,3 +134,4 @@ spec:
   supportURL: https://opencode.ai/docs
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

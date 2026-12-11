@@ -78,3 +78,4 @@ spec:
   supportURL: https://valkey.io/topics/
   license: BSD-3-Clause
   icon: media/icon.png
+  ogImage: media/og.png

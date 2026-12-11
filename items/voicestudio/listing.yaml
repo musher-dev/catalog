@@ -115,3 +115,4 @@ spec:
   supportURL: https://voicestudio.sh/docs
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png

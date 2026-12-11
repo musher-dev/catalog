@@ -88,6 +88,7 @@ spec:
   supportURL: https://coder.com/docs/code-server
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-welcome.png
       caption: code-server in the browser on the VS Code welcome page, choosing a theme
