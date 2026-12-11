@@ -1,0 +1,66 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: matomo
+spec:
+  itemType: BLUEPRINT
+  displayName: Matomo
+  summary: >-
+    Open-source web analytics you own: visitors, campaigns, goals and real-time
+    reports, as an alternative to Google Analytics, with its own database
+  overview: |
+    ## What it is
+    Matomo is an open-source alternative to Google Analytics. You add a small
+    script to your sites, and Matomo shows who visits, where they came from,
+    what they looked at and which campaigns led to the goals you set. The data
+    stays in your own database.
+
+    ## When to use
+    - You want website analytics without sending your visitors' data to an
+      analytics company.
+    - You want to see which posts, emails and ads bring visits and sign-ups.
+    - You measure several sites and want them in one place.
+
+    ## Signing in
+    Matomo is behind Musher's sign-in, so only people your organization allows
+    can reach it. Matomo then asks for its own account, which you create in its
+    setup. Two kinds of request skip Musher's sign-in, because your visitors'
+    browsers make them: loading the tracking script (`/matomo.js` and
+    everything under `/js`) and recording a visit (`/matomo.php`).
+
+    ## Defaults
+    Two containers. `web` runs `matomo:6.0.0-apache` on 1 vCPU and 2 GiB, with
+    Matomo's files and settings on a 5 GiB volume. `db` runs MariaDB 11.8 on
+    1 vCPU and 1 GiB, with your analytics on a 10 GiB volume, and only `web`
+    can reach it. The database passwords are generated.
+
+    ## Limitations
+    - Matomo's reporting API and mobile app need an address that skips Musher's
+      sign-in, so they don't work from outside.
+    - Funnels, heatmaps, session recordings and multi-channel attribution are
+      paid plugins from Matomo.
+    - Update Matomo from its own **Administration > System** page. A new
+      revision of this listing does not change the version in an existing
+      deployment.
+    - Reports are calculated when you open them, which suits small and medium
+      sites.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher. Matomo's setup opens.
+    2. On **Database Setup**, the server, user and database are filled in. If
+       the password is empty, copy the **Database password** from the
+       deployment's Installation tab.
+    3. Create your Matomo account, then add the first website to measure.
+    4. Copy the tracking code Matomo gives you into your site's pages.
+  category: OBSERVABILITY
+  lifecycleStage: BETA
+  tags:
+    - web-analytics
+    - analytics
+    - google-analytics-alternative
+    - marketing
+    - privacy
+  homepageURL: https://matomo.org
+  sourceRepositoryURL: https://github.com/matomo-org/matomo
+  supportURL: https://matomo.org/help/
+  license: GPL-3.0-or-later
+  icon: media/icon.png
