@@ -1,0 +1,114 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: n8n-queue
+spec:
+  itemType: BLUEPRINT
+  displayName: n8n (queue mode)
+  summary: >-
+    Self-hosted n8n in queue mode for teams outgrowing one container: a main
+    instance, two workers, Redis, PostgreSQL and isolated Code node runners
+  overview: |
+    ## What it is
+    n8n is a fair-code workflow automation tool for technical teams. In queue
+    mode the work is split across processes: the main instance serves the
+    editor, the APIs and every webhook, then puts each execution on a Redis
+    queue, and separate worker processes take executions off it and run
+    them. This item deploys that arrangement as seven nodes, ready to use: a
+    main instance, two workers, a task runner node for each worker,
+    PostgreSQL and Redis.
+
+    ## When to use
+    - Long or heavy workflows slow the editor and delay webhook replies
+      on the single-container `n8n` item, and you want them run elsewhere.
+    - Several workflows fire at once and you need them to run side by
+      side, up to ten per worker, rather than compete inside one process.
+    - Teammates write Code nodes, and you want that code to run in
+      separate runner containers, away from n8n's database connection,
+      encryption key and stored credentials.
+
+    Stay on the `n8n` item if you run a handful of workflows for one team.
+    Queue mode costs seven nodes instead of one, and a single container
+    handles light, occasional runs well.
+
+    ## What you'll be asked for
+    Only a timezone, which defaults to UTC. The owner account is the person
+    who deploys, and every secret is generated: the owner password, the
+    encryption key, the task runner token, and the database and queue
+    passwords. Each is shown on the deployment's Installation tab.
+
+    ## Defaults
+    `main` runs `n8nio/n8n:2.46.7` on port 5678 behind the platform's HTTPS
+    edge, with a 2 GiB volume at `/home/node/.n8n`. `worker-1` and
+    `worker-2` run the same image with `n8n worker`, ten executions at a
+    time each. `runners-1` and `runners-2` run `n8nio/runners:2.46.7`, the
+    JavaScript and Python runners that execute Code nodes, each paired with
+    one worker. `db` runs `postgres:17.12-alpine` with a 10 GiB volume, and
+    `queue` runs `redis:8.10.3-alpine` with append-only persistence on a
+    5 GiB volume.
+
+    Manual executions from the editor also run on the workers, so main does
+    no workflow work itself. Webhook and editor URLs use the deployment's own
+    public address on main and on the workers, so resume and form links built
+    during an execution point to the right place.
+
+    ## Access and security
+    Only people allowed into this deployment reach the editor: the platform
+    signs them in first. Webhooks, forms, MCP triggers, the public API
+    (`/api`, with an n8n API key) and the instance MCP server stay reachable
+    without that sign-in, so the services that call them keep working.
+
+    n8n then signs the deployer in as its owner with their verified email
+    and the generated password. n8n applies that owner on every start and
+    does not let its email or password be changed inside n8n.
+
+    PostgreSQL, Redis, the workers and the runners have no public address,
+    and Redis refuses any client without its password. Each runner reaches
+    its worker with the shared task runner token. Every saved credential is
+    encrypted with the encryption key, so keep a copy of it with any
+    database backup.
+
+    ## Limitations
+    - Workers and runners scale in pairs. Add replicas to a worker or
+      runner node and a runner can reach the wrong worker. This item
+      ships two pairs; more pairs mean editing the blueprint.
+    - Main is a single instance. n8n's multi-main setup and the workers
+      view in its settings are Enterprise features.
+    - Main receives every webhook. n8n's separate webhook processors are
+      not part of this item.
+    - Binary data is stored in PostgreSQL, n8n's queue-mode default. S3
+      and Azure storage need an n8n licence that includes them.
+    - n8n's licence limits offering n8n to third parties as a service. Read
+      n8n's [Sustainable Use License](https://docs.n8n.io/n8n-community-license)
+      before you let clients build workflows on this deployment.
+    - Experimental: one test deployment has started, queued work to both
+      workers and connected their runners. Python Code nodes and community
+      nodes installed from the editor have not been tested here yet.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher.
+    2. Sign in to n8n with your verified email and the **Owner password** from
+       the deployment's Installation tab. There is no setup screen.
+    3. Build a workflow and run it from the editor. The run happens on a
+       worker, and its result appears in the editor as usual.
+    4. Activate the workflow. Its webhook URLs already use the deployment's
+       own address, and each trigger hands its executions to the workers.
+    5. Copy the **Encryption key** from the Installation tab and keep it with
+       your database backups. Without it, saved credentials can't be
+       decrypted.
+
+    Keep using the generated owner password. n8n manages the owner from the
+    deployment, so its password can't be changed inside n8n.
+  category: AUTOMATION
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - automation
+    - workflow
+    - integration
+    - low-code
+    - postgres
+    - redis
+  homepageURL: https://n8n.io
+  sourceRepositoryURL: https://github.com/n8n-io/n8n
+  supportURL: https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode
+  license: SUL-1.0 AND LicenseRef-n8n-Enterprise
+  icon: media/icon.png
