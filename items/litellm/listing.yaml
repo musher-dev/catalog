@@ -52,6 +52,33 @@ spec:
     2. Present it exactly as shown, as a bearer token, to the deployment's URL.
 
     To put models behind the proxy, deploy **LiteLLM Stack** instead.
+  faqs:
+    - question: Can this LiteLLM deployment serve models?
+      answer: >-
+        No. It runs stateless, with no database and no config file, and LiteLLM registers models
+        only from one or the other. It answers health checks and authenticates the master key, but
+        serves no models.
+    - question: What is the difference between LiteLLM and LiteLLM Stack on Musher?
+      answer: >-
+        Both run the same proxy, `ghcr.io/berriai/litellm:v1.108.3`. This one is a single
+        container for a first look. **LiteLLM Stack** adds its own Postgres and Redis, which
+        LiteLLM needs for registering models in the dashboard, virtual keys, teams, budgets and
+        spend tracking.
+    - question: How do I authenticate to LiteLLM on Musher?
+      answer: >-
+        With LiteLLM's own master key, not Musher's sign-in, which does not sit in front of it.
+        Reveal the **Master key** on the deployment's Installation tab and send it exactly as shown
+        as a bearer token.
+    - question: Can I use the LiteLLM admin dashboard in this deployment?
+      answer: >-
+        No. The dashboard's sign-in needs a database, and this deployment has none. Deploy
+        **LiteLLM Stack** to use it.
+  alternatives:
+    - listingRef: litellm-stack
+    - name: OpenRouter
+      url: https://openrouter.ai
+    - name: Portkey
+      url: https://portkey.ai
   category: MODELS
   lifecycleStage: BETA
   tags:

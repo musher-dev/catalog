@@ -101,6 +101,36 @@ spec:
 
     To switch providers later, edit the connection under **Admin Settings →
     Connections**. API clients use an Open WebUI API key.
+  faqs:
+    - question: Where does Open WebUI (full stack) keep chats and document embeddings?
+      answer: >-
+        In PostgreSQL 17 with pgvector (`pgvector/pgvector:0.8.7-pg17`), private to the deployment,
+        on a 10 GiB volume. Accounts, chats and settings are ordinary tables, and document chunks
+        sit in a `document_chunk` table with a 1536-dimension vector column.
+    - question: Does Open WebUI need an embeddings API for RAG in the full stack?
+      answer: >-
+        No. Embeddings are computed inside Open WebUI with the local `all-MiniLM-L6-v2` model, so
+        the **Language model** connection needs only chat completions with streaming and tool calls,
+        and a model list at `/models`.
+    - question: What does Valkey do in the Open WebUI full stack?
+      answer: >-
+        It holds websocket sessions, the model list, running tasks and sign-out token revocation,
+        which would otherwise live in process memory. It is private, password protected and on a
+        5 GiB append-only volume; the web node reports ready only while it reaches Valkey.
+    - question: Can I move my chats from the single-container Open WebUI to the full stack?
+      answer: >-
+        No. Open WebUI does not move data between databases, so chats in the single-container
+        **Open WebUI** item stay there.
+    - question: Does web search work in Open WebUI (full stack) on Musher?
+      answer: >-
+        Not as deployed. SearXNG needs a settings file the platform cannot ship yet. An admin can
+        turn on a hosted search provider under **Admin Settings → Web Search**.
+  alternatives:
+    - listingRef: open-webui
+    - listingRef: librechat
+    - listingRef: anythingllm
+    - name: ChatGPT
+      url: https://chatgpt.com
   category: MODELS
   lifecycleStage: BETA
   tags:

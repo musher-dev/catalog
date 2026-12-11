@@ -65,6 +65,34 @@ spec:
        parameter later does not update the account.
     4. Create a project, set up its labeling template and import your data.
     5. Invite annotators by link, since open sign-up is disabled.
+  faqs:
+    - question: How do I sign in to Label Studio on Musher?
+      answer: >-
+        Sign in to Musher, then sign in to Label Studio with your Musher email and the **Admin
+        password** from the deployment's Installation tab. Change that password in Label Studio's
+        account settings afterwards: editing the parameter later does not update the account.
+    - question: How do annotators get access to Label Studio?
+      answer: >-
+        By invite link. Open self-signup is disabled, and the web interface sits behind Musher's
+        sign-in, so an annotator needs both access to the deployment and an invite.
+    - question: Which database does Label Studio use, and where is the data kept?
+      answer: >-
+        SQLite, which suits personal and small-team labeling. Projects, annotations and uploads sit
+        on a 10 GiB volume mounted at `/label-studio/data` and survive restarts.
+    - question: Can Label Studio reach an ML backend or storage on a private network?
+      answer: >-
+        No. Label Studio's outbound request protection is on, so ML backends, webhooks,
+        S3-compatible storage and URL imports must be at public addresses; requests to private or
+        local network addresses are blocked.
+    - question: Can I use the Label Studio SDK or API against this deployment?
+      answer: >-
+        Yes. The REST API under `/api` is reachable without Musher's sign-in, and Label Studio
+        still requires an access token on every call.
+  alternatives:
+    - name: CVAT
+      url: https://www.cvat.ai
+    - name: Labelbox
+      url: https://labelbox.com
   category: MODELS
   lifecycleStage: STABLE
   tags:

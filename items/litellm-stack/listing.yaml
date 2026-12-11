@@ -86,6 +86,37 @@ spec:
 
     Leave the **Salt key** as it is. Rotating it after saving a provider
     credential makes that credential unreadable.
+  faqs:
+    - question: How do I sign in to the LiteLLM Stack dashboard?
+      answer: >-
+        Open `/ui` on the deployment's URL and sign in as `admin`, with the **Master key** from the
+        Installation tab as the password. Musher's sign-in does not sit in front of the proxy:
+        LiteLLM's own keys are the sign-in.
+    - question: Do I enter provider API keys when deploying LiteLLM Stack?
+      answer: >-
+        No. The deploy form only generates secrets. Add provider upstreams and models in the
+        dashboard after the first boot; they are stored in Postgres, not a config file, so they
+        survive a redeploy.
+    - question: Where does LiteLLM Stack keep virtual keys, budgets and spend?
+      answer: >-
+        In its own PostgreSQL (`postgres:17.12-alpine`), private to the deployment, on a 10 GiB
+        volume. Redis (`redis:8.10.3-alpine`) beside it holds the response cache, cross-replica
+        rate-limit counters and router health, with append-only persistence on a 5 GiB volume.
+    - question: How do I turn on response caching in LiteLLM Stack?
+      answer: >-
+        Once, from the dashboard or with one POST to `/config/update`. The setting is written to
+        Postgres and applies on every start, using the Redis address and password already wired in.
+        It is off by default.
+    - question: Can I rotate LiteLLM Stack's salt key?
+      answer: >-
+        Treat the **Salt key** as fixed. Rotating it after any provider credential has been saved
+        makes those credentials unreadable.
+  alternatives:
+    - listingRef: litellm
+    - name: OpenRouter
+      url: https://openrouter.ai
+    - name: Portkey
+      url: https://portkey.ai
   category: MODELS
   lifecycleStage: BETA
   tags:

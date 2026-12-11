@@ -98,6 +98,39 @@ spec:
        model menu.
     4. Ask your team to sign in the same way, and manage their access from
        the admin settings.
+  faqs:
+    - question: Does Ollama + Open WebUI need a GPU on Musher?
+      answer: >-
+        No. Ollama runs the model on CPU, on 2 vCPU and 4 GiB (`general.standard.small`). Expect
+        roughly 5 to 15 tokens a second from the default model, which suits one person or a few
+        rather than a busy team.
+    - question: Which models can I run with Ollama on Musher?
+      answer: >-
+        Any name from the Ollama library that fits in about 2.5 GB of memory once loaded, set as
+        **Model** on the deploy form; the default is `qwen3:1.7b`. That is models up to about 2
+        billion parameters, and larger ones fail to load. Admins can pull more under **Admin
+        Settings → Models → Manage**, onto a 20 GiB volume.
+    - question: Do my prompts leave the deployment when I chat through Ollama?
+      answer: >-
+        No. Ollama's cloud models and web search are off, and Ollama has no public address: only
+        Open WebUI reaches it, over the deployment's private network. No model provider, account or
+        API key is involved.
+    - question: Why does Open WebUI still select the old model after I changed it?
+      answer: >-
+        Open WebUI saves the preselected model the first time it starts. Changing **Model** pulls
+        the new one on the next restart, but chats keep preselecting the old one until an admin
+        changes it under **Admin Settings → Models**.
+    - question: Why does the first Ollama deployment take several minutes?
+      answer: >-
+        Before Open WebUI starts, the deployment waits for Ollama, pulls the model (1.4 GB for
+        Qwen3 1.7B) and loads it. Later restarts skip the download, and once the deployment
+        reports ready the model is ready to chat.
+  alternatives:
+    - listingRef: open-webui-vllm
+    - listingRef: open-webui
+    - listingRef: llama-cpp
+    - name: LM Studio
+      url: https://lmstudio.ai
   category: MODELS
   lifecycleStage: BETA
   tags:
