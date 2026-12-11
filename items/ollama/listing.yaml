@@ -6,17 +6,16 @@ spec:
   itemType: BLUEPRINT
   displayName: Ollama + Open WebUI
   summary: >-
-    Run a small open language model on CPU inside your deployment with Ollama,
-    and chat with it through Open WebUI behind Musher sign-in. No provider
-    account, no per-token bill, no prompts leaving your stack.
+    Self-hosted Ollama with Open WebUI: a small open model runs on CPU inside
+    the deployment, so chat needs no model provider, API key or per-token
+    bill.
   overview: |
     ## What it is
-    Ollama is the popular open-source model server: it pulls open models
-    from its library and serves them through its own API and an
-    OpenAI-compatible one. This blueprint runs Ollama on CPU with a small
-    model, and puts Open WebUI, a self-hosted multi-user chat interface, in
-    front of it. Admins can pull and remove models from Open WebUI's
-    settings.
+    Ollama is a model server: it pulls open models from its library and serves
+    them through its own API and an OpenAI-compatible one. This blueprint runs
+    Ollama on CPU with a small model, and puts Open WebUI, a self-hosted
+    multi-user chat interface, in front of it. Admins can pull and remove models
+    from Open WebUI's settings.
 
     ## When to use
     - You want a private chat assistant whose prompts and answers never
@@ -68,6 +67,13 @@ spec:
     Ollama has no API key or sign-in of its own, so it has no public
     address. Only Open WebUI talks to it, over the deployment's private
     network.
+
+    ## Licences
+    Ollama is licensed MIT. Open WebUI is distributed under the Open WebUI
+    License: BSD-3-Clause terms plus a clause that forbids altering or
+    removing its "Open WebUI" branding in deployments with more than 50
+    users in a 30-day period, unless the copyright holder allows it. The
+    default model, Qwen3 1.7B, is Apache-2.0.
 
     ## Limitations
     - CPU only. Expect roughly 5 to 15 tokens a second from the default

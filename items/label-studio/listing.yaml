@@ -5,13 +5,16 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Label Studio
-  summary: Open-source data labeling for text, image, audio, video, and time-series datasets
+  summary: >-
+    Label text, images, audio, video and time series for ML training data in a
+    self-hosted Label Studio, then export the annotations to COCO, YOLO or JSON.
   overview: |
     ## What it is
-    Label Studio is an open-source data labeling platform supporting text,
-    images, audio, video, time-series, and multi-modal datasets. Build
-    labeling templates, manage annotators, integrate ML-assisted
-    pre-labeling, and export to every major training framework's format.
+    Label Studio is an open-source data labeling tool from HumanSignal for
+    text, images, audio, video, time-series and multi-modal datasets. You
+    build labeling templates, manage annotators, plug in ML-assisted
+    pre-labeling, and export annotations in formats such as JSON, CSV, COCO,
+    Pascal VOC and YOLO. It is licensed Apache-2.0.
 
     ## When to use
     - You're building an ML training set and need a flexible labeling UI
@@ -22,31 +25,38 @@ spec:
       human-in-the-loop workflow.
 
     ## Defaults
-    Single-container deployment of `heartexlabs/label-studio:1.23.2` with
-    the web UI on port 8080 behind the platform's HTTPS edge and the
-    platform's sign-in: only people allowed into this deployment reach the
-    app. The REST API (`/api`) stays reachable without signing in, for SDK
-    and script clients, and Label Studio still requires an access token
-    there. SQLite-backed — suitable for personal and small-team labeling.
-    The admin account is created on first boot with the deployer's verified
-    email and an auto-generated password, shown on the deployment's
-    Installation tab. After that, change the password in Label Studio's
-    account settings: editing the parameter later does not update the
-    account. A deployment first installed with a typed admin email gains a
-    second admin, under the deployer's email, when it upgrades. Open
-    self-signup is disabled — invite
-    annotators by link. The public URL, and the origins the sign-in form
-    is accepted from, are both taken from this deployment's own https
-    address, so the sign-in form works without anything being typed in.
-    The session signing key is auto-generated at deploy and pinned, so
-    sign-ins survive a restart. First boot runs the full database
-    migration chain, so expect a few minutes before the app reports
-    ready. A 10 GiB persistent volume mounted at `/label-studio/data`
-    keeps projects, annotations, and uploads across restarts. Label
-    Studio's outbound request protection is on: ML backends, webhooks,
-    S3-compatible storage, and URL imports must be reachable at public
+    A single container of `heartexlabs/label-studio:1.23.2` on 1 vCPU and
+    2 GiB, with the web UI on port 8080 behind the platform's HTTPS edge and
+    the platform's sign-in: only people allowed into this deployment reach
+    it. It stores its data in SQLite, which suits personal and small-team
+    labeling. A 10 GiB persistent volume mounted at `/label-studio/data`
+    keeps projects, annotations and uploads across restarts.
+
+    First boot runs the full database migration chain, so expect a few
+    minutes before Label Studio reports ready. The session signing key is
+    generated at deploy and pinned, so sign-ins survive a restart. The
+    public URL, and the origins the sign-in form is accepted from, are both
+    taken from this deployment's own HTTPS address, so the sign-in form
+    works without anything being typed in.
+
+    Label Studio's outbound request protection is on: ML backends, webhooks,
+    S3-compatible storage and URL imports must be reachable at public
     addresses, because requests to private or local network addresses are
     blocked.
+
+    ## Access and security
+    Behind the platform's sign-in, Label Studio has its own accounts. The
+    admin account is created on first boot with the deployer's verified
+    email and a generated password, shown on the deployment's Installation
+    tab. After that, change the password in Label Studio's account settings:
+    editing the parameter later does not update the account. A deployment
+    first installed with a typed admin email gains a second admin, under the
+    deployer's email, when it upgrades. Open self-signup is disabled, so
+    invite annotators by link.
+
+    The REST API (`/api`) stays reachable without the platform's sign-in,
+    for SDK and script clients, and Label Studio still requires an access
+    token there.
   gettingStarted: |
     1. Allow a few minutes on first boot while the database migrations run.
     2. Copy the **Admin password** from the deployment's Installation tab and

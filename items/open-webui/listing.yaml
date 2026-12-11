@@ -5,11 +5,13 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Open WebUI
-  summary: Self-hosted, multi-user chat interface for any OpenAI-compatible language-model API
+  summary: >-
+    Open WebUI in a single container: self-hosted, multi-user, ChatGPT-style
+    chat for a team, wired to your organization's OpenAI-compatible model.
   overview: |
     ## What it is
     Open WebUI is a self-hosted web interface for chatting with LLMs through
-    any OpenAI-compatible API — a hosted provider, an inference endpoint, or
+    any OpenAI-compatible API: a hosted provider, an inference endpoint, or
     an engine you run yourself (Ollama included, via its `/v1` API). It adds
     multi-user accounts with role-based access, RAG over uploaded
     documents, and a library of reusable prompts and model presets.
@@ -38,22 +40,28 @@ spec:
     **Admin Settings → Connections**.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/open-webui/open-webui:v0.13.3`
-    with the web UI on port 8080 behind the platform's HTTPS edge and the
-    platform's sign-in. Open WebUI signs people in through the platform's
-    OpenID Connect provider, so there is no second password: each person's
-    account carries their verified email and name, and the first person to
-    sign in becomes the admin. Password sign-in is off. On a deployment
-    upgraded from an earlier version, an existing account is taken over by
-    the person who signs in with the same verified email, chats included.
-    The chat-completion, model and embedding APIs stay reachable without
-    signing in, for clients using an Open WebUI API key. API keys are on
-    for admins on new deployments, and other users need the permission
-    granted; on an upgraded one, an admin turns them on in Settings. The native Ollama
-    integration is off; point the connection at an Ollama server's `/v1` URL
-    instead. A session-token signing key is auto-generated, and an 8 GiB
-    persistent volume mounted at `/app/backend/data` keeps accounts, chats,
-    and uploaded documents across restarts.
+    A single container of `ghcr.io/open-webui/open-webui:v0.13.3` on 1 vCPU and
+    2 GiB, with the web UI on port 8080 behind the platform's HTTPS edge and the
+    platform's sign-in. Open WebUI signs people in through the platform's OpenID
+    Connect provider, so there is no second password: each person's account
+    carries their verified email and name, and the first person to sign in
+    becomes the admin. Password sign-in is off. On a deployment upgraded from an
+    earlier version, an existing account is taken over by the person who signs
+    in with the same verified email, chats included. The chat-completion, model
+    and embedding APIs stay reachable without signing in, for clients using an
+    Open WebUI API key. API keys are on for admins on new deployments, and other
+    users need the permission granted; on an upgraded one, an admin turns them
+    on in Settings. The native Ollama integration is off; point the connection
+    at an Ollama server's `/v1` URL instead. A session-token signing key is
+    auto-generated, and an 8 GiB persistent volume mounted at
+    `/app/backend/data` keeps accounts, chats, and uploaded documents across
+    restarts.
+
+    ## Licence
+    Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
+    terms plus a clause that forbids altering or removing its "Open WebUI"
+    branding in deployments with more than 50 users in a 30-day period,
+    unless the copyright holder allows it.
   gettingStarted: |
     1. Open the deployment's URL and sign in through the platform. Do this first
        if you want to be the admin: the first person to sign in becomes it.
