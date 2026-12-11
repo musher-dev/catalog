@@ -136,8 +136,8 @@ const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
 /** Kebab-case, the grammar LIST-TAG-001 also states. */
 const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Items with media but no row in ICONS.md and NOTICE today: the two -computer variants reuse their base item's mark. */
-const MEDIA_PROVENANCE_ALLOWLIST = new Set(['hermes-agent-computer', 'openclaw-computer']);
+/** Items with media but no row in ICONS.md and NOTICE today: openclaw-computer reuses its base item's mark. */
+const MEDIA_PROVENANCE_ALLOWLIST = new Set(['openclaw-computer']);
 
 /**
  * Listing 2.2 fields the catalog's schema accepts but the platform's importer,
