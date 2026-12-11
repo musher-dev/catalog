@@ -42,7 +42,9 @@ spec:
           #   or 25 iterations by mode, choosing among web search, URL
           #   scraping, upload search and `done` as OpenAI `tools`
           #   (src/lib/agents/search/researcher/index.ts).
-          # - STRUCTURED_OUTPUT: the classifier, widgets, suggestions and
+          # - Structured output, which the platform cannot yet require
+          #   (it accepts STREAMING and TOOL_CALLS only), so it is stated
+          #   in the listing instead: the classifier, widgets, suggestions and
           #   search-query steps call generateObject, which sends a JSON
           #   Schema `response_format` (chat.completions.parse with
           #   zodResponseFormat).
@@ -50,7 +52,6 @@ spec:
           capabilities:
             - STREAMING
             - TOOL_CALLS
-            - STRUCTURED_OUTPUT
     outputs:
       baseURL:
         schema:
