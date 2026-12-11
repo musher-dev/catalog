@@ -5,13 +5,17 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: OpenCode
-  summary: Open-source AI coding agent in your browser, running on your organization's language model
+  summary: >-
+    OpenCode is an open-source AI coding agent. This self-hosted deployment
+    runs it in a browser tab, editing code and running commands on your own
+    model.
   overview: |
     ## What it is
-    OpenCode is an open-source AI coding agent. You describe a change in a
-    chat, and the agent reads your code, edits files and runs shell commands
-    to make it. This deployment runs OpenCode's server with its built-in web
-    UI, so you work in a browser tab instead of a local terminal.
+    OpenCode is an open-source AI coding agent, released under the MIT
+    licence. You describe a change in a chat, and the agent reads your code,
+    edits files and runs shell commands to make it. This deployment runs
+    OpenCode's server with its built-in web UI, so you work in a browser tab
+    instead of a local terminal.
 
     ## When to use
     - You want a coding agent that runs on infrastructure you control, with
@@ -34,9 +38,9 @@ spec:
     You can still add other providers in OpenCode's settings.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/anomalyco/opencode:1.19.5`,
-    with the web UI and API on port 4096 behind the platform's HTTPS edge.
-    Three persistent volumes:
+    A single container runs `ghcr.io/anomalyco/opencode:1.19.5`, with the
+    web UI and API on port 4096 behind the platform's HTTPS edge, on 1 vCPU
+    and 2 GiB of memory. Three persistent volumes:
     - 10 GiB at `/workspace`, the agent's home directory. The project picker
       opens here, so clone or create your projects under it.
     - 5 GiB at `/var/lib/opencode/data` for sessions, provider credentials
@@ -85,11 +89,11 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - coding
     - developer-tools
     - terminal
+    - openai-compatible
   homepageURL: https://opencode.ai
   sourceRepositoryURL: https://github.com/anomalyco/opencode
   supportURL: https://opencode.ai/docs
