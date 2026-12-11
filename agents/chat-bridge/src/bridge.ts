@@ -52,6 +52,7 @@ export type Draft = { type: string } & Obj;
 export type Command = {
   commandId: string;
   type: string;
+  digest?: string | null;
   threadId?: string;
   turnId?: string;
   text?: string;
@@ -560,7 +561,6 @@ export class Relay {
 
   /** Holds the command stream open for good. Resolves only when the relay answers 410 Gone. */
   async commands(onCommand: (c: Command) => void, onConnect: () => void): Promise<void> {
-    const seen: string[] = [];
     for (let attempt = 0; ; attempt++) {
       const abort = new AbortController();
       let watchdog: NodeJS.Timeout | null = null;
@@ -575,8 +575,8 @@ export class Relay {
       let openedAt: number | null = null;
       try {
         arm();
-        const r = await this.request(RELAY_COMMANDS_PATH, {
-          headers: { accept: "text/event-stream", "x-musher-bridge-instance": this.instance },
+        const r = await this.request(`${RELAY_COMMANDS_PATH}?instance=${this.instance}`, {
+          headers: { accept: "text/event-stream" },
           signal: abort.signal,
         });
         if (r.status === 410) {
@@ -598,6 +598,7 @@ export class Relay {
         const decoder = new TextDecoder();
         let buffer = "";
         let overflow = false;
+        let superseded: number | null = null;
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -620,12 +621,27 @@ export class Relay {
               log("ignored a command that is not JSON");
               continue;
             }
+            if (c && (c as Obj).type === "stream.superseded") {
+              superseded = supersededWaitMs((c as Obj).retryAfterSec);
+              break;
+            }
             if (!c || typeof c.commandId !== "string" || typeof c.type !== "string") continue;
-            if (seen.includes(c.commandId)) continue; // at-least-once delivery
-            seen.push(c.commandId);
-            if (seen.length > 500) seen.shift();
-            onCommand(c);
+            onCommand(c); // a repeated commandId is the CommandWindow's to answer
           }
+          if (superseded !== null) {
+            abort.abort();
+            break;
+          }
+        }
+        if (superseded !== null) {
+          // A newer stream of this agent holds the commands now. Reconnecting at once would replace it, and the two
+          // bridges would take turns replacing each other: stay off for the time the relay asks.
+          log(`a newer command stream replaced this one; connecting again in ${superseded / 1000} s`);
+          if (watchdog) clearTimeout(watchdog);
+          watchdog = null;
+          await this.sleep(superseded);
+          attempt = -1;
+          continue;
         }
         if (!overflow) log("the relay closed the command stream");
       } catch (e) {
@@ -1065,6 +1081,54 @@ export class HermesAdapter implements Adapter {
 
 // ------------------------------------------------------------------------------------- dispatch and main
 
+/** How long to stay off after stream.superseded: the relay's retryAfterSec, 300 s if it sent none, at most an hour. */
+export function supersededWaitMs(retryAfterSec: unknown): number {
+  const sec = typeof retryAfterSec === "number" && Number.isFinite(retryAfterSec) && retryAfterSec >= 1
+    ? Math.min(retryAfterSec, 3600) : 300;
+  return Math.round(sec * 1000);
+}
+
+/** SHA-256 hex of threadId, a newline and text: the relay's `digest` of a message.send. */
+export function messageDigest(threadId: unknown, text: unknown): string {
+  return crypto.createHash("sha256").update(`${String(threadId ?? "")}\n${String(text ?? "")}`).digest("hex");
+}
+
+/**
+ * Delivery is at least once: a member's retried send comes again under the same commandId. For COMMAND_ID_WINDOW_MS
+ * after an id is first seen, each further delivery is answered with the first delivery's command.result, without
+ * running the command again. A message.send repeated with another message under that id is refused with
+ * command-reused. A result of harness-unavailable is not kept: nothing ran, so a retry once the harness is up runs.
+ */
+export class CommandWindow {
+  static readonly COMMAND_ID_WINDOW_MS = 600_000;
+  static readonly MAX_IDS = 5000;
+  private held = new Map<string, { at: number; digest: string | null; result: Promise<Draft> }>();
+  now: () => number = Date.now;
+
+  run(c: Command, exec: () => Promise<Draft>): Promise<Draft> {
+    const now = this.now();
+    for (const [id, h] of this.held) {
+      if (now - h.at < CommandWindow.COMMAND_ID_WINDOW_MS && this.held.size <= CommandWindow.MAX_IDS) break;
+      this.held.delete(id); // the Map keeps insertion order: the oldest go first
+    }
+    const digest = c.type === "message.send" ? messageDigest(c.threadId, c.text) : null;
+    const prior = this.held.get(c.commandId);
+    if (prior) {
+      if (prior.digest !== digest) {
+        return Promise.resolve({ type: "command.result", commandId: c.commandId, ok: false,
+          error: { code: "command-reused", detail: "this commandId was used for another command" } });
+      }
+      return prior.result;
+    }
+    const result = exec().then((r) => {
+      if (r.ok === false && (r.error as Obj | undefined)?.code === "harness-unavailable") this.held.delete(c.commandId);
+      return r;
+    });
+    this.held.set(c.commandId, { at: now, digest, result });
+    return result;
+  }
+}
+
 const CHOICES = new Set(["once", "always", "deny"]);
 
 /** Runs one command and returns its command.result event. Every command gets exactly one. */
@@ -1112,8 +1176,9 @@ export async function main(argv = process.argv.slice(1), env = process.env): Pro
   const adapter: Adapter = cfg.harness === "openclaw" ? new OpenClawAdapter(cfg, relay.emit) : new HermesAdapter(cfg, relay.emit);
   log(`starting ${BRIDGE_VERSION} for ${cfg.harness}`);
   adapter.start();
+  const ids = new CommandWindow();
   await relay.commands(
-    (c) => void dispatch(adapter, c).then(relay.emit),
+    (c) => void ids.run(c, () => dispatch(adapter, c)).then(relay.emit),
     () => relay.emit({ type: "bridge.status", state: adapter.ready ? "connected" : "harness-unavailable" }),
   );
   await relay.flush();

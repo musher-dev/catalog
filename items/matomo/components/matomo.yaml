@@ -1,0 +1,112 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Matomo web analytics (web UI, reporting and the tracking endpoint in one
+    Apache and PHP container), on an external MariaDB database.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED to the release. The image copies Matomo into the volume only
+      # when it finds none there, so raising this tag does not upgrade an
+      # existing deployment: Matomo's own updater does.
+      image: matomo:6.0.0-apache
+    # The image's entrypoint and CMD, after two changes. Apache moves from port
+    # 80 to 8080, because the runtime cannot bind a port below 1024. And
+    # common.config.ini.php is written, the file Matomo reads between its
+    # defaults and the config its installer writes (core/Config.php, 6.0.0). Behind the platform's HTTPS edge,
+    # Matomo has to be told to build https links and to take the visitor's
+    # address from X-Forwarded-For, or every visit has the edge's address.
+    # Extraction keeps the file: upstream's archive does not carry it.
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf
+        sed -i 's/\*:80>/*:8080>/' /etc/apache2/sites-available/000-default.conf
+        mkdir -p config
+        printf '%s\n' \
+          '; <?php exit; ?> DO NOT REMOVE THIS LINE' \
+          '[General]' \
+          'assume_secure_protocol = 1' \
+          'proxy_client_headers[] = "HTTP_X_FORWARDED_FOR"' \
+          > config/common.config.ini.php
+        exec /entrypoint.sh apache2-foreground
+    endpoints:
+      primary:
+        targetPort: 8080
+        protocol: HTTP
+        # What a visitor's browser loads from the sites Matomo measures, with
+        # no platform session: the tracking script, the request that records a
+        # visit, and Tag Manager's containers.
+        exemptibleRequests:
+          paths:
+            - /matomo.js
+            - /matomo.php
+            - /js
+    volumes:
+      # Matomo's files, the config its installer writes, and any plugins.
+      html:
+        mountPath: /var/www/html
+        minSizeGiB: 5
+    health:
+      # A static file: it answers once Apache is up and Matomo has been copied
+      # into the volume, before the installer has run and without the database.
+      startup:
+        http:
+          endpoint: primary
+          path: /matomo.js
+        initialDelaySeconds: 10
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 60
+      readiness:
+        http:
+          endpoint: primary
+          path: /matomo.js
+        timeoutSeconds: 5
+        failureThreshold: 3
+  contract:
+    inputs:
+      # The installer's database page starts with these filled in.
+      databaseHost:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: MATOMO_DATABASE_HOST
+        description: Mesh-internal hostname of the MariaDB database.
+      databaseUser:
+        schema:
+          type: string
+        default: matomo
+        target:
+          envVar: MATOMO_DATABASE_USERNAME
+        description: Database user Matomo connects as.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: MATOMO_DATABASE_PASSWORD
+        description: Password of the user above.
+      databaseName:
+        schema:
+          type: string
+        default: matomo
+        target:
+          envVar: MATOMO_DATABASE_DBNAME
+        description: Database Matomo keeps its data in.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Public https URL this deployment answers at.
+        from:
+          endpoint: primary
+          property: publicURL

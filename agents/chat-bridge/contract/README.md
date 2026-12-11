@@ -45,11 +45,18 @@ one surface, and these routes take only the `agent-chat` audience.
   bridge treats the stream as dead and reconnects.
 - **Frame size:** a frame must end within 1 MiB. A stream that sends more without ending a frame is
   dropped and reopened.
-- **One stream per agent:** a newer stream from the same key replaces the older one. The request carries
-  `X-Musher-Bridge-Instance`, and the relay closes a stream whose instance is no longer the newest.
-- **Delivery is at least once.** The bridge ignores a `commandId` it has already seen (it remembers the
-  last 500). `message.send` is also idempotent in both harnesses: OpenClaw's `idempotencyKey` and Hermes'
-  `Idempotency-Key` are both the `commandId`.
+- **One stream per agent:** the bridge names its instance in the query, `GET /commands?instance=<instance>`.
+  A newer stream of the same agent ends every older one with a last frame
+  `{"type": "stream.superseded", "retryAfterSec": 300}`, which has no `commandId`. The bridge then stops reading
+  and connects again only after `retryAfterSec` (300 s if absent, at most an hour), so two live bridges of one
+  agent do not take turns replacing each other.
+- **Delivery is at least once.** A member's retried `message.send` comes again under the same `commandId`. For
+  600 s after it first sees an id, the bridge answers each further delivery with the first delivery's
+  `command.result`, without running the command again. It does not keep a `harness-unavailable` result, since
+  nothing ran. A `message.send` repeated under an id with another message (SHA-256 of `threadId`, a newline and
+  the text: the relay's `digest`) runs nothing and is answered `command-reused`. `message.send` is also
+  idempotent in both harnesses: OpenClaw's `idempotencyKey` and Hermes' `Idempotency-Key` are both the
+  `commandId`.
 - **Queueing:** deliver a command queued while no stream was open when the stream connects. Fail it if it
   is older than about 30 s.
 - **Reconnects:** the bridge reconnects after a back-off of 0.5 s, doubling to a 30 s cap, with ±20%
@@ -89,6 +96,7 @@ An error result names one of these codes:
 | `not-found` | No such thread or approval belongs to this bridge |
 | `invalid-command` | The command is malformed |
 | `unsupported` | The bridge does not know this command type |
+| `command-reused` | The `commandId` was already used, within 600 s, for another message |
 
 ## `POST /hosted-agent-bridge/v1/events`
 

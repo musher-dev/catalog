@@ -1,0 +1,62 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: matomo
+  revision: 1
+  description: >-
+    Matomo web analytics behind the platform's sign-in, with its tracking
+    script and endpoint public, on its own MariaDB database.
+spec:
+  nodes:
+    db:
+      componentRef: ./components/mariadb.yaml
+      # MariaDB's default buffer pool is a fixed 128 MB, so one small site's
+      # analytics fits in 1 GiB.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      bindings:
+        password:
+          parameter: dbPassword
+        rootPassword:
+          parameter: dbRootPassword
+    web:
+      componentRef: ./components/matomo.yaml
+      # Upstream suggests 2 CPU and 2 GB for up to 100,000 page views a month
+      # on one server with its database. The database is on a node of its own
+      # here.
+      compute:
+        profile: general.standard.nano
+      volumes:
+        html:
+          sizeGiB: 5
+      # The platform signs people in before Matomo, the installer included, so
+      # nobody else can claim a new deployment. Only the paths visitors'
+      # browsers load are open (components/matomo.yaml).
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+          accessExemptions:
+            - PATHS
+      bindings:
+        databaseHost:
+          node: db
+          output: hostname
+        databasePassword:
+          parameter: dbPassword
+  parameters:
+    dbPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 1
+    dbRootPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
