@@ -357,7 +357,7 @@
   },
   "items/lobehub/blueprint.yaml": {
     "revision": 1,
-    "sha256": "ce628faa14359feae7c09a90f84e7a831c102b263a83fdfa5db1042d62db492d"
+    "sha256": "46a974f908b8ba466dba9883c7d424bddca89dcecd1995f49d3071953bb9cd43"
   },
   "items/lobehub/components/llm.yaml": {
     "revision": 1,

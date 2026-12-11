@@ -96,6 +96,16 @@ spec:
           output: publicURL
     web:
       componentRef: ./components/lobehub.yaml
+      # LobeHub migrates the database and opens Redis and the object store
+      # as it starts, so it waits for all three (the platform's validation
+      # suggests it, and n8n-queue's workers crash-looped without one).
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
+        - node: blob
+          condition: READY
       # Upstream's minimum for the whole stack is 2 cores and 4 GB
       # (docs/self-hosting/platform/docker-compose.mdx, Resource
       # Requirements). The other nodes have their own, so LobeHub's Next.js
