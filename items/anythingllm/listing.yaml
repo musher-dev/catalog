@@ -6,18 +6,17 @@ spec:
   itemType: BLUEPRINT
   displayName: AnythingLLM
   summary: >-
-    Private workspace for chatting with your documents and running AI agents,
-    with built-in local embeddings and vector store, on your organization's
-    language model
+    Chat with your team's own documents in a self-hosted AnythingLLM: answers
+    cite their sources, agents run tools, and embeddings stay in the deployment.
   overview: |
     ## What it is
-    AnythingLLM is an all-in-one AI workspace from Mintplex Labs. You upload
-    documents or point it at websites, sort them into workspaces, and chat
-    with them: answers come with citations to the passages they drew on.
-    Workspaces can also run agents that browse the web, summarize documents
-    and call MCP tools. A developer API, an OpenAI-compatible chat endpoint
-    and an embeddable website chat widget come built in (see Limitations
-    for the widget).
+    AnythingLLM is a document chat and AI agent workspace from Mintplex Labs.
+    You upload documents or point it at websites, sort them into workspaces, and
+    chat with them: answers come with citations to the passages they drew on.
+    Workspaces can also run agents that browse the web, summarize documents and
+    call MCP tools. A developer API, an OpenAI-compatible chat endpoint and an
+    embeddable website chat widget come built in (see Limitations for the
+    widget).
 
     Documents never leave the deployment to be indexed. AnythingLLM embeds
     them with its built-in `all-MiniLM-L6-v2` model and stores the vectors in
@@ -29,7 +28,7 @@ spec:
       RAG service.
     - You want document chat and simple agents on a model that has no
       embeddings API, such as Claude.
-    - You want a chat backend for your own app, through AnythingLLM's
+    - You want a chat backend for your own software, through AnythingLLM's
       developer API, with the documents managed in a UI.
 
     ## What you'll be asked for
@@ -45,11 +44,11 @@ spec:
     for a model with a smaller window.
 
     ## Defaults
-    A single container of `mintplexlabs/anythingllm:1.19.0`, with the web app
-    and API on port 3001 behind the platform's HTTPS edge and the platform's
-    sign-in, on 2 vCPU and 4 GiB. AnythingLLM itself runs in single-user mode
-    with no password of its own: everyone the platform lets in shares one
-    admin workspace.
+    A single container of `mintplexlabs/anythingllm:1.19.0` (MIT-licensed), with
+    the web interface and API on port 3001 behind the platform's HTTPS edge and
+    the platform's sign-in, on 2 vCPU and 4 GiB. AnythingLLM itself runs in
+    single-user mode with no password of its own: everyone the platform lets in
+    shares one admin workspace.
 
     A 10 GiB persistent volume at `/app/server/storage` holds the SQLite
     database, parsed documents, LanceDB vectors, the embedding model (fetched

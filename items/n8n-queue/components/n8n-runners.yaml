@@ -1,0 +1,107 @@
+# The task runners for one n8n worker: the `n8nio/runners` image, which holds
+# n8n's task-runner launcher and its JavaScript and Python runners. The
+# launcher dials the worker's task broker, trades the shared auth token for a
+# grant token, and starts a runner when the worker has Code node work for it
+# (n8n-io/task-runner-launcher docs/setup.md, launcher 1.5.1, the version
+# docker/images/runners/Dockerfile installs at n8n@2.46.7).
+#
+# Upstream runs this as a sidecar beside each worker ("each worker needs to
+# have its own sidecar container for task runners", docs.n8n.io, Set up task
+# runners). Here it is a node of its own, paired with one worker node through
+# that worker's private broker URL. A node's private address can stand for
+# several replicas, so a runner node never serves more than one worker node,
+# and the two stay at one replica each; see blueprint.yaml.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    n8n task runners for one queue-mode worker: the launcher with its
+    JavaScript and Python runners, which run that worker's Code nodes.
+spec:
+  type: WORKER
+  workload:
+    source:
+      # PINNED. "The n8nio/runners image version must match that of the
+      # n8nio/n8n image" (Set up task runners): the same tag as the worker.
+      image: n8nio/runners:2.46.7
+    # No `command`: the image runs `tini -- task-runner-launcher javascript
+    # python` (docker/images/runners/Dockerfile, n8n@2.46.7), one runner of
+    # each language, configured by /etc/n8n-task-runners.json in the image.
+    endpoints:
+      # The launcher's own health server, GET /healthz on 5680
+      # (N8N_RUNNERS_LAUNCHER_HEALTH_CHECK_PORT), which answers within a second
+      # of start and whatever its runners are doing (internal/http/
+      # healthcheck_server.go, launcher 1.5.1). Nothing else listens.
+      health:
+        targetPort: 5680
+        protocol: HTTP
+    health:
+      # Liveness only, as upstream's chart runs this sidecar: the launcher
+      # restarts a runner that stops answering, and the worker aborts a task
+      # whose runner does, so a probe needs to catch only a hung launcher
+      # (n8n-io/n8n-hosting, charts/n8n decision 0002, whose 5 s delay and
+      # six failures these keep; the timeout stays inside the period).
+      #
+      # No readiness probe, because the image offers none that means "connected
+      # to the broker": the launcher's /healthz answers ok from its first
+      # second whatever the broker is doing, and the runners' own health
+      # servers (5681, 5682) start only when there is a task. So this node is
+      # READY once it has started, not once its broker answers. The blueprint
+      # starts it after its worker is ready instead, and the launcher itself
+      # polls the broker until it is ready before it registers
+      # (internal/http/check_until_broker_ready.go, launcher 1.5.1).
+      liveness:
+        http:
+          endpoint: health
+          path: /healthz
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        timeoutSeconds: 10
+        failureThreshold: 6
+  contract:
+    inputs:
+      brokerURI:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: N8N_RUNNERS_TASK_BROKER_URI
+        description: >-
+          URL of the one worker's task broker this launcher serves, inside the
+          deployment's private network.
+      authToken:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: N8N_RUNNERS_AUTH_TOKEN
+        description: >-
+          Shared secret the launcher presents to the worker's broker; the
+          worker holds the same one.
+      # The launcher passes these two to the JavaScript runner
+      # (`allowed-env` in docker/images/runners/n8n-task-runners.json,
+      # n8n@2.46.7). The timeout matches the worker's (components/
+      # n8n-worker.yaml).
+      taskTimeout:
+        schema:
+          type: string
+        default: '300'
+        target:
+          envVar: N8N_RUNNERS_TASK_TIMEOUT
+        description: >-
+          Seconds a code node may run before it is stopped, as the literal
+          string the runners parse. Keep it equal to the worker's.
+      timezone:
+        schema:
+          type: string
+        presentationHint: TIMEZONE
+        default: UTC
+        required: false
+        target:
+          envVar: GENERIC_TIMEZONE
+        description: IANA timezone dates in a JavaScript Code node use, the same as n8n's.
+    outputs: {}

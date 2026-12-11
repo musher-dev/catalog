@@ -48,26 +48,16 @@ const REQUIRED_SECTIONS = ['## What it is', '## When to use'];
 const OVERLAP_MAX = 0.5;
 
 /** Summaries over the limit today, each to be shortened and then removed (#121). */
-const LONG_SUMMARY_ALLOWLIST = new Set([
-  'ollama',
-  'open-webui-stack',
-]);
+const LONG_SUMMARY_ALLOWLIST = new Set<string>([]);
 
 /** Summaries under the floor today, each to be lengthened and then removed. */
-const SHORT_SUMMARY_ALLOWLIST = new Set([
-  'label-studio',
-  'litellm',
-  'litellm-stack',
-  'mlflow',
-  'open-webui',
-  'voicestudio',
-]);
+const SHORT_SUMMARY_ALLOWLIST = new Set<string>([]);
 
 /** Fields a BLUEPRINT listing needs beyond the ones the upstream-links test checks. */
 const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 
-/** `slug: field` pairs missing today. The project publishes no support page we have found yet. */
-const MISSING_COPY_FIELD_ALLOWLIST = new Set(['voicestudio: supportURL']);
+/** `slug: field` pairs missing today: none. Kept for the ratchet, so it can only stay empty. */
+const MISSING_COPY_FIELD_ALLOWLIST = new Set<string>([]);
 
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
@@ -106,7 +96,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['ollama']);
+const OPEN_SOURCE_ALLOWLIST = new Set<string>([]);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');

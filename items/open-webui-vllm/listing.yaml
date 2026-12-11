@@ -6,18 +6,17 @@ spec:
   itemType: BLUEPRINT
   displayName: Open WebUI + vLLM
   summary: >-
-    Self-hosted, multi-user chat with an open model on your own GPU — Open WebUI
-    in front of vLLM, with no outside model API and nothing to type at deploy
+    Run Open WebUI and its model on your own GPU: vLLM serves Qwen3-4B inside
+    the deployment, so prompts never reach an outside model API.
   overview: |
     ## What it is
-    Open WebUI, the self-hosted multi-user chat interface, with its language
-    model running inside the same deployment. [vLLM](https://docs.vllm.ai)
-    serves Qwen3-4B-Instruct-2507, an open model from Alibaba's Qwen team, on
-    a GPU, through the same OpenAI-compatible API Open WebUI talks to anywhere
+    Open WebUI is a self-hosted, multi-user chat interface, and here its
+    language model runs inside the same deployment. [vLLM](https://docs.vllm.ai)
+    serves Qwen3-4B-Instruct-2507, an open model from Alibaba's Qwen team, on a
+    GPU, through the same OpenAI-compatible API Open WebUI talks to anywhere
     else. Prompts, documents and replies stay in your deployment, and no model
-    provider is involved. A four-billion-parameter model is quick and
-    capable for everyday chat, summaries and tool use, though well short of
-    the largest hosted models.
+    provider is involved. A four-billion-parameter model handles everyday chat,
+    summaries and tool use, and falls well short of the largest hosted models.
 
     ## When to use
     - You want a private chat assistant whose model runs on your deployment's
@@ -51,24 +50,31 @@ spec:
     Two nodes. `llm` runs `vllm/vllm-openai:v0.31.0`, serving
     `Qwen/Qwen3-4B-Instruct-2507` with a 32,768-token context, streaming and
     tool calls, so Open WebUI's built-in tools and any you add work with it.
-    Its API is private to the deployment and requires the generated key.
+    Its API, on port 8000, is private to the deployment and requires the
+    generated key.
 
-    `web` runs `ghcr.io/open-webui/open-webui:v0.13.3` as the Open WebUI
-    listing does: the web UI on port 8080 behind the platform's HTTPS edge and
-    sign-in, with Open WebUI signing people in through the platform's OpenID
-    Connect provider, so there is no second password and the first person to
-    sign in becomes the admin. The chat-completion, model and embedding APIs
-    stay reachable without signing in, for clients holding an Open WebUI API
-    key; API keys are on for admins, and other users need the permission
-    granted. An 8 GiB volume at `/app/backend/data` keeps accounts, chats and
-    uploaded documents across restarts.
+    `web` runs `ghcr.io/open-webui/open-webui:v0.13.3` as the Open WebUI listing
+    does, on 1 vCPU and 2 GiB: the web UI on port 8080 behind the platform's
+    HTTPS edge and sign-in, with Open WebUI signing people in through the
+    platform's OpenID Connect provider, so there is no second password and the
+    first person to sign in becomes the admin. The chat-completion, model and
+    embedding APIs stay reachable without signing in, for clients holding an
+    Open WebUI API key; API keys are on for admins, and other users need the
+    permission granted. An 8 GiB volume at `/app/backend/data` keeps accounts,
+    chats and uploaded documents across restarts.
 
     Open WebUI saves the model's address, key and name the first time it
     starts, and uses that saved copy from then on. If you rotate the vLLM API
     key, enter the new one under **Admin Settings → Connections** as well.
 
-    vLLM's usage statistics are switched off. Qwen3-4B-Instruct-2507 is
-    licensed Apache-2.0, as vLLM is; Open WebUI keeps its own license.
+    vLLM's usage statistics are switched off.
+
+    ## Licences
+    Qwen3-4B-Instruct-2507 is licensed Apache-2.0, as vLLM is.
+    Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
+    terms plus a clause that forbids altering or removing its "Open WebUI"
+    branding in deployments with more than 50 users in a 30-day period,
+    unless the copyright holder allows it.
   gettingStarted: |
     1. Open the deployment's URL and sign in through the platform. Do this first
        if you want to be the admin: the first person to sign in becomes it.

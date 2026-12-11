@@ -6,31 +6,33 @@ spec:
   itemType: COMPONENT
   displayName: LLM Endpoint
   summary: >-
-    The language model, as a building block other items wire into — an address,
-    a key and a model name, chosen once and arriving together.
+    The building block that brings one language model connection into a
+    blueprint: base URL, API key and model name, chosen once on the deploy form.
   overview: |
-    **LLM Endpoint** stands for a language-model service that runs somewhere
-    other than your deployment. It holds one **connection** — an API base URL,
-    an API key and a model name, acquired together — and hands those three
-    values to whatever is wired into it.
+    ## What it is
+    LLM Endpoint is Musher's building block for a language-model API that
+    runs somewhere other than your deployment. It holds one **connection**,
+    an API base URL, an API key and a model name acquired together, and
+    hands those three values to whatever is wired into it.
 
-    It runs nothing. There is no container, no compute and no charge for the
-    node itself: it is the point in a composition where the model enters.
+    It runs nothing. There is no image, no port, no volume and no compute:
+    it is the point in a composition where the model enters. The connection
+    must speak the OpenAI chat-completions protocol with streaming and tool
+    calls.
 
     ## How it is used
-
-    An application that calls a language model declares three ordinary inputs —
-    a base URL, a credential and a model name — and the blueprint wires them to
-    this node's three outputs. The deploy form asks for a language model
-    **once**, and defaults to the one your organization already configured, so
-    a fresh deployment works without pasting a key into it.
+    An application that calls a language model declares three ordinary
+    inputs, a base URL, a credential and a model name, and the blueprint
+    wires them to this node's three outputs: `baseURL`, `apiKey` (marked
+    sensitive) and `model`. The deploy form asks for a language model
+    **once**, and defaults to the one your organization already configured,
+    so a fresh deployment works without pasting a key into it.
 
     Because all three values come from one node, and that node takes the
     connection whole, they can never disagree. Replacing the model later
     replaces the endpoint and the credential with it.
 
-    ## When to use it
-
+    ## When to use
     - You already pay for a hosted model API and want a chat UI or agent
       builder to use it without pasting the same key into each one.
     - You run your own inference server and want it to stand in for a hosted
@@ -40,15 +42,27 @@ spec:
       address from another.
 
     ## What it does not do
-
     **Nothing checks the address.** The platform never connects to it, probes
-    it, or confirms that anything answers there — not at deploy time and not
-    afterwards. If the endpoint or key is wrong, the application consuming them
-    is the first thing to find out. That is deliberate: a platform that fetched
-    an address a user supplied would be one that could be pointed at anything.
+    it, or confirms that anything answers there, at deploy time or
+    afterwards. If the endpoint or key is wrong, the application consuming
+    them is the first thing to find out. That is deliberate: a platform that
+    fetched an address a user supplied would be one that could be pointed at
+    anything.
 
-    Any service speaking the chat-completions wire protocol works, including an
-    inference engine you host yourself.
+    Any service speaking the OpenAI chat-completions protocol with streaming
+    and tool calls works, including an inference engine you host yourself.
+  gettingStarted: |
+    1. Copy `components/endpoint.yaml` into your item's own `components/`
+       folder. An item-local reference cannot leave its item directory.
+    2. In `blueprint.yaml`, add a parameter with
+       `from: "${{ connections.llm.default }}"` and a `ui` label such as
+       "Language model", and a node that deploys this component with no
+       `compute`, binding its `llm` input to that parameter.
+    3. Bind the base URL, API key and model name inputs of the node that
+       calls the model to this node's `baseURL`, `apiKey` and `model`
+       outputs.
+    4. Deploy. The form asks for the **Language model** once, and defaults
+       to your organization's model connection.
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -56,3 +70,4 @@ spec:
     - llm
     - inference
     - endpoint
+    - openai-compatible

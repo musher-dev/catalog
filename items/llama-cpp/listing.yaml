@@ -6,17 +6,16 @@ spec:
   itemType: COMPONENT
   displayName: llama.cpp Server
   summary: >-
-    A self-hosted language model on CPU — llama.cpp serves an open GGUF model
-    from Hugging Face through an OpenAI-compatible API, ready to stand in for a
-    hosted model in your stack
+    Run a GGUF language model on CPU inside your own stack: llama.cpp's server
+    pulls it from Hugging Face and answers on an OpenAI-compatible API.
   overview: |
     ## What it is
-    llama.cpp is the open-source C/C++ inference engine for running language
-    models on ordinary hardware. This component runs its `llama-server` on
-    CPU with one GGUF model, which it downloads from Hugging Face on first
-    boot. It answers OpenAI-style requests at `/v1/chat/completions`,
-    `/v1/completions` and `/v1/models`, with streaming and tool calls, and
-    Anthropic-style requests at `/v1/messages`.
+    llama.cpp is an open-source C/C++ inference engine, licensed MIT, for
+    running language models on ordinary hardware. This component runs its
+    `llama-server` on CPU with one GGUF model, which it downloads from Hugging
+    Face on first boot. It answers OpenAI-style requests at
+    `/v1/chat/completions`, `/v1/completions` and `/v1/models`, with streaming
+    and tool calls, and Anthropic-style requests at `/v1/messages`.
 
     ## When to use
     - You want a language model that runs inside your deployment, with no

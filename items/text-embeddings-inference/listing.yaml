@@ -6,17 +6,16 @@ spec:
   itemType: COMPONENT
   displayName: Text Embeddings Inference
   summary: >-
-    Hugging Face's embedding server on CPU — turns text into vectors through an
-    OpenAI-compatible /v1/embeddings API, for RAG, agent memory and semantic
-    search beside a model that has no embeddings of its own
+    Hugging Face's embedding server on CPU, for stacks whose language model has
+    no embeddings: an OpenAI-compatible endpoint for RAG and semantic search.
   overview: |
     ## What it is
     Text Embeddings Inference (TEI) is Hugging Face's open-source server for
-    embedding and reranking models. This component runs its CPU build with one
-    model from the Hugging Face Hub and answers OpenAI-style embedding requests
-    at `/v1/embeddings`, as well as TEI's own `/embed` route. Its `/rerank`
-    route works only when the model you serve is a reranker, not with the
-    default embedding model.
+    embedding and reranking models, licensed Apache-2.0. This component runs its
+    CPU build with one model from the Hugging Face Hub and answers OpenAI-style
+    embedding requests at `/v1/embeddings`, as well as TEI's own `/embed` route.
+    Its `/rerank` route works only when the model you serve is a reranker, not
+    with the default embedding model.
 
     ## When to use
     - Your stack needs embeddings, for RAG, agent memory or semantic search,
