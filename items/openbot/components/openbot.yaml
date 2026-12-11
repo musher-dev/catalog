@@ -1,0 +1,356 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    OpenBot's all-in-one container: the web app, the API, the LangGraph engine
+    new Bots run on, the shared Chromium computer and an embedded PostgreSQL,
+    signing viewers in through the platform's OpenID Connect provider.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED by tag and index digest. v1.2.18 is the latest stable release
+      # (GitHub release 2026-12-11, not a pre-release; image config
+      # OPENBOT_BUILD_CHANNEL=stable). The index carries linux/amd64 and
+      # linux/arm64. Upstream recommends deploying the digests a release
+      # records in its container-images.json rather than a moving tag
+      # (docs/deployment.md, v1.2.18). `latest` and `main` move.
+      #
+      # The image is not built from the public repository: its Dockerfile,
+      # the s6 service scripts under /etc/s6-overlay and the server's source
+      # are not in CopilotKit/OpenBot at the v1.2.18 tag (commit 711280a); the
+      # image records build commit 1a953ee. What this document relies on was
+      # read from the image itself (crane config, and the s6 layer).
+      #
+      # When bumping, re-read the image's /etc/s6-overlay (process model,
+      # postgres-init.sh), docs/deployment.md and docs/configuration.md
+      # ("Authentication", "General variables").
+      image: ghcr.io/copilotkit/openbot:v1.2.18@sha256:4615257195e9742bec8ab07612403d1963259c5f6e729f8223b8c675ff4b9e0d
+    # PROCESS MODEL. The image's ENTRYPOINT is s6-overlay's /init (v3.2.1.0),
+    # run as root; the image sets no USER. /init starts five services, each
+    # dropping to its own user with s6-setuidgid: `postgres` (EMBEDDED_POSTGRES
+    # =on), `computer` (Chromium and the Bot shell, as pwuser, on loopback
+    # 4100), `engine` (agent-langgraph-ts, as engineuser, on loopback 4215) and
+    # `api` (the server and the built app, as apiuser, on 3001). Root is what
+    # lets postgres-init create the cluster on a fresh volume, and generate
+    # the database password and the tokens the processes share. The component
+    # specification has no field for the user a workload runs as, so the
+    # container starts as root, as upstream ships it; it never runs privileged
+    # (component §5.10, COMP-SECURITY-005).
+    #
+    # VOLUME OWNERSHIP. The platform gives a block volume to the image's user,
+    # and leaves it alone for an image that runs as root, so every volume
+    # here arrives owned by root. postgres-init chowns its own data directory.
+    # Nothing in the image chowns /workspace or /profiles at run time (the
+    # build does, and a mounted volume hides that), yet the computer writes
+    # both as pwuser. So `entrypoint` gives the two mount roots to pwuser,
+    # then execs /init, which stays PID 1 as s6-overlay requires. The chown is
+    # not recursive: on a fresh volume the root is all there is, and on a used
+    # one it is already pwuser's.
+    #
+    # NO SETUID. The platform runs every workload with no-new-privileges.
+    # The image's `sudo` rule that lets a Bot's shell run /usr/local/sbin/
+    # openbot-apt (installing system packages) cannot gain root under it, so
+    # a Bot cannot install apt packages here. Nothing else in the boot uses
+    # a setuid binary: s6-setuidgid only drops privilege.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - chown pwuser:pwuser /workspace /profiles && exec /init
+    endpoints:
+      # The app, the API, sign-in, the Bots' screens and the live channels'
+      # WebSockets, all on one port (EXPOSE 3001, PORT=3001 in the image).
+      # The computer's 4100 and the engine's 4215 are loopback-only by design
+      # and are not declared.
+      primary:
+        targetPort: 3001
+        protocol: HTTP
+        # Better Auth's callback for the Okta provider, which this item points
+        # at the platform's issuer: <BETTER_AUTH_URL>/api/auth/callback/okta
+        # (docs/configuration.md, "Authentication", v1.2.18). The platform
+        # registers publicURL followed by it.
+        oidc:
+          redirectPaths:
+            - /api/auth/callback/okta
+    health:
+      # The server checks the Intelligence project key against
+      # INTELLIGENCE_API_URL and applies its migrations before it listens,
+      # and on a first boot postgres-init runs initdb first. A refusal (no
+      # key, a key Intelligence refuses, a bad setting) exits 78 and s6 halts
+      # the container with the reason as its last log line (api/finish).
+      # First boot gets a budget of its own: 30 + 60 x 10 = 630 s. The image's
+      # own HEALTHCHECK allows 30 s plus five 10 s retries.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 60
+      # /health answers without credentials once the server listens: the
+      # image's HEALTHCHECK fetches it with no session and requires a 2xx.
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 30
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+    volumes:
+      # The embedded PostgreSQL 16 cluster, its generated password, and with
+      # them the audit trail, policies, encrypted credentials, accounts and
+      # attachments (FILES_STORE defaults to postgres). Mounted at the parent
+      # of the data directory, as upstream requires: postgres-init creates
+      # `data` inside it (docs/deployment.md, v1.2.18).
+      data:
+        minSizeGiB: 5
+        mountPath: /var/lib/postgresql
+      # The shared computer's files: every Bot's folder (WORKSPACE_DIR).
+      workspace:
+        minSizeGiB: 5
+        mountPath: /workspace
+      # Each Bot's Chromium profile: cookies and logins to the sites it uses
+      # (PROFILES_DIR).
+      profiles:
+        minSizeGiB: 2
+        mountPath: /profiles
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them and the deploy form gains no field.
+      embeddedPostgres:
+        schema:
+          type: string
+        default: 'on'
+        target:
+          envVar: EMBEDDED_POSTGRES
+        description: >-
+          Whether the container runs its own PostgreSQL on loopback, as the
+          literal string the image reads.
+
+      # SECRETS. KEY_ENCRYPTION_KEY encrypts stored credentials and client
+      # secrets, and the image refuses the example key under NODE_ENV=
+      # production. Upstream generates it with `openssl rand -base64 32`.
+      # Changing it later makes what is stored unreadable.
+      keyEncryptionKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: KEY_ENCRYPTION_KEY
+        description: 32 random bytes, base64-encoded, that encrypt stored credentials.
+      betterAuthSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: BETTER_AUTH_SECRET
+        description: Secret, at least 32 characters, that signs OpenBot's sessions.
+
+      # COPILOTKIT INTELLIGENCE. Required: the server refuses to start without
+      # the two addresses and a project key Intelligence accepts. The defaults
+      # are the managed service's addresses (.env.example, v1.2.18).
+      intelligenceAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        default: https://api.intelligence.copilotkit.ai
+        target:
+          envVar: INTELLIGENCE_API_URL
+        description: HTTPS API address of the CopilotKit Intelligence OpenBot uses.
+      intelligenceGatewayURL:
+        schema:
+          type: string
+        default: wss://realtime.intelligence.copilotkit.ai
+        target:
+          envVar: INTELLIGENCE_GATEWAY_WS_URL
+        description: >-
+          WebSocket address of that Intelligence's realtime gateway, which
+          browsers connect to directly.
+      intelligenceAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: CPK_INTELLIGENCE_API_KEY
+        description: CopilotKit Intelligence project key (cpk-...) for that Intelligence.
+
+      # SIGN-IN. OpenBot's Okta provider is Better Auth's generic OAuth client
+      # pointed at an issuer: it reads <issuer>/.well-known/openid-configuration
+      # once at start and asks for `openid profile email`. Here the issuer is
+      # the platform's. Read from the v1.2.18 server binary: the provider
+      # passes no `pkce`, and Better Auth 1.7.1's generic client then sends
+      # PKCE S256 by default (`s.pkce??!0`), which the platform's issuer
+      # requires; it also binds a nonce, and verifies the ID token against the
+      # issuer and keys discovery names. These are read on every start.
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: OKTA_OAUTH_ISSUER
+        description: Issuer URL of the platform's OpenID Connect provider.
+      oidcClientID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: OKTA_OAUTH_CLIENT_ID
+        description: Client identifier the platform registered for this endpoint.
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: OKTA_OAUTH_CLIENT_SECRET
+        description: Client secret the platform registered for this endpoint.
+      # One origin serves the app and the API, so the callback base, the
+      # public address and the one trusted app origin are all the
+      # deployment's public URL. OPENBOT_APP_URL defaults to the first
+      # TRUSTED_ORIGINS entry, which is the same.
+      betterAuthURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: BETTER_AUTH_URL
+        description: Public URL OAuth callbacks return to.
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: OPENBOT_PUBLIC_URL
+        description: Public address of this OpenBot, used in links and connector redirects.
+      trustedOrigins:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: TRUSTED_ORIGINS
+        description: Comma-separated origins the API accepts browser requests from.
+      # Granted the administrator role at every sign-in, and cannot be
+      # demoted from the People screen; required with any provider. The
+      # blueprint binds the deployment creator's verified email.
+      adminEmails:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: INITIAL_ADMIN_EMAILS
+        description: Comma-separated email addresses that are OpenBot administrators.
+
+      # THE LANGUAGE MODEL. The three members of one connection, from the
+      # `llm` node (components/llm.yaml). The server reads them at start, and
+      # the engine reaches the model through the server's model gateway, so
+      # the key stays in the server's process.
+      openaiBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: OPENAI_BASE_URL
+        description: Base URL of the OpenAI-compatible API the Bots call.
+      openaiAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: OPENAI_API_KEY
+        description: Bearer credential for the API above.
+      botModel:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: BOT_MODEL
+        description: >-
+          Default model for the Bots, sent to the API as written; a person can
+          pick another the API lists.
+      # Chat Completions for every model, rather than the Responses API that
+      # OpenBot picks for some OpenAI model names, because the connection
+      # promises Chat Completions only.
+      openaiAPIMode:
+        schema:
+          type: string
+        default: chat
+        target:
+          envVar: COPILOTKIT_OPENAI_API
+        description: >-
+          Which OpenAI API the built-in Bots call behind OPENAI_BASE_URL
+          (chat or responses).
+
+      # CONSENT. From 1.2.14, Report a bug sends the person's report and
+      # files to CopilotKit rather than to this deployment's admins; `off`
+      # removes it from every app. The self-host bar links to CopilotKit's
+      # sales page; `false` hides it for everybody (docs/configuration.md,
+      # "General variables", v1.2.18).
+      bugReports:
+        schema:
+          type: string
+        default: 'off'
+        target:
+          envVar: OPENBOT_BUG_REPORTS
+        description: >-
+          Whether people can send bug reports to CopilotKit from the app, as
+          the literal string the image reads.
+      selfHostBanner:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: OPENBOT_SELF_HOST_BANNER
+        description: >-
+          Whether the app shows CopilotKit's bar offering self-hosting help, as
+          the literal string the image reads.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Public https URL OpenBot answers at, as the platform allocated it.
+          The blueprint binds it back into betterAuthURL, publicURL and
+          trustedOrigins.
+        from:
+          endpoint: primary
+          property: publicURL
+      # The client the platform registers for `primary` (component §5.2,
+      # COMP-EP-012/014). Reading these means a blueprint deploying this
+      # component must select viewerIdentity OIDC there.
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Issuer URL of the platform's OpenID Connect provider.
+        from:
+          endpoint: primary
+          property: oidcIssuerURL
+      oidcClientID:
+        schema:
+          type: string
+        description: Client identifier the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientID
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        description: Client secret the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientSecret

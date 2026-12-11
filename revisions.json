@@ -471,6 +471,18 @@
     "revision": 13,
     "sha256": "136108f938eb3e01fe2b4b2c560b7168a4ae25e2d8f01f4d62447ad411b13a98"
   },
+  "items/openbot/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "45194d1930e9f67e793a440818a0ff26a8094d4a30ea0d9cabbb99dbd6eba526"
+  },
+  "items/openbot/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "c6db9d87d41ff9d536faa9dfc3629e8ce9e45b1ff4b980f3b82c8cc2d87503e5"
+  },
+  "items/openbot/components/openbot.yaml": {
+    "revision": 1,
+    "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
+  },
   "items/openclaw-computer/blueprint.yaml": {
     "revision": 4,
     "sha256": "9fb843a18076f5a7b9326ce5ab8b83c22a7ea153c87b521bcce300902b7eccf5"
