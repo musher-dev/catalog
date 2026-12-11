@@ -110,3 +110,6 @@ spec:
   supportURL: https://www.activepieces.com/docs
   license: MIT AND LicenseRef-Activepieces-Enterprise
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-agents.png
+      caption: The Agents page, with a prompt to describe a new agent above a grid of saved agents

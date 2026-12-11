@@ -84,3 +84,10 @@ spec:
   supportURL: https://mlflow.org/docs/latest/
   license: Apache-2.0
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-experiment-charts.webp
+      caption: An experiment's Chart tab, comparing runs in a parallel coordinates plot and metric charts
+    - file: media/screenshots/02-trace.webp
+      caption: A trace's Details & Timeline view, with the span tree beside the chat messages of an LLM call
+    - file: media/screenshots/03-genai-evaluation.webp
+      caption: GenAI Evaluation's Traces tab, with pass and fail assessments from each judge

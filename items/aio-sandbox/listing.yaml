@@ -102,3 +102,10 @@ spec:
   supportURL: https://sandbox.agent-infra.com/guide/start/introduction
   license: Apache-2.0
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-home.webp
+      caption: The sandbox home with code-server, the browser, a terminal and JupyterLab side by side
+    - file: media/screenshots/02-terminal.webp
+      caption: The web terminal at /terminal, showing top and a directory listing
+    - file: media/screenshots/03-code-server.webp
+      caption: code-server at /code-server with the explorer, a Markdown file and the integrated terminal

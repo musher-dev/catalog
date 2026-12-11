@@ -67,3 +67,8 @@ spec:
   supportURL: https://labelstud.io/guide
   license: Apache-2.0
   icon: media/icon.png
+  screenshots:
+    - file: media/screenshots/01-labeling.webp
+      caption: The labeling interface, with Ship bounding boxes drawn on an image and the Regions panel beside it
+    - file: media/screenshots/02-data-manager.webp
+      caption: The Data Manager listing a project's image tasks
