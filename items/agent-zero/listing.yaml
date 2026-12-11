@@ -6,9 +6,8 @@ spec:
   itemType: BLUEPRINT
   displayName: Agent Zero
   summary: >-
-    Agent Zero, an open-source autonomous agent that works on its own computer,
-    paired with a private AIO Sandbox it drives over MCP and running on your
-    organization's language model
+    Self-hosted Agent Zero, an autonomous AI agent that writes and runs code in
+    its own Linux container and drives a private browser sandbox over MCP.
   overview: |
     ## What it is
     Agent Zero is an open-source, general-purpose AI agent. You give it a task
@@ -20,7 +19,8 @@ spec:
     This deployment pairs it with AIO Sandbox, a second computer with a
     Chromium browser, a shell and a file system. Agent Zero reaches the
     sandbox as an MCP server named `sandbox`, so it can browse and run
-    commands there, apart from its own container.
+    commands there, apart from its own container. Agent Zero is MIT-licensed
+    and AIO Sandbox is Apache-2.0.
 
     ## When to use
     - You want an agent that carries out multi-step tasks such as research,
@@ -114,12 +114,13 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - autonomous-agent
+    - code-execution
     - sandbox
-    - mcp
     - browser
+    - mcp
+    - openai-compatible
   homepageURL: https://agent-zero.ai
   sourceRepositoryURL: https://github.com/agent0ai/agent-zero
   supportURL: https://github.com/agent0ai/agent-zero/tree/main/docs

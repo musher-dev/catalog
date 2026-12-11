@@ -6,23 +6,26 @@ spec:
   itemType: BLUEPRINT
   displayName: OpenClaw with a computer
   summary: >-
-    OpenClaw agent gateway with a computer of its own: a sandboxed browser and
-    shell it drives through MCP. Phase 0, test data only
+    OpenClaw paired with a computer of its own, a sandboxed browser and shell
+    it reaches over MCP. An experimental proof of concept, for test data only.
   overview: |
     ## What it is
-    OpenClaw (formerly Clawdbot/Moltbot) is a self-hosted AI agent gateway.
-    It puts a language model behind a browser-based Control UI with stateful
-    memory, scheduled tasks, and tool execution — a private, always-on
-    assistant rather than a hosted chatbot subscription.
+    OpenClaw with a computer is an experimental deployment of OpenClaw, the
+    MIT-licensed self-hosted AI agent gateway, beside a sandboxed computer
+    the agent drives. The gateway is set up as in the OpenClaw listing: a
+    browser Control UI with memory, scheduled tasks and tool execution, on
+    your organization's language model. This page covers the computer, the
+    limits that come with it, and a short account of the rest.
 
     ## The computer
     Beside the agent runs an AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`)
-    with a Chromium browser, a shell and file APIs. JupyterLab and
-    code-server are turned off. The agent reaches it as the MCP server named
-    `computer`, over the deployment's private network, sending the computer's
-    key as a bearer header. It can browse, click, type, take screenshots and
-    run commands there. A 10 GiB volume keeps the browser profile, downloads
-    and the shell's files across restarts.
+    with a Chromium browser, a shell and file APIs, on 1 vCPU and 2 GiB of
+    memory. JupyterLab and code-server are turned off. The agent reaches it
+    as the MCP server named `computer`, over the deployment's private
+    network, sending the computer's key as a bearer header. It can browse,
+    click, type, take screenshots and run commands there. A 10 GiB volume
+    keeps the browser profile, downloads and the shell's files across
+    restarts.
 
     The computer also has an address of its own, listed with the
     deployment's endpoints. It sits behind the same Musher sign-in as the
@@ -44,10 +47,10 @@ spec:
     - **Stopping the deployment stops both.** The agent and its computer are
       one deployment: stopping, restarting or deleting it stops or removes
       the agent along with the computer, and neither can be paused alone.
-    - **Only who the access policy admits, and watching can control.** Only the people the
-      deployment's access policy admits, by default its managers, can open
-      the computer, and its view takes their mouse and keyboard as well as
-      the agent's. There is no read-only watching yet.
+    - **Only who the access policy admits, and watching can control.** Only
+      the people the deployment's access policy admits, by default its
+      managers, can open the computer, and its view takes their mouse and
+      keyboard as well as the agent's. There is no read-only watching yet.
     - **Test data only, and no real logins.** Don't sign the computer in to
       any real account or give it any real data. Its browser profile, its
       files and anything typed into it are readable by whoever holds the key,
@@ -74,113 +77,53 @@ spec:
     computer a deployment of its own, so it can be paused, restarted and
     replaced apart from the agent, and so the agent never holds the
     computer's credential (pelorus decision 0186, section 2). Here both run in
-    one deployment and the agent holds the key, which is what makes a
-    one-click proof of concept possible. The next phase restores the
+    one deployment and the agent holds the key, which is what lets a single
+    deployment carry the proof of concept. The next phase restores the
     separation, and replaces these listings.
 
     ## When to use
-    - You want a persistent AI assistant on infrastructure you control,
-      with keys, config, and session history staying on your deployment.
-    - You want an agent that runs scheduled tasks and tools around the
-      clock, not just while a chat tab is open.
-    - You're experimenting with agent workflows across multiple model
-      providers behind one gateway.
+    - You want to see an always-on assistant browse, click and run commands
+      on a computer of its own, using test data.
+    - You want to watch that computer's browser while the agent works, and
+      take over its mouse and keyboard when you need to.
+    - You accept that the gateway and its computer stop, restart and are
+      deleted together in this phase.
 
-    ## What you'll be asked for
-    A **language model**, chosen once. It defaults to your organization's
-    model connection. The address, the credential and the model name travel
-    together as a single connection, so the agent never holds a key from one
-    provider beside an address from another. Anything speaking the OpenAI
-    chat-completions protocol with streaming and tool calls will do,
-    including an engine you run yourself.
+    ## The gateway
+    `ghcr.io/openclaw/openclaw:2026.11.2` serves the Control UI on port
+    18789, on 1 vCPU and 2 GiB of memory. Two volumes, 10 GiB at
+    `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`, keep
+    configuration, session history, paired browsers and channel credentials.
+    The first start on a new version can take several minutes while
+    OpenClaw migrates its state. The version moves with this catalog item,
+    so ignore any update notice in the Control UI.
 
-    The connection is written into OpenClaw's configuration each time it
-    starts, so a rotated credential or a replaced connection takes effect on
-    the next restart. Every model the connection's gateway offers is there to
-    pick from in the Control UI, and models added to the gateway appear at the
-    next restart. A default model you pick is kept while the gateway still
-    offers it. Otherwise the default is the connection's model, so moving the
-    connection to another model moves the agent with it. A fallback picked in
-    the Control UI reverts on restart. Other providers you add under Settings →
-    Models are kept.
-
-    ## Defaults
-    Single-container deployment of `ghcr.io/openclaw/openclaw:2026.11.2`
-    with the Control UI on port 18789 behind the platform's HTTPS edge.
-    Open the deployment's URL and you land in the Control UI, already
-    connected. There is no token to copy. The agent is already on the
-    language model you chose. The deployment's public origin is written into
-    the gateway's configuration automatically. Two persistent
-    volumes (10 GiB at `/home/node/.openclaw`, 1 GiB at
-    `/home/node/.config/openclaw`) keep configuration, session history,
-    paired browsers and connected-channel credentials across restarts. The
-    smaller one holds only the key for credentials written by older
-    releases.
-
-    The first start on a new version can take several minutes, because
-    OpenClaw copies and migrates its state before it starts serving. Later
-    restarts skip the copy. The version moves with this catalog item, so
-    ignore any update notice in the Control UI: OpenClaw won't update itself
-    inside a container.
-
-    ## MCP servers
-    The agent can take tools from up to four remote MCP servers that speak
-    streamable HTTP, such as a computer it drives. They are optional and
-    none is set by default. Under **MCP servers**, list each one as JSON
-    with a `name` (lowercase letters, digits, `-` and `_`) and its `url`,
-    which must start with `https://`.
-    If a server needs a credential, put the credential in one of the **MCP
-    credential** fields and give the server that field's number as
-    `credential`, for example
-    `[{"name": "computer", "url": "https://computer.example.com/mcp", "credential": 1}]`.
-    The credential is sent as `Authorization: Bearer <credential>`, or as
-    the bare value of the header named in `credentialHeader`.
-
-    The servers are written into OpenClaw's configuration each time it
-    starts, so editing or clearing the list and redeploying connects or
-    drops them without touching the servers themselves. A server you add in
-    the Control UI under one of these names is replaced on restart; servers
-    under other names are kept. Credentials stay in the deployment's
-    environment, and OpenClaw's configuration and Control UI show only a
-    reference to them. The agent's shell commands can read them, and a
-    credential the agent prints stays in its session history on the data
-    volume, even after you rotate it. So give an MCP server a credential that
-    allows nothing beyond the tools you mean the agent to have. A server whose
-    credential field is empty is skipped.
+    You choose a **language model** once, defaulting to your organization's
+    model connection. It must speak the OpenAI chat-completions protocol
+    with streaming and tool calls. It is written into OpenClaw's
+    configuration on every start, and every model the connection's gateway
+    offers can be picked in the Control UI. The **MCP servers** field can
+    add up to four other remote MCP servers, as in the OpenClaw listing.
+    Their credentials stay in the deployment's environment, where the
+    agent's shell commands can read them.
 
     ## Access and security
-    Signing in to Musher is what gets you in. The platform admits only people
-    its access policy allows for this deployment. It tells OpenClaw who you
-    are, and OpenClaw trusts that only on connections arriving through the
-    platform, so the Control UI is never open to an unauthenticated visitor.
+    Signing in to Musher is what gets you in. The platform tells OpenClaw who
+    you are, and a new browser is paired automatically the first time you
+    open the URL. Everyone the platform admits gets full admin over an agent
+    that can run tools and shell commands. Limit who can open the deployment
+    accordingly, and give people who don't trust each other a deployment
+    each. A browser stays paired after its user loses access, so revoke the
+    devices you no longer trust from the Control UI.
 
-    A default OpenClaw install asks you to approve each new browser once by
-    running `openclaw devices approve` on the Gateway host. Here the signed-in
-    identity is the approval, so a new browser is paired automatically the
-    first time you open the URL. Each browser is still its own paired device,
-    and you can review or revoke devices from the Control UI.
+    The Installation tab also shows a generated gateway password, for the
+    OpenClaw CLI inside the container. Browsers never need it.
 
-    Everyone the platform admits gets full admin over an agent that can run
-    tools and shell commands. `openclaw security audit` flags that as
-    critical, and here it is intended. Limit who can open the deployment
-    accordingly: OpenClaw supports one trust boundary per gateway, so people
-    who don't trust each other should each have their own deployment. A
-    browser stays paired after its user loses access, so revoke devices you
-    no longer trust from the Control UI.
-
-    The Installation tab also shows a generated gateway password. Browsers
-    never need it. It is for the OpenClaw CLI inside the container.
-
-    ## Messaging channels and other limits
-    Messaging channels are set up in the Control UI, under Settings →
-    Connections → Channels, and its Plugins page installs any that aren't
-    built in. Channels that connect out, such as Telegram long polling and
-    Slack Socket Mode, work as usual. A channel that needs an inbound webhook
-    can't reach this deployment, because the platform requires a sign-in on
-    every request.
-
-    Dashboard widgets and MCP Apps render from a second port this deployment
-    doesn't expose, so their frames won't load.
+    Messaging channels that connect out, such as Telegram long polling and
+    Slack Socket Mode, work as usual. A channel that needs an inbound
+    webhook can't reach this deployment, because the platform requires a
+    sign-in on every request. Dashboard widgets and MCP Apps render from a
+    second port this deployment doesn't expose, so their frames won't load.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. You land in the Control
        UI already connected, with your browser paired and the agent on the
@@ -198,11 +141,12 @@ spec:
   category: AGENTS
   lifecycleStage: EXPERIMENTAL
   tags:
-    - ai
     - agents
-    - assistant
-    - gateway
-    - automation
+    - openclaw
+    - sandbox
+    - browser-automation
+    - mcp
+    - vnc
   homepageURL: https://openclaw.ai
   sourceRepositoryURL: https://github.com/openclaw/openclaw
   supportURL: https://docs.openclaw.ai

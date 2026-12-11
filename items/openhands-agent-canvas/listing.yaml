@@ -6,16 +6,18 @@ spec:
   itemType: BLUEPRINT
   displayName: OpenHands Agent Canvas
   summary: >-
-    Self-hosted control center for AI coding agents and automations, running the
-    OpenHands agent on your organization's language model
+    Agent Canvas is the OpenHands web console for coding agents: start, review
+    and schedule runs of OpenHands, Claude Code or Codex from one self-hosted
+    tab.
   overview: |
     ## What it is
-    Agent Canvas is OpenHands' web control center for AI coding agents. You
-    start and watch agent conversations, review the changes they make, open
-    the bundled VS Code editor on the same files, and schedule automations
-    that run agents on their own. It drives the OpenHands agent, and can also
-    drive Claude Code, Codex and other ACP agents, all from one browser tab on
-    top of the OpenHands Agent Server.
+    OpenHands Agent Canvas is the OpenHands project's web control center for
+    AI coding agents. You start and watch agent conversations, review the
+    changes they make, open the bundled VS Code editor on the same files, and
+    schedule automations that run agents on their own. It drives the
+    OpenHands agent, and can also drive Claude Code, Codex and other ACP
+    agents, all from one browser tab on top of the OpenHands Agent Server.
+    OpenHands is released under the MIT licence.
 
     ## When to use
     - You want an always-on coding agent on infrastructure you control, with
@@ -45,11 +47,12 @@ spec:
     add their credentials in Agent Canvas.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/openhands/agent-canvas:1.37.0`.
-    The agent server, automation backend, web UI and bundled OpenVSCode editor
-    share port 8000 behind the platform's HTTPS edge. Open the deployment's
-    URL and you land on the UI at `/canvas`, already connected. There's no key
-    to paste.
+    One container runs `ghcr.io/openhands/agent-canvas:1.37.0`. The agent
+    server, automation backend, web UI and bundled OpenVSCode editor share
+    port 8000 behind the platform's HTTPS edge. Open the deployment's URL and
+    you land on the UI at `/canvas`, already connected. There's no key to
+    paste. A short job (`curlimages/curl:8.23.0`) writes your connection into
+    Agent Canvas on each install, update and redeploy, then exits.
 
     On your first visit Agent Canvas shows its onboarding tour. Close it with
     **Skip for now**, because your model is already set up. If you do open its
@@ -103,11 +106,13 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - coding
-    - automation
     - openhands
+    - claude-code
+    - codex
+    - vscode
+    - automation
   homepageURL: https://openhands.dev
   sourceRepositoryURL: https://github.com/OpenHands/OpenHands
   supportURL: https://docs.openhands.dev
