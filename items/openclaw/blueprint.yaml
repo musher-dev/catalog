@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openclaw
-  revision: 17
+  revision: 18
   description: >-
     OpenClaw agent gateway on the deployer's language-model connection, reached
     through the platform's sign-in with the viewer's identity forwarded, and
@@ -99,6 +99,13 @@ spec:
           parameter: mcpCredential3
         mcpCredential4:
           parameter: mcpCredential4
+        # The chat bridge's relay and key (components: chatRelayURL, chatKey).
+        # Musher fills both when it makes a hosted agent from this item; a
+        # plain deploy leaves them unset and the bridge does not start.
+        chatRelayURL:
+          parameter: chatRelayURL
+        chatKey:
+          parameter: chatKey
   parameters:
     # The language model the agent runs on: endpoint, credential and model
     # acquired together as one connection, defaulting to the organization's. A
@@ -189,3 +196,9 @@ spec:
         label: Prompt cache retention
         order: 10
         prominence: SECONDARY
+    # Filled by the platform when it makes a hosted agent from this item: the
+    # relay's base URL, and the agent-chat key it issues for this agent. No
+    # default and no form field: a person never types either. The key reaches
+    # only a sensitive input, so the platform keeps it as a secret parameter.
+    chatRelayURL: {}
+    chatKey: {}

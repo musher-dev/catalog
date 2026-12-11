@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: hermes-agent-computer
-  revision: 3
+  revision: 4
   description: >-
     Hermes Agent with Hindsight memory and a computer of its own: an AIO
     Sandbox browser and shell beside it, which the agent drives through MCP

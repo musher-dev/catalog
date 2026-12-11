@@ -82,6 +82,7 @@ pass. This suite runs the first three.
 | `layout.test.ts` | — | The item folder structure, and the catalog's own additions to it. |
 | `revisions.test.ts` | — | The revision ledger, `revisions.json`: a component or blueprint document whose text changes must raise its revision, and the ledger records every document as it stands (`npm run revisions:lock`). |
 | `copies.test.ts` | — | Declared copies: each component file listed in `COPIES` (an item's copy of another item's component, which a repo-local `componentRef` needs) is byte for byte equal to its source. A failure names both files and the `cp` that fixes it. |
+| `storefront.test.ts` | — | The catalog's own editorial bar for a BLUEPRINT listing, which becomes a landing page on musher.dev: a summary that fits a search snippet, an overview with `What it is` and `When to use` and at least 150 words, upstream links and an icon, and no two overviews reading as copies. Not a specification rule; its allowlists only shrink (#121). |
 | `rules.test.ts` | — | The rules themselves, against deliberately broken synthetic items. |
 | `conformance.test.ts` | all three | The pinned release's conformance corpus, run through the same three phases. Each case is a test named by its id. |
 
