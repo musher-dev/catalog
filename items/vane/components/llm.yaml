@@ -1,0 +1,72 @@
+# The language model Vane plans its research and writes its answers with, as a
+# node this platform does not run (component spec §5.6). Modelled on the
+# `llm-endpoint` item's building block: a repo-local componentRef cannot leave
+# its item directory, so a blueprint that needs one carries its own.
+#
+# The connection enters here and nowhere else (COMP-CONNECTION-002). The `web`
+# node declares ordinary string inputs and the blueprint wires them to the
+# outputs below, so the endpoint and the credential always come from one
+# acquired connection.
+#
+# No `model` output. Vane v1.12.2 reads no model name from its environment: an
+# OpenAI provider built from OPENAI_API_KEY and OPENAI_BASE_URL lists no chat
+# models unless the base URL is exactly https://api.openai.com/v1
+# (src/lib/models/providers/openai/index.ts, getDefaultModels), and a model is
+# added to it only through the UI (Settings, Models, Add, which writes
+# config.json). An output nothing reads would suggest a wire that does not
+# exist; the listing tells the person to add the connection's model by hand.
+#
+# Nothing resolves the address, connects to it, or checks that anything answers
+# there (component spec §11).
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    The OpenAI-compatible chat-completions API Vane sends its classification,
+    research and answer prompts to, taken whole as one connection.
+spec:
+  type: EXTERNAL
+  contract:
+    inputs:
+      llm:
+        description: >-
+          Language-model connection Vane researches and answers with: endpoint,
+          credential and model, acquired together.
+        connection:
+          # All three are load-bearing at v1.12.2
+          # (src/lib/models/providers/openai/openaiLLM.ts):
+          # - STREAMING: answers and research steps are streamed
+          #   (chat.completions.create with stream: true).
+          # - TOOL_CALLS: the researcher is a tool-calling loop of up to 2, 6
+          #   or 25 iterations by mode, choosing among web search, URL
+          #   scraping, upload search and `done` as OpenAI `tools`
+          #   (src/lib/agents/search/researcher/index.ts).
+          # - STRUCTURED_OUTPUT: the classifier, widgets, suggestions and
+          #   search-query steps call generateObject, which sends a JSON
+          #   Schema `response_format` (chat.completions.parse with
+          #   zodResponseFormat).
+          protocol: OPENAI_CHAT_COMPLETIONS
+          capabilities:
+            - STREAMING
+            - TOOL_CALLS
+            - STRUCTURED_OUTPUT
+    outputs:
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of the OpenAI-compatible API, from the connection this node
+          was given.
+        from:
+          input: llm
+          member: baseURL
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer credential for the API above, from the same connection.
+        from:
+          input: llm
+          member: apiKey
