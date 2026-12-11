@@ -412,11 +412,13 @@ and its source differ by a byte, naming the file to copy where. Add a pair when
 an item copies a component it means to keep identical.
 
 Keep changes to one item per pull request, so a rejection that only the platform
-can raise is easy to attribute. There are two standing exceptions. Adopting a
+can raise is easy to attribute. There are three standing exceptions. Adopting a
 new specification release is one: a release that narrows what validates makes
 every unmigrated item fail at once, so the pins and the documents move
-together. A declared copy is the other: its source and its copy change in the
-same pull request, at the same revision.
+together. A declared copy is another: its source and its copy change in the
+same pull request, at the same revision. The third is listing-only copy and
+media edits, which may be batched across items, because a listing carries no
+revision and is upserted on every import.
 
 ## Contributing
 

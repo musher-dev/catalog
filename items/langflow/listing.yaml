@@ -5,46 +5,54 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Langflow
-  summary: Visual canvas for prototyping LLM agents and RAG pipelines, exportable as APIs
+  summary: >-
+    Prototype LLM agents and RAG pipelines on Langflow's drag-and-drop canvas,
+    then call each flow over its REST API. Self-hosted, with sign-in through
+    Musher.
   overview: |
     ## What it is
-    Langflow is an open-source, drag-and-drop visual builder for chaining
-    LLM calls, retrievers, agents, and tools. Drop nodes onto a canvas,
-    wire them up, and ship a runnable agent or expose the flow as an API —
-    no orchestration boilerplate.
+    Langflow is a drag-and-drop visual builder for chaining LLM calls,
+    retrievers, agents and tools. Drop nodes onto a canvas, wire them up,
+    and run the result as an agent or call the flow as an API, without
+    writing orchestration code. Langflow is open source under the MIT
+    licence.
 
     ## When to use
     - You're prototyping multi-step LLM workflows and want to iterate
       visually before exporting to code.
-    - You want a low-friction RAG/agent canvas that non-engineering
-      stakeholders can read and tweak.
-    - You're comparing prompt, model, and retrieval variants side by side
+    - You want a RAG or agent canvas that people outside engineering can
+      read and adjust.
+    - You're comparing prompt, model and retrieval variants side by side
       on the same flow.
 
     ## Defaults
-    Single-container deployment of `langflowai/langflow:1.13.1` with the
-    web UI on port 7860 behind the platform's HTTPS edge and the
-    platform's sign-in. Signed-in people reach Langflow already signed in:
-    it verifies the platform's signed assertion and creates each person an
-    ordinary account, with their email and name, the first time they arrive.
-    The flow-running API (`/api/v1/run`, webhooks and `/api/v1/responses`)
-    stays reachable without signing in, for API clients, and Langflow still
+    A single container runs `langflowai/langflow:1.13.1` with the web UI on
+    port 7860, behind the platform's HTTPS edge and sign-in, on 1 vCPU and
+    2 GiB of memory. Langflow stores its data in SQLite, which suits
+    personal and small-team use. The Postgres path is documented upstream
+    but not configured here. A 5 GiB volume at `/app/langflow` holds the
+    config, the database and local knowledge bases, so they survive
+    container recreation.
+
+    Model providers are added as API keys inside Langflow. This deployment
+    does not connect one for you. A separate generated secret key encrypts
+    provider API keys stored in your flows. The item is marked beta because
+    Langflow releases often include breaking changes.
+
+    ## Access and security
+    Signed-in people reach Langflow already signed in. It verifies the
+    platform's signed assertion and creates each person an ordinary account,
+    with their email and name, the first time they arrive. The flow-running
+    API (`/api/v1/run`, webhooks and `/api/v1/responses`) stays reachable
+    without signing in to Musher, for API clients, and Langflow still
     requires one of its API keys there. MCP clients must go through the
     sign-in.
 
     Those accounts are never Langflow admins. The admin account is still
-    the admin username (default `admin`) with the auto-generated password
-    from the deployment's Installation tab. Both are used once, to create
-    the account: change the password inside Langflow afterwards, since
-    editing either value later does not update it. Model providers are added as API keys inside Langflow; this
-    deployment does not connect one for you. A
-    separate auto-generated secret key encrypts provider API keys stored
-    in your flows. SQLite-backed by default — fine for personal and
-    small-team use; the Postgres path is documented upstream but not
-    configured by this listing. A 5 GiB persistent volume mounted at
-    `/app/langflow` holds the config, the database and local knowledge bases,
-    so they survive container recreation. Marked beta because Langflow ships breaking
-    changes more frequently than monthly.
+    the admin username (default `admin`) with the generated password from
+    the deployment's Installation tab. Both are used once, to create the
+    account. Change the password inside Langflow afterwards, since editing
+    either value later does not update it.
 
     ## Upgrades
     Langflow 1.13 stores local Knowledge in SQLite instead of Chroma. Earlier
@@ -69,9 +77,8 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
-    - llm
     - agents
+    - llm
     - rag
     - low-code
     - visual-builder
