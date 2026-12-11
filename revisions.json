@@ -663,6 +663,14 @@
     "revision": 1,
     "sha256": "567c357b51d9d60a62c92d306676afc072d5be46c33cd4a8160a325d8a5c0e80"
   },
+  "items/steel-browser/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "3d7495800ead471fadec3e360211e1ff0552c93a089d2475255ec80226098f48"
+  },
+  "items/steel-browser/components/steel-browser.yaml": {
+    "revision": 1,
+    "sha256": "816f7ec0e86e09015cc82b28d9832511096656173046d27fd1302dd77c5cb796"
+  },
   "items/temporal/blueprint.yaml": {
     "revision": 2,
     "sha256": "f68f961848cf3ec5dd6625863a797a4181118f6184bb8a50f07231b24fe16a67"
