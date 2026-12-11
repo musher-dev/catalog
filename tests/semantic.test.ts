@@ -17,13 +17,17 @@ import { describe, it } from 'node:test';
 
 import { discoverItems, type Item, type ItemDocuments } from './lib/catalog.ts';
 import {
+  checkApiKeys,
   checkBindings,
+  checkComponentCompute,
   checkComponentReferences,
   checkComponentCount,
   checkConnectionBindings,
   checkEnvVars,
+  checkExports,
   checkExposure,
   checkHealthProbes,
+  checkHostMounts,
   checkIdentity,
   checkInputOrigins,
   checkItemFiles,
@@ -34,8 +38,11 @@ import {
   checkOutputOrigins,
   checkOverview,
   checkParameters,
+  checkProvidedConnections,
   checkSchedule,
   checkSensitiveLiterals,
+  checkStartOrder,
+  checkTimeLimit,
   checkUnusedInputs,
   checkValueCycles,
   checkVolumeAllocations,
@@ -106,6 +113,21 @@ for (const item of items) {
       assert.deepEqual(report(checkSchedule(context)), []);
     });
 
+    it("a scheduled job's time limit is shorter than its schedule's period — COMP-JOB-006", async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkTimeLimit(context)), []);
+    });
+
+    it('recommended compute is at or above the minimum — COMP-COMPUTE-002', async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkComponentCompute(context)), []);
+    });
+
+    it("every provided connection maps its protocol's members to outputs that carry them — COMP-CONNECTION-005", async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkProvidedConnections(context)), []);
+    });
+
     it('every health probe names an endpoint that answers HTTP — §5.4, COMP-EP-002', async () => {
       const { context } = await contextFor(item);
       assert.deepEqual(report(checkHealthProbes(context)), []);
@@ -146,6 +168,21 @@ for (const item of items) {
       assert.deepEqual(report(checkExposure(context)), []);
     });
 
+    it('every mount names a host that can serve it, and no two overlap — BP-HOST-003', async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkHostMounts(context)), []);
+    });
+
+    it('every platform-checked API key is a generated parameter — BP-ACCESS-016', async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkApiKeys(context)), []);
+    });
+
+    it('every export offers a private endpoint of a service or worker — BP-EXPORT-002', async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkExports(context)), []);
+    });
+
     it('every binding resolves at both ends and the two types fit — §4.2, BP-BIND-006/007, BP-PARAM-008', async () => {
       const { context } = await contextFor(item);
       assert.deepEqual(report(checkBindings(context)), []);
@@ -154,6 +191,11 @@ for (const item of items) {
     it('no value depends on itself — BP-BIND-002', async () => {
       const { context } = await contextFor(item);
       assert.deepEqual(report(checkValueCycles(context)), []);
+    });
+
+    it('every start order names a node its condition fits, without a cycle — BP-ORDER-002/003', async () => {
+      const { context } = await contextFor(item);
+      assert.deepEqual(report(checkStartOrder(context)), []);
     });
 
     it('a connection input takes a connection parameter, and a connection parameter takes one — BP-CONNECTION-001', async () => {
@@ -182,13 +224,15 @@ describe('the corpus as a whole', () => {
 
       const declared = new Set<string>();
       const spec = documents.listing.value['spec'] as Record<string, unknown> | undefined;
-      const icon = spec?.['icon'];
-      if (typeof icon === 'string') declared.add(icon);
+      for (const field of ['icon', 'ogImage']) {
+        const media = spec?.[field];
+        if (typeof media === 'string') declared.add(media);
+      }
       for (const shot of (spec?.['screenshots'] as { file?: unknown }[] | undefined) ?? []) {
         if (typeof shot?.file === 'string') declared.add(shot.file);
       }
-      for (const field of ['overview', 'gettingStarted']) {
-        const markdown = spec?.[field];
+      const answers = ((spec?.['faqs'] as { answer?: unknown }[] | undefined) ?? []).map((faq) => faq?.answer);
+      for (const markdown of [spec?.['overview'], spec?.['gettingStarted'], ...answers]) {
         if (typeof markdown !== 'string') continue;
         for (const match of markdown.matchAll(/!\[[^\]]*\]\(\s*(\S+?)\s*[)\s]/g)) {
           if (match[1] && context.isMediaPath(match[1])) declared.add(match[1]);

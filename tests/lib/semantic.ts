@@ -25,6 +25,7 @@ import {
   type ItemDocuments,
   type LoadedDocument,
 } from './catalog.ts';
+import { generatorConflict, intersectionConflict, sameSchema } from './intersection.ts';
 import { declaredMediaPaths, mediaPathPatternFrom } from './media.ts';
 import { scanOverview } from './markdown.ts';
 import { rel } from './paths.ts';
@@ -112,10 +113,11 @@ const VIEWER_IDENTITY_MODES = new Set(['NONE', 'HEADER', 'ASSERTION', 'OIDC']);
 
 /**
  * The closed namespace set core spec §5.2 reserves for placeholders. Core v2
- * renamed `output` to `nodes`. Two positions are open, and each permits a
- * different subset — a component's output template permits `self` alone
- * (COMP-PLACEHOLDER-001), and a blueprint parameter's `from` permits
- * `variables`, `deployment` and `connections` alone (BP-PLACEHOLDER-001).
+ * renamed `output` to `nodes`, and 2.4.0 added `exports`. Three positions are
+ * open, and each permits a different subset — a component's output template
+ * permits `self` alone (COMP-PLACEHOLDER-001), a blueprint binding's template
+ * `parameters` and `nodes` (BP-BIND-009), and a blueprint parameter's `from`
+ * `variables`, `deployment`, `connections` and `exports` (BP-PLACEHOLDER-001).
  * Everything else here is reserved so it can never become a name an author
  * addresses, and writing one is CORE-PLACEHOLDER-003 rather than
  * CORE-PLACEHOLDER-002.
@@ -129,10 +131,14 @@ const RESERVED_NAMESPACES = new Set([
   'environment',
   'organization',
   'nodes',
+  'exports',
 ]);
 
 /** The namespaces a blueprint parameter's `from` may name — BP-PLACEHOLDER-001. */
-const PARAMETER_ORIGIN_NAMESPACES = new Set(['variables', 'deployment', 'connections']);
+const PARAMETER_ORIGIN_NAMESPACES = new Set(['variables', 'deployment', 'connections', 'exports']);
+
+/** Core spec §5.1 — the DNS-label grammar. */
+const DNS_LABEL = /^[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 
 /**
  * The three facts the `deployment` namespace defines — BP-PARAM-011. Each is
@@ -254,6 +260,9 @@ export const SEMANTIC_CHECKS: readonly ((context: SemanticContext) => Diagnostic
   checkEnvVars,
   checkMounts,
   checkSchedule,
+  checkTimeLimit,
+  checkComponentCompute,
+  checkProvidedConnections,
   checkHealthProbes,
   checkInputOrigins,
   checkOutputOrigins,
@@ -262,8 +271,12 @@ export const SEMANTIC_CHECKS: readonly ((context: SemanticContext) => Diagnostic
   checkNodeCompute,
   checkVolumeAllocations,
   checkExposure,
+  checkHostMounts,
+  checkApiKeys,
+  checkExports,
   checkBindings,
   checkValueCycles,
+  checkStartOrder,
   checkConnectionBindings,
   checkParameters,
 ];
@@ -476,11 +489,19 @@ function publicationGap(component: Record<string, unknown>): string | null {
 
 /**
  * LIST-MEDIA-004 — listing spec §5. The size bound of each media role, read
- * from file metadata and never by decoding. Dimensions are LIST-MEDIA-005, an
- * `admission` rule this suite does not decide.
+ * from file metadata and never by decoding: 1 MiB for the icon, 300 KiB for
+ * the social preview image (`ogImage`), 5 MiB for a screenshot or an overview
+ * image. Dimensions are LIST-MEDIA-005, an `admission` rule this suite does not
+ * decide.
  */
-export const MEDIA_BYTES = { icon: 1024 * 1024, screenshot: 5 * 1024 * 1024, image: 5 * 1024 * 1024 } as const;
+export const MEDIA_BYTES = { icon: 1024 * 1024, ogImage: 300 * 1024, screenshot: 5 * 1024 * 1024, image: 5 * 1024 * 1024 } as const;
 type MediaRole = keyof typeof MEDIA_BYTES;
+const MEDIA_ROLE_NAMES: Record<MediaRole, string> = {
+  icon: 'an icon',
+  ogImage: 'a social preview image',
+  screenshot: 'a screenshot',
+  image: 'an overview image',
+};
 
 /** LIST-MEDIA-001, LIST-MEDIA-002, LIST-MEDIA-003, LIST-MEDIA-004. */
 export function checkMedia(context: SemanticContext): Diagnostic[] {
@@ -492,7 +513,8 @@ export function checkMedia(context: SemanticContext): Diagnostic[] {
   const listingSpec = specOf(listing);
 
   for (const { pointer, value } of declaredMediaPaths(listingSpec)) {
-    found.push(...checkOneMediaPath(context, `${listing.label} ${pointer}`, value, pointer === '/spec/icon' ? 'icon' : 'screenshot'));
+    const role: MediaRole = pointer === '/spec/icon' ? 'icon' : pointer === '/spec/ogImage' ? 'ogImage' : 'screenshot';
+    found.push(...checkOneMediaPath(context, `${listing.label} ${pointer}`, value, role));
   }
 
   // LIST-MEDIA-003. A gallery entry is its whole item-relative path, so
@@ -545,7 +567,7 @@ function checkOneMediaPath(context: SemanticContext, where: string, value: strin
     size = undefined;
   }
   if (size !== undefined && size > MEDIA_BYTES[role]) {
-    found.push(diag('ERR_MEDIA_TOO_LARGE', where, `${JSON.stringify(value)} is ${size} bytes, over the ${MEDIA_BYTES[role]}-byte bound for ${role === 'icon' ? 'an icon' : 'an image'}`));
+    found.push(diag('ERR_MEDIA_TOO_LARGE', where, `${JSON.stringify(value)} is ${size} bytes, over the ${MEDIA_BYTES[role]}-byte bound for ${MEDIA_ROLE_NAMES[role]}`));
   }
 
   return found;
@@ -553,23 +575,38 @@ function checkOneMediaPath(context: SemanticContext, where: string, value: strin
 
 /* ---------------------------------------------------------------- overview */
 
-/** The two fields written in the overview Markdown profile — listing spec §4.1. */
-const MARKDOWN_FIELDS = ['overview', 'gettingStarted'] as const;
+/**
+ * The fields written in the overview Markdown profile — listing spec §4.1 and
+ * §4.4: `overview`, `gettingStarted` and each FAQ answer, each reported at its
+ * own pointer.
+ */
+function markdownFields(listingSpec: Record<string, unknown>): { pointer: string; markdown: string }[] {
+  const fields: { pointer: string; markdown: string }[] = [];
+  for (const field of ['overview', 'gettingStarted']) {
+    const markdown = listingSpec[field];
+    if (typeof markdown === 'string') fields.push({ pointer: `/spec/${field}`, markdown });
+  }
+  const faqs = listingSpec['faqs'];
+  if (Array.isArray(faqs)) {
+    faqs.forEach((faq, index) => {
+      const answer = record(faq)['answer'];
+      if (typeof answer === 'string') fields.push({ pointer: `/spec/faqs/${index}/answer`, markdown: answer });
+    });
+  }
+  return fields;
+}
 
 /**
  * LIST-MD-001, LIST-MD-002, LIST-MD-003, and §5's rules reaching an overview
- * image, over `overview` and `gettingStarted` alike.
+ * image, over `overview`, `gettingStarted` and every FAQ answer alike.
  */
 export function checkOverview(context: SemanticContext): Diagnostic[] {
   const listing = context.documents.listing;
   if (!listing?.value) return [];
 
   const found: Diagnostic[] = [];
-  for (const field of MARKDOWN_FIELDS) {
-    const markdown = specOf(listing)[field];
-    if (typeof markdown !== 'string') continue;
-
-    const where = `${listing.label} /spec/${field}`;
+  for (const { pointer, markdown } of markdownFields(specOf(listing))) {
+    const where = `${listing.label} ${pointer}`;
     const { findings, imageDestinations } = scanOverview(markdown, context.isMediaPath);
     found.push(...findings.map((finding) => diag(finding.code, where, finding.detail)));
 
@@ -602,7 +639,26 @@ export function lookupEndpoint(
   return isRecord(endpoint) ? endpoint : null;
 }
 
-/** Component spec §5.4 — probe endpoint resolution, COMP-EP-002. */
+/**
+ * The protocols a TCP probe may address — COMP-PROBE-001: the four carried
+ * over TCP and cleartext on the hop to the workload. `HTTPS` is left out
+ * because a probe that never completes the handshake bypasses its trust
+ * policy, and `UDP` has no connection.
+ */
+const TCP_PROBE = new Set(['TCP', 'HTTP', 'WS', 'GRPC']);
+
+/**
+ * Each probe mechanism that names an endpoint, the protocols it may address and
+ * the diagnostic for one it may not: COMP-EP-002, COMP-PROBE-001 and
+ * COMP-PROBE-002. `exec` names none.
+ */
+const PROBE_MECHANISMS: Record<string, { protocols: ReadonlySet<string>; code: string }> = {
+  http: { protocols: HTTP_PROBE, code: 'ERR_ENDPOINT_NOT_HTTP' },
+  tcp: { protocols: TCP_PROBE, code: 'ERR_ENDPOINT_NOT_TCP' },
+  grpc: { protocols: new Set(['GRPC']), code: 'ERR_ENDPOINT_NOT_GRPC' },
+};
+
+/** Component spec §5.4 — probe endpoint resolution, COMP-EP-002, COMP-PROBE-001, COMP-PROBE-002. */
 export function checkHealthProbes(context: SemanticContext): Diagnostic[] {
   const found: Diagnostic[] = [];
 
@@ -615,24 +671,26 @@ export function checkHealthProbes(context: SemanticContext): Diagnostic[] {
       const block = health[probe];
       if (!isRecord(block)) continue;
 
-      const named = record(block['http'])['endpoint'];
-      const where = `${rel(componentPath)} /spec/workload/health/${probe}/http/endpoint`;
-      const endpoint = lookupEndpoint(doc.value, named);
+      for (const [mechanism, { protocols, code }] of Object.entries(PROBE_MECHANISMS)) {
+        if (!isRecord(block[mechanism])) continue;
+        const named = record(block[mechanism])['endpoint'];
+        const where = `${rel(componentPath)} /spec/workload/health/${probe}/${mechanism}/endpoint`;
+        const endpoint = lookupEndpoint(doc.value, named);
 
-      if (!endpoint) {
-        found.push(diag('ERR_UNKNOWN_ENDPOINT', where, `the workload declares no endpoint named ${JSON.stringify(named)}`));
-        continue;
-      }
+        if (!endpoint) {
+          found.push(diag('ERR_UNKNOWN_ENDPOINT', where, `the workload declares no endpoint named ${JSON.stringify(named)}`));
+          continue;
+        }
 
-      // A probe sends an HTTP request and reads a status. WS and GRPC are in the
-      // HTTP family for addressing — they publish a URL — but neither answers a
-      // plain GET, so a workload serving one declares a separate HTTP endpoint
-      // for its probe rather than pointing the probe at the wrong protocol.
-      const protocol = endpoint['protocol'];
-      if (typeof protocol === 'string' && !HTTP_PROBE.has(protocol)) {
-        found.push(
-          diag('ERR_ENDPOINT_NOT_HTTP', where, `the probe names endpoint ${JSON.stringify(named)}, whose protocol is ${protocol}`),
-        );
+        // An HTTP probe sends a request and reads a status, so WS and GRPC,
+        // which answer no plain GET, are not HTTP-probed; a TCP probe needs a
+        // cleartext TCP connection; a gRPC probe a GRPC endpoint.
+        const protocol = endpoint['protocol'];
+        if (typeof protocol === 'string' && !protocols.has(protocol)) {
+          found.push(
+            diag(code, where, `the ${mechanism} probe names endpoint ${JSON.stringify(named)}, whose protocol is ${protocol}`),
+          );
+        }
       }
     }
   }
@@ -686,6 +744,15 @@ export function checkInputOrigins(context: SemanticContext): Diagnostic[] {
       for (const { pointer, origin } of probeCredentials(http)) {
         origins.push({ where: `/spec/workload/health/${probe}/http/${pointer}`, origin });
       }
+      // COMP-PROBE-005. A probe header reads an input that is always supplied.
+      for (const [header, origin] of Object.entries(record(http['headers']))) {
+        origins.push({ where: `/spec/workload/health/${probe}/http/headers/${header}`, origin: record(origin) });
+      }
+    }
+
+    // COMP-FILE-002. A file's content reads an input that is always supplied.
+    for (const [name, file] of Object.entries(record(workloadOf(component)['files']))) {
+      origins.push({ where: `/spec/workload/files/${name}/content`, origin: record(record(file)['content']) });
     }
 
     // COMP-BUILD-004. A build secret reads an input that is always supplied,
@@ -1054,8 +1121,9 @@ function checkOutputTemplate(component: Record<string, unknown>, template: strin
 /**
  * COMP-INPUT-001 — component spec §6.1. A workload input's `target` is
  * optional, and an input with none never reaches the environment, so something
- * else has to read it: a probe credential, a trust bundle, a build secret or an
- * output. One that nothing reads is declared for nothing.
+ * else has to read it: a probe credential or header, a file's content, a trust
+ * bundle, a build secret or an output. One that nothing reads is declared for
+ * nothing.
  */
 export function checkUnusedInputs(context: SemanticContext): Diagnostic[] {
   const found: Diagnostic[] = [];
@@ -1073,8 +1141,11 @@ export function checkUnusedInputs(context: SemanticContext): Diagnostic[] {
     };
     const health = record(workload['health']);
     for (const probe of Object.values(health)) {
-      for (const { origin } of probeCredentials(record(record(probe)['http']))) note(origin);
+      const http = record(record(probe)['http']);
+      for (const { origin } of probeCredentials(http)) note(origin);
+      for (const origin of Object.values(record(http['headers']))) note(origin);
     }
+    for (const file of Object.values(record(workload['files']))) note(record(file)['content']);
     for (const endpoint of Object.values(endpointsOf(component))) note(record(record(endpoint)['tls'])['trustBundle']);
     for (const secret of Object.values(record(record(workload['build'])['secrets']))) note(secret);
     for (const output of Object.values(outputsOf(component))) note(record(output)['from']);
@@ -1137,36 +1208,57 @@ const isCanonicalMountPath = (value: string): boolean =>
   value === '/' || (value.startsWith('/') && value.slice(1).split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..'));
 
 /**
- * Component spec §5.5. A mount path is canonical, and no two volumes share one
- * or nest one inside the other: which volume a file under a nested mount lands
- * on is a fact about the runtime, not about the document. The deeper mount —
- * or, for a duplicate, the later volume in UTF-8 order — is the one reported.
+ * Component spec §5.5, §5.8 and §5.11 — COMP-VOL-001, COMP-FILE-003 and
+ * COMP-DIR-002. Volumes, directories and files each claim a path in the
+ * container, and each path is canonical. No two volumes, and no directory with
+ * anything, may be equal or ancestor and descendant; a file may lie under a
+ * volume but may not equal or contain another file or a volume, and nothing
+ * lies under a file. Volumes come first, in UTF-8 order of their names as this
+ * suite has always read them, then directories, then files, each in document
+ * order; the later path of a pair is the one reported.
  */
 export function checkMounts(context: SemanticContext): Diagnostic[] {
   const found: Diagnostic[] = [];
 
   for (const [componentPath, doc] of context.documents.components) {
     if (!doc.value) continue;
-    const volumes = Object.entries(record(record(specOf(doc)['workload'])['volumes']))
-      .map(([name, volume]) => ({ name, mountPath: record(volume)['mountPath'] }))
-      .filter((volume): volume is { name: string; mountPath: string } => typeof volume.mountPath === 'string')
-      .sort((a, b) => utf8Order(a.name, b.name));
+    const workload = record(specOf(doc)['workload']);
 
-    const at = (name: string) => `${rel(componentPath)} /spec/workload/volumes/${name}/mountPath`;
-    const canonical = volumes.filter((volume) => {
-      if (isCanonicalMountPath(volume.mountPath)) return true;
-      found.push(diag('ERR_INVALID_MOUNT', at(volume.name), `${JSON.stringify(volume.mountPath)} is not a canonical absolute path`));
+    type Claim = { kind: 'volume' | 'directory' | 'file'; name: string; path: string; where: string };
+    const claims = (kind: Claim['kind'], collection: string, field: string, sort: boolean): Claim[] => {
+      const entries = Object.entries(record(workload[collection]));
+      if (sort) entries.sort(([a], [b]) => utf8Order(a, b));
+      return entries
+        .map(([name, entry]) => ({ kind, name, path: record(entry)[field], where: `${rel(componentPath)} /spec/workload/${collection}/${name}/${field}` }))
+        .filter((claim): claim is Claim => typeof claim.path === 'string');
+    };
+    const ordered = [
+      ...claims('volume', 'volumes', 'mountPath', true),
+      ...claims('directory', 'directories', 'path', false),
+      ...claims('file', 'files', 'path', false),
+    ];
+
+    const canonical = ordered.filter((claim) => {
+      // A volume may be mounted at `/`; a directory or a file never is.
+      if (isCanonicalMountPath(claim.path) && (claim.kind === 'volume' || claim.path !== '/')) return true;
+      found.push(diag('ERR_INVALID_MOUNT', claim.where, `${JSON.stringify(claim.path)} is not a canonical absolute path${claim.path === '/' ? ' other than /' : ''}`));
       return false;
     });
 
+    const under = (inner: string, outer: string): boolean => inner.startsWith(outer === '/' ? '/' : `${outer}/`);
+    const label = (claim: Claim) => `${claim.kind} ${JSON.stringify(claim.name)}`;
+
     for (const [index, later] of canonical.entries()) {
       for (const earlier of canonical.slice(0, index)) {
-        const [outer, inner] = earlier.mountPath.length <= later.mountPath.length ? [earlier, later] : [later, earlier];
-        const prefix = outer.mountPath === '/' ? '/' : `${outer.mountPath}/`;
-        if (outer.mountPath === inner.mountPath) {
-          found.push(diag('ERR_INVALID_MOUNT', at(later.name), `${later.mountPath} is also volume ${JSON.stringify(earlier.name)}'s mount path`));
-        } else if (inner.mountPath.startsWith(prefix)) {
-          found.push(diag('ERR_INVALID_MOUNT', at(inner.name), `${inner.mountPath} lies inside volume ${JSON.stringify(outer.name)}'s mount at ${outer.mountPath}`));
+        let problem: string | null = null;
+        if (earlier.path === later.path) problem = `${later.path} is also ${label(earlier)}'s path`;
+        else if (under(later.path, earlier.path)) {
+          // A file may lie under a volume's mount; nothing else nests.
+          if (!(later.kind === 'file' && earlier.kind === 'volume')) problem = `${later.path} lies under ${label(earlier)} at ${earlier.path}`;
+        } else if (under(earlier.path, later.path)) problem = `${later.path} contains ${label(earlier)} at ${earlier.path}`;
+        if (problem) {
+          found.push(diag('ERR_INVALID_MOUNT', later.where, problem));
+          break;
         }
       }
     }
@@ -1230,6 +1322,248 @@ export function checkSchedule(context: SemanticContext): Diagnostic[] {
   }
 
   return found;
+}
+
+/** The values one valid cron field matches — COMP-JOB-002's step and range semantics. */
+function cronFieldValues(field: string, [min, max]: [number, number]): Set<number> {
+  const values = new Set<number>();
+  for (const element of field.split(',')) {
+    const [, base, step] = CRON_ELEMENT.exec(element)!;
+    let low: number;
+    let high: number;
+    if (base === '*') [low, high] = [min, max];
+    else if (base!.includes('-')) [low, high] = base!.split('-').map(Number) as [number, number];
+    else {
+      low = Number(base);
+      // `n/s` means `n-max/s`; a bare `n` is n alone.
+      high = step === undefined ? low : max;
+    }
+    for (let value = low; value <= high; value += step === undefined ? 1 : Number(step)) values.add(value);
+  }
+  return values;
+}
+
+/** Four Gregorian centuries: 146097 days, after which every due time recurs. */
+const CYCLE_DAYS = 146097;
+
+/**
+ * A valid schedule's period in minutes, or null when it never falls due —
+ * component spec §5.7, "Computing the period", followed step by step: the due
+ * times of one day, the fewest days between two consecutive days it falls due
+ * across 400 years (the last counted to the first, 146097 days on), and the
+ * shorter of the gap within a day and the gap across days.
+ */
+export function schedulePeriodMinutes(cron: string): number | null {
+  const fields = cron.trim().split(/[ \t]+/);
+  const [minutes, hours, daysOfMonth, months, daysOfWeek] = fields.map((field, index) => cronFieldValues(field, CRON_RANGES[index]!)) as [
+    Set<number>,
+    Set<number>,
+    Set<number>,
+    Set<number>,
+    Set<number>,
+  ];
+
+  const times = [...hours].flatMap((hour) => [...minutes].map((minute) => hour * 60 + minute)).sort((a, b) => a - b);
+  if (times.length === 0) return null;
+
+  // As POSIX crontab defines it: when both day fields are restricted, a day
+  // matches when either does.
+  const domRestricted = fields[2] !== '*';
+  const dowRestricted = fields[4] !== '*';
+  const start = Date.UTC(2000, 0, 1);
+  const days: number[] = [];
+  for (let day = 0; day < CYCLE_DAYS; day++) {
+    const date = new Date(start + day * 86_400_000);
+    if (!months.has(date.getUTCMonth() + 1)) continue;
+    const dom = daysOfMonth.has(date.getUTCDate());
+    const dow = daysOfWeek.has(date.getUTCDay());
+    const matches = domRestricted && dowRestricted ? dom || dow : dom && dow;
+    if (matches) days.push(day);
+  }
+  if (days.length === 0) return null;
+
+  let fewestDays = days[0]! + CYCLE_DAYS - days[days.length - 1]!;
+  for (let index = 1; index < days.length; index++) fewestDays = Math.min(fewestDays, days[index]! - days[index - 1]!);
+
+  let period = 1440 * fewestDays - (times[times.length - 1]! - times[0]!);
+  for (let index = 1; index < times.length; index++) period = Math.min(period, times[index]! - times[index - 1]!);
+  return period;
+}
+
+/**
+ * Component spec §5.7 — COMP-JOB-006. A scheduled `JOB`'s `timeLimitSeconds`
+ * is shorter than its schedule's period, at 60 seconds to the minute. A
+ * schedule that never falls due, or whose `cron` breaks COMP-JOB-002, has no
+ * period and constrains no limit.
+ */
+export function checkTimeLimit(context: SemanticContext): Diagnostic[] {
+  const found: Diagnostic[] = [];
+
+  for (const [componentPath, doc] of context.documents.components) {
+    if (!doc.value || categoryOf(doc.value) !== 'JOB') continue;
+    const workload = record(specOf(doc)['workload']);
+    const cron = record(workload['schedule'])['cron'];
+    const limit = workload['timeLimitSeconds'];
+    if (typeof cron !== 'string' || typeof limit !== 'number') continue;
+
+    const fields = cron.trim().split(/[ \t]+/);
+    if (fields.length !== CRON_RANGES.length) continue; // structural
+    if (fields.some((field, index) => cronFieldProblem(field, CRON_RANGES[index]!) !== null)) continue; // COMP-JOB-002
+
+    const period = schedulePeriodMinutes(cron);
+    if (period !== null && limit >= period * 60) {
+      found.push(
+        diag(
+          'ERR_TIME_LIMIT_NOT_UNDER_SCHEDULE',
+          `${rel(componentPath)} /spec/workload/timeLimitSeconds`,
+          `timeLimitSeconds is ${limit}, but ${JSON.stringify(cron)} can fall due again after ${period * 60} seconds`,
+        ),
+      );
+    }
+  }
+
+  return found;
+}
+
+/* ------------------------------------------------------- component compute */
+
+/**
+ * Component spec §5.9 — COMP-COMPUTE-002. `recommended`, beside a `minimum`, is
+ * at or above it in both figures; each figure below its minimum is reported.
+ */
+export function checkComponentCompute(context: SemanticContext): Diagnostic[] {
+  const found: Diagnostic[] = [];
+
+  for (const [componentPath, doc] of context.documents.components) {
+    if (!doc.value) continue;
+    const compute = record(record(specOf(doc)['workload'])['compute']);
+    if (!isRecord(compute['minimum']) || !isRecord(compute['recommended'])) continue;
+    const minimum = compute['minimum'];
+    const recommended = compute['recommended'];
+
+    for (const figure of ['vcpus', 'memoryMiB']) {
+      const low = minimum[figure];
+      const high = recommended[figure];
+      if (typeof low === 'number' && typeof high === 'number' && high < low) {
+        found.push(
+          diag(
+            'ERR_INVALID_COMPUTE',
+            `${rel(componentPath)} /spec/workload/compute/recommended/${figure}`,
+            `the recommended ${figure}, ${high}, is below the minimum, ${low}`,
+          ),
+        );
+      }
+    }
+  }
+
+  return found;
+}
+
+/* ---------------------------------------------------- provided connections */
+
+/**
+ * Component spec §6.5 — what a locator's output template is: the scheme, then
+ * exactly one private address placeholder of one endpoint (or its private
+ * hostname, optionally with its private port), then an optional path holding
+ * no placeholder, `?` or `#`. Returns the scheme and the endpoint, or null.
+ */
+function locatorOf(template: string): { scheme: string; endpoint: string } | null {
+  const placeholder = (property: string): string => `\\$\\{\\{\\s*self\\.endpoints\\.([^.\\s}]+)\\.${property}\\s*\\}\\}`;
+  const pattern = new RegExp(
+    `^(https?)://(?:${placeholder('privateAddress')}|${placeholder('privateHostname')}(?::${placeholder('privatePort')})?)(/[^?#]*)?$`,
+    'i',
+  );
+  const match = pattern.exec(template);
+  if (!match) return null;
+  const [, scheme, address, hostname, port, tail] = match;
+  if (tail !== undefined && tail.includes('${{')) return null;
+  if (port !== undefined && port !== hostname) return null;
+  return { scheme: scheme!.toLowerCase(), endpoint: (address ?? hostname)! };
+}
+
+/** The endpoint protocol each locator scheme speaks on the private hop — component spec §5.2. */
+const LOCATOR_PROTOCOL: Record<string, string> = { http: 'HTTP', https: 'HTTPS' };
+
+/**
+ * Component spec §6.5 — COMP-CONNECTION-005. A provided connection maps every
+ * required member of its protocol, only members its protocol defines and
+ * resolution does not derive, each to an output that can carry it: one that
+ * exists, whose schema `type` is the member's, declared `sensitive` for a
+ * sensitive member, and, for the locator, a private URL of one of the
+ * component's own endpoints over the protocol its scheme speaks.
+ */
+export function checkProvidedConnections(context: SemanticContext): Diagnostic[] {
+  const found: Diagnostic[] = [];
+  const registry = new Map(protocolRegistry().map((protocol) => [protocol.id, protocol]));
+
+  for (const [componentPath, doc] of context.documents.components) {
+    if (!doc.value) continue;
+    const provided = record(contractOf(doc.value)['providedConnections']);
+    const outputs = outputsOf(doc.value);
+
+    for (const [name, raw] of Object.entries(provided)) {
+      const entry = record(raw);
+      const protocol = registry.get(String(record(entry['connection'])['protocol']));
+      if (!protocol) continue; // structural
+      const members = record(entry['members']);
+      const at = `${rel(componentPath)} /spec/contract/providedConnections/${name}/members`;
+
+      const unmapped = protocol.members.filter((member) => member.presence === 'required' && !Object.hasOwn(members, member.name));
+      if (unmapped.length > 0) {
+        found.push(
+          diag('ERR_INVALID_PROVIDED_CONNECTION', at, `${protocol.id} requires ${unmapped.map((member) => member.name).join(', ')}, which no output supplies`),
+        );
+      }
+
+      for (const [memberName, outputName] of Object.entries(members)) {
+        const where = `${at}/${memberName}`;
+        const problem = providedMemberProblem(protocol, memberName, outputName, outputs, doc.value);
+        if (problem) found.push(diag('ERR_INVALID_PROVIDED_CONNECTION', where, problem));
+      }
+    }
+  }
+
+  return found;
+}
+
+/** Why one mapped member of a provided connection cannot be carried by its output, or null. */
+function providedMemberProblem(
+  protocol: ProtocolRecord,
+  memberName: string,
+  outputName: unknown,
+  outputs: Record<string, unknown>,
+  component: Record<string, unknown>,
+): string | null {
+  const member = protocol.members.find((candidate) => candidate.name === memberName);
+  if (!member) return `${protocol.id} defines no member ${JSON.stringify(memberName)}`;
+  if (member.presence === 'derived') return `${memberName} is derived by resolution, never supplied`;
+
+  if (typeof outputName !== 'string' || !isRecord(outputs[outputName])) {
+    return `${JSON.stringify(outputName)} names no output of the component`;
+  }
+  const output = outputs[outputName];
+
+  const memberType = member.schema?.type;
+  const outputType = record(output['schema'])['type'];
+  if (memberType !== undefined && outputType !== memberType) {
+    return `output ${outputName} is ${JSON.stringify(outputType)}, but ${memberName} is ${memberType}`;
+  }
+  if (member.sensitive && output['sensitive'] !== true) {
+    return `${memberName} is sensitive, but output ${outputName} is not declared sensitive: true`;
+  }
+
+  if (member.role === 'locator') {
+    const template = record(output['from'])['template'];
+    const locator = typeof template === 'string' ? locatorOf(template) : null;
+    if (!locator) return `output ${outputName} is not a private URL of one of the component's own endpoints`;
+    const endpoint = lookupEndpoint(component, locator.endpoint);
+    if (!endpoint) return `output ${outputName} names no endpoint ${JSON.stringify(locator.endpoint)}`;
+    if (endpoint['protocol'] !== LOCATOR_PROTOCOL[locator.scheme]) {
+      return `output ${outputName} is an ${locator.scheme} URL of endpoint ${locator.endpoint}, whose protocol is ${String(endpoint['protocol'])}`;
+    }
+  }
+
+  return null;
 }
 
 /* ------------------------------------------------------------ node compute */
@@ -1358,8 +1692,7 @@ export function checkExposure(context: SemanticContext): Diagnostic[] {
 
       // COMP-EP-003, decided here because exposure is. Traffic reaching an
       // endpoint with no readiness gate reaches a process that may not be
-      // listening yet. The gate has to poll *this* endpoint: a readiness probe
-      // on a sibling says nothing about whether this one answers.
+      // listening yet.
       const protocol = endpoint['protocol'];
 
       // BP-NODE-007. A sign-in and a request header exist only on HTTP, HTTPS
@@ -1401,9 +1734,11 @@ export function checkExposure(context: SemanticContext): Diagnostic[] {
 
       if (typeof protocol !== 'string' || !URL_ADDRESSED.has(protocol)) continue;
 
-      if (record(record(health['readiness'])['http'])['endpoint'] !== name) {
+      // Blueprint §4.3 since 2.6: a readiness probe of any mechanism — HTTP,
+      // TCP, gRPC or exec — gates the traffic, wherever it points.
+      if (!isRecord(health['readiness'])) {
         found.push(
-          diag('ERR_READINESS_REQUIRED', `${at}/${name}`, `endpoint ${JSON.stringify(name)} is PUBLIC and no readiness probe polls it`),
+          diag('ERR_READINESS_REQUIRED', `${at}/${name}`, `endpoint ${JSON.stringify(name)} is PUBLIC and the workload declares no readiness probe`),
         );
       }
     }
@@ -1467,6 +1802,146 @@ export function checkExposure(context: SemanticContext): Diagnostic[] {
     }
   }
 
+  return found;
+}
+
+/* ------------------------------------------------------------- public hosts */
+
+/** Whether `inner` equals `outer` or lies under it, as BP-ACCESS-009 decides it. */
+const pathUnder = (inner: string, outer: string): boolean => inner === outer || inner.startsWith(`${outer}/`);
+
+/**
+ * Blueprint spec §4.7 — BP-HOST-003. A mount names a host that can serve it —
+ * a node and an endpoint of its component, exposed `PUBLIC` and not itself
+ * mounted or the mounted endpoint, both ends HTTP-routed — at a path with no
+ * dot segment and nothing under `/.musher`, and no two mounts on one host claim
+ * the same request: the second by node name, then endpoint name, is reported.
+ * The checks that read a component are deferred while it is unavailable.
+ */
+export function checkHostMounts(context: SemanticContext): Diagnostic[] {
+  const blueprint = context.documents.blueprint;
+  if (!blueprint?.value) return [];
+
+  const byName = new Map(context.nodes.map((binding) => [binding.name, binding]));
+  const found: Diagnostic[] = [];
+  const onHost = new Map<string, { node: string; endpoint: string; path: string; where: string }[]>();
+
+  for (const mounted of context.nodes) {
+    for (const [endpointName, exposure] of Object.entries(record(mounted.node['exposure']))) {
+      const mount = record(exposure)['mount'];
+      if (!isRecord(mount)) continue;
+      const where = `${blueprint.label} /spec/nodes/${mounted.name}/exposure/${endpointName}/mount`;
+
+      const host = byName.get(String(mount['node']));
+      if (!host) {
+        found.push(diag('ERR_UNKNOWN_NODE', `${where}/node`, `${JSON.stringify(mount['node'])} names no node in this blueprint`));
+        continue;
+      }
+      const hostEndpointName = String(mount['endpoint']);
+      const path = typeof mount['path'] === 'string' ? mount['path'] : '';
+
+      let problem: string | null = null;
+      if (!host.unreadable) {
+        const hostEndpoint = lookupEndpoint(host.component, hostEndpointName);
+        if (!hostEndpoint) {
+          found.push(diag('ERR_UNKNOWN_ENDPOINT', `${where}/endpoint`, `${JSON.stringify(hostEndpointName)} names no endpoint of the component ${JSON.stringify(host.name)} deploys`));
+          continue;
+        }
+        const hostExposure = exposureOf(host.node, hostEndpointName);
+        if (!HTTP_ROUTED.has(String(hostEndpoint['protocol']))) problem = `the host endpoint speaks ${String(hostEndpoint['protocol'])}, which is not HTTP-routed`;
+        else if (hostExposure.visibility !== 'PUBLIC') problem = 'the host endpoint is not PUBLIC';
+        else if (isRecord(record(record(host.node['exposure'])[hostEndpointName])['mount'])) problem = 'the host endpoint is itself mounted';
+      }
+      if (!problem && host.name === mounted.name && hostEndpointName === endpointName) problem = 'an endpoint cannot be mounted under itself';
+      if (!problem && !mounted.unreadable) {
+        const protocol = lookupEndpoint(mounted.component, endpointName)?.['protocol'];
+        if (protocol !== undefined && !HTTP_ROUTED.has(String(protocol))) problem = `the mounted endpoint speaks ${String(protocol)}, which is not HTTP-routed`;
+      }
+      if (!problem && path.split('/').some((segment) => segment === '.' || segment === '..')) problem = `${path} holds a dot segment`;
+      if (!problem && pathUnder(path, '/.musher')) problem = `${path} lies under /.musher, where the platform serves its own sign-in`;
+
+      if (problem) {
+        found.push(diag('ERR_INVALID_HOST_MOUNT', where, problem));
+        continue;
+      }
+      const key = `${host.name}\u0000${hostEndpointName}`;
+      onHost.set(key, [...(onHost.get(key) ?? []), { node: mounted.name, endpoint: endpointName, path, where }]);
+    }
+  }
+
+  for (const mounts of onHost.values()) {
+    mounts.sort((a, b) => utf8Order(a.node, b.node) || utf8Order(a.endpoint, b.endpoint));
+    for (const [index, later] of mounts.entries()) {
+      const earlier = mounts.slice(0, index).find((one) => pathUnder(later.path, one.path) || pathUnder(one.path, later.path));
+      if (earlier) {
+        found.push(diag('ERR_INVALID_HOST_MOUNT', later.where, `${later.path} overlaps ${earlier.path}, which ${earlier.node}.${earlier.endpoint} mounts on the same host`));
+      }
+    }
+  }
+
+  return found;
+}
+
+/**
+ * Blueprint spec §4.5 — BP-ACCESS-016. An exposure's `apiKey` names a
+ * generated parameter of the blueprint.
+ */
+export function checkApiKeys(context: SemanticContext): Diagnostic[] {
+  const blueprint = context.documents.blueprint;
+  if (!blueprint?.value) return [];
+
+  const parameters = record(specOf(blueprint)['parameters']);
+  const found: Diagnostic[] = [];
+  for (const binding of context.nodes) {
+    for (const [endpointName, exposure] of Object.entries(record(binding.node['exposure']))) {
+      const named = record(record(exposure)['apiKey'])['parameter'];
+      if (typeof named !== 'string') continue;
+      const where = `${blueprint.label} /spec/nodes/${binding.name}/exposure/${endpointName}/apiKey/parameter`;
+      const parameter = Object.hasOwn(parameters, named) ? parameters[named] : undefined;
+      if (!isRecord(parameter)) {
+        found.push(diag('ERR_UNKNOWN_PARAMETER', where, `${JSON.stringify(named)} names no parameter this blueprint declares`));
+      } else if (!isRecord(parameter['generator'])) {
+        found.push(diag('ERR_INVALID_API_KEY_PARAMETER', where, `${JSON.stringify(named)} is not generated, and the platform checks only a key it generates`));
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * Blueprint spec §5.5 — BP-EXPORT-002, decided in its order. An export names a
+ * node of the blueprint whose component is a `SERVICE` or a `WORKER`, and an
+ * endpoint that component declares, which the node keeps `PRIVATE`.
+ */
+export function checkExports(context: SemanticContext): Diagnostic[] {
+  const blueprint = context.documents.blueprint;
+  if (!blueprint?.value) return [];
+
+  const byName = new Map(context.nodes.map((binding) => [binding.name, binding]));
+  const found: Diagnostic[] = [];
+  for (const [key, rawExport] of Object.entries(record(specOf(blueprint)['exports']))) {
+    const entry = record(rawExport);
+    const at = `${blueprint.label} /spec/exports/${key}`;
+    const node = byName.get(String(entry['node']));
+    if (!node) {
+      found.push(diag('ERR_UNKNOWN_NODE', `${at}/node`, `${JSON.stringify(entry['node'])} names no node in this blueprint`));
+      continue;
+    }
+    if (node.unreadable) continue;
+    const category = categoryOf(node.component);
+    if (category !== 'SERVICE' && category !== 'WORKER') {
+      found.push(diag('ERR_ENDPOINT_NOT_EXPORTABLE', `${at}/node`, `node ${JSON.stringify(node.name)} deploys a ${category}, which has no endpoint to offer`));
+      continue;
+    }
+    const endpointName = String(entry['endpoint']);
+    if (!lookupEndpoint(node.component, endpointName)) {
+      found.push(diag('ERR_UNKNOWN_ENDPOINT', `${at}/endpoint`, `${JSON.stringify(endpointName)} names no endpoint of the component ${JSON.stringify(node.name)} deploys`));
+      continue;
+    }
+    if (exposureOf(node.node, endpointName).visibility === 'PUBLIC') {
+      found.push(diag('ERR_ENDPOINT_NOT_EXPORTABLE', `${at}/endpoint`, `node ${JSON.stringify(node.name)} exposes ${endpointName} PUBLIC, which needs no export`));
+    }
+  }
   return found;
 }
 
@@ -1603,19 +2078,62 @@ export function checkSensitiveLiterals(context: SemanticContext): Diagnostic[] {
           continue;
         }
 
-        const named = supplier['parameter'];
-        if (typeof named !== 'string' || reported.has(named)) continue;
-        const parameter = parameters[named];
-        if (!isRecord(parameter) || !('default' in parameter)) continue;
+        // BP-BIND-012. A template supplying a sensitive input interpolates a
+        // parameter or a sensitive node output; one that interpolates neither
+        // holds only its text and public values, an authored literal.
+        const reaching: string[] = [];
+        if (typeof supplier['template'] === 'string') {
+          const references = scanReferences(supplier['template']).references;
+          const named = references.filter((reference) => reference.namespace === 'parameters').map((reference) => reference.path[0]!);
+          const sensitiveOutput = references.some((reference) => {
+            if (reference.namespace !== 'nodes' || reference.path[1] !== 'outputs') return false;
+            const producer = context.nodes.find((candidate) => candidate.name === reference.path[0]);
+            return record(outputsOf(producer?.component ?? null)[reference.path[2] ?? ''])['sensitive'] === true;
+          });
+          if (named.length === 0 && !sensitiveOutput) {
+            found.push(
+              diag(
+                'ERR_SENSITIVE_LITERAL',
+                `${blueprint.label} /spec/nodes/${binding.name}/bindings/${inputKey}/template`,
+                `input ${JSON.stringify(inputKey)} is sensitive, and this template interpolates no parameter and no sensitive output`,
+              ),
+            );
+          }
+          reaching.push(...named);
+        }
+        if (typeof supplier['parameter'] === 'string') reaching.push(supplier['parameter']);
 
-        reported.add(named);
-        found.push(
-          diag(
-            'ERR_SENSITIVE_LITERAL',
-            `${blueprint.label} /spec/parameters/${named}/default`,
-            `parameter ${JSON.stringify(named)} supplies the sensitive input ${JSON.stringify(inputKey)}, so it offers no default of its own`,
-          ),
-        );
+        // BP-BIND-012 and BP-PARAM-014. A parameter that reaches a sensitive
+        // input offers neither a default nor options of its own.
+        for (const named of reaching) {
+          if (reported.has(named)) continue;
+          const parameter = Object.hasOwn(parameters, named) ? parameters[named] : undefined;
+          if (!isRecord(parameter)) continue;
+          reported.add(named);
+
+          if ('default' in parameter) {
+            found.push(
+              diag(
+                'ERR_SENSITIVE_LITERAL',
+                `${blueprint.label} /spec/parameters/${named}/default`,
+                `parameter ${JSON.stringify(named)} supplies the sensitive input ${JSON.stringify(inputKey)}, so it offers no default of its own`,
+              ),
+            );
+          }
+          const options = record(parameter['ui'])['options'];
+          if (Array.isArray(options)) {
+            options.forEach((option, index) => {
+              if (!isRecord(option) || !('value' in option)) return;
+              found.push(
+                diag(
+                  'ERR_SENSITIVE_LITERAL',
+                  `${blueprint.label} /spec/parameters/${named}/ui/options/${index}/value`,
+                  `parameter ${JSON.stringify(named)} supplies the sensitive input ${JSON.stringify(inputKey)}, so it offers no options`,
+                ),
+              );
+            });
+          }
+        }
       }
     }
   }
@@ -1659,13 +2177,22 @@ export function checkBindings(context: SemanticContext): Diagnostic[] {
 
       if (typeof binding['parameter'] === 'string') {
         const named = binding['parameter'];
-        const parameter = parameters[named];
+        const parameter = Object.hasOwn(parameters, named) ? parameters[named] : undefined;
         if (!isRecord(parameter)) {
           found.push(diag('ERR_UNKNOWN_PARAMETER', `${where}/parameter`, `${JSON.stringify(named)} names no parameter this blueprint declares`));
           continue;
         }
         // Whether a connection parameter belongs on this input is a kind
-        // question, and `checkConnectionBindings` asks it from both sides.
+        // question, and `checkConnectionBindings` asks it from both sides. An
+        // import parameter bound to a connection input is that rule's, and
+        // nothing more (BP-EXPORT-004).
+        if (isRecord(consumerInput) && isConnectionInput(consumerInput)) continue;
+        found.push(...checkImportBinding(binding, parameter, named, consumerInput, where));
+        continue;
+      }
+
+      if (typeof binding['template'] === 'string') {
+        found.push(...checkBindingTemplate(context, binding, consumerInput, parameters, `${where}/template`));
         continue;
       }
 
@@ -1677,6 +2204,22 @@ export function checkBindings(context: SemanticContext): Diagnostic[] {
         continue;
       }
       if (producer.unreadable) continue; // its outputs were never readable
+
+      // BP-CONNECTION-004. A binding naming a provided connection of the node's
+      // component; whether it fits the input is `checkConnectionBindings`'s.
+      if ('connection' in binding) {
+        const provided = binding['connection'];
+        if (typeof provided !== 'string' || !isRecord(providedConnectionsOf(producer.component)[provided])) {
+          found.push(
+            diag(
+              'ERR_UNKNOWN_PROVIDED_CONNECTION',
+              `${where}/connection`,
+              `${JSON.stringify(provided)} names no provided connection of the component ${JSON.stringify(producer.name)} deploys`,
+            ),
+          );
+        }
+        continue;
+      }
 
       const named = binding['output'];
       const output = typeof named === 'string' ? outputsOf(producer.component)[named] : undefined;
@@ -1691,6 +2234,165 @@ export function checkBindings(context: SemanticContext): Diagnostic[] {
       // BP-CONNECTION-001 has already rejected a node binding onto one.
       if (!isRecord(consumerInput) || isConnectionInput(consumerInput)) continue;
       found.push(...checkTypeAgreement(record(output['schema']), record(consumerInput['schema']), `${where}/output`));
+    }
+  }
+
+  return found;
+}
+
+/** A component's provided connections — component spec §6.5. */
+const providedConnectionsOf = (component: Record<string, unknown> | null): Record<string, unknown> =>
+  record(contractOf(component)['providedConnections']);
+
+/** The facts an import parameter offers, and each one's type — blueprint spec §5.5, BP-EXPORT-004. */
+const IMPORT_PROPERTIES: Record<string, 'string' | 'integer'> = {
+  privateHostname: 'string',
+  privatePort: 'integer',
+  privateAddress: 'string',
+};
+
+/** A parameter whose `from` names an export: it has no single value, only facts (BP-EXPORT-004). */
+const isImportParameter = (parameter: Record<string, unknown>): boolean => namespaceOfSource(parameter['from']) === 'exports';
+
+/** A parameter whose `from` names a connection (blueprint spec §5.3). */
+const isConnectionParameter = (parameter: Record<string, unknown>): boolean =>
+  namespaceOfSource(parameter['from']) === 'connections';
+
+/** Whether a value of `type` can be received by an input whose schema declares `to`. */
+const receives = (to: unknown, type: 'string' | 'integer'): boolean => to === type || (type === 'integer' && to === 'number');
+
+/**
+ * Blueprint spec §5.5 — BP-EXPORT-004, for a `parameter` binding. An import
+ * parameter is bound by one of its facts, named in `property`; a `property`
+ * beside any other parameter names nothing; and the fact's type agrees with
+ * the input it reaches.
+ */
+function checkImportBinding(
+  binding: Record<string, unknown>,
+  parameter: Record<string, unknown>,
+  named: string,
+  consumerInput: unknown,
+  where: string,
+): Diagnostic[] {
+  const importing = isImportParameter(parameter);
+  const property = binding['property'];
+  if (importing && property === undefined) {
+    return [diag('ERR_INVALID_IMPORT_BINDING', `${where}/parameter`, `${JSON.stringify(named)} imports an endpoint, so a binding names one of its facts in property`)];
+  }
+  if (!importing && property !== undefined) {
+    return [diag('ERR_INVALID_IMPORT_BINDING', `${where}/property`, `${JSON.stringify(named)} is not an import parameter, so it has no facts to name`)];
+  }
+  if (importing && typeof property === 'string' && Object.hasOwn(IMPORT_PROPERTIES, property) && isRecord(consumerInput)) {
+    const type = IMPORT_PROPERTIES[property]!;
+    const to = record(consumerInput['schema'])['type'];
+    if (!receives(to, type)) {
+      return [diag('ERR_INCOMPATIBLE_TYPE', `${where}/property`, `${property} is ${type === 'integer' ? 'an integer' : 'a string'}, and the input takes ${JSON.stringify(to)}`)];
+    }
+  }
+  return [];
+}
+
+/** The value types a template placeholder may name: a scalar's (BP-BIND-009). */
+const SCALAR_TYPES = new Set(['string', 'number', 'integer', 'boolean']);
+
+/** The characters RFC 3986 permits anywhere in a URI: unreserved, reserved and `%`. */
+const URI_CHARACTERS = /^[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]*$/;
+
+/**
+ * Blueprint spec §4.2.1 — BP-BIND-009 and BP-BIND-010, at the binding's
+ * `template`. A template names deployment parameters, one fact of an import
+ * parameter, and node outputs, each of a scalar's type, into an input that
+ * takes a string. A `URL` template is an absolute URI whose scheme is literal
+ * text before its first placeholder, and whose literal text holds only
+ * characters RFC 3986 does. A template naming a connection parameter is
+ * BP-CONNECTION-001's, reported here because only here are its placeholders
+ * read.
+ */
+function checkBindingTemplate(
+  context: SemanticContext,
+  binding: Record<string, unknown>,
+  consumerInput: unknown,
+  parameters: Record<string, unknown>,
+  where: string,
+): Diagnostic[] {
+  const template = binding['template'] as string;
+  const found: Diagnostic[] = [];
+  const byName = new Map(context.nodes.map((node) => [node.name, node]));
+
+  const { references, malformed } = scanReferences(template);
+  for (const raw of malformed) found.push(diag('ERR_MALFORMED_PLACEHOLDER', where, `${JSON.stringify(raw)} begins no well-formed placeholder`));
+
+  for (const reference of references) {
+    const { raw, namespace, path: segments } = reference;
+    if (!RESERVED_NAMESPACES.has(namespace)) {
+      found.push(diag('ERR_UNKNOWN_PLACEHOLDER_NAMESPACE', where, `${raw} names a namespace core reserves none of`));
+      continue;
+    }
+
+    if (namespace === 'parameters') {
+      const named = segments[0]!;
+      const parameter = Object.hasOwn(parameters, named) ? parameters[named] : undefined;
+      if (!isRecord(parameter) || segments.length > 2) {
+        found.push(diag('ERR_UNKNOWN_PARAMETER', where, `${raw} names no parameter this blueprint declares`));
+        continue;
+      }
+      if (isConnectionParameter(parameter)) {
+        found.push(diag('ERR_INVALID_CONNECTION_BINDING', where, `${raw} names a connection, which is not a value a template can write`));
+        continue;
+      }
+      const property = segments[1];
+      if (isImportParameter(parameter)) {
+        if (property === undefined) {
+          found.push(diag('ERR_INVALID_IMPORT_BINDING', where, `${raw} names an import parameter, which has no single value; name one of its facts`));
+        } else if (!Object.hasOwn(IMPORT_PROPERTIES, property)) {
+          found.push(diag('ERR_INVALID_IMPORT_BINDING', where, `${raw} names ${JSON.stringify(property)}, which is not a fact an import offers`));
+        }
+      } else if (property !== undefined) {
+        found.push(diag('ERR_INVALID_IMPORT_BINDING', where, `${raw} names a property of a parameter that is not an import`));
+      }
+      continue;
+    }
+
+    if (namespace === 'nodes') {
+      const producer = byName.get(segments[0]!);
+      if (!producer) {
+        found.push(diag('ERR_UNKNOWN_NODE', where, `${raw} names no node in this blueprint`));
+        continue;
+      }
+      if (segments.length !== 3 || segments[1] !== 'outputs') {
+        found.push(diag('ERR_UNKNOWN_OUTPUT', where, `${raw} is not nodes.<node>.outputs.<output>`));
+        continue;
+      }
+      if (producer.unreadable) continue;
+      const output = outputsOf(producer.component)[segments[2]!];
+      if (!isRecord(output)) {
+        found.push(diag('ERR_UNKNOWN_OUTPUT', where, `${raw} names no output of the component ${JSON.stringify(producer.name)} deploys`));
+        continue;
+      }
+      const type = record(output['schema'])['type'];
+      if (!SCALAR_TYPES.has(String(type))) {
+        found.push(diag('ERR_INCOMPATIBLE_TYPE', where, `${raw} is ${JSON.stringify(type)}, and a template writes only a scalar`));
+      }
+      continue;
+    }
+
+    found.push(diag('ERR_NAMESPACE_NOT_PERMITTED', where, `${raw}: a template names parameters and nodes, never ${namespace}`));
+  }
+
+  // A template produces a string. A connection input is BP-CONNECTION-001's.
+  if (isRecord(consumerInput) && !isConnectionInput(consumerInput)) {
+    const to = record(consumerInput['schema'])['type'];
+    if (to !== 'string') found.push(diag('ERR_INCOMPATIBLE_TYPE', where, `a template composes a string, and the input takes ${JSON.stringify(to)}`));
+  }
+
+  if (binding['format'] === 'URL') {
+    const first = template.indexOf('${{');
+    const prefix = first === -1 ? template : template.slice(0, first);
+    const literal = template.replace(/\$\{\{[^}]*\}\}/g, '');
+    if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(prefix)) {
+      found.push(diag('ERR_INVALID_TEMPLATE', where, 'a URL template begins with its scheme, written as literal text before any placeholder'));
+    } else if (!URI_CHARACTERS.test(literal)) {
+      found.push(diag('ERR_INVALID_TEMPLATE', where, 'the literal text of a URL template holds a character RFC 3986 does not'));
     }
   }
 
@@ -1720,40 +2422,32 @@ export function checkValueCycles(context: SemanticContext): Diagnostic[] {
     }
     for (const [inputKey, rawBinding] of Object.entries(record(node.node['bindings']))) {
       const binding = record(rawBinding);
+      const consumer = `${node.name}.inputs.${inputKey}`;
       if (typeof binding['node'] === 'string' && typeof binding['output'] === 'string') {
-        edge(`${node.name}.inputs.${inputKey}`, `${binding['node']}.outputs.${binding['output']}`);
+        edge(consumer, `${binding['node']}.outputs.${binding['output']}`);
+      }
+      // BP-CONNECTION-004: an input bound to a provided connection depends on
+      // each output it maps.
+      if (typeof binding['node'] === 'string' && typeof binding['connection'] === 'string') {
+        const producer = context.nodes.find((candidate) => candidate.name === binding['node']);
+        const members = record(record(providedConnectionsOf(producer?.component ?? null)[binding['connection']])['members']);
+        for (const output of Object.values(members)) {
+          if (typeof output === 'string') edge(consumer, `${binding['node']}.outputs.${output}`);
+        }
+      }
+      // BP-BIND-009: each node output a template names is a value dependency.
+      if (typeof binding['template'] === 'string') {
+        for (const reference of scanReferences(binding['template']).references) {
+          if (reference.namespace === 'nodes' && reference.path.length === 3 && reference.path[1] === 'outputs') {
+            edge(consumer, `${reference.path[0]}.outputs.${reference.path[2]}`);
+          }
+        }
       }
     }
   }
 
-  // Iterative depth-first search, so a long chain cannot exhaust the stack.
-  const state = new Map<string, 'open' | 'done'>();
-  for (const start of edges.keys()) {
-    if (state.has(start)) continue;
-    const stack: { vertex: string; next: number }[] = [{ vertex: start, next: 0 }];
-    state.set(start, 'open');
-    while (stack.length > 0) {
-      const top = stack[stack.length - 1]!;
-      const successors = edges.get(top.vertex) ?? [];
-      if (top.next >= successors.length) {
-        state.set(top.vertex, 'done');
-        stack.pop();
-        continue;
-      }
-      const successor = successors[top.next++]!;
-      const seen = state.get(successor);
-      if (seen === 'open') {
-        const loop = [...stack.slice(stack.findIndex((frame) => frame.vertex === successor)).map((frame) => frame.vertex), successor];
-        return [diag('ERR_VALUE_CYCLE', `${blueprint.label} /spec/nodes`, `values depend on themselves: ${loop.join(' → ')}`)];
-      }
-      if (seen === undefined) {
-        state.set(successor, 'open');
-        stack.push({ vertex: successor, next: 0 });
-      }
-    }
-  }
-
-  return [];
+  const loop = findCycle(edges);
+  return loop ? [diag('ERR_VALUE_CYCLE', `${blueprint.label} /spec/nodes`, `values depend on themselves: ${loop.join(' → ')}`)] : [];
 }
 
 /**
@@ -1770,6 +2464,109 @@ function checkTypeAgreement(producer: Record<string, unknown>, consumer: Record<
   if (from === 'integer' && to === 'number') return [];
 
   return [diag('ERR_INCOMPATIBLE_TYPE', where, `output type ${JSON.stringify(from)} does not satisfy input type ${JSON.stringify(to)}`)];
+}
+
+/* ------------------------------------------------------------- start order */
+
+/** Whether a component is a `JOB` its schedule starts, rather than a rollout. */
+const isScheduledJob = (component: Record<string, unknown> | null): boolean =>
+  categoryOf(component) === 'JOB' && isRecord(workloadOf(component)['schedule']);
+
+/**
+ * Blueprint spec §4.6 — BP-ORDER-002 and BP-ORDER-003. Each `startAfter` entry
+ * names a node of the blueprint its condition fits — `READY` a `SERVICE` or a
+ * `WORKER`, `SUCCEEDED` a `JOB` without `schedule` — and only a node a rollout
+ * starts may wait, so neither an `EXTERNAL` node nor a scheduled `JOB` carries
+ * one. The start graph is acyclic, a node naming itself included. Whatever
+ * reads a component is deferred while it is unavailable (BP-REF-002).
+ */
+export function checkStartOrder(context: SemanticContext): Diagnostic[] {
+  const blueprint = context.documents.blueprint;
+  if (!blueprint?.value) return [];
+
+  const byName = new Map(context.nodes.map((binding) => [binding.name, binding]));
+  const found: Diagnostic[] = [];
+  const edges = new Map<string, string[]>();
+
+  for (const waiter of context.nodes) {
+    const startAfter = waiter.node['startAfter'];
+    if (!Array.isArray(startAfter)) continue;
+    const at = `${blueprint.label} /spec/nodes/${waiter.name}/startAfter`;
+
+    if (!waiter.unreadable && (runsNothing(waiter.component) || isScheduledJob(waiter.component))) {
+      found.push(
+        diag(
+          'ERR_INVALID_START_ORDER',
+          at,
+          runsNothing(waiter.component) ? 'an EXTERNAL node runs nothing, so it has no start to order' : 'a scheduled JOB is started by its schedule, never by a rollout',
+        ),
+      );
+    }
+
+    startAfter.forEach((rawEntry, index) => {
+      const entry = record(rawEntry);
+      const named = entry['node'];
+      if (typeof named !== 'string') return; // structural
+      const target = byName.get(named);
+      if (!target) {
+        found.push(diag('ERR_UNKNOWN_NODE', `${at}/${index}/node`, `${JSON.stringify(named)} names no node in this blueprint`));
+        return;
+      }
+      edges.set(waiter.name, [...(edges.get(waiter.name) ?? []), named]);
+      if (target.unreadable) return;
+
+      const condition = entry['condition'];
+      const category = categoryOf(target.component);
+      const fits =
+        condition === 'READY'
+          ? category === 'SERVICE' || category === 'WORKER'
+          : condition === 'SUCCEEDED'
+            ? category === 'JOB' && !isScheduledJob(target.component)
+            : true; // structural
+      if (!fits) {
+        found.push(
+          diag(
+            'ERR_INVALID_START_ORDER',
+            `${at}/${index}/condition`,
+            `${String(condition)} does not fit node ${JSON.stringify(named)}, a ${isScheduledJob(target.component) ? 'scheduled JOB' : category}`,
+          ),
+        );
+      }
+    });
+  }
+
+  const loop = findCycle(edges);
+  if (loop) found.push(diag('ERR_START_CYCLE', `${blueprint.label} /spec/nodes`, `nodes wait for themselves: ${loop.join(' → ')}`));
+  return found;
+}
+
+/** A cycle in a directed graph, as the vertices around it, or null. Iterative, so a long chain cannot exhaust the stack. */
+function findCycle(edges: ReadonlyMap<string, readonly string[]>): string[] | null {
+  const state = new Map<string, 'open' | 'done'>();
+  for (const start of edges.keys()) {
+    if (state.has(start)) continue;
+    const stack: { vertex: string; next: number }[] = [{ vertex: start, next: 0 }];
+    state.set(start, 'open');
+    while (stack.length > 0) {
+      const top = stack[stack.length - 1]!;
+      const successors = edges.get(top.vertex) ?? [];
+      if (top.next >= successors.length) {
+        state.set(top.vertex, 'done');
+        stack.pop();
+        continue;
+      }
+      const successor = successors[top.next++]!;
+      const seen = state.get(successor);
+      if (seen === 'open') {
+        return [...stack.slice(stack.findIndex((frame) => frame.vertex === successor)).map((frame) => frame.vertex), successor];
+      }
+      if (seen === undefined) {
+        state.set(successor, 'open');
+        stack.push({ vertex: successor, next: 0 });
+      }
+    }
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------- connections */
@@ -1809,16 +2606,48 @@ export function checkConnectionBindings(context: SemanticContext): Diagnostic[] 
       const where = `${blueprint.label} /spec/nodes/${binding.name}/bindings/${inputKey}`;
       const wantsConnection = isConnectionInput(input);
 
-      const named = record(rawBinding)['parameter'];
+      const supplier = record(rawBinding);
+      const named = supplier['parameter'];
+
+      // BP-CONNECTION-004. A `node` binding naming a provided connection is the
+      // one other way to fill a connection input, and only a connection input.
+      if (typeof supplier['node'] === 'string' && 'connection' in supplier) {
+        if (!wantsConnection) {
+          found.push(diag('ERR_INVALID_CONNECTION_BINDING', where, `input ${JSON.stringify(inputKey)} takes a value, and a provided connection is a connection`));
+          continue;
+        }
+        const producer = context.nodes.find((candidate) => candidate.name === supplier['node']);
+        if (!producer || producer.unreadable) continue;
+        const provided = providedConnectionsOf(producer.component)[String(supplier['connection'])];
+        if (!isRecord(provided)) continue; // ERR_UNKNOWN_PROVIDED_CONNECTION — checkBindings reports it
+        const offered = record(provided['connection']);
+        const wanted = record(input['connection']);
+        const capabilities = Array.isArray(offered['capabilities']) ? offered['capabilities'] : [];
+        const missing = (Array.isArray(wanted['capabilities']) ? wanted['capabilities'] : []).filter((one) => !capabilities.includes(one));
+        if (offered['protocol'] !== wanted['protocol'] || missing.length > 0) {
+          found.push(
+            diag(
+              'ERR_INVALID_CONNECTION_BINDING',
+              `${where}/connection`,
+              offered['protocol'] !== wanted['protocol']
+                ? `the provided connection speaks ${String(offered['protocol'])}, and input ${JSON.stringify(inputKey)} takes ${String(wanted['protocol'])}`
+                : `the provided connection does not declare ${missing.join(', ')}, which input ${JSON.stringify(inputKey)} requires`,
+            ),
+          );
+        }
+        continue;
+      }
+
       if (typeof named !== 'string') {
-        // A `value` or `node` binding. Only a connection parameter carries a
-        // connection, so either of those onto a connection input is the error.
+        // A `value`, `template` or `node`-and-`output` binding. None of them
+        // carries a connection, so any of them onto a connection input is the
+        // error.
         if (wantsConnection) {
           found.push(
             diag(
               'ERR_INVALID_CONNECTION_BINDING',
               where,
-              `input ${JSON.stringify(inputKey)} takes a connection, and only a connection parameter supplies one`,
+              `input ${JSON.stringify(inputKey)} takes a connection, and only a connection parameter or a provided connection supplies one`,
             ),
           );
         }
@@ -1848,12 +2677,16 @@ export function checkConnectionBindings(context: SemanticContext): Diagnostic[] 
 
 /* -------------------------------------------------------------- parameters */
 
-/** One input a parameter supplies, on the node whose binding names it. */
-type Bound = { node: string; input: Record<string, unknown> };
+/**
+ * One input a parameter supplies, on the node whose binding names it, and how:
+ * a `parameter` binding, or a template naming it (BP-BIND-009).
+ */
+type Bound = { node: string; input: Record<string, unknown>; via: 'parameter' | 'template' };
 
 /**
  * The namespace a parameter's `from` names, or null where it names nothing
- * usable. Used to tell a connection parameter from every other kind.
+ * usable. Used to tell a connection or an import parameter from every other
+ * kind.
  */
 function namespaceOfSource(from: unknown): string | null {
   if (typeof from !== 'string') return null;
@@ -1862,24 +2695,42 @@ function namespaceOfSource(from: unknown): string | null {
   return references[0]!.raw.trim() === from.trim() ? references[0]!.namespace : null;
 }
 
-/** Every input bound to each parameter, keyed by parameter name. */
+/** Every input each parameter reaches, through a `parameter` binding or a template, keyed by parameter name. */
 function boundByParameter(context: SemanticContext): Map<string, Bound[]> {
   const bound = new Map<string, Bound[]>();
+  const add = (named: string, one: Bound) => bound.set(named, [...(bound.get(named) ?? []), one]);
 
   for (const binding of context.nodes) {
     if (binding.unreadable) continue;
     const inputs = inputsOf(binding.component);
 
     for (const [inputKey, rawBinding] of Object.entries(record(binding.node['bindings']))) {
-      const named = record(rawBinding)['parameter'];
-      if (typeof named !== 'string') continue;
       const input = inputs[inputKey];
       if (!isRecord(input)) continue;
-      bound.set(named, [...(bound.get(named) ?? []), { node: binding.name, input }]);
+      const supplier = record(rawBinding);
+      if (typeof supplier['parameter'] === 'string') add(supplier['parameter'], { node: binding.name, input, via: 'parameter' });
+      if (typeof supplier['template'] === 'string') {
+        const named = new Set(
+          scanReferences(supplier['template']).references.filter((reference) => reference.namespace === 'parameters').map((reference) => reference.path[0]!),
+        );
+        for (const one of named) add(one, { node: binding.name, input, via: 'template' });
+      }
     }
   }
 
   return bound;
+}
+
+/** Parameters an exposure's `apiKey` names: each is used without a binding (BP-ACCESS-016). */
+function apiKeyParameters(context: SemanticContext): Set<string> {
+  const named = new Set<string>();
+  for (const binding of context.nodes) {
+    for (const exposure of Object.values(record(binding.node['exposure']))) {
+      const parameter = record(record(exposure)['apiKey'])['parameter'];
+      if (typeof parameter === 'string') named.add(parameter);
+    }
+  }
+  return named;
 }
 
 /**
@@ -1898,6 +2749,7 @@ export function checkParameters(context: SemanticContext): Diagnostic[] {
 
   const parameters = record(specOf(blueprint)['parameters']);
   const bound = boundByParameter(context);
+  const keys = apiKeyParameters(context);
   const found: Diagnostic[] = [];
   const hashedSources = new Set(
     Object.values(parameters)
@@ -1919,6 +2771,8 @@ export function checkParameters(context: SemanticContext): Diagnostic[] {
     if (supplies.length === 0 && 'generator' in parameter && 'ui' in parameter && hashedSources.has(key)) {
       continue;
     }
+    // BP-ACCESS-016: a parameter an `apiKey` names is used, and needs no binding.
+    if (supplies.length === 0 && keys.has(key)) continue;
     if (supplies.length === 0) {
       const everyNodeReadable = context.nodes.every((binding) => !binding.unreadable);
       if (everyNodeReadable) {
@@ -1927,21 +2781,24 @@ export function checkParameters(context: SemanticContext): Diagnostic[] {
       continue;
     }
 
-    // BP-PARAM-002. Two inputs sharing one parameter share one value, so they
-    // have to agree on what the value is. Description, target and requiredness
-    // say what each component does with it, not what it is.
-    // A connection input declares no schema, so BP-PARAM-002 does not compare it
-    // and an enum label can never name one of its members.
+    // BP-PARAM-002. Two inputs sharing one parameter share one value, so the
+    // parameter's value schema is their intersection, and only an empty one is
+    // an error. Inputs that all declare one schema are not compared. A
+    // connection input declares no schema, an import parameter has no single
+    // value (BP-EXPORT-004 checks each fact instead), and a template adds no
+    // value schema to the parameters it names.
     const values = supplies.filter((one) => !isConnectionInput(one.input));
-    const first = values[0];
-    if (first) {
-      const conflict = values.find((one) => !deepEqual(record(one.input['schema']), record(first.input['schema'])));
+    const intersected = isImportParameter(parameter) ? [] : values.filter((one) => one.via === 'parameter');
+    const schemas = intersected.map((one) => record(one.input['schema']));
+    if (schemas.length > 1 && schemas.some((schema) => !sameSchema(schema, schemas[0]!))) {
+      const conflict =
+        intersectionConflict(schemas) ?? (isRecord(parameter['generator']) ? generatorConflict(parameter['generator'], schemas) : null);
       if (conflict) {
         found.push(
           diag(
             'ERR_CONFLICTING_INPUT_SCHEMA',
             at,
-            `nodes ${JSON.stringify(first.node)} and ${JSON.stringify(conflict.node)} bind this parameter to inputs with different schemas`,
+            `no value satisfies every input this parameter binds (${intersected.map((one) => one.node).join(', ')}): ${conflict} cannot hold together`,
           ),
         );
       }
@@ -1966,7 +2823,7 @@ export function checkParameters(context: SemanticContext): Diagnostic[] {
     }
 
     found.push(...checkParameterOrigin(parameter, at));
-    found.push(...checkEnumLabels(parameter, values, at));
+    found.push(...checkEnumLabels(parameter, intersected, at));
   }
 
   // BP-PARAM-003. A required input with no binding and no default has no value
@@ -2053,7 +2910,8 @@ function checkHashedParameter(parameter: Record<string, unknown>, parameters: Re
 
 /**
  * Blueprint spec §5.2 — BP-PLACEHOLDER-001. A parameter's `from` is exactly one whole
- * reference, in `variables`, `deployment` or `connections`.
+ * reference, in `variables`, `deployment`, `connections` or `exports`, and an
+ * export is named by one DNS label (BP-EXPORT-003).
  *
  * "Whole" is the load-bearing word: a `from` that interpolates a reference into
  * surrounding text, or names two, is not a reference to one entry, and there is
@@ -2082,9 +2940,17 @@ function checkParameterOrigin(parameter: Record<string, unknown>, at: string): D
       diag(
         'ERR_NAMESPACE_NOT_PERMITTED',
         where,
-        `a parameter takes a value from variables, deployment or connections, and this names ${JSON.stringify(namespace)}`,
+        `a parameter takes a value from variables, deployment, connections or exports, and this names ${JSON.stringify(namespace)}`,
       ),
     ];
+  }
+
+  // BP-EXPORT-003. An export is named by one DNS label, the export name.
+  if (namespace === 'exports') {
+    const segments = references[0]!.path;
+    if (segments.length !== 1 || !DNS_LABEL.test(segments[0]!)) {
+      return [diag('ERR_INVALID_EXPORT_PATH', where, `exports.${segments.join('.')} is not one export name in the DNS-label grammar`)];
+    }
   }
 
   // BP-PARAM-011. The namespace defines exactly three facts about the creator.
@@ -2172,18 +3038,6 @@ export function scanReferences(value: string): { references: Reference[]; malfor
   }
 
   return { references, malformed };
-}
-
-function deepEqual(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((value, index) => deepEqual(value, b[index]));
-  }
-  if (isRecord(a) && isRecord(b)) {
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    return [...keys].every((key) => deepEqual(a[key], b[key]));
-  }
-  return false;
 }
 
 /**
