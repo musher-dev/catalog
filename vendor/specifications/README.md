@@ -7,10 +7,10 @@ publishes them:
 
 | Archive | Release |
 | --- | --- |
-| `core-v2.1.0.tar.gz` | [`core/v2.1.0`](https://github.com/musher-dev/specifications/releases/tag/core/v2.1.0) |
-| `component-v2.1.0.tar.gz` | [`component/v2.1.0`](https://github.com/musher-dev/specifications/releases/tag/component/v2.1.0) |
-| `blueprint-v2.1.0.tar.gz` | [`blueprint/v2.1.0`](https://github.com/musher-dev/specifications/releases/tag/blueprint/v2.1.0) |
-| `listing-v2.1.0.tar.gz` | [`listing/v2.1.0`](https://github.com/musher-dev/specifications/releases/tag/listing/v2.1.0) |
+| `core-v2.7.0.tar.gz` | [`core/v2.7.0`](https://github.com/musher-dev/specifications/releases/tag/core/v2.7.0) |
+| `component-v2.6.1.tar.gz` | [`component/v2.6.1`](https://github.com/musher-dev/specifications/releases/tag/component/v2.6.1) |
+| `blueprint-v2.6.1.tar.gz` | [`blueprint/v2.6.1`](https://github.com/musher-dev/specifications/releases/tag/blueprint/v2.6.1) |
+| `listing-v2.2.1.tar.gz` | [`listing/v2.2.1`](https://github.com/musher-dev/specifications/releases/tag/listing/v2.2.1) |
 
 Each archive carries its family's schema bundle, specification, examples,
 conformance corpus and whole dependency closure, with the specification's own
@@ -30,17 +30,19 @@ shows:
 
 ```sh
 cd vendor/specifications
-for family in core component blueprint listing; do
-  gh release verify "$family/v2.1.0" --repo musher-dev/specifications
-  gh release verify-asset "$family/v2.1.0" "$family-v2.1.0.tar.gz" --repo musher-dev/specifications
-  gh attestation verify "$family-v2.1.0.tar.gz" --repo musher-dev/specifications
+for release in core/v2.7.0 component/v2.6.1 blueprint/v2.6.1 listing/v2.2.1; do
+  family="${release%%/*}"; asset="$family-${release#*/}.tar.gz"
+  gh release verify "$release" --repo musher-dev/specifications
+  gh release verify-asset "$release" "$asset" --repo musher-dev/specifications
+  gh attestation verify "$asset" --repo musher-dev/specifications
 done
 sha256sum --check SHA256SUMS
 ```
 
 ## Adopting a new release
 
-Every core release re-releases every family, so the four move together:
+Every core release re-releases every family, so the four move together, each to
+the release built on the same core (a family's release notes name it):
 
 1. Replace the archives with the new release assets
    (`gh release download <family>/v<X.Y.Z> -R musher-dev/specifications -p '<family>-v<X.Y.Z>.tar.gz'`),
