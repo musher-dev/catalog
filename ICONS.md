@@ -35,8 +35,9 @@ to storefront visitors — nominative use — and remains the property of its
 respective owner. Inclusion here is not an endorsement by those projects, and
 these files are **not** covered by this repository's `LICENSE`. See `NOTICE`.
 
-Every item except `llm-endpoint`, which runs nothing, carries an icon; none
-currently ship screenshots.
+Every item except `llm-endpoint`, which runs nothing, carries an icon. `openclaw`
+and `langflow` ship screenshots, captured from a deployment of the listing on
+Musher (2026-12-10); the rest ship none yet.
 
 | Item | Source | Method | License note |
 | --- | --- | --- | --- |
@@ -63,6 +64,7 @@ currently ship screenshots.
 | `litellm` | <https://github.com/BerriAI.png?size=512> | GitHub org avatar | LiteLLM maintainer (BerriAI) GitHub org avatar; nominative use. |
 | `litellm-stack` | <https://github.com/BerriAI.png?size=512> | GitHub org avatar | The same LiteLLM mark as `litellm`; nominative use. |
 | `llama-cpp` | <https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/media/llama1-icon.png> | in-repo asset | llama.cpp mark from the ggml-org/llama.cpp repository at v0.9.0 (MIT-licensed project); nominative use. |
+| `matomo` | <https://raw.githubusercontent.com/matomo-org/matomo/6.0.0/plugins/Morpheus/images/logo.svg> | in-repo asset: the mark part of the logo, centred on white and rendered at 512 px | Matomo mark from the matomo-org/matomo repository (GPL-3.0-or-later project); nominative use. |
 | `mealie-meal-planner` | <https://raw.githubusercontent.com/mealie-recipes/mealie/v3.30.0/frontend/public/icons/android-chrome-512x512.png> | in-repo asset (512 px, used as is) | Mealie mark from the mealie-recipes/mealie repository (AGPL-3.0-only project); nominative use. |
 | `meilisearch` | <https://github.com/meilisearch.png?size=512> | GitHub org avatar | Meilisearch mark via the meilisearch GitHub org avatar; nominative use. |
 | `metabase` | <https://github.com/metabase.png?size=512> | GitHub org avatar (served at its native 256 px, the listing v2 minimum; used as is) | Metabase mark via the metabase GitHub org avatar (AGPL-3.0-licensed open-source edition); nominative use. |

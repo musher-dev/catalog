@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Postiz social media scheduler (web UI, API and Temporal workers in one
     container behind nginx), on an external PostgreSQL, Redis and Temporal
@@ -201,9 +201,31 @@ spec:
           literal string Postiz parses.
         schema:
           type: string
+          enum:
+            - "true"
+            - "false"
         default: "false"
         target:
           envVar: DISABLE_REGISTRATION
+      # One LinkedIn app serves both of Postiz's LinkedIn channels, profile and
+      # Page. Left unset, LinkedIn cannot be connected and nothing else changes.
+      linkedinClientID:
+        description: >-
+          Client ID of the LinkedIn developer app Postiz connects LinkedIn
+          profiles and Pages with.
+        schema:
+          type: string
+        required: false
+        target:
+          envVar: LINKEDIN_CLIENT_ID
+      linkedinClientSecret:
+        description: Client secret of that LinkedIn developer app.
+        schema:
+          type: string
+        required: false
+        sensitive: true
+        target:
+          envVar: LINKEDIN_CLIENT_SECRET
       storageProvider:
         description: >-
           Where uploaded media is stored: local keeps it on the uploads volume.

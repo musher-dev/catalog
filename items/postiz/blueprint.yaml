@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: postiz
-  revision: 1
+  revision: 2
   description: >-
     Postiz social media scheduler behind the platform's sign-in, on its own
     PostgreSQL and Redis, with a Temporal server (and its schema setup job)
@@ -131,6 +131,12 @@ spec:
         temporalAddress:
           node: temporal
           output: grpcAddress
+        linkedinClientID:
+          parameter: linkedinClientID
+        linkedinClientSecret:
+          parameter: linkedinClientSecret
+        disableRegistration:
+          parameter: disableRegistration
   parameters:
     # HEX keeps both passwords free of characters a connection URL would
     # treat specially: Postiz reads them inside DATABASE_URL and REDIS_URL.
@@ -149,6 +155,30 @@ spec:
       ui:
         label: Redis password
         order: 2
+    # The deployer's own LinkedIn app. Optional: both inputs they bind are, so a
+    # deployment that sets neither runs without LinkedIn.
+    #
+    # X and Reddit have no fields on purpose. Postiz signs in to X with OAuth
+    # 1.0a only, which X no longer gives an app created since 1 December 2026
+    # (gitroomhq/postiz-app#2525), and Reddit takes no new requests for access
+    # to its public API.
+    linkedinClientID:
+      ui:
+        label: LinkedIn client ID
+        order: 3
+        prominence: SECONDARY
+    linkedinClientSecret:
+      ui:
+        label: LinkedIn client secret
+        order: 4
+        prominence: SECONDARY
+    # Refusing sign-ups also refuses an invited teammate who has no account.
+    disableRegistration:
+      default: "false"
+      ui:
+        label: Refuse new sign-ups
+        order: 5
+        prominence: SECONDARY
     # Signs Postiz sessions. Not disclosed: nothing outside Postiz needs it.
     jwtSecret:
       generator:

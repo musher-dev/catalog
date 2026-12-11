@@ -343,6 +343,18 @@
     "revision": 6,
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
   },
+  "items/matomo/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "1ed365ae0f3ae182b1b8d8a8c690aeb0fc9d2c194b4986fddbb3082b00f54393"
+  },
+  "items/matomo/components/mariadb.yaml": {
+    "revision": 1,
+    "sha256": "3c316e51462db1b43270c9b50e372f811d05d3e193cd4e94671f5dac4589af82"
+  },
+  "items/matomo/components/matomo.yaml": {
+    "revision": 1,
+    "sha256": "65a7ee700c138f1c405bfba4007dad8289d74c4416a383d87890317f2db17e19"
+  },
   "items/mealie-meal-planner/blueprint.yaml": {
     "revision": 4,
     "sha256": "10d4dd30e2fb8a36c1aee7232661a58c769a3bb3c72b6c9f52cd6c47674ad787"
@@ -544,16 +556,16 @@
     "sha256": "73f48c15bbca6cb62c34ca5fc89f1ec9429e6bd605681d5b49fa6700b66135f5"
   },
   "items/postiz/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "85ab27ac62e800bd9c575c3c7645ae7e0a05855a0809c216924e831cd3bdfb1b"
+    "revision": 2,
+    "sha256": "128790cecc5788aadb76ec1cce692f940d4e3c3d5d3719ac4333c479c6c8b94f"
   },
   "items/postiz/components/postgres.yaml": {
     "revision": 2,
     "sha256": "d1ec35d47b459bab6ca891b4bda70b16f62d07e720c67ef4f874b6bceffd33a4"
   },
   "items/postiz/components/postiz.yaml": {
-    "revision": 1,
-    "sha256": "e933725583353d83fcc31ebc3e6d0eff867bcb74d73b9e959f386c13daa28634"
+    "revision": 2,
+    "sha256": "8f760728ce6d8f685152595b373a392da128f0164760a9a2fd09f572cb25fbc0"
   },
   "items/postiz/components/redis.yaml": {
     "revision": 8,
