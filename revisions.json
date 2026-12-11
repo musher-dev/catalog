@@ -711,6 +711,18 @@
     "revision": 1,
     "sha256": "8f39aa460b5d213d0db3c27d3da10738d22798a999d92b8b3e6414c50809e075"
   },
+  "items/vane/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "a146f5e93576e2bd95f688ffd0259badf5546f575176a9f51fc374a94e3e46a8"
+  },
+  "items/vane/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "5256626a510a1b1637d1f788a960986a86804da868c828f9396d77ddaf560338"
+  },
+  "items/vane/components/vane.yaml": {
+    "revision": 1,
+    "sha256": "74ef8e2928bc3237c6aa0e91ec8b285b6cda371525a2e43fdd55485e26b77ef9"
+  },
   "items/voicestudio/blueprint.yaml": {
     "revision": 3,
     "sha256": "db7a07b51fa217644bd013a497b18c8bdcb56a1333e1a3a3547bde49afe07c57"

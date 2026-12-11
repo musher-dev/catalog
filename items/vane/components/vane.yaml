@@ -1,0 +1,111 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Vane (formerly Perplexica) answer engine with its bundled SearXNG, keeping
+    its settings, chat history and uploads on one volume.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.12.2 (2026-04-10) is the newest release; `latest` and `main`
+      # are builds of master and move. `v1.12.2` and `full-v1.12.2` are the
+      # same index, sha256:61f2bbf3386ff3df08911fb3de0e1893b04702a4d49ef13fbadbda937b47ab7c
+      # (amd64 and arm64). The full image, not `slim-v1.12.2`, because it
+      # bundles SearXNG with the JSON format and Wolfram Alpha enabled
+      # (searxng/settings.yml), which Vane needs. The catalog's `searxng`
+      # item serves HTML only (its components/searxng.yaml), so the slim
+      # image could not use it.
+      #
+      # The image runs as root. Its entrypoint starts SearXNG as the
+      # `searxng` user through sudo on port 8080 (a Flask
+      # development server, from a SearXNG checkout cloned at image build
+      # time), waits up to about 35 s for it, then `exec node server.js`
+      # (entrypoint.sh, Dockerfile, v1.12.2).
+      image: itzcrazykns1337/vane:v1.12.2@sha256:61f2bbf3386ff3df08911fb3de0e1893b04702a4d49ef13fbadbda937b47ab7c
+    endpoints:
+      primary:
+        # The Next.js standalone server: web UI and API on one port. The
+        # bundled SearXNG's 8080 is not declared, so nothing outside the
+        # container reaches it.
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # Vane has no health route. `/` is a dynamic page whose layout reads
+      # config.json and renders either the setup wizard or the app
+      # (src/app/layout.tsx, v1.12.2), so a 200 means the server is up and its
+      # data directory readable. It calls neither the model nor SearXNG.
+      # The entrypoint can spend about 35 s waiting for SearXNG before Node
+      # starts, so the gate allows 30 + 12 x 10 s.
+      readiness:
+        http:
+          endpoint: primary
+          path: /
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 12
+    volumes:
+      # Everything Vane keeps lives under <cwd>/data, with cwd /home/vane:
+      # config.json (connections, models, setup state), db.sqlite (chats and
+      # messages) and uploads/ (uploaded files and their extracted text)
+      # (src/lib/config/index.ts, src/lib/db/index.ts,
+      # src/lib/uploads/manager.ts, v1.12.2). Upstream's compose mounts the
+      # same path.
+      data:
+        mountPath: /home/vane/data
+        minSizeGiB: 2
+  contract:
+    inputs:
+      # The two inputs below carry one language-model connection. The
+      # blueprint wires both to the `llm` node (components/llm.yaml). On every
+      # start Vane builds an "OpenAI" provider from them and adds it to
+      # config.json unless one with the same settings hash is already there
+      # (initializeFromEnv, src/lib/config/index.ts). A changed key or URL
+      # therefore adds a second provider beside the first rather than
+      # replacing it.
+      openaiBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: OPENAI_BASE_URL
+        description: Base URL of the OpenAI-compatible API Vane sends its prompts to.
+      openaiAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: OPENAI_API_KEY
+        description: Bearer credential for the API above.
+      # The image sets SEARXNG_API_URL to the bundled instance; pinned here so
+      # the item does not rest on an image default it cannot see change. Vane
+      # copies it into config.json only while that file's searxngURL is empty.
+      searxngURL:
+        schema:
+          type: string
+        default: http://localhost:8080
+        target:
+          envVar: SEARXNG_API_URL
+        description: URL of the SearXNG instance Vane sends its web searches to, here the bundled one.
+      # Next.js's standalone server binds HOSTNAME, which the runtime sets to
+      # the pod's name (the same reason as langfuse-web's input).
+      hostname:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: HOSTNAME
+        description: Address the Next.js server binds to.
+      port:
+        schema:
+          type: string
+        default: '3000'
+        target:
+          envVar: PORT
+        description: Port the Next.js server listens on, matching the primary endpoint.
+    outputs: {}
