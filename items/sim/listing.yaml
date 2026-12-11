@@ -6,17 +6,18 @@ spec:
   itemType: BLUEPRINT
   displayName: Sim
   summary: >-
-    Visual builder for AI-agent workflows: chain agents, tools, APIs and logic
-    blocks on a canvas, then run them on a schedule, by webhook, through an API
-    or as an MCP server. Wired to your organization's language model.
+    Build AI agent workflows on a visual canvas and deploy each as an API,
+    webhook, chat or MCP server. Self-hosted Sim, wired to your organization's
+    model.
   overview: |
     ## What it is
-    Sim (formerly Sim Studio) is an open-source builder for AI-agent
-    workflows. You lay out Agent blocks, tool integrations, API calls,
-    conditions, loops and code on a canvas, test them in the editor with live
-    execution logs, and deploy each workflow as an API endpoint, a webhook or
-    schedule trigger, a chat, or an MCP server. Several people can edit the
-    same workflow at once.
+    Sim (formerly Sim Studio) is a visual builder for AI-agent workflows. You
+    lay out Agent blocks, tool integrations, API calls, conditions, loops and
+    code on a canvas, test them in the editor with live execution logs, and
+    deploy each workflow as an API endpoint, a webhook or schedule trigger, a
+    chat, or an MCP server. Several people can edit the same workflow at
+    once. Sim is Apache-2.0 licensed, except the enterprise features under
+    `apps/sim/ee`, which need a Sim Enterprise licence.
 
     ## When to use
     - You want to build and run LLM agents and multi-step AI workflows
@@ -118,7 +119,7 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai-agents
+    - agents
     - workflow
     - llm
     - no-code
