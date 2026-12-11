@@ -56,6 +56,32 @@ spec:
        retrievers or tools it needs.
     4. Assign the chatflow an API key before you share its API or chat widget,
        because those stay reachable without signing in.
+  faqs:
+    - question: How do I create the Flowise admin account on Musher?
+      answer: >-
+        From the sign-up screen on first launch. Until an admin exists, the first signed-in person
+        to reach that screen becomes the admin, so create the account right after the deployment
+        starts.
+    - question: Which database does Flowise use here?
+      answer: >-
+        SQLite, on a 5 GiB volume at `/home/node/.flowise` that also holds flow storage and logs.
+        Postgres is documented upstream but not configured in this deployment.
+    - question: Is the Flowise API reachable without signing in?
+      answer: >-
+        Yes. The prediction API, embedded chat widgets, webhooks, MCP and vector upserts skip
+        Musher's sign-in, and Flowise checks a chatflow's API key where you assign one. Share links
+        (`/chatbot/…`) open only for signed-in people.
+    - question: How does Flowise connect to a model provider?
+      answer: >-
+        You add the provider as a credential inside Flowise, per flow; the deployment does not
+        connect one for you. A **Secret key** generated at deploy encrypts those credentials, so
+        they stay decryptable across restarts.
+  alternatives:
+    - listingRef: langflow
+    - listingRef: sim
+    - listingRef: n8n
+    - name: Dify
+      url: https://dify.ai
   category: AGENTS
   lifecycleStage: BETA
   tags:

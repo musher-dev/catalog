@@ -90,6 +90,36 @@ spec:
     3. Send the agent a message. Chats are refused until Quickstart is finished.
     4. To add another browser, open the **Pairing** page in one that is already
        paired and generate a new code.
+  faqs:
+    - question: Does ZeroClaw use my organization's model connection?
+      answer: >-
+        No. Nothing is asked at deploy time: you pick a model provider, its credential and model in
+        **Quickstart** on your first visit. For any OpenAI-compatible API, choose the **custom**
+        provider and enter a base URL ending in its version segment, such as `/v1`.
+    - question: How do I pair a browser with ZeroClaw?
+      answer: >-
+        The first person through Musher's sign-in confirms the one-time pairing code the dashboard
+        fills in, so open the deployment right after installing it. To add another browser, generate
+        a new code on the **Pairing** page of one that is already paired.
+    - question: Can ZeroClaw's agent run shell commands?
+      answer: >-
+        No. `ghcr.io/zeroclaw-labs/zeroclaw:v0.8.5` is a distroless image with no shell, so the shell
+        tool can't run commands and there is no `git`. File, web, memory, scheduling and the other
+        built-in tools work.
+    - question: Which messaging channels work with ZeroClaw here?
+      answer: >-
+        Polling channels such as Telegram. Webhook-driven channels (Slack events, Discord
+        interactions, WhatsApp Cloud) can't reach the deployment, because every request has to pass
+        the platform's sign-in.
+    - question: How much memory does ZeroClaw get?
+      answer: >-
+        It runs on 1 vCPU and 1 GiB of memory (`general.economy.nano`), with a 5 GiB volume at
+        `/zeroclaw-data` for configuration, agent memory, chat sessions, paired devices and encrypted
+        provider credentials.
+  alternatives:
+    - listingRef: openclaw
+    - listingRef: hermes-agent
+    - listingRef: agent-zero
   category: AGENTS
   lifecycleStage: BETA
   tags:

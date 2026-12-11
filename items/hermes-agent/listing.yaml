@@ -159,6 +159,38 @@ spec:
        talk to the agent.
     5. After a few turns, open the `memory-ui` endpoint to see what Hindsight
        has learned, in the bank Hermes writes to.
+  faqs:
+    - question: Which model does Hermes Agent use on Musher?
+      answer: >-
+        The **Language model** you choose on the deploy form, which defaults to your organization's
+        model connection and must speak the OpenAI chat-completions protocol with streaming and tool
+        calls. It is written into Hermes's configuration on every start, so a different main model
+        picked in the dashboard reverts on restart.
+    - question: How does Hermes Agent remember things between conversations?
+      answer: >-
+        Hindsight runs beside it as long-term memory, storing what the agent learns as a knowledge
+        graph in PostgreSQL 17 with pgvector on its own 10 GiB volume. Hermes's built-in memory keeps
+        working alongside it, and the Hindsight Control Plane lets you browse what the agent remembers.
+    - question: Does Hindsight memory add model calls to every Hermes turn?
+      answer: >-
+        Yes: one call per turn to extract facts, plus batched calls to consolidate them. They run on
+        the **Cheap model** you set (Claude Haiku 5.5 by default) when your connection offers it, and
+        reflect needs a model that supports strict JSON-schema output.
+    - question: Can I talk to Hermes Agent from Telegram, Discord or Slack?
+      answer: >-
+        Yes. Add the channel on the dashboard's **Channels** page and restart the gateway from there;
+        outward-connecting channels need no extra exposure. Channels that wait for inbound webhooks,
+        such as Microsoft Teams, cannot reach the deployment.
+    - question: Can I give Hermes Agent tools from my own MCP servers?
+      answer: >-
+        Yes, up to four remote MCP servers that speak streamable HTTP over `https://`, listed as JSON
+        in **MCP servers**. A server's credential goes in one of the **MCP credential** fields and stays
+        in the deployment's environment, out of the agent's shell commands.
+  alternatives:
+    - listingRef: hermes-agent-computer
+    - listingRef: openclaw
+    - listingRef: zeroclaw
+    - listingRef: agent-zero
   category: AGENTS
   lifecycleStage: BETA
   tags:

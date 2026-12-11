@@ -116,6 +116,38 @@ spec:
 
     Changing the Owner password parameter later doesn't change the account.
     Change the password inside Sim.
+  faqs:
+    - question: Which models can Sim use on Musher?
+      answer: >-
+        Every model your **Language model** connection's API reports at `/v1/models`, listed under
+        Sim's **LiteLLM** provider as `litellm/<model>` and called with the connection's credential.
+        Other providers work by entering their own API key in an Agent block.
+    - question: How do I sign in to Sim the first time?
+      answer: >-
+        Sign in to Musher, then sign in to Sim with your verified email and the **Owner password**
+        from the Installation tab; that account is created for whoever installed the deployment.
+        Changing the parameter later doesn't change the account, so change the password inside Sim.
+    - question: Do scheduled workflows run in Sim on Musher?
+      answer: >-
+        No. Schedules, polling triggers such as Gmail and RSS, and time-based resumes need upstream's
+        separate scheduler container, which can't run on Musher yet. Webhook, API and manual runs
+        work.
+    - question: Do Sim knowledge bases work here?
+      answer: >-
+        Only with an OpenAI API key, which this item doesn't set. Sim calls OpenAI's embeddings API
+        for knowledge bases, and an organization model connection doesn't provide that.
+    - question: How do I call a Sim workflow from my own code?
+      answer: >-
+        Deploy the workflow, create an API key in Sim's settings, and call
+        `POST <deployment URL>/api/workflows/<id>/execute` with it in an `X-API-Key` header. That
+        route skips Musher's sign-in and Sim checks the key.
+  alternatives:
+    - listingRef: n8n
+    - listingRef: flowise
+    - listingRef: langflow
+    - listingRef: activepieces
+    - name: Zapier
+      url: https://zapier.com
   category: AGENTS
   lifecycleStage: BETA
   tags:

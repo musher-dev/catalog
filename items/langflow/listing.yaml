@@ -74,6 +74,35 @@ spec:
     For admin tasks, use the **Admin username** and **Admin password** from the
     deployment's Installation tab, and change that password inside Langflow
     afterwards.
+  faqs:
+    - question: How do I sign in to Langflow on Musher?
+      answer: >-
+        Through Musher's sign-in. Langflow verifies the platform's signed assertion and creates you an
+        ordinary account, with your email and name, the first time you arrive.
+    - question: How do I get admin access to Langflow?
+      answer: >-
+        Sign in with the **Admin username** and **Admin password** from the deployment's Installation
+        tab. Both are used once, to create the account, so change the password inside Langflow
+        afterwards; editing either value later does not update it.
+    - question: Can I call a Langflow flow from outside without signing in to Musher?
+      answer: >-
+        Yes. `/api/v1/run`, webhooks and `/api/v1/responses` skip Musher's sign-in, and Langflow
+        still requires one of its own API keys there. MCP clients must go through the sign-in.
+    - question: Where does Langflow store its flows and knowledge bases?
+      answer: >-
+        In SQLite, on a 5 GiB volume at `/app/langflow` that also holds the config and local
+        knowledge bases. Postgres is documented upstream but not configured here.
+    - question: What changes when Langflow is upgraded to 1.13?
+      answer: >-
+        Local Knowledge moves from Chroma to SQLite, so a knowledge base from an earlier version of
+        this listing has to be rebuilt, and flows using the Chroma DB or Local DB components have to
+        move. Export your projects first: going back to 1.12 needs a database backup.
+  alternatives:
+    - listingRef: flowise
+    - listingRef: sim
+    - listingRef: n8n
+    - name: Dify
+      url: https://dify.ai
   category: AGENTS
   lifecycleStage: BETA
   tags:
