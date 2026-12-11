@@ -6,13 +6,13 @@ spec:
   itemType: COMPONENT
   displayName: PostgreSQL with pgvector
   summary: >-
-    PostgreSQL 17 with the pgvector extension enabled — store embeddings beside
-    your relational data and run exact or approximate nearest-neighbour search
-    in SQL
+    Run PostgreSQL 17 with pgvector enabled as the vector store for RAG and
+    agent memory: embeddings in ordinary tables, searched by distance in SQL
   overview: |
     ## What it is
-    pgvector is the open-source PostgreSQL extension for vector similarity
-    search. It adds a `vector` column type, distance operators (L2, inner
+    pgvector is an open-source PostgreSQL extension for vector similarity
+    search, released under the PostgreSQL License, as PostgreSQL itself is.
+    It adds a `vector` column type, distance operators (L2, inner
     product, cosine and more) and HNSW and IVFFlat indexes, so embeddings live
     in ordinary tables next to the rows they describe. This component is a
     complete PostgreSQL 17 server with the extension installed and enabled.
@@ -27,8 +27,8 @@ spec:
 
     ## Defaults
     Single-container deployment of `pgvector/pgvector:0.8.7-pg17` (PostgreSQL
-    17.12) listening on the standard port 5432 as a private TCP endpoint —
-    reachable by your other workloads, not exposed to the public internet. The
+    17.12) listening on the standard port 5432 as a private TCP endpoint,
+    reachable by your other workloads and not by the public internet. The
     superuser password is set when you deploy, and you can reveal it on the
     deployment's Installation tab later. The user defaults to `postgres` and the
     database name to `app`, and the `vector` extension is created in that
@@ -36,7 +36,8 @@ spec:
     when the data directory is empty. Changing them afterwards does not change
     the database, so use `ALTER ROLE` or `CREATE DATABASE` instead. A 10 GiB
     persistent volume mounted at `/var/lib/postgresql/data` keeps the data
-    directory across restarts.
+    directory across restarts. The component sets no compute size: the
+    blueprint or deployment that runs it chooses one.
 
     The deployment reports ready only once the server accepts TCP connections.
     A small supervisor in the container answers the platform's HTTP readiness
@@ -69,10 +70,9 @@ spec:
   category: DATABASES
   lifecycleStage: BETA
   tags:
-    - database
     - postgres
     - pgvector
-    - vector-search
+    - vector-database
     - embeddings
     - rag
   homepageURL: https://github.com/pgvector/pgvector
