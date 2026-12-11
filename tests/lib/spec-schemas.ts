@@ -21,8 +21,9 @@
  * against GitHub before adopting it.
  *
  * Adopting a new release is a deliberate change of the archive and that
- * family's entry in `RELEASES`, in the same pull request. Every core release
- * re-releases every family, so the four sit on one core release.
+ * family's entry in `RELEASES`, in the same pull request. Each family numbers
+ * its own releases, so the versions differ, but the three document families
+ * sit on one core release, the one `RELEASES.core` pins.
  *
  * Nothing about the source is configurable. A knob for the version, a mirror, or
  * a local checkout would each be a second answer to "what is the contract",
@@ -73,23 +74,23 @@ export const VENDOR_DIR = path.join(REPO_ROOT, 'vendor', 'specifications');
  */
 export const RELEASES: Record<ArchiveFamily, { version: string; archiveSha256: string; bundleSha256?: string }> = {
   core: {
-    version: '2.1.0',
-    archiveSha256: '418b2f7b080d1d18867122c19a83429ec570b4fe40e00cc9b81ca60cab60e992',
+    version: '2.7.0',
+    archiveSha256: 'c27a7737b2b83e2c954b2ed99e3d819c1c706c463cedd962271b968284e145ee',
   },
   component: {
-    version: '2.1.0',
-    archiveSha256: '8b5a09f7a3ffb0fa35efc5f5e63977af7847a3cc0b9f9ad4386d29db23fd3e6f',
-    bundleSha256: 'fda4f4c5eb251e37ef20e62061d99cc616de2c738f862f86f2e6bceffd4f338f',
+    version: '2.6.1',
+    archiveSha256: 'ccef3a6e414647bb5b38ef5f719724689f60915e069ef9eaff119685aa854613',
+    bundleSha256: '9959f4361119628e0d1d2433e936a9dc9f7da8d10f61bf97c627a4498894cd6c',
   },
   blueprint: {
-    version: '2.1.0',
-    archiveSha256: '797dea00d418369d79a41ac8683df6f700db337f469e94d9e4f1c55663309779',
-    bundleSha256: '017169fbb20b8118f73b84ae729f16c326225c56974fbfb3153e2f9a643d3c92',
+    version: '2.6.1',
+    archiveSha256: '106ee1806f5a47a129f1123cb0af000dd92580f35ec85fad9184c7d12d18778f',
+    bundleSha256: 'be974d87bcf51bd44b90c386751f4559ddedff821485b44a188a2dd0e35024b4',
   },
   listing: {
-    version: '2.1.0',
-    archiveSha256: '183840d14a668fb8ff0cd4cbf8f48dbaf4dc627436566be5786b25828d580267',
-    bundleSha256: '02a95af98fd7e307d59a74205b12dd6cce563f3345d68daf72661d4280520c68',
+    version: '2.2.1',
+    archiveSha256: 'e5bc5dcf46ca1af7480adc3371e285f78b16fc9873832ab59956e2fa22ea6a04',
+    bundleSha256: '7e8c4fde740c836042f033450f6f114fef2cb22c6a6316d4e0ff09a97174cc8f',
   },
 };
 
@@ -145,7 +146,14 @@ export const releaseDir = (family: ArchiveFamily): string => path.join(releasesR
 /** One record of component's protocol registry, reduced to the members the semantic phase reads. */
 export type ProtocolRecord = {
   id: string;
-  members: { name: string; presence: 'required' | 'optional' | 'derived'; sensitive: boolean; default?: unknown }[];
+  members: {
+    name: string;
+    role?: string;
+    presence: 'required' | 'optional' | 'derived';
+    sensitive: boolean;
+    default?: unknown;
+    schema?: { type?: string };
+  }[];
 };
 
 /**
