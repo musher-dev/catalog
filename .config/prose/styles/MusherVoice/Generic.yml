@@ -1,0 +1,21 @@
+# This repository's voice, owned here: the engineering-conventions charter
+# leaves voice to each product. Policy: .claude/rules/marketing-design-system.md.
+extends: existence
+message: "'%s' describes nothing specific. Name the capability, the scale or the benchmark."
+level: error
+ignorecase: true
+tokens:
+  - "powerful"
+  - "innovative"
+  - "comprehensive"
+  - "intuitive(?:ly)?"
+  - "cutting[- ]edge"
+  - "next[- ]gen(?:eration)?"
+  - "enterprise[- ]grade"
+  - "best[- ]in[- ]class"
+  - "state[- ]of[- ]the[- ]art"
+  - "world[- ]class"
+  - "scalable"
+  - "streamlin(?:e|es|ed|ing)"
+  - "end[- ]to[- ]end"
+  - "unprecedented"

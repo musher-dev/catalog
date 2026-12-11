@@ -11,16 +11,32 @@
  * are thin, near-duplicates of each other, or boilerplate with the noun swapped.
  * The allowlists below are ratchets. An entry that starts passing must be
  * removed, so they can only shrink (#121).
+ *
+ * The copy rules from docs/listing-copy.md that a test can decide live here too:
+ * the summary floor, gettingStarted and supportURL, the banned "one-click",
+ * "open source" only for an OSI licence, screenshot captions, the tag
+ * vocabulary (tests/data/tags.txt) and media provenance in ICONS.md and NOTICE.
+ * Those that read prose rather than fields apply to every listing, not only to
+ * BLUEPRINT ones: a COMPONENT listing is public too.
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
-import { discoverItems } from './lib/catalog.ts';
+import { discoverItems, MEDIA_DIR } from './lib/catalog.ts';
+import { REPO_ROOT } from './lib/paths.ts';
 
 /** Where Google cuts a desktop snippet, near enough. */
 const SUMMARY_MAX = 160;
+
+/**
+ * Under this a summary wastes the one line a search result gets. The marketing
+ * site holds its own pages to the same 120 to 160 (MIN_DESCRIPTION in
+ * platform-marketing/tests/architecture/page-head-meta.test.ts).
+ */
+const SUMMARY_MIN = 120;
 
 /** Below this, an overview is a stub rather than a page. */
 const OVERVIEW_MIN_WORDS = 150;
@@ -45,6 +61,91 @@ const LONG_SUMMARY_ALLOWLIST = new Set([
   'sim',
 ]);
 
+/** Summaries under the floor today, each to be lengthened and then removed. */
+const SHORT_SUMMARY_ALLOWLIST = new Set([
+  'code-server',
+  'doom',
+  'flowise',
+  'label-studio',
+  'langflow',
+  'litellm',
+  'litellm-stack',
+  'meilisearch',
+  'mlflow',
+  'n8n',
+  'open-webui',
+  'openclaw',
+  'opencode',
+  'paperclip',
+  'qdrant',
+  'voicestudio',
+]);
+
+/** Fields a BLUEPRINT listing needs beyond the ones the upstream-links test checks. */
+const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
+
+/** `slug: field` pairs missing today. Neither project publishes a support page we have found yet. */
+const MISSING_COPY_FIELD_ALLOWLIST = new Set(['paperclip: supportURL', 'voicestudio: supportURL']);
+
+/** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
+const ONE_CLICK = /\bone[- ]click\b/i;
+
+/**
+ * Listings that say it today. The two -computer variants describe their own
+ * proof of concept; zeroclaw counts a browser pairing click. Each is reworded
+ * and then removed.
+ */
+const ONE_CLICK_ALLOWLIST = new Set(['hermes-agent-computer', 'openclaw-computer', 'zeroclaw']);
+
+const OPEN_SOURCE = /\bopen[- ]source\b/i;
+
+/**
+ * The OSI-approved licences the catalog's items use, by SPDX identifier
+ * (https://opensource.org/licenses). Small on purpose: a licence joins it when
+ * an item needs it and OSI lists it. A `LicenseRef-` never does.
+ */
+const OSI_LICENSES = new Set([
+  'AGPL-3.0-only',
+  'AGPL-3.0-or-later',
+  'Apache-2.0',
+  'BSD-2-Clause',
+  'BSD-3-Clause',
+  'GPL-2.0-only',
+  'GPL-2.0-or-later',
+  'GPL-3.0-only',
+  'GPL-3.0-or-later',
+  'ISC',
+  'LGPL-2.1-or-later',
+  'LGPL-3.0-or-later',
+  'MIT',
+  'MPL-2.0',
+  'PostgreSQL',
+]);
+
+/**
+ * Listings that call their tool open source under a licence expression that
+ * holds a non-OSI part today, mostly an enterprise `LicenseRef-` beside the
+ * open core. Each says "open core" or "source-available", or names the open
+ * part, and is then removed.
+ */
+const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'coder', 'crawl4ai', 'langfuse', 'ollama', 'sim']);
+
+/** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
+const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
+
+/** Kebab-case, the grammar LIST-TAG-001 also states. */
+const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Items with media but no row in ICONS.md and NOTICE today: openclaw-computer reuses its base item's mark. */
+const MEDIA_PROVENANCE_ALLOWLIST = new Set(['openclaw-computer']);
+
+/**
+ * Listing 2.2 fields the catalog's schema accepts but the platform's importer,
+ * pinned at listing 2.1.4, refuses (musher-dev/platform-api#2329). Delete this
+ * and its test when that lands.
+ */
+const PLATFORM_REFUSED_FIELDS = ['faqs', 'alternatives', 'ogImage', 'agentParts'] as const;
+
 /**
  * Variant items that share most of their base item's overview. Neither variant
  * is on the storefront today; before one is, it either says what differs in its
@@ -62,18 +163,53 @@ type Spec = {
   itemType?: string;
   summary?: string;
   overview?: string;
+  gettingStarted?: string;
   homepageURL?: string;
   sourceRepositoryURL?: string;
+  supportURL?: string;
+  license?: string;
   icon?: string;
+  tags?: string[];
+  screenshots?: { file?: string; caption?: string }[];
 };
 
-const storefront = discoverItems()
+/** Every listing, BLUEPRINT or COMPONENT: the prose rules apply to all of them. */
+const listings = discoverItems()
   .filter((item) => item.listingPath !== null)
   .map((item) => {
     const document = YAML.parse(fs.readFileSync(item.listingPath as string, 'utf8')) as { spec?: Spec };
-    return { slug: item.slug, spec: document.spec ?? {} };
-  })
-  .filter(({ spec }) => spec.itemType === 'BLUEPRINT');
+    return { slug: item.slug, root: item.root, spec: document.spec ?? {} };
+  });
+
+const storefront = listings.filter(({ spec }) => spec.itemType === 'BLUEPRINT');
+
+/** The copy a reader sees as prose: what Vale also reads, less the captions. */
+function prose(spec: Spec): string {
+  return [spec.summary, spec.overview, spec.gettingStarted].filter(Boolean).join('\n');
+}
+
+/** The licence identifiers of an SPDX expression; an exception after WITH is not a licence. */
+function licenseIds(expression: string): string[] {
+  const tokens = expression.split(/[\s()]+/).filter(Boolean);
+  return tokens.filter((token, index) => !['AND', 'OR', 'WITH'].includes(token) && tokens[index - 1] !== 'WITH');
+}
+
+/** Whether a directory holds any file, at any depth. */
+function holdsFiles(dir: string): boolean {
+  if (!fs.existsSync(dir)) return false;
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).some((entry) => entry.isFile());
+}
+
+/**
+ * The two halves of a ratchet: whatever fails and is not allowlisted, and the
+ * allowlist entries that no longer fail, which must be removed.
+ */
+function ratchet(failing: string[], allowlist: Set<string>): { unexpected: string[]; stale: string[] } {
+  return {
+    unexpected: failing.filter((key) => !allowlist.has(key)),
+    stale: [...allowlist].filter((key) => !failing.includes(key)),
+  };
+}
 
 /** Lowercased words of prose, code spans dropped: an image tag is not copy. */
 function words(markdown: string): string[] {
@@ -166,5 +302,132 @@ describe('storefront quality', () => {
     assert.deepEqual(duplicates, [], `overviews over ${OVERLAP_MAX} overlap: ${duplicates.join(', ')}`);
     const stale = [...OVERLAP_ALLOWLIST].filter((key) => !allowlistedSeen.has(key));
     assert.deepEqual(stale, [], `now distinct; drop from OVERLAP_ALLOWLIST: ${stale.join(', ')}`);
+  });
+  describe('summary floor', () => {
+    const short = storefront.filter(({ spec }) => (spec.summary ?? '').length < SUMMARY_MIN).map(({ slug }) => slug);
+    const { unexpected, stale } = ratchet(short, SHORT_SUMMARY_ALLOWLIST);
+
+    it('keeps every summary long enough to fill a search snippet', () => {
+      assert.deepEqual(unexpected, [], `summaries under ${SUMMARY_MIN} characters: ${unexpected.join(', ')}`);
+    });
+
+    it('removes an allowlisted summary once it is long enough', () => {
+      assert.deepEqual(stale, [], `now ${SUMMARY_MIN} or more; drop from SHORT_SUMMARY_ALLOWLIST: ${stale.join(', ')}`);
+    });
+  });
+
+  describe('getting started and support', () => {
+    const missing = storefront.flatMap(({ slug, spec }) =>
+      REQUIRED_COPY_FIELDS.filter((field) => !spec[field]).map((field) => `${slug}: ${field}`),
+    );
+    const { unexpected, stale } = ratchet(missing, MISSING_COPY_FIELD_ALLOWLIST);
+
+    it('gives every listing first steps and a support link', () => {
+      assert.deepEqual(unexpected, []);
+    });
+
+    it('removes an allowlisted gap once it is filled', () => {
+      assert.deepEqual(stale, [], `now present; drop from MISSING_COPY_FIELD_ALLOWLIST: ${stale.join(', ')}`);
+    });
+  });
+
+  describe('banned phrases', () => {
+    const offenders = listings.filter(({ spec }) => ONE_CLICK.test(prose(spec))).map(({ slug }) => slug);
+    const { unexpected, stale } = ratchet(offenders, ONE_CLICK_ALLOWLIST);
+
+    it('never calls a deploy one-click', () => {
+      assert.deepEqual(unexpected, [], `"one-click" in: ${unexpected.join(', ')}`);
+    });
+
+    it('removes an allowlisted listing once it is reworded', () => {
+      assert.deepEqual(stale, [], `reworded; drop from ONE_CLICK_ALLOWLIST: ${stale.join(', ')}`);
+    });
+  });
+
+  describe('open source', () => {
+    const offenders = listings
+      .filter(({ spec }) => OPEN_SOURCE.test(prose(spec)))
+      .filter(({ spec }) => {
+        const ids = licenseIds(spec.license ?? '');
+        return ids.length === 0 || ids.some((id) => !OSI_LICENSES.has(id));
+      })
+      .map(({ slug }) => slug);
+    const { unexpected, stale } = ratchet(offenders, OPEN_SOURCE_ALLOWLIST);
+
+    it('says open source only under an OSI-approved licence', () => {
+      assert.deepEqual(unexpected, [], `"open source" with a non-OSI licence: ${unexpected.join(', ')}`);
+    });
+
+    it('removes an allowlisted listing once it is reworded', () => {
+      assert.deepEqual(stale, [], `now consistent; drop from OPEN_SOURCE_ALLOWLIST: ${stale.join(', ')}`);
+    });
+
+    it('reads licence identifiers out of an expression', () => {
+      assert.deepEqual(licenseIds('(MIT OR Apache-2.0) AND GPL-2.0-only WITH Classpath-exception-2.0'), [
+        'MIT',
+        'Apache-2.0',
+        'GPL-2.0-only',
+      ]);
+    });
+  });
+
+  it('captions every screenshot', () => {
+    const uncaptioned = listings.flatMap(({ slug, spec }) =>
+      (spec.screenshots ?? []).filter((shot) => !shot.caption?.trim()).map((shot) => `${slug}: ${shot.file ?? '?'}`),
+    );
+    assert.deepEqual(uncaptioned, []);
+  });
+
+  describe('tag vocabulary', () => {
+    const vocabulary = fs
+      .readFileSync(TAGS_FILE, 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && !line.startsWith('#'));
+
+    it('keeps the vocabulary sorted, unique and kebab-case', () => {
+      const malformed = vocabulary.filter((tag) => !TAG_PATTERN.test(tag));
+      assert.deepEqual(malformed, [], `not lowercase kebab-case: ${malformed.join(', ')}`);
+      const sorted = [...new Set(vocabulary)].sort();
+      assert.deepEqual(vocabulary, sorted, 'tests/data/tags.txt must be sorted, with no repeats');
+    });
+
+    it('takes every tag from the vocabulary', () => {
+      const known = new Set(vocabulary);
+      const unknown = listings.flatMap(({ slug, spec }) =>
+        (spec.tags ?? []).filter((tag) => !known.has(tag)).map((tag) => `${slug}: ${tag}`),
+      );
+      assert.deepEqual(unknown, [], `tags not in tests/data/tags.txt (add them there if they are meant): ${unknown.join(', ')}`);
+    });
+  });
+
+  it('uses no listing 2.2 field the platform still refuses', () => {
+    const used = listings.flatMap(({ slug, spec }) =>
+      PLATFORM_REFUSED_FIELDS.filter((field) => field in spec).map((field) => `${slug}: ${field}`),
+    );
+    assert.deepEqual(
+      used,
+      [],
+      `the platform's importer (listing 2.1.4) refuses these fields until musher-dev/platform-api#2329 lands; ` +
+        `remove them, or delete this check once it has landed: ${used.join(', ')}`,
+    );
+  });
+
+  describe('media provenance', () => {
+    const icons = fs.readFileSync(path.join(REPO_ROOT, 'ICONS.md'), 'utf8');
+    const notice = fs.readFileSync(path.join(REPO_ROOT, 'NOTICE'), 'utf8');
+    const unrecorded = listings
+      .filter(({ root }) => holdsFiles(path.join(root, MEDIA_DIR)))
+      .filter(({ slug }) => !icons.includes(`| \`${slug}\` |`) || !notice.includes(`items/${slug}/${MEDIA_DIR}/`))
+      .map(({ slug }) => slug);
+    const { unexpected, stale } = ratchet(unrecorded, MEDIA_PROVENANCE_ALLOWLIST);
+
+    it('names every item that ships media in ICONS.md and NOTICE', () => {
+      assert.deepEqual(unexpected, [], `media without a row in ICONS.md and NOTICE: ${unexpected.join(', ')}`);
+    });
+
+    it('removes an allowlisted item once both record it', () => {
+      assert.deepEqual(stale, [], `now recorded; drop from MEDIA_PROVENANCE_ALLOWLIST: ${stale.join(', ')}`);
+    });
   });
 });

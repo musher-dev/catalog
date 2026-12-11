@@ -1,0 +1,24 @@
+# This repository's voice, owned here: the engineering-conventions charter
+# leaves voice to each product. Policy: .claude/rules/marketing-design-system.md.
+# "the fact that" after of, to, in, on or despite is Microsoft.Wordiness's, so
+# it is not reported twice.
+extends: existence
+message: "'%s' adds length, not meaning. Cut it, or use the verb directly."
+level: error
+ignorecase: true
+tokens:
+  - "helps? you(?: to)?"
+  - "(?:is|are) able to"
+  - "that being said"
+  - "it is (?:important|worth) (?:to note|noting)(?: that)?"
+  - "in today's (?:world|landscape)"
+  - "when it comes to"
+  - "at its core"
+  - "really"
+  - "truly"
+  # \s, not a space: a hard-wrapped Markdown line can break before "than".
+  - "rather(?!\\s+than)"
+  - "somewhat"
+  - "basically"
+  - "essentially"
+  - "(?<!(?:of|to|in|on|despite) )the fact that"

@@ -1,0 +1,10 @@
+# At most one em dash per paragraph: more reads as machine-written rhythm. Use
+# a full stop, a colon or a comma instead. Vale counts an `occurrence` rule per
+# block of its scope, so the cap is per paragraph, not per file.
+# Policy: platform-marketing/src/AGENTS.md.
+extends: occurrence
+message: "More than one em dash in this paragraph. Use a full stop, a colon or a comma."
+level: error
+scope: text
+max: 1
+token: "—"

@@ -15,7 +15,7 @@ spec:
     its own model provider, persistent memory, tools, scheduled jobs and
     messaging channels. A web dashboard handles chat, configuration and
     approvals. It is in the same family as OpenClaw, built to be small enough
-    to run on very little memory.
+    to run on little memory.
 
     ## When to use
     - You want an always-on assistant on infrastructure you control, with

@@ -1,0 +1,28 @@
+# Vocabulary the positioning retired: Musher runs full-stack applications and
+# agents as one system, and these words describe a different product or claim
+# trust Musher never claims. Policy: .claude/rules/positioning.md.
+#
+# Vale reads a .svelte file as HTML and skips its <script>, so the same list is
+# kept for the tests in platform-marketing/tests/support/retired-vocabulary.ts:
+# the brand strings (tests/unit/lib/brand.test.ts), the source, docs and agent
+# guidance (tests/architecture/positioning-sources.test.ts) and the rendered
+# pages (tests/e2e/example.spec.ts). Change both in one commit.
+extends: existence
+message: "'%s' is retired positioning vocabulary. Say what Musher runs: a stack, or full-stack applications and agents."
+level: error
+ignorecase: true
+tokens:
+  - "agent stacks?"
+  - "proximal compute"
+  - "hybrid compute"
+  - "agentic"
+  - "AI workloads?"
+  - "AI app(?:lication)?s?"
+  - "AI (?:developer|builder)s?"
+  - "orchestration layer"
+  - "the wedge is trust"
+  - "trusted layer"
+  - "earns? (?:more )?trust"
+  - "trust earned"
+  - "fragmented compute"
+  - "compute is compute"

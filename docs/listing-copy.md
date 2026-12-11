@@ -1,0 +1,149 @@
+# Listing copy standard
+
+Every `items/<slug>/listing.yaml` is public. A `BLUEPRINT` listing becomes a
+page titled "{displayName} hosting | Musher", with `summary` as its meta
+description and search snippet and `overview` as its body. These rules are the
+catalog's editorial bar for that copy. They are not specification rules: a
+listing that breaks one is still valid, and the platform accepts it.
+
+Each rule names its source and, where one exists, its check. Checks run in
+`task check` and CI: `tests/storefront.test.ts` (`npm test`), Vale
+(`task lint:prose`, [`.config/prose/`](../.config/prose/README.md)) and typos
+(`task lint:spelling`). A rule with no check is held in review.
+
+## Voice
+
+Listing copy is Musher's public voice, so the marketing site's voice rules
+apply. They live in `musher-dev/platform-marketing`, in
+`platform-marketing/src/AGENTS.md` (§3, Voice) and
+`.claude/rules/positioning.md`, and are not restated here. The ones a listing
+meets most often:
+
+- "Calm, not cheerful. No exclamation marks, superlatives or urgency."
+- "Specific, not sloganeering. A competitor could not paste the line
+  unchanged."
+- "Candid, not hedged. Say what ships. What does not ship is left off the
+  page, not softened."
+- The named actor is "Musher", never "we".
+
+Vale enforces the word lists behind them with platform-marketing's
+`MusherVoice` style: banned words (`seamless`, `robust`, `leverage`), generic
+adjectives (`powerful`, `scalable`), unproven claims, filler, machine-written
+tells and retired positioning vocabulary.
+
+## `displayName`
+
+- **The upstream project's own name, spelled and capitalised as the project
+  writes it**: `n8n`, `code-server`, `pgvector`, `SeaweedFS`, `llama.cpp`. Not
+  a description, a category or a summary. Source: listing v2 §4 ("it is the
+  item's own"); the page title appends "hosting", so the name stays bare.
+
+## `summary`
+
+- **Plain text, 120 to 160 characters.** No Markdown: the storefront never
+  renders it. Source: listing v2 §4 (plain text); the length is the marketing
+  site's own description rule, `MIN_DESCRIPTION` and `MAX_DESCRIPTION` in
+  `platform-marketing/tests/architecture/page-head-meta.test.ts`: past 160 a
+  search result cuts it, under 120 it wastes the one line a result gets.
+  Check: `storefront.test.ts`, for `BLUEPRINT` listings (the floor ratchets
+  from today's 16 short summaries).
+- **Says what the tool is and who it is for**: "Self-hosted workflow
+  automation for technical teams, with 400+ integrations and a code node",
+  not "Workflow automation".
+- **Is more than the display name.** A summary that only restates
+  `displayName` ("n8n, hosted") gives the snippet nothing to say.
+
+## `overview`
+
+- **Opens with `## What it is`, and that section's first sentence defines the
+  tool**: "n8n is a workflow automation tool for technical teams." `## When to
+  use` follows. Check: `storefront.test.ts` (both headings, at least 150
+  words, no two overviews more than half alike).
+- **`##` and deeper headings only, never `#`.** The page renders the display
+  name as its one `h1`. Headings are sentence case. Check: Vale
+  (`Catalog.HeadingCase`).
+- **States the facts a searcher needs**: the image and version it runs, the
+  port, the volumes and their sizes, the licence, and how sign-in works. These
+  are what make a page specific rather than the same page with the noun
+  swapped (Google's
+  [scaled content abuse policy](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content),
+  #121).
+
+## `gettingStarted`
+
+- **Numbered steps for after the deployment runs**: where to sign in, which
+  account to create, what to open first. Source: listing v2 §4. Check:
+  `storefront.test.ts` requires it on every `BLUEPRINT` listing.
+- **Holds no credential.** Name a deploy-form field by its label ("the
+  **Owner password** from the Installation tab"), never its value. Source:
+  listing v2 §4 ("SHOULD NOT hold a parameter's value or any credential").
+
+## `tags` and `category`
+
+- **Lowercase kebab-case, from the shared vocabulary**
+  [`tests/data/tags.txt`](../tests/data/tags.txt). A new tag is a deliberate
+  addition to that file in the same change, so near-duplicates (`web-scraping`
+  and `scraping`) are seen when they are added. Source: listing v2
+  `LIST-TAG-001` (grammar). Check: `storefront.test.ts`.
+- **Technology goes in tags, not in `category`.** `category` is the shelf a
+  person browses (`AUTOMATION`, `DATABASES`); `postgres`, `mcp` and `gguf` are
+  tags. Source: listing v2 §4.2, which retired `AI_ML` for naming a technology.
+
+## Screenshots
+
+- **Every screenshot has a caption** that says what is on screen, in sentence
+  case, with no full stop: "The workflow canvas with a webhook trigger". Check:
+  `storefront.test.ts` (a caption is present); Vale reads every caption.
+
+## Words
+
+- **"Open source" only when the licence is OSI-approved.** Every identifier in
+  `license` must be on the [OSI list](https://opensource.org/licenses). n8n's
+  Sustainable Use License, Open WebUI's licence and an `…-Enterprise`
+  `LicenseRef` are not. Say "source-available" or "fair-code", as the project
+  does. Check: `storefront.test.ts` (`OSI_LICENSES` in the test).
+- **Never "one-click".** The deploy form asks for review and can refuse.
+  Source: `platform-marketing/platform-marketing/docs/wireframe-copy.md`
+  ("Never 'one-click'"). Check: `storefront.test.ts`.
+- **A listing is a "tool", not an "app"**, in every label and sentence about
+  the catalog. Source: the same file ("A listing is a 'tool' in every label
+  ... never an 'app'").
+- **No superlatives or unverifiable claims**: no "the leading", "the most
+  popular", "blazing fast", "always", unless a number or a link proves it.
+  Source: platform-marketing `src/AGENTS.md` §3. Check: Vale
+  (`MusherVoice.Hyperbole`, `Generic`, `Banned`, `Google.ExcessiveClaims`).
+- **Third-party names are used nominatively** and imply no endorsement,
+  affiliation or sponsorship: "Musher runs Gitea", never "Gitea's
+  recommended host". Source: [`NOTICE`](../NOTICE), [`ICONS.md`](../ICONS.md).
+  Check: `storefront.test.ts` requires every file under `items/*/media/` to
+  have its item named in both.
+- **Spelling**: typos, with product names it would misread allowlisted in
+  [`.config/spelling/typos.toml`](../.config/spelling/typos.toml).
+
+## Listing 2.2 fields
+
+> **Not yet accepted by the platform.** Listing 2.2 adds these fields, and the
+> catalog's own schema (listing 2.2.1, `tests/lib/spec-schemas.ts`) accepts
+> them, but the platform's importer is pinned at listing 2.1.4 and refuses a
+> listing that carries any of them
+> ([platform-api#2329](https://github.com/musher-dev/platform-api/issues/2329)).
+> Until that lands, `storefront.test.ts` fails on any listing that uses one.
+> The rules below are for when it does. Source: listing v2 §4.3, §4.4 and §5
+> in `musher-dev/specifications`.
+
+- **`faqs`: 3 to 6 questions a person would type into a search box**: "Does
+  Langfuse need a GPU?", "How do I update n8n?", "What does it cost to
+  self-host Open WebUI?". Not marketing questions. Each answer is at most
+  1,000 characters (the specification's bound); a longer answer belongs in
+  the overview. The specification allows eight; six keeps each one worth
+  reading.
+- **`alternatives`: what a person compares the tool with, not a ranking.** Up
+  to six, a catalog `listingRef` where the catalog holds the tool, otherwise a
+  `name` and `url`. The order is display order, not a verdict, and the copy
+  says nothing about which is better.
+- **`agentParts`: only the parts a person can choose the tool as**
+  (`HARNESS`, `COMPUTER`, `MEMORY`, `TOOLS`). A builder that assembles agents
+  carries none.
+- **`ogImage`: exactly 1200 by 630 pixels**, at most 300 KiB, showing the
+  tool's mark and name. It follows the icon's provenance rules: a row in
+  `ICONS.md` and `NOTICE`.

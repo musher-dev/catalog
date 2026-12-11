@@ -1,0 +1,48 @@
+name: Monitor Listing Links
+
+# Every URL a listing publishes, from outside, once a week: homepageURL,
+# sourceRepositoryURL, supportURL and the links in its overview and
+# gettingStarted. Upstream projects move their docs and rename their
+# repositories without telling anyone, and a storefront page with a dead
+# "Project" link is the kind of thin page docs/listing-copy.md exists to avoid.
+#
+# Not part of validate: a link that breaks upstream is not a fault in the
+# change that happens to be open, and validate needs no network for its verdict.
+# Modelled on musher-dev/platform-docs' monitor-external-links.yaml.
+#
+# lychee reads a listing as plain text, so it finds every URL in it. Its
+# default exclusions skip the example.com addresses listings use in examples.
+
+on:
+  schedule:
+    # Mondays, 08:00 UTC.
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  listing_links:
+    name: Listing links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check the listings' URLs
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --max-retries 2
+            --timeout 20
+            --
+            'items/*/listing.yaml'
+          fail: true

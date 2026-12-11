@@ -24,7 +24,7 @@ pre-commit:
       run: task typecheck
 
     - name: shell
-      glob: '.devcontainer/**/*.sh'
+      glob: ['.devcontainer/**/*.sh', '.config/prose/*.sh']
       run: task check:shell
 
     - name: workflow
@@ -51,8 +51,26 @@ pre-commit:
 
     - name: markdown
       glob: '**/*.md'
+      # Upstream's Vale styles, copied verbatim and pinned by a lock.
+      exclude: ['.config/prose/styles/**']
       run: node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc {staged_files}
       fail_text: "Markdown lint failed. Run 'task fmt:md' for what it can fix, then 'task check:md'."
+
+    - name: prose
+      # A style or the view changes what every listing is held to, so the
+      # whole corpus is linted, not only the staged files.
+      glob: ['items/*/listing.yaml', '.config/prose/**']
+      run: task lint:prose
+      fail_text: >-
+        Vale found an error in listing prose. The rules are in
+        docs/listing-copy.md; 'task lint:prose:all' prints every finding.
+
+    - name: spelling
+      glob: 'items/*/listing.yaml'
+      run: typos --config .config/spelling/typos.toml {staged_files}
+      fail_text: >-
+        typos found a misspelling in a listing. Fix it, or allow a product
+        name in .config/spelling/typos.toml.
 
 pre-push:
   jobs:
