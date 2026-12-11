@@ -360,8 +360,9 @@ npm test
 
 Every item is validated against an **exact release of each family** of
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications):
-`core/v2.1.0`, `component/v2.1.0`, `blueprint/v2.1.0` and `listing/v2.1.0`.
-v1 is retired
+`core/v2.7.0`, `component/v2.6.1`, `blueprint/v2.6.1` and `listing/v2.2.1`, all
+built on core 2.7.0. Each family numbers its own releases, so the four versions
+differ while the core beneath them is one. v1 is retired
 ([ADR 0038](https://github.com/musher-dev/specifications/blob/main/docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)),
 and every document here declares `specVersion: v2`. The four release archives
 are vendored under [`vendor/specifications/`](vendor/specifications/README.md),

@@ -41,8 +41,10 @@ sha256sum --check SHA256SUMS
 
 ## Adopting a new release
 
-Every core release re-releases every family, so the four move together, each to
-the release built on the same core (a family's release notes name it):
+Each family numbers its own releases, so the four version numbers need not
+match, but they move together: each family to its release built on the same
+core release, which its release notes and its archive's `specification.json`
+(`coreTag`) name, and which `spec.test.ts` holds every family to:
 
 1. Replace the archives with the new release assets
    (`gh release download <family>/v<X.Y.Z> -R musher-dev/specifications -p '<family>-v<X.Y.Z>.tar.gz'`),
