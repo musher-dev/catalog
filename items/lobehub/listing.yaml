@@ -1,0 +1,121 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: lobehub
+spec:
+  itemType: BLUEPRINT
+  displayName: LobeHub
+  summary: >-
+    LobeHub, formerly LobeChat, is a self-hosted chat interface for building
+    and sharing AI agents, here with PostgreSQL, Redis, file storage and
+    Musher sign-in.
+  overview: |
+    ## What it is
+    LobeHub, formerly LobeChat, is a self-hosted chat interface for teams
+    that build and use AI agents. People chat with your language model,
+    create agents with their own prompts and tools, connect MCP servers,
+    attach files and images to a chat, and collect documents into knowledge
+    bases that agents can search. Conversations are organized into topics,
+    and a built-in market lists agents and MCP servers to add.
+
+    This deployment runs LobeHub's server edition, which keeps accounts and
+    chats in PostgreSQL and files in an S3-compatible object store, so a
+    whole team shares one instance. LobeHub is source-available under the
+    LobeHub Community License, Apache-2.0 with added conditions: it may be
+    run commercially, including as a hosted service, without changing its
+    source, and distributing a modified version needs a commercial licence
+    from LobeHub LLC.
+
+    ## When to use
+    - You want a private, multi-user chat front-end on your organization's
+      model connection, where people build and share their own agents.
+    - You want file uploads and knowledge bases kept in storage you control.
+    - Compared with the catalog's **Open WebUI** listings, LobeHub stores
+      files in an object store rather than on the server's disk, and embeds
+      knowledge-base documents through the model connection rather than with
+      a local embedding model.
+    - Compared with **LibreChat**, which is MIT-licensed and whose listing
+      lets other software call its agents through an OpenAI-compatible API,
+      LobeHub is source-available, and this deployment keeps every route
+      behind the platform's sign-in.
+
+    ## What you'll be asked for
+    A **language model**, chosen once. It defaults to your organization's
+    model connection. The address, the credential and the model name travel
+    together as one connection, and anything that speaks the OpenAI
+    chat-completions protocol with streaming and tool calls will do. LobeHub
+    offers exactly that model, uses it for new agents, and uses it for topic
+    titles, translation and its other background tasks. It reads the
+    connection at every start, so after you change it, restart the
+    deployment.
+
+    ## Defaults
+    Four containers, plus the model connection:
+
+    - **LobeHub** (`lobehub/lobehub:2.3.9`) serves the web interface and API
+      on port 3210 behind the platform's HTTPS edge and sign-in, with 2 vCPU
+      and 4 GiB of memory. It runs its database migrations at every start.
+    - **PostgreSQL 17 with pgvector** (`pgvector/pgvector:0.8.7-pg17`) holds
+      accounts, agents, chats and knowledge-base vectors on a 10 GiB volume,
+      with 1 vCPU and 1 GiB. Search uses LobeHub's `pg_like` mode, which
+      needs no extra extension.
+    - **Redis** (`redis:8.10.3-alpine`) keeps sessions and agent-run state on
+      a 5 GiB volume, with 1 vCPU and 1 GiB.
+    - **SeaweedFS** (`chrislusf/seaweedfs:4.53`) stores uploaded files on a
+      20 GiB volume through its S3 API on port 8333, with 1 vCPU and 2 GiB.
+
+    The database password and the object store's access key are generated,
+    and you can reveal them on the Installation tab. The Redis password and
+    LobeHub's session and encryption secrets are generated and never shown.
+    LobeHub's usage telemetry is off.
+
+    ## Access and security
+    LobeHub signs people in through the platform's OpenID Connect provider,
+    so there's no second password. Email and password sign-in and
+    registration are off. Anyone your access policy admits gets an account on
+    first sign-in, with their verified email and name.
+
+    Browsers upload files to the object store and download them from it
+    directly, so its S3 endpoint has a public address of its own, outside
+    the platform's sign-in. Every request to it must be signed with the
+    access key, which never leaves the deployment, and the bucket isn't
+    public. LobeHub hands the browser presigned links instead, each valid
+    for up to two hours, so anyone given one can open that file until it
+    expires. The database and Redis are private to the deployment.
+
+    ## Limitations
+    - Knowledge-base search embeds documents with `text-embedding-3-small`
+      through the same connection, LobeHub's default. If the connection
+      doesn't serve that model, files still attach to chats but can't be
+      searched.
+    - Web search isn't set up: LobeHub's self-hosted search runs SearXNG
+      with a settings file this deployment doesn't ship.
+    - Agent runs execute in the browser tab rather than on the server,
+      because LobeHub's separate gateway service isn't included.
+    - LobeHub's desktop app and CLI can't connect, because every route is
+      behind the platform's sign-in.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher. Allow a few minutes
+       on first boot while LobeHub creates its database tables.
+    2. On LobeHub's sign-in page, choose the single sign-on option. Your
+       account is created with your Musher email and name.
+    3. Start a chat. Your language model is already connected and selected.
+    4. Attach a file to a chat to check that uploads reach the object store.
+    5. Ask your team to sign in the same way. Each person gets their own
+       account, agents and chat history.
+  category: MODELS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - ai
+    - llm
+    - chat
+    - agents
+    - mcp
+    - rag
+    - openai-compatible
+    - self-hosted
+  homepageURL: https://lobehub.com
+  sourceRepositoryURL: https://github.com/lobehub/lobehub
+  supportURL: https://lobehub.com/docs/self-hosting/start
+  license: LicenseRef-LobeHub-Community-License
+  icon: media/icon.png

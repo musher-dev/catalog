@@ -355,6 +355,30 @@
     "revision": 6,
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
   },
+  "items/lobehub/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "ce628faa14359feae7c09a90f84e7a831c102b263a83fdfa5db1042d62db492d"
+  },
+  "items/lobehub/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "e6a86261bd1ea6d47a9655c20b370e68ca721b4b7b302958f0c624871a36bdf8"
+  },
+  "items/lobehub/components/lobehub.yaml": {
+    "revision": 1,
+    "sha256": "838a067fc5631267095155ab06b0bc731d26a7464accf697a23a37da8a81b40b"
+  },
+  "items/lobehub/components/pgvector.yaml": {
+    "revision": 1,
+    "sha256": "a807a2849216106499dd24a4306f84b6ea6f379d26107c64de801907cd1cc37f"
+  },
+  "items/lobehub/components/redis.yaml": {
+    "revision": 8,
+    "sha256": "37553632beda64c348193268662a0643c627135b9143a52ec1e3feba3655245f"
+  },
+  "items/lobehub/components/seaweedfs.yaml": {
+    "revision": 1,
+    "sha256": "38b1240fefe5257ecb250ade09d8ab5301bd30bf6ffef900597807efe7ace18c"
+  },
   "items/matomo/blueprint.yaml": {
     "revision": 1,
     "sha256": "1ed365ae0f3ae182b1b8d8a8c690aeb0fc9d2c194b4986fddbb3082b00f54393"

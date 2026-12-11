@@ -1,0 +1,237 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: lobehub
+  revision: 1
+  description: >-
+    LobeHub behind the platform's sign-in, signing viewers in through its
+    OpenID Connect provider, with its data in PostgreSQL with pgvector, its
+    cache in Redis, files in SeaweedFS, and the language model the deployer
+    selects.
+# Five nodes, one of which runs nothing. Producers first: map order is graph
+# order, and every wire arrives at `web`.
+#
+# Upstream's compose file (docker-compose/deploy/docker-compose.yml, v2.3.9)
+# also runs ParadeDB, RustFS, SearXNG and the LobeHub gateway. Here:
+# - pgvector replaces ParadeDB (AGPL-3.0), with LobeHub's `pg_like` search;
+# - SeaweedFS, the catalog's S3 store, replaces RustFS, which upstream's
+#   compose file runs at the moving `latest` tag;
+# - SearXNG is left out: LobeHub needs it to answer in JSON, which takes a
+#   settings file the catalog's `searxng` component does not ship;
+# - the gateway is left out: without ENABLE_AGENT_GATEWAY agent runs execute
+#   in the browser, which upstream supports
+#   (scripts/_shared/checkGatewayConfig.js), and its repository
+#   (lobehub/lobehub-gateway) carries no licence GitHub can identify.
+spec:
+  nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002).
+      bindings:
+        llm:
+          parameter: llm
+    db:
+      componentRef: ./components/pgvector.yaml
+      # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized
+      # from the machine. One team's chats, agents and knowledge-base chunks
+      # fit in 1 GiB of memory.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      # No exposure: PRIVATE, reachable only from this deployment.
+      bindings:
+        postgresPassword:
+          parameter: dbPassword
+        postgresUser:
+          value: lobehub
+        postgresDb:
+          value: lobehub
+    cache:
+      componentRef: ./components/redis.yaml
+      # Sessions, cached presigned URLs and agent-run state: small, short-lived
+      # keys.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 5
+      # No exposure: PRIVATE, and behind a password as well.
+      bindings:
+        redisPassword:
+          parameter: cachePassword
+    blob:
+      componentRef: ./components/seaweedfs.yaml
+      # The `seaweedfs` item runs the same all-in-one process on
+      # standard.nano.
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 20
+      # PUBLIC and OPEN. Browsers upload to and download from the store
+      # directly, through URLs LobeHub presigns for this address
+      # (components/lobehub.yaml, FILES), and a cross-origin request to
+      # another host carries no platform session to sign in with. Every
+      # request must carry a valid SigV4 signature: once the access key
+      # exists the gateway refuses unsigned requests with AccessDenied, and
+      # the bucket has no public-read policy. Only `/healthz` answers
+      # without one. The key itself never leaves the deployment.
+      exposure:
+        primary: PUBLIC
+      bindings:
+        accessKeyID:
+          parameter: blobAccessKeyID
+        secretAccessKey:
+          parameter: blobSecretAccessKey
+        bucket:
+          value: lobehub
+        # This node's own public address. A node reading its own endpoint
+        # output is a discovery dependency and not a value cycle
+        # (BP-BIND-002).
+        externalURL:
+          node: blob
+          output: publicURL
+    web:
+      componentRef: ./components/lobehub.yaml
+      # Upstream's minimum for the whole stack is 2 cores and 4 GB
+      # (docs/self-hosting/platform/docker-compose.mdx, Resource
+      # Requirements). The other nodes have their own, so LobeHub's Next.js
+      # server and its migration step get 2 vCPU and 4 GiB.
+      compute:
+        profile: general.standard.small
+      # No volumes: files are in `blob`, everything else in `db`.
+      #
+      # Signed in, and then signed in again by LobeHub as an OpenID Connect
+      # client of the platform. The platform issues a code only to a viewer
+      # its access policy admits, and that viewer already holds a session,
+      # so this adds a redirect rather than a second password. LobeHub names
+      # accounts from the `name` claim and keys them by email, so the node
+      # releases both. No exemptions: every route sits behind the platform's
+      # sign-in.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: OIDC
+          viewerClaims:
+            - EMAIL
+            - NAME
+      bindings:
+        appURL:
+          node: web
+          output: publicURL
+        oidcIssuerURL:
+          node: web
+          output: oidcIssuerURL
+        oidcClientID:
+          node: web
+          output: oidcClientID
+        oidcClientSecret:
+          node: web
+          output: oidcClientSecret
+        keyVaultsSecret:
+          parameter: keyVaultsSecret
+        authSecret:
+          parameter: authSecret
+        # The role, database and generated password `db` is initialised with.
+        # A URL template percent-encodes the password in the user
+        # information (BP-BIND-010), and hex needs none anyway.
+        databaseURL:
+          template: "postgresql://lobehub:${{ parameters.dbPassword }}@${{ nodes.db.outputs.address }}/lobehub"
+          format: URL
+        redisURL:
+          template: "redis://${{ nodes.cache.outputs.address }}"
+          format: URL
+        redisPassword:
+          parameter: cachePassword
+        # The store's public address for browsers, its private one for the
+        # server, and the bucket and key it was started with.
+        s3Endpoint:
+          node: blob
+          output: publicURL
+        s3InternalEndpoint:
+          node: blob
+          output: endpointURL
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3Region:
+          node: blob
+          output: region
+        s3AccessKeyID:
+          node: blob
+          output: accessKeyID
+        s3SecretAccessKey:
+          node: blob
+          output: secretAccessKey
+        # The three members of the one connection the `llm` node holds. The
+        # model also becomes the only model offered, the default for new
+        # agents, and the model of the system agents.
+        openaiProxyURL:
+          node: llm
+          output: baseURL
+        openaiAPIKey:
+          node: llm
+          output: apiKey
+        openaiModelList:
+          template: "-all,+${{ nodes.llm.outputs.model }}"
+          format: TEXT
+        defaultAgentConfig:
+          template: "provider=openai;model=${{ nodes.llm.outputs.model }}"
+          format: TEXT
+        systemAgent:
+          template: "default=openai/${{ nodes.llm.outputs.model }}"
+          format: TEXT
+  parameters:
+    # A connection parameter: it names one atomic connection the organization
+    # has configured, and binds only to the `llm` node's connection input
+    # (BP-CONNECTION-001).
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1
+    # HEX: it goes into DATABASE_URL, and hex needs no percent-encoding there.
+    # Disclosed for direct database access and backups.
+    dbPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 2
+    # Disclosed, so files can be copied out of the store with any S3 client.
+    blobAccessKeyID:
+      generator:
+        byteLength: 16
+        encoding: HEX
+      ui:
+        label: Object store access key ID
+        order: 3
+    blobSecretAccessKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Object store secret access key
+        order: 4
+    # HEX, because Redis reads the password as one word of its configuration.
+    cachePassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    # LobeHub's own secrets, sized as upstream generates them (`openssl rand
+    # -base64 32`, docker-compose/setup.sh). Not disclosed: nothing outside
+    # LobeHub uses them, and changing the key-vault secret makes stored
+    # user credentials unreadable.
+    keyVaultsSecret:
+      generator:
+        byteLength: 32
+        encoding: BASE64
+    authSecret:
+      generator:
+        byteLength: 32
+        encoding: BASE64

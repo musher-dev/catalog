@@ -1,0 +1,414 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    LobeHub's server and web app in one container, on PostgreSQL, Redis and an
+    S3-compatible store, signing viewers in through the platform's OpenID
+    Connect provider and chatting through one OpenAI-compatible connection.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 2.3.9 is the latest stable release (GitHub release v2.3.9,
+      # 2026-12-10; index digest sha256:a8f6744f0a5b9e33537f5e576f67a4e41fdde1e5effae24e7efe502f07dced38).
+      # Docker tags carry no `v`. `latest` follows releases, `-canary.N` tags
+      # are pre-releases, and the old `lobehub/lobe-chat-database` image stops
+      # at v1.52.16. Multi-arch (amd64, arm64). The image runs as `nextjs`.
+      #
+      # When bumping, re-read docker-compose/deploy/docker-compose.yml and
+      # .env.example (every input below), scripts/serverLauncher/startServer.js
+      # (the command relies on it), src/libs/better-auth/sso/index.ts (the
+      # callback path) and packages/env/src/file.ts (the S3 variables).
+      image: lobehub/lobehub:2.3.9
+    # `command` replaces the image's CMD (`/app/startServer.js`) and keeps its
+    # ENTRYPOINT, /bin/node, so this runs `node -e <script>`. The image is
+    # otherwise unchanged.
+    #
+    # LobeHub needs JWKS_KEY, an RS256 key set, for more than its optional
+    # OpenID provider: every server-to-server call into its async router is
+    # signed with it (signInternalJWT, packages/trpc/src/utils/internalJwt.ts,
+    # which throws without it; createAsyncServerClient,
+    # apps/server/src/routers/async/caller.ts). Chunking files for the
+    # knowledge base, image generation and data export go through that router.
+    # A deploy-form generator makes random bytes, not an RSA key pair, so the
+    # script makes one at every start, in the same shape as upstream's
+    # scripts/generate-oidc-jwk.mjs, puts it in this process's environment,
+    # and loads upstream's own launcher, which runs the database migrations
+    # and then the server as child processes that inherit it. The key exists
+    # only in memory: internal calls live for seconds, and a restart signs out
+    # LobeHub's desktop and CLI clients, which this deployment does not offer.
+    command:
+      - -e
+      - |
+        const crypto = require('node:crypto');
+        const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+        const jwk = privateKey.export({ format: 'jwk' });
+        process.env.JWKS_KEY = JSON.stringify({
+          keys: [{ ...jwk, alg: 'RS256', kid: crypto.randomBytes(8).toString('hex'), use: 'sig' }],
+        });
+        require('/app/startServer.js');
+    endpoints:
+      # The web app and its API on one port (EXPOSE 3210, PORT=3210 in the
+      # image). Upstream's compose file publishes it directly.
+      primary:
+        targetPort: 3210
+        protocol: HTTP
+        # Better Auth's callback for the generic OpenID Connect provider:
+        # LobeHub sets redirectURI to `${APP_URL}/api/auth/callback/<id>`
+        # for every generic provider (src/libs/better-auth/sso/index.ts,
+        # v2.3.9), and the provider's id is `generic-oidc`.
+        oidc:
+          redirectPaths:
+            - /api/auth/callback/generic-oidc
+    health:
+      # Before the server listens, the launcher runs every database migration
+      # (/app/docker.cjs) and checks the full-text search setting. A first
+      # boot on an empty database runs all of them, so the startup budget is
+      # 30 + 60 x 10 = 630 s. Later boots find them applied.
+      startup:
+        http:
+          endpoint: primary
+          path: /api/version
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 60
+      # /api/version answers {"version": ...} with no credentials: it is on
+      # the public route list (src/libs/next/proxy/define-config.ts, v2.3.9)
+      # and touches neither the database nor Redis.
+      readiness:
+        http:
+          endpoint: primary
+          path: /api/version
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them and the deploy form gains no field.
+
+      # THE ADDRESS. Better Auth's base URL, the sign-in callback and absolute
+      # links are built from APP_URL. INTERNAL_APP_URL is where the server
+      # calls itself, as upstream's compose file sets it.
+      appURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_URL
+        description: Public URL LobeHub is served from.
+      internalAppURL:
+        schema:
+          type: string
+        default: http://localhost:3210
+        target:
+          envVar: INTERNAL_APP_URL
+        description: URL the server uses to call itself, bypassing the edge.
+
+      # SECRETS. Upstream generates both with `openssl rand -base64 32`
+      # (docker-compose/setup.sh). KEY_VAULTS_SECRET encrypts the provider
+      # keys users save; changing it later makes them unreadable.
+      keyVaultsSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: KEY_VAULTS_SECRET
+        description: Key that encrypts the credentials LobeHub stores for users.
+      authSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AUTH_SECRET
+        description: Secret that signs and encrypts LobeHub's sessions.
+
+      # THE DATABASE. PostgreSQL with pgvector. LobeHub's default full-text
+      # search is ParadeDB's pg_search, and with it the launcher refuses to
+      # start on a server that lacks the extension
+      # (scripts/migrateServerDB/pgSearchGuard.js). Migration 0090 skips the
+      # extension where it is missing, and `pg_like` searches with plain
+      # PostgreSQL, as upstream documents for managed databases.
+      databaseURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATABASE_URL
+        description: >-
+          PostgreSQL connection URL, with the password in it, of a database
+          with the vector extension.
+      databaseDriver:
+        schema:
+          type: string
+        default: node
+        target:
+          envVar: DATABASE_DRIVER
+        description: >-
+          Database driver; `node` is node-postgres, and also makes the
+          launcher run migrations at start.
+      ftsSearchProvider:
+        schema:
+          type: string
+        default: pg_like
+        target:
+          envVar: FTS_SEARCH_PROVIDER
+        description: Full-text search backend; `pg_like` needs no extension.
+
+      # REDIS. Sessions, the cache of presigned file URLs, and the agent
+      # runtime's state and stream events (docs/self-hosting/advanced/redis.mdx).
+      # The password is its own variable, passed to ioredis beside the URL
+      # (getRedisConfig, packages/env/src/redis.ts).
+      redisURL:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: REDIS_URL
+        description: Redis URL, without credentials.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_PASSWORD
+        description: Password of that Redis server.
+      redisPrefix:
+        schema:
+          type: string
+        default: lobechat
+        target:
+          envVar: REDIS_PREFIX
+        description: Prefix of every key LobeHub writes to Redis.
+
+      # FILES. Browsers upload with presigned PUTs and read through
+      # presigned GETs (the /f/:id route redirects to one), both signed for
+      # S3_ENDPOINT, so it is the store's public URL. The server's own S3
+      # requests go to S3_INTERNAL_ENDPOINT on the private network
+      # (packages/env/src/file.ts; S3 module, apps/server/src/modules/S3,
+      # v2.3.9).
+      s3Endpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: S3_ENDPOINT
+        description: Public URL of the S3 API that browsers upload to and download from.
+      s3InternalEndpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: S3_INTERNAL_ENDPOINT
+        description: Private URL of the same S3 API, for the server's own requests.
+      s3Bucket:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_BUCKET
+        description: Bucket LobeHub stores files in.
+      s3Region:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_REGION
+        description: Region name LobeHub signs S3 requests with.
+      s3AccessKeyID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_ACCESS_KEY_ID
+        description: Access key ID LobeHub signs S3 requests with.
+      s3SecretAccessKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: S3_SECRET_ACCESS_KEY
+        description: Secret access key paired with the key ID above.
+      s3EnablePathStyle:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: S3_ENABLE_PATH_STYLE
+        description: >-
+          Whether the bucket goes in the path rather than the hostname, as
+          `1` or `0`.
+      # Off, as upstream ships it: files stay private and every link to one
+      # is presigned, so the bucket needs no public-read policy.
+      s3SetACL:
+        schema:
+          type: string
+        default: '0'
+        target:
+          envVar: S3_SET_ACL
+        description: Whether uploads are marked public-read, as `1` or `0`.
+      # Images go to the model inline, as upstream's compose file sets, so
+      # the model provider never has to fetch a presigned URL.
+      visionImageUseBase64:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: LLM_VISION_IMAGE_USE_BASE64
+        description: Whether images are sent to the model as base64, as `1` or `0`.
+
+      # SIGN-IN. LobeHub signs viewers in as an OpenID Connect client of the
+      # platform, with PKCE and the scopes openid, email and profile
+      # (buildOidcConfig, src/libs/better-auth/sso/helpers.ts, v2.3.9).
+      # Email and password sign-in is off, so nobody holds a second password.
+      ssoProviders:
+        schema:
+          type: string
+        default: generic-oidc
+        target:
+          envVar: AUTH_SSO_PROVIDERS
+        description: Single sign-on providers offered on the sign-in page.
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: AUTH_GENERIC_OIDC_ISSUER
+        description: >-
+          Issuer URL of the platform's OpenID Connect provider; LobeHub
+          appends /.well-known/openid-configuration itself.
+      oidcClientID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: AUTH_GENERIC_OIDC_ID
+        description: Client identifier the platform registered for this endpoint.
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AUTH_GENERIC_OIDC_SECRET
+        description: Client secret the platform registered for this endpoint.
+      disableEmailPassword:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: AUTH_DISABLE_EMAIL_PASSWORD
+        description: >-
+          Whether email and password sign-in and registration are off, as `1`
+          or `0`.
+
+      # THE LANGUAGE MODEL. LobeHub's built-in OpenAI provider, pointed at
+      # the connection's base URL. The blueprint wires these from the `llm`
+      # node, so a changed connection reaches the deployment on its next
+      # restart.
+      openaiProxyURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: OPENAI_PROXY_URL
+        description: >-
+          Base URL of the OpenAI-compatible API; the client appends
+          /chat/completions.
+      openaiAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: OPENAI_API_KEY
+        description: Bearer credential for the API above.
+      # `-all,+<model>` hides LobeHub's built-in OpenAI model list and offers
+      # exactly the connection's model
+      # (docs/self-hosting/advanced/model-list.mdx, v2.3.9).
+      openaiModelList:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: OPENAI_MODEL_LIST
+        description: Models LobeHub offers on its OpenAI provider, in its model-list syntax.
+      # Without these, new agents and the system agents (topic titles,
+      # translation and the rest) default to a model the connection may not
+      # serve.
+      defaultAgentConfig:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DEFAULT_AGENT_CONFIG
+        description: Default settings of new agents, as `key=value` pairs separated by `;`.
+      systemAgent:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: SYSTEM_AGENT
+        description: Provider and model of LobeHub's system agents, as `default=provider/model`.
+
+      # LobeHub's own usage telemetry, off for every user
+      # (checkTelemetryEnabled, packages/trpc/src/lambda/middleware/telemetry.ts).
+      telemetryDisabled:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: TELEMETRY_DISABLED
+        description: Whether LobeHub's usage telemetry is off, as `1` or `0`.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Public https URL LobeHub answers at, as the platform allocated it.
+          The blueprint binds it back into this node's appURL input.
+        from:
+          endpoint: primary
+          property: publicURL
+      # The client the platform registers for `primary` (component §5.2,
+      # COMP-EP-012/014). Reading these means any blueprint deploying this
+      # component must select viewerIdentity OIDC there.
+      oidcIssuerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Issuer URL of the platform's OpenID Connect provider.
+        from:
+          endpoint: primary
+          property: oidcIssuerURL
+      oidcClientID:
+        schema:
+          type: string
+        description: Client identifier the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientID
+      oidcClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        description: Client secret the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientSecret
