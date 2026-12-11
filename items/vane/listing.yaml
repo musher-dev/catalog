@@ -96,6 +96,35 @@ spec:
        to trade time for depth, and attach a file to ask about it.
     5. Other members who open the URL use the same models with nothing to
        set up. Past chats are under **Library**.
+  faqs:
+    - question: Does Vane need a GPU?
+      answer: >-
+        No. Vane runs on 2 vCPU and 4 GiB (`general.standard.small`). The language model is reached
+        through your organization's connection, and the `all-MiniLM-L6-v2` embedding model runs on
+        the CPU inside the container.
+    - question: Which language models work with Vane?
+      answer: >-
+        Any model behind an OpenAI-compatible chat-completions API that supports streaming, tool
+        calls and structured output, chosen as **Language model** on the deploy form. Models without
+        reliable tool calls or structured output fail at the classification or research step.
+    - question: Where does Vane keep its chats and uploaded files?
+      answer: >-
+        On a 5 GiB volume at `/home/vane/data`, which holds the settings (`config.json`), the chat
+        library in SQLite and uploaded files. Every member of your organization shares that one
+        library.
+    - question: How do I sign in to Vane on Musher?
+      answer: >-
+        Through Musher sign-in: Vane has no accounts of its own, so only members of your organization
+        reach it. Anyone who opens its settings can read and change the model connection's API key.
+    - question: Which search engine does Vane use?
+      answer: >-
+        A SearXNG instance bundled in the same container, which listens only inside it. Search engines
+        can rate-limit requests from cloud IP addresses, which thins the sources Vane finds.
+  alternatives:
+    - listingRef: searxng
+    - listingRef: open-webui
+    - name: Perplexity
+      url: https://www.perplexity.ai
   category: AGENTS
   lifecycleStage: EXPERIMENTAL
   tags:
@@ -110,3 +139,4 @@ spec:
   supportURL: https://github.com/ItzCrazyKns/Vane/issues
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
