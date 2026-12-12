@@ -130,7 +130,7 @@ tasks:
   # ===========================================================================
   # Linting
   #
-  # actionlint and yamllint are pinned in .devcontainer/mise.toml, and
+  # actionlint and yamllint are pinned in .config/mise/config.toml, and
   # shellcheck as a devcontainer Feature, so a container has them and a bare
   # checkout may not. Each of those skips with a note rather than failing the
   # run. markdownlint-cli2 is an npm devDependency, so `npm ci` brings it
@@ -193,7 +193,7 @@ tasks:
   # Listing copy (docs/listing-copy.md)
   #
   # Vale and typos read only items/*/listing.yaml: the copy the storefront
-  # shows. Both are pinned in .devcontainer/mise.toml and in the validate
+  # shows. Both are pinned in .config/mise/config.toml and in the validate
   # workflow, which installs them itself.
   # ===========================================================================
 

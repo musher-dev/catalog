@@ -118,7 +118,9 @@ and `task lint:prose` (Vale) and `task lint:spelling` (typos) check the prose.
 
 ## Adding an item
 
-Create `items/<slug>/` with a component file per building block.
+Create `items/<slug>/` with a component file per building block. The
+[authoring guide](docs/authoring.md) says how to meet the contracts above, and
+what to check before changing an item that is already released.
 
 **`components/my-app.yaml`**
 

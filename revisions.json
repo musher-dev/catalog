@@ -248,8 +248,8 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hindsight/components/hindsight.yaml": {
-    "revision": 1,
-    "sha256": "5f8f7eafc157f7b163f5e6c5137e4ed11224ea2b03d7756f7b3169a8667a9adb"
+    "revision": 2,
+    "sha256": "9225a02a1b951e7e515311d3db55498b2cd0422f25c38b1ea531cbb876227691"
   },
   "items/label-studio/blueprint.yaml": {
     "revision": 11,

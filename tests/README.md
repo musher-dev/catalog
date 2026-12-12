@@ -87,7 +87,8 @@ pass. This suite runs the first three.
 | `copies.test.ts` | — | Declared copies: each component file listed in `COPIES` (an item's copy of another item's component, which a repo-local `componentRef` needs) is byte for byte equal to its source. A failure names both files and the `cp` that fixes it. |
 | `storefront.test.ts` | — | The catalog's own editorial bar ([`docs/listing-copy.md`](../docs/listing-copy.md)). For a BLUEPRINT listing, which becomes a landing page on musher.dev: a summary of 120 to 160 characters, an overview with `What it is` and `When to use` and at least 150 words, `gettingStarted`, upstream and support links and an icon, and no two overviews reading as copies. For every listing: never "one-click", "open source" only when every `license` identifier is on the test's OSI list, a caption on every screenshot, tags only from [`data/tags.txt`](data/tags.txt), and every item with files under `media/` named in `ICONS.md` and `NOTICE`. For the listing 2.2 fields: 3 to 8 FAQs, at least two alternatives and an `ogImage` on every BLUEPRINT listing, no FAQ question asked word for word by more than eight listings, every `listingRef` naming another listing in the catalog, and Vale reading FAQ questions as text and answers as Markdown. Not a specification rule; its allowlists only shrink, and an entry that starts passing fails the test until it is removed (#121). Vale and typos hold the rest of the prose (`task lint:prose`, `task lint:spelling`). |
 | `og-cards.test.ts` | — | Social preview cards: every listing's `ogImage` is `media/og.png`, 1200 x 630, at most 300 KiB, and byte for byte what `lib/og-card.ts` draws from its icon, `displayName` and `summary` now. The fix for a failure is `task og:build`. |
-| `rules.test.ts` | — | The rules themselves, against deliberately broken synthetic items. |
+| `policy.test.ts` | — | The catalog's own policy: `CATALOG_*` rules that are not spec rules. A `COMPONENT` item's input that states neither `required` nor a `default`, a target port below 1024, a listen-port input whose default no endpoint listens on, a `SERVICE` with no readiness probe, an icon or screenshot outside the sizes sync accepts (read from the PNG, WebP or JPEG header), a carriage return in an item file, an internal run id in a public comment, and a password a command wrapper writes into a URL without a URL-safe `pattern`. A deliberate exception lives in [`policy-exceptions.ts`](policy-exceptions.ts), keyed `items/<slug>/<file>#<pointer>` with `{rule, reason, issue}`, and an exception that no longer matches a finding fails as stale. |
+| `rules.test.ts` | — | The rules themselves, semantic and policy, against deliberately broken synthetic items. |
 | `conformance.test.ts` | all three | The pinned release's conformance corpus, run through the same three phases. Each case is a test named by its id. |
 
 `admission` (v1's `capability`) is deliberately absent. Whether a Compute
@@ -224,3 +225,20 @@ this suite picks it up when it adopts the release that carries it. If it needs a
 document or the filesystem, it is `semantic`: add it to `tests/lib/semantic.ts`
 with its diagnostic code, add it to `SEMANTIC_CHECKS` there and wire it into
 `semantic.test.ts`, and add a case to `rules.test.ts` proving it fires.
+
+[`lib/model.ts`](lib/model.ts) holds the component-model helpers both
+`semantic.ts` and `policy.ts` read documents through (where a component keeps
+its inputs, workload and endpoints, which kind an input is and whether it is
+required), so the two cannot disagree about what a document says.
+
+## Adding a policy rule
+
+A rule that is the catalog's choice rather than the specification's, anything
+the conformance corpus would rightly pass, is policy. It never joins
+`SEMANTIC_CHECKS`, which also replays that corpus. Add it to
+[`lib/policy.ts`](lib/policy.ts) under a `CATALOG_*` code and to
+`POLICY_CHECKS`, wire it into `policy.test.ts`, and add a case to
+`rules.test.ts` that fails on a bad fixture and passes on a good one. Where an
+item cannot meet it yet, record an exception in
+[`policy-exceptions.ts`](policy-exceptions.ts) naming the issue that would let
+it.
