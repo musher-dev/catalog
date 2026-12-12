@@ -46,19 +46,19 @@ jobs:
       - name: Lint the workflows
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12
 
-      # Same pin as .devcontainer/mise.toml, which CI does not read.
+      # Same pin as .config/mise/config.toml, which CI does not read.
       - name: Lint the YAML
         run: |
           pipx install yamllint==1.38.0
           git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -c .config/yaml/yamllint.yaml --strict
 
-      # Same pin as .devcontainer/mise.toml, which CI does not read.
+      # Same pin as .config/mise/config.toml, which CI does not read.
       - name: Audit the workflows for security issues
         run: |
           pipx install zizmor==1.30.1
           zizmor --offline --min-severity medium --persona regular --config .config/actions/zizmor.yaml .github
 
-      # Same pin as .devcontainer/mise.toml, checked against the release's
+      # Same pin as .config/mise/config.toml, checked against the release's
       # SHA-256 before it runs.
       - name: Scan every commit for secrets
         env:
@@ -78,7 +78,7 @@ jobs:
           node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc
           "**/*.md" "#node_modules" "#.config/prose/styles"
 
-      # Same pin as .devcontainer/mise.toml, checked against the release's
+      # Same pin as .config/mise/config.toml, checked against the release's
       # SHA-256 before it runs. The copied styles are checked against their
       # locks first (.config/prose/README.md).
       - name: Lint the listing prose
@@ -95,7 +95,7 @@ jobs:
           .config/prose/check-copies.sh
           "${RUNNER_TEMP}/vale" --config .config/prose/vale.ini items/*/listing.yaml
 
-      # Same pin as .devcontainer/mise.toml, checked against the release's
+      # Same pin as .config/mise/config.toml, checked against the release's
       # SHA-256 before it runs.
       - name: Spell-check the listings
         env:
