@@ -5,17 +5,20 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Qdrant
-  summary: Rust vector database for similarity search and RAG retrieval on CPU hardware
+  summary: >-
+    Qdrant is an open-source vector database in Rust. Self-host it for RAG
+    retrieval and semantic search, with filtered queries on CPU behind an API
+    key
   overview: |
     ## What it is
-    Qdrant is an open-source vector database written in Rust. It serves
-    similarity search, recommendation, and RAG retrieval workloads at
-    production latencies on commodity CPU hardware — no GPU required —
-    with payload filtering built into the query engine.
+    Qdrant is an open-source vector database written in Rust and licensed
+    under Apache-2.0. It serves similarity search, recommendation and RAG
+    retrieval on ordinary CPU hardware, with no GPU required, and filters on
+    payload metadata inside the query engine.
 
     ## When to use
     - You're building a RAG pipeline and want a dedicated vector store
-      rather than bolting pgvector onto an existing Postgres.
+      rather than adding pgvector to an existing Postgres.
     - You need filtered vector search with payload metadata at low
       latency.
     - You're serving embedding-based recommendations or semantic search
@@ -23,15 +26,15 @@ spec:
 
     ## Defaults
     Single-container deployment of `qdrant/qdrant:v1.20.0` with the HTTP
-    API on port 6333 behind the platform's HTTPS edge; the gRPC port 6334
-    exists in Qdrant but is not exposed by this listing. Clients
-    authenticate with an auto-generated API key — copy or rotate it from
-    the deployment's Installation tab. An 8 GiB persistent volume
+    API on port 6333 behind the platform's HTTPS edge, on 1 vCPU and 1 GiB.
+    The gRPC port 6334 exists in Qdrant but is not exposed by this listing.
+    Clients authenticate with a generated API key, which you can copy or
+    rotate on the deployment's Installation tab. An 8 GiB persistent volume
     mounted at `/qdrant/storage` keeps collections and vectors across
     restarts.
 
     ## Dashboard
-    The deployment URL is the API root, not a web page — opening it returns
+    The deployment URL is the API root, not a web page: opening it returns
     Qdrant's JSON version banner. The bundled Web UI is served at
     `/dashboard`: append that path to the deployment URL to browse
     collections, inspect points, and run queries from the browser. Paste the
@@ -49,8 +52,8 @@ spec:
   lifecycleStage: STABLE
   tags:
     - vector-database
+    - semantic-search
     - embeddings
-    - similarity-search
     - rag
     - ai
   homepageURL: https://qdrant.tech

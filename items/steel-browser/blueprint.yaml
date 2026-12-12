@@ -1,0 +1,59 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: steel-browser
+  revision: 1
+  description: >-
+    Steel Browser's API and headless Chromium as one private service, exported
+    so the deployer's agents in other deployments can open browser sessions
+    and drive them over CDP.
+# One node, and a blueprint all the same. Steel reports every session's
+# WebSocket and viewer URLs from DOMAIN, which has to be the node's own private
+# address, and only a blueprint node can bind a component's endpoint output
+# back into its input. The export that lets another deployment reach a PRIVATE
+# endpoint is a blueprint field too (blueprint v2 §5.5).
+spec:
+  # A deployment reaches another's PRIVATE endpoint only through an export the
+  # organization grants it. The export name is `<deployment-name>-api`.
+  exports:
+    api:
+      node: browser
+      endpoint: api
+  nodes:
+    browser:
+      componentRef: ./components/steel-browser.yaml
+      # Upstream states no floor, and this was not measured. The node holds
+      # the Node.js API and one headless Chromium, because Steel runs one
+      # session at a time (SessionService.activeSession), so 2 vCPU and 4 GiB
+      # leaves room for heavy pages without paying for concurrency it cannot
+      # use.
+      compute:
+        profile: general.standard.small
+      # No exposure: the endpoint stays PRIVATE. Steel has no authentication,
+      # and anyone who reaches the port can make the browser fetch any
+      # address, including internal ones, and read the replies (SECURITY.md,
+      # "Security model").
+      #
+      # The platform's sign-in is not put in front of it either. Steel's web
+      # UI loads its live view from `debugUrl` and opens the viewer socket
+      # from DOMAIN (handleGetSessionStream, sessions.controller.ts), so a
+      # signed-in person's browser needs DOMAIN to be the public https host
+      # with USE_SSL on. That would make every `websocketUrl` the API returns
+      # to an agent a wss URL behind a sign-in an agent cannot pass. Agents
+      # are what this is for, so DOMAIN stays private and the web UI is not
+      # deployed.
+      bindings:
+        # The node's own private address. A node reading its own endpoint
+        # output is a discovery dependency and not a value cycle (BP-BIND-002).
+        domain:
+          node: browser
+          output: privateAddress
+        enableCommandsAPI:
+          parameter: enableCommandsAPI
+  parameters:
+    enableCommandsAPI:
+      default: 'false'
+      ui:
+        label: Commands API
+        order: 1
+        prominence: SECONDARY

@@ -48,20 +48,10 @@ const REQUIRED_SECTIONS = ['## What it is', '## When to use'];
 const OVERLAP_MAX = 0.5;
 
 /** Summaries over the limit today, each to be shortened and then removed (#121). */
-const LONG_SUMMARY_ALLOWLIST = new Set([
-  'graphiti',
-  'langfuse',
-  'mealie-meal-planner',
-  'postiz',
-]);
+const LONG_SUMMARY_ALLOWLIST = new Set<string>([]);
 
 /** Summaries under the floor today, each to be lengthened and then removed. */
-const SHORT_SUMMARY_ALLOWLIST = new Set([
-  'doom',
-  'meilisearch',
-  'n8n',
-  'qdrant',
-]);
+const SHORT_SUMMARY_ALLOWLIST = new Set<string>([]);
 
 /** Fields a BLUEPRINT listing needs beyond the ones the upstream-links test checks. */
 const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
@@ -106,7 +96,7 @@ const OSI_LICENSES = new Set([
  * open core. Each says "open core" or "source-available", or names the open
  * part, and is then removed.
  */
-const OPEN_SOURCE_ALLOWLIST = new Set(['activepieces', 'langfuse']);
+const OPEN_SOURCE_ALLOWLIST = new Set<string>([]);
 
 /** The tag vocabulary: a new tag is added there, deliberately (docs/listing-copy.md). */
 const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');

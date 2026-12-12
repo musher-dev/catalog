@@ -11,7 +11,8 @@ spec:
     sign-in
   overview: |
     ## What it is
-    Temporal is an open-source durable execution platform. You write
+    Temporal is an open-source durable execution platform, licensed under
+    MIT. You write
     workflows as ordinary code with a Temporal SDK (Go, Java, TypeScript,
     Python, .NET, PHP or Ruby), and the server records every step. If a
     worker crashes or a call fails, the workflow resumes where it left off,

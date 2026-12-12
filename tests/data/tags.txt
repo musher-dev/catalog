@@ -41,7 +41,6 @@ embeddings
 endpoint
 evaluation
 experiment-tracking
-full-text
 game
 gateway
 gguf
@@ -56,7 +55,6 @@ inference
 integration
 issue-tracking
 kasmvnc
-key-value
 knowledge-graph
 labeling
 llm
@@ -66,7 +64,6 @@ markdown
 marketing
 mcp
 meal-planning
-memory
 message-broker
 messaging
 metasearch
@@ -112,12 +109,10 @@ search-engine
 seaweedfs
 self-hosted
 semantic-search
-similarity-search
 social-media
 speech
 sql
 status-page
-storage
 terminal
 terraform
 tracing
@@ -128,7 +123,6 @@ typo-tolerance
 uptime
 valkey
 vector-database
-vector-search
 visual-builder
 vllm
 vnc

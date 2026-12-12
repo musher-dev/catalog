@@ -1,0 +1,70 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: vane
+  revision: 1
+  description: >-
+    Vane, the answer engine formerly named Perplexica, behind the platform's
+    sign-in, with its bundled SearXNG and the language model the deployer
+    selects.
+# Two nodes, one of which runs nothing. `llm` is an EXTERNAL node standing for
+# the model API: it takes the connection whole and publishes its endpoint and
+# credential, which `web` reads as OPENAI_BASE_URL and OPENAI_API_KEY. Vane
+# takes no model name from its environment (components/llm.yaml), so the
+# person adds the connection's model once in Vane's setup screen.
+#
+# Embeddings need no second connection. Vane v1.12.2 always registers its
+# built-in Transformers provider, which runs Xenova/all-MiniLM-L6-v2 in the
+# Node process through transformers.js
+# (src/lib/models/providers/transformers/, v1.12.2). With an OpenAI-compatible
+# base URL other than api.openai.com the OpenAI provider lists no embedding
+# models, so a browser with no saved choice falls back to that local model
+# (src/lib/hooks/useChat.tsx).
+spec:
+  nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002).
+      bindings:
+        llm:
+          parameter: llm
+    web:
+      componentRef: ./components/vane.yaml
+      # Upstream states no memory floor. One container runs Node with the
+      # Next.js server, a Python SearXNG, a headless Chromium that the
+      # URL-scraping step starts on demand (Playwright, killed after 30 s
+      # idle, src/lib/scraper.ts) and the local embedding model (about 90 MB
+      # of weights, fp32). 2 vCPU and 4 GiB hold all four at once.
+      compute:
+        profile: general.standard.small
+      volumes:
+        data:
+          sizeGiB: 5
+      # Vane has no accounts, no sign-in and no per-user data: every viewer
+      # shares one chat library and one settings file, and GET /api/config
+      # returns the connection's API key to anyone who reaches it
+      # (src/app/api/config/route.ts, v1.12.2). So the platform signs the
+      # viewer in before forwarding, and passes no identity on, because Vane
+      # reads none. No exemption: /api/search checks no credential either.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+      bindings:
+        openaiBaseURL:
+          node: llm
+          output: baseURL
+        openaiAPIKey:
+          node: llm
+          output: apiKey
+  parameters:
+    # A connection parameter: it names one atomic connection the organization
+    # has configured, and binds only to the `llm` node's connection input
+    # (BP-CONNECTION-001).
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1
