@@ -23,12 +23,6 @@ export type PolicyException = {
 const each = (anchors: readonly string[], exception: PolicyException): [string, PolicyException][] =>
   anchors.map((anchor) => [anchor, exception]);
 
-/** Inputs the spec makes required by default though the item means them to be optional. */
-const REQUIRED_BY_DEFAULT = [
-  'items/hindsight/components/hindsight.yaml#/spec/contract/inputs/databaseURL',
-  'items/hindsight/components/hindsight.yaml#/spec/contract/inputs/llmBaseURL',
-];
-
 /** SERVICEs with no readiness probe, all of them databases or caches that answer no HTTP. */
 const NO_READINESS = [
   'items/activepieces/components/valkey.yaml#/spec/workload/health/readiness',
@@ -92,11 +86,6 @@ const URL_SECRETS = [
 ];
 
 export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Object.fromEntries([
-  ...each(REQUIRED_BY_DEFAULT, {
-    rule: 'CATALOG_REQUIRED_WITHOUT_DEFAULT',
-    reason: 'Hindsight runs without either value (embedded PostgreSQL, the provider\'s own address); the input should say required: false.',
-    issue: 'musher-dev/catalog#126',
-  }),
   ...each(NO_READINESS, {
     rule: 'CATALOG_SERVICE_WITHOUT_READINESS',
     reason: 'Speaks no HTTP and predates tcp and exec probes (component §5.4); adding one is a revision of its own.',
