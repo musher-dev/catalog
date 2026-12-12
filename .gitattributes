@@ -1,0 +1,14 @@
+# Every text file is committed and checked out with LF, whatever the client's
+# core.autocrlf says, so a script or an item file never arrives with CRLF.
+* text=auto eol=lf
+
+# Binary assets: never normalized, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.gz binary
+*.tgz binary
+*.zip binary
