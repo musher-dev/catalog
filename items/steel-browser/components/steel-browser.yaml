@@ -1,0 +1,193 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Steel Browser's API server with a headless Chromium, serving browser
+    sessions, CDP connections for Puppeteer and Playwright, and quick scrape,
+    screenshot and PDF actions, with no sign-in of its own.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED BY DIGEST. Upstream publishes only `latest` for this image,
+      # rebuilt on every push to main (.github/workflows/build-docker.yml), and
+      # its releases are beta (v0.5.7-beta, 2026-12-04, is the newest). The
+      # digest is the multi-arch index's (linux/amd64 and linux/arm64), read
+      # with `crane digest ghcr.io/steel-dev/steel-browser-api:latest` on
+      # 2026-12-11. The image's SLSA provenance names the commit it was built
+      # from: main at d9b1f0ab0343cdd59f0355d660e97bdca51a5e8a (2026-12-11),
+      # four commits after v0.5.7-beta. Every fact below is read from the
+      # source at that commit.
+      #
+      # This is the API-only image, built from api/Dockerfile on
+      # node:22.23.4-slim (Debian bookworm) with Debian's Chromium, about
+      # 730 MB compressed. The combined `steel-browser` image adds the web UI
+      # at /ui; it is not used, because the UI's live view and every URL the
+      # API hands out are built from one DOMAIN, which cannot be both the
+      # private address agents connect to and the address a signed-in person
+      # opens (see the blueprint). The API still serves its own viewer page,
+      # /v1/sessions/debug, on the private address.
+      #
+      # The image sets no USER, so it runs as root. ENTRYPOINT is `tini --
+      # /app/api/entrypoint.sh` with no CMD. The entrypoint starts nginx on
+      # 9223, a raw passthrough to Chromium's own DevTools port 9222, unless
+      # it is given `--no-nginx`, then execs `node ./api/build/index.js`.
+      image: ghcr.io/steel-dev/steel-browser-api:latest@sha256:8611271220544ef5c0822dc6da1362e260349cc822a37cb63628333d6aca740e
+    # `command` replaces the image's (empty) CMD and keeps its ENTRYPOINT, so
+    # tini passes this to entrypoint.sh. No nginx means no raw CDP listener
+    # on 9223: Puppeteer and Playwright connect through the API on 3000,
+    # which proxies CDP to the active session. The DevTools inspector page,
+    # which only the UI uses, needs 9223 and so does not load.
+    command:
+      - --no-nginx
+    # No volume. Sessions are ephemeral: the Chromium profile is
+    # /tmp/steel-chrome (CHROME_USER_DATA_DIR unset, cdp.service.ts), session
+    # files go to /files (file.service.ts, NODE_ENV=production in the image),
+    # and session logs stay in memory, the last 1,000 events, because
+    # LOG_STORAGE_ENABLED is false (api/src/plugins/browser.ts). All of it is
+    # on the container's writable layer and goes at a restart.
+    #
+    # No `security`. Steel always launches Chromium with
+    # --disable-dev-shm-usage (staticDefaultArgs, cdp.service.ts), so the
+    # default /dev/shm of at least 64 MiB is enough and a larger one would
+    # only count against memory.
+    endpoints:
+      # Fastify on PORT. REST under /v1, the OpenAPI reference at
+      # /documentation, Selenium's WebDriver routes, and WebSocket upgrades on
+      # the same port: /v1/sessions/cast and the other viewer sockets, and
+      # any other path is proxied to the browser as CDP
+      # (api/src/plugins/browser-socket/browser-socket.ts).
+      api:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # GET /v1/health answers 503 only when a browser instance exists without
+      # a process (cdpService.isRunning, api/src/services/cdp/cdp.service.ts),
+      # and 200 otherwise, so it reports the API, not that Chromium has
+      # launched. The browser launches in an onListen hook right after the
+      # port opens (api/src/plugins/browser.ts). Upstream's compose probes
+      # the same path every 10 s after a 30 s start period.
+      readiness:
+        http:
+          endpoint: api
+          path: /v1/health
+        initialDelaySeconds: 15
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+      # Generous, because a restart ends the session in progress.
+      liveness:
+        http:
+          endpoint: api
+          path: /v1/health
+        initialDelaySeconds: 60
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 5
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, including the constants below. They carry defaults, so no
+      # blueprint has to wire them.
+      #
+      # Also the address Chromium's DevTools port 9222 binds to
+      # (--remote-debugging-address, cdp.service.ts). Nothing routes 9222:
+      # the component declares no endpoint for it.
+      host:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: HOST
+        description: Address the API server binds to inside the container.
+      port:
+        schema:
+          type: string
+        default: '3000'
+        target:
+          envVar: PORT
+        description: Port the API listens on, the `api` endpoint's target port.
+      # getBaseUrl (api/src/utils/url.ts) builds every URL a session reports
+      # from it: `websocketUrl` (ws://DOMAIN/), `debugUrl` and
+      # `sessionViewerUrl`. Unset, they read `localhost:3000`, which no other
+      # workload can use.
+      domain:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DOMAIN
+        description: >-
+          Host and port, with no scheme, that the URLs a session reports point
+          at; the endpoint's private address.
+      useSSL:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: USE_SSL
+        description: >-
+          Whether reported URLs use https and wss rather than http and ws, as
+          the literal string the image parses (`true` or `false`).
+      # The image runs as root, and Steel already passes --no-sandbox,
+      # --disable-setuid-sandbox and --no-zygote for uid 0 (shouldDisableSandbox,
+      # cdp.service.ts). Stated so it stays true if the image stops running as
+      # root: Chromium's own namespace sandbox cannot start under the default
+      # seccomp profile, as aio-sandbox's component records.
+      disableChromeSandbox:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: DISABLE_CHROME_SANDBOX
+        description: >-
+          Whether Chromium runs without its own process sandbox, as the literal
+          string the image parses (`true` or `false`).
+      # POST /v1/sessions/{id}/commands: snapshot a page, then act on elements
+      # by the refs in it. Upstream calls it experimental and leaves it off
+      # (README.md, "Commands API").
+      enableCommandsAPI:
+        schema:
+          type: string
+          enum: ['true', 'false']
+        default: 'false'
+        target:
+          envVar: ENABLE_COMMANDS_API
+        description: >-
+          Whether the experimental Commands API at
+          /v1/sessions/{id}/commands is on, as the literal string the image
+          parses (`true` or `false`).
+      # No PROXY_URL input. env.ts parses PROXY_URL, but nothing reads it at
+      # d9b1f0a: the default proxy is a plugin option index.ts never sets
+      # (setDefaultProxyUrl, api/src/plugins/browser.ts). A proxy is chosen
+      # per session, as `proxyUrl` in POST /v1/sessions.
+    outputs:
+      privateAddress:
+        schema:
+          type: string
+        description: >-
+          Mesh-internal host and port of the API, which the blueprint binds
+          back into `domain`.
+        from:
+          endpoint: api
+          property: privateAddress
+      apiURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Mesh-internal base URL of the REST API, for the Steel SDKs'
+          `baseURL` or plain HTTP calls.
+        from:
+          template: "http://${{ self.endpoints.api.privateAddress }}"
+      cdpURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Mesh-internal WebSocket URL Puppeteer's `connect` or Playwright's
+          `connectOverCDP` attaches to; it reaches the active session's browser.
+        from:
+          template: "ws://${{ self.endpoints.api.privateAddress }}/"

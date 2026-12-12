@@ -1,0 +1,112 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: vane
+spec:
+  itemType: BLUEPRINT
+  displayName: Vane
+  summary: >-
+    Self-hosted answer engine, formerly Perplexica: Vane researches the web
+    through its own SearXNG and answers with cited sources, behind Musher
+    sign-in.
+  overview: |
+    ## What it is
+    Vane, formerly named Perplexica, is an open-source answer engine: you ask
+    a question in plain language and it searches the web, reads what it
+    finds and writes an answer that cites its sources. It is a self-hosted
+    alternative to hosted answer engines such as Perplexity. Each question
+    runs a research agent: a language model classifies the question, then
+    calls search, page-reading and file-search tools in a loop (up to 2, 6 or
+    25 steps for the speed, balanced and quality modes) before it writes the
+    answer. Searches go to a SearXNG metasearch engine that runs inside the
+    same container. Vane also answers questions about files you upload, and
+    keeps a library of past chats.
+
+    ## When to use
+    - You want web research with cited answers for your team, using your
+      organization's own language model rather than a hosted service.
+    - You want questions about uploaded PDFs and text files answered beside
+      web results.
+    - You want search traffic to leave from your own deployment, through a
+      SearXNG instance nobody else shares.
+
+    ## What you'll be asked for
+    - A **Language model** with an OpenAI-compatible chat-completions API,
+      defaulting to your organization's connection. It must support
+      streaming, tool calls and structured output, because the research
+      loop and the question classifier depend on them. Every question uses
+      several model calls.
+
+    Nothing else: Vane has no password or secret of its own to generate.
+
+    ## Defaults
+    One container runs `itzcrazykns1337/vane:v1.12.2` (MIT), pinned by
+    digest, on port 3000 behind the platform's HTTPS edge, on 2 vCPU and 4
+    GiB. It is the full image, which bundles SearXNG with its JSON results
+    format turned on; that instance listens only inside the container.
+
+    A 5 GiB volume at `/home/vane/data` holds Vane's settings
+    (`config.json`), the chat library (SQLite) and uploaded files.
+
+    The language model's address and key reach Vane from the connection, and
+    it lists them as a connection named **OpenAI**. Vane cannot read a model
+    name from its environment, so you add the model once in its setup screen
+    (Getting started, step 2). Embeddings need no second connection: Vane's
+    built-in Transformers provider runs `all-MiniLM-L6-v2` on the CPU inside
+    the container, and Vane picks it on its own when no other embedding
+    model is listed.
+
+    ## Access and security
+    Vane has no accounts and no sign-in of its own, so the deployment's URL
+    sits behind Musher sign-in: only members of your organization reach it,
+    and Vane receives no identity from the platform. Inside, every member is
+    equal. They share one chat library and one settings screen, and anyone
+    who opens the settings can read the connection's API key, change it, or
+    add other model providers. Deploy it for a team that may share those.
+
+    ## Limitations
+    - The chat model is added by hand once, in the setup screen. If the
+      connection's address or key changes later, Vane adds a second
+      **OpenAI** connection on its next start, with no models, and you add
+      the model to it again.
+    - Search engines can rate-limit or challenge requests from cloud IP
+      addresses, which thins the sources Vane finds.
+    - Models without reliable tool calls or structured output fail at the
+      classification or research step.
+    - The embedding model is downloaded from Hugging Face the first time it
+      is used, about 90 MB, so the first question about an uploaded file
+      waits for it.
+    - One replica: the chat library is a SQLite file on one volume.
+    - Upstream moves slowly: v1.12.2, from April 2026, is its newest
+      release, and the bundled SearXNG is whichever version was current when
+      that image was built.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher. After a short
+       welcome, Vane's setup screen shows **Manage Connections**, where a
+       connection named
+       **OpenAI** already holds your language model's address and key.
+    2. In that connection, under **Chat Models**, select **Add**. Enter any
+       **Model name**, and as **Model key** the exact model name of the
+       **Language model** connection you chose when deploying, as your
+       organization's connection settings show it. Select **Add Model**.
+    3. Select **Next**. Under **Select models**, choose that chat model, and
+       `all-MiniLM-L6-v2` from **Transformers** as the embedding model, then
+       select **Finish**.
+    4. Ask a question from the home screen. Choose speed, balanced or quality
+       to trade time for depth, and attach a file to ask about it.
+    5. Other members who open the URL use the same models with nothing to
+       set up. Past chats are under **Library**.
+  category: AGENTS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - web-search
+    - search-engine
+    - agents
+    - rag
+    - openai-compatible
+    - self-hosted
+  homepageURL: https://github.com/ItzCrazyKns/Vane
+  sourceRepositoryURL: https://github.com/ItzCrazyKns/Vane
+  supportURL: https://github.com/ItzCrazyKns/Vane/issues
+  license: MIT
+  icon: media/icon.png
