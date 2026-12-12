@@ -1,0 +1,130 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: dify
+spec:
+  itemType: BLUEPRINT
+  displayName: Dify
+  summary: >-
+    Self-host Dify to build LLM chat apps, RAG knowledge bases, agents and
+    workflows on a visual canvas, with its own sandbox, plugins and pgvector.
+  overview: |
+    ## What it is
+    Dify is a platform for building applications on language models: chat
+    apps, agents, workflows and retrieval over your own documents, designed on
+    a visual canvas and published as web apps or APIs. It is source-available
+    under the Dify License, a modified Apache License 2.0. You may run it for
+    your own organization, including commercially, but not as a multi-tenant
+    service with several workspaces, and the Dify logo and copyright notices
+    in its interface must stay as they are. This item runs Dify 1.21.0 as one
+    workspace owned by the person who deploys it, from upstream's unmodified
+    images.
+
+    ## When to use
+    - You want a team to build chatbots, agents and multi-step workflows
+      without writing orchestration code, and keep the data in your own
+      database.
+    - You need retrieval over your own documents: upload files into a
+      knowledge base, and Dify chunks, embeds and searches them with pgvector.
+    - You want each app published as a shareable web app, an embeddable chat
+      widget, a REST API or an MCP server.
+
+    For a single canvas in one container, the `flowise` and `langflow` items
+    are lighter. Dify runs eleven nodes.
+
+    ## What you'll be asked for
+    Nothing. Every secret is generated: the setup password the first-run page
+    asks for, the database password, and the internal keys between Dify's
+    services. The setup password and the database password are shown on the
+    deployment's Installation tab.
+
+    You choose a language model after the deployment runs, inside Dify, not
+    on the deploy form. Dify configures model providers in its own settings,
+    as plugins from the Dify Marketplace, and reads no model address or key
+    from its environment.
+
+    ## Defaults
+    - `api` runs `langgenius/dify-api:1.21.0` on port 5001 and migrates the
+      database on start; `worker` and `beat` run the same image as the Celery
+      worker and scheduler.
+    - `web` runs `langgenius/dify-web:1.21.0` on port 3000.
+    - `sandbox` runs `langgenius/dify-sandbox:0.2.15` for Code nodes, and
+      `plugin-daemon` runs `langgenius/dify-plugin-daemon:0.6.17-local` with
+      a 10 GiB volume for installed plugins.
+    - `db` runs `pgvector/pgvector:0.8.7-pg17` with a 20 GiB volume; it holds
+      Dify's data, the plugin daemon's database and the knowledge-base
+      vectors.
+    - `redis` runs `redis:8.10.3-alpine` with a 5 GiB volume, and `blob` runs
+      SeaweedFS 4.53 with a 10 GiB volume for uploaded files.
+    - `ssrf-proxy` runs Squid, and `gateway` runs Caddy 2.11.9 on port 8080
+      behind the platform's HTTPS edge. The gateway keeps upstream's nginx
+      routes, so the console, web apps and APIs share one address.
+
+    Not included: Dify Agent V2 and its agent sandbox, real-time
+    co-editing of workflows, and every vector store other than pgvector.
+
+    ## Access and security
+    Only `gateway` is public. The platform signs people in before they reach
+    the Dify console, and Dify then asks for its own account. Published web
+    apps (`/chat`, `/chatbot`, `/completion`, `/workflow`), the web-app API,
+    the service API (`/v1`, with an app's API key), MCP servers, webhook
+    triggers, file links and plugin endpoints (`/e`) stay reachable without
+    the platform's sign-in, so the people and services they are shared with
+    can use them. Dify checks each of those requests itself.
+
+    The database, Redis, SeaweedFS, the sandbox, the plugin daemon and the
+    SSRF proxy have no public address. HTTP request nodes, tools and Code
+    nodes reach the internet through the SSRF proxy, which refuses private
+    addresses, so a workflow can't reach the deployment's own services.
+
+    The sandbox runs as root: it sets up a chroot, a seccomp filter and an
+    unprivileged user for every Code node run, using only a container's
+    default capabilities. Plugins from the Marketplace run inside the plugin
+    daemon as its non-root user, with network access. Install only plugins
+    you trust.
+
+    ## Limitations
+    - One workspace. Dify's licence forbids running it as a multi-tenant
+      service without its written permission, and this item doesn't enable
+      more workspaces.
+    - Model providers, tools and other plugins download from the Dify
+      Marketplace and Python's package index, so the deployment needs
+      outbound internet access to add them.
+    - Email isn't configured, so invitations and password resets send no
+      mail.
+    - Experimental: this item has not been deployed on Musher yet. Its
+      routes, start order and sign-in exemptions follow upstream's compose
+      file and source at 1.21.0.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher.
+    2. Dify opens its setup page. Enter the **Setup password** from the
+       deployment's Installation tab, then create the admin account with your
+       email and a password of your own.
+    3. Add a language model. In Dify, open **Settings**, then **Model
+       Provider**, and install the **OpenAI-API-compatible** provider from the
+       Marketplace. Add a model to it with the base URL and an API key of your
+       organization's inference gateway, both shown on the gateway's page in
+       Musher, and the model name the gateway serves. Any provider Dify lists,
+       such as OpenAI or Anthropic, works the same way with that provider's
+       own key.
+    4. Set the system models under **Model Provider** so new apps and
+       knowledge bases use them by default, including an embedding model for
+       knowledge bases.
+    5. Create an app from **Studio**, publish it, and share its web app link
+       or API key. Those links work without a Musher sign-in.
+  category: AGENTS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - agents
+    - llm
+    - rag
+    - workflow
+    - low-code
+    - visual-builder
+    - pgvector
+    - self-hosted
+  homepageURL: https://dify.ai
+  sourceRepositoryURL: https://github.com/langgenius/dify
+  supportURL: https://docs.dify.ai/en/self-host/quick-start/docker-compose
+  license: LicenseRef-Dify
+  icon: media/icon.png

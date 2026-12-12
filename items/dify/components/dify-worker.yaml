@@ -1,0 +1,398 @@
+# Dify's background processes: the same `langgenius/dify-api` image as the API
+# (components/dify-api.yaml), started as a Celery worker (MODE=worker) or as
+# Celery beat (MODE=beat), the `worker` and `worker_beat` services of
+# upstream's docker/docker-compose.yaml at 1.21.0. The blueprint binds `mode`.
+#
+# The worker runs what the API queues in Redis: document indexing and
+# embedding for knowledge bases, async workflow runs, scheduled and webhook
+# triggers, mail and clean-up. Beat only puts the periodic tasks on the
+# queue. Both read the API's whole configuration (upstream gives the worker
+# and beat the same env files as the API), so this component takes the same
+# values the API does, apart from the HTTP server's.
+#
+# Neither serves HTTP. Upstream's compose disables its Celery ping
+# healthcheck by default (COMPOSE_WORKER_HEALTHCHECK_DISABLED=true), and the
+# platform probes no Celery process, so these nodes are ready once started.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Dify Celery worker or beat scheduler: runs the indexing, workflow,
+    trigger and mail tasks the API queues in Redis.
+spec:
+  type: WORKER
+  # No `command`: /entrypoint.sh starts `celery ... worker` for MODE=worker,
+  # with gevent and the concurrency below, on every queue a self-hosted
+  # edition uses, and `celery -A app.celery beat` for MODE=beat
+  # (api/docker/entrypoint.sh, 1.21.0).
+  workload:
+    source:
+      # PINNED. The same tag as the API: one codebase, one schema.
+      image: langgenius/dify-api:1.21.0
+  contract:
+    inputs:
+      mode:
+        schema:
+          type: string
+          enum:
+            - worker
+            - beat
+        required: true
+        target:
+          envVar: MODE
+        description: Which process to start, `worker` or `beat`.
+      # The API migrates; these start after it is ready, so the schema is
+      # already current and two processes never migrate at once.
+      migrationEnabled:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: MIGRATION_ENABLED
+        description: >-
+          Whether this process applies database migrations first, as the
+          literal string the entrypoint compares; off, the API does it.
+      # Upstream's compose value (api-worker.defaults, 1.21.0); the
+      # entrypoint's own fallback is one.
+      celeryWorkerAmount:
+        schema:
+          type: string
+        default: '4'
+        target:
+          envVar: CELERY_WORKER_AMOUNT
+        description: >-
+          How many tasks the worker runs at once, as the literal string the
+          entrypoint passes to Celery. Beat ignores it.
+      # Dify's anonymous community telemetry (CommunityTelemetryConfig,
+      # configs/feature, 1.21.0) stays off, as the catalog's other items turn
+      # theirs off.
+      disableTelemetry:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: DISABLE_TELEMETRY
+        description: Whether Dify's anonymous usage telemetry is turned off.
+      secretKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: SECRET_KEY
+        description: >-
+          Key Dify signs session cookies, file URLs and personal access tokens
+          with; the same key as the API's.
+      # The public URLs (urls.defaults). One origin serves them all, the
+      # gateway's, as upstream's nginx does.
+      consoleAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_API_URL
+        description: Public base URL of the console API, used in OAuth callbacks.
+      consoleWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_WEB_URL
+        description: Public base URL of the console, used in emails and redirects.
+      serviceAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SERVICE_API_URL
+        description: Public base URL the console shows for each app's service API.
+      appAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_API_URL
+        description: Public base URL of the web-app API.
+      appWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_WEB_URL
+        description: Public base URL published web apps are shared at.
+      filesURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: FILES_URL
+        description: Public base URL of signed file previews and downloads.
+      triggerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: TRIGGER_URL
+        description: Public base URL webhook triggers are given.
+      endpointURLTemplate:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: ENDPOINT_URL_TEMPLATE
+        description: >-
+          Public URL template of plugin endpoints, ending in
+          `/e/{hook_id}`, which the gateway routes to the plugin daemon.
+      internalFilesURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: INTERNAL_FILES_URL
+        description: >-
+          The API's private URL, for file links the plugin daemon and the
+          sandbox fetch inside the deployment.
+      databaseType:
+        schema:
+          type: string
+        default: postgresql
+        target:
+          envVar: DB_TYPE
+        description: Database Dify keeps its data in.
+      databaseHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: DB_HOST
+        description: Hostname of the PostgreSQL server.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DB_PORT
+        description: Port of the PostgreSQL server.
+      databaseUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_USERNAME
+        description: Role Dify connects to PostgreSQL as.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DB_PASSWORD
+        description: Password of that role.
+      databaseName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_DATABASE
+        description: PostgreSQL database Dify keeps its data in.
+      vectorStore:
+        schema:
+          type: string
+        default: pgvector
+        target:
+          envVar: VECTOR_STORE
+        description: Vector store knowledge bases are indexed in.
+      pgvectorHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: PGVECTOR_HOST
+        description: Hostname of the PostgreSQL server holding the vector tables.
+      pgvectorPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: PGVECTOR_PORT
+        description: Port of that server.
+      pgvectorUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PGVECTOR_USER
+        description: Role the vector store connects as.
+      pgvectorPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: PGVECTOR_PASSWORD
+        description: Password of that role.
+      pgvectorDatabase:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PGVECTOR_DATABASE
+        description: Database the vector tables live in.
+      redisHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: REDIS_HOST
+        description: Hostname of the Redis server Dify caches in.
+      redisPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: REDIS_PORT
+        description: Port of that Redis server.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_PASSWORD
+        description: Password Dify presents to Redis (AUTH).
+      # Upstream composes it from the Redis password and host, database 1
+      # (api.defaults, 1.21.0); here the blueprint composes it.
+      celeryBrokerURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: CELERY_BROKER_URL
+        description: >-
+          Redis URL, password included, of the Celery queue this process
+          takes tasks from or schedules them on.
+      storageType:
+        schema:
+          type: string
+        default: s3
+        target:
+          envVar: STORAGE_TYPE
+        description: Where Dify keeps uploaded files and workspace keys.
+      s3Endpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: S3_ENDPOINT
+        description: URL of the S3 service.
+      s3Region:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_REGION
+        description: Region requests to the S3 service are signed for.
+      s3Bucket:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_BUCKET_NAME
+        description: Bucket Dify stores its files in.
+      s3AccessKey:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_ACCESS_KEY
+        description: S3 access key ID.
+      s3SecretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: S3_SECRET_KEY
+        description: S3 secret access key.
+      # The mesh hostname cannot carry a bucket label.
+      s3AddressStyle:
+        schema:
+          type: string
+        default: path
+        target:
+          envVar: S3_ADDRESS_STYLE
+        description: How the bucket is addressed; path style, in the URL path.
+      codeExecutionEndpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CODE_EXECUTION_ENDPOINT
+        description: Private URL of the sandbox that runs Code nodes.
+      codeExecutionAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: CODE_EXECUTION_API_KEY
+        description: Key the sandbox requires; the sandbox holds the same one.
+      pluginDaemonURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: PLUGIN_DAEMON_URL
+        description: Private URL of the plugin daemon.
+      pluginDaemonKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: PLUGIN_DAEMON_KEY
+        description: Key presented to the plugin daemon, the same as the API's.
+      pluginInnerAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: INNER_API_KEY_FOR_PLUGIN
+        description: Key the plugin daemon presents when it calls back into the API.
+      # Outbound requests a workflow, a tool or a file fetch makes go through
+      # Squid, which refuses private addresses (ssrf-proxy.yaml).
+      ssrfProxyHTTPURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SSRF_PROXY_HTTP_URL
+        description: Forward proxy for outbound HTTP requests.
+      ssrfProxyHTTPSURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SSRF_PROXY_HTTPS_URL
+        description: Forward proxy for outbound HTTPS requests.
+    outputs: {}

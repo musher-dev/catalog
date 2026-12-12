@@ -1,0 +1,653 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: dify
+  revision: 1
+  description: >-
+    Dify 1.21.0 for one workspace run by its deployer: API, worker, beat, web,
+    sandbox, plugin daemon and SSRF proxy on PostgreSQL with pgvector, Redis
+    and SeaweedFS, behind one public gateway.
+# Eleven nodes, the shape of upstream's docker/docker-compose.yaml at Dify
+# 1.21.0 with its default profiles, adapted to this platform:
+#
+#   db             PostgreSQL 17 with pgvector: Dify's data, the plugin
+#                  daemon's database and the knowledge-base vectors
+#                  (upstream: postgres:15 plus Weaviate)
+#   redis          cache, locks and the Celery queue
+#   blob           SeaweedFS, the S3 store for uploads and workspace keys
+#                  (upstream: a host directory api and worker share)
+#   ssrf-proxy     Squid, the forward proxy every user-driven request uses
+#   sandbox        runs Code nodes
+#   plugin-daemon  installs and runs model, tool and strategy plugins
+#   api            the API server; migrates the database on start
+#   worker, beat   the Celery worker and scheduler
+#   web            the Next.js frontend
+#   gateway        the one public origin, upstream's nginx routes in Caddy
+#
+# Not deployed: Dify Agent V2's agent backend, local sandbox and its own SSRF
+# proxy, the collaboration websocket service, KnowledgeFS and every optional
+# vector store. The web frontend's Agent V2 switch and the API's
+# collaboration mode are off to match.
+#
+# Licence. Dify's licence (LICENSE at 1.21.0) is a modified Apache 2.0. It
+# forbids, without written authorisation, using the source "to operate a
+# multi-tenant environment", a tenant being one workspace, and forbids
+# removing or modifying "the LOGO or copyright information in the Dify console
+# or applications". One deployment of this blueprint is one Dify with one
+# workspace, run by the person who deploys it, so it is not a multi-tenant
+# environment; it runs upstream's images unmodified, so the logo and
+# copyright notices stay. Nothing here turns on multiple workspaces.
+#
+# Every node waits for what it connects to (`startAfter`); PostgreSQL,
+# SeaweedFS and the sandbox declare readiness probes, Redis does not, so
+# READY there means started. The worker and beat also wait for the API,
+# which runs the migrations, so no two processes migrate at once. With a
+# start order in place, the paths exempt from sign-in open only once every
+# node is ready (BP-ACCESS-012).
+#
+# Producers first: map order is graph order.
+spec:
+  nodes:
+    db:
+      # A byte-for-byte copy of the `pgvector` item's component, declared in
+      # tests/copies.test.ts. Dify supports pgvector as its vector store
+      # (VECTOR_STORE=pgvector, docker/envs/vectorstores/pgvector.defaults),
+      # and the role below is the cluster's superuser, so the plugin daemon
+      # can create its own `dify_plugin` database beside `dify`.
+      componentRef: ./components/pgvector.yaml
+      # Upstream's compose leaves PostgreSQL at 128 MB shared_buffers and
+      # raises max_connections to 200. Here the defaults stand: 100
+      # connections cover the API's, worker's and beat's pools at their
+      # default sizes and the plugin daemon's 30.
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 20
+      # No exposure: PRIVATE, reachable only inside this deployment.
+      bindings:
+        postgresPassword:
+          parameter: databasePassword
+        postgresUser:
+          value: dify
+        postgresDb:
+          value: dify
+    redis:
+      # A byte-for-byte copy of the `redis` item's component, declared in
+      # tests/copies.test.ts. Upstream runs redis:6-alpine; this is Redis 8,
+      # the catalog's version, which speaks the same protocol to redis-py and
+      # Celery.
+      componentRef: ./components/redis.yaml
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 5
+      # No exposure: PRIVATE, and behind a password as well.
+      bindings:
+        redisPassword:
+          parameter: redisPassword
+    blob:
+      # A byte-for-byte copy of the `seaweedfs` item's component, declared in
+      # tests/copies.test.ts. The API and the worker both read uploads and
+      # each workspace's private key, so they share an S3 bucket rather than a
+      # volume, which mounts into one node only.
+      componentRef: ./components/seaweedfs.yaml
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      # No exposure: PRIVATE. The browser downloads files through the API's
+      # signed /files URLs, never from the bucket.
+      bindings:
+        accessKeyID:
+          parameter: blobAccessKeyID
+        secretAccessKey:
+          parameter: blobSecretAccessKey
+        bucket:
+          value: dify
+    ssrf-proxy:
+      componentRef: ./components/ssrf-proxy.yaml
+      # Squid with a 64 MB memory cache idles in a few tens of MiB. No
+      # exposure: PRIVATE. Only the API, the worker and the sandbox use it.
+      compute:
+        profile: general.economy.nano
+    sandbox:
+      componentRef: ./components/sandbox.yaml
+      # Each Code node run is a short-lived Python or Node.js process; the
+      # sandbox runs up to four at once (max_workers in its config.yaml).
+      compute:
+        profile: general.standard.nano
+      # No exposure: PRIVATE. It runs code, needs root to set up each run's
+      # chroot (components/sandbox.yaml), and answers only callers holding
+      # its key.
+      bindings:
+        apiKey:
+          parameter: sandboxAPIKey
+        httpProxy:
+          node: ssrf-proxy
+          output: proxyURL
+        httpsProxy:
+          node: ssrf-proxy
+          output: proxyURL
+    plugin-daemon:
+      componentRef: ./components/plugin-daemon.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: redis
+          condition: READY
+      # Every installed plugin runs as its own Python process in this
+      # container, and a model provider plugin takes a few hundred MB, so this
+      # node gets more memory than the API.
+      compute:
+        profile: general.standard.small
+      volumes:
+        storage:
+          sizeGiB: 10
+      # No exposure: PRIVATE. Its /e/ routes are public only through the
+      # gateway.
+      bindings:
+        serverKey:
+          parameter: pluginDaemonKey
+        difyInnerAPIURL:
+          node: api
+          output: internalURL
+        difyInnerAPIKey:
+          parameter: pluginInnerAPIKey
+        databaseHost:
+          node: db
+          output: host
+        databasePort:
+          node: db
+          output: port
+        databaseUser:
+          value: dify
+        databasePassword:
+          parameter: databasePassword
+        redisHost:
+          node: redis
+          output: hostname
+        redisPort:
+          node: redis
+          output: port
+        redisPassword:
+          parameter: redisPassword
+    api:
+      componentRef: ./components/dify-api.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: redis
+          condition: READY
+        - node: blob
+          condition: READY
+      # One gunicorn process with gevent, as upstream's compose runs it. Dify
+      # documents 2 vCPU and 4 GiB as the floor for the whole stack; spread
+      # over these nodes, the API fits in 2 GiB.
+      compute:
+        profile: general.standard.nano
+      # No exposure: PRIVATE. The browser and API clients reach it through
+      # the gateway.
+      bindings:
+        initPassword:
+          parameter: setupPassword
+        # The gateway's public address, for every URL Dify writes into a page,
+        # an email, a webhook or a plugin endpoint: one origin, as upstream's
+        # nginx gives it.
+        consoleAPIURL:
+          node: gateway
+          output: publicURL
+        consoleWebURL:
+          node: gateway
+          output: publicURL
+        serviceAPIURL:
+          node: gateway
+          output: publicURL
+        appAPIURL:
+          node: gateway
+          output: publicURL
+        appWebURL:
+          node: gateway
+          output: publicURL
+        filesURL:
+          node: gateway
+          output: publicURL
+        triggerURL:
+          node: gateway
+          output: publicURL
+        endpointURLTemplate:
+          template: "${{ nodes.gateway.outputs.publicURL }}/e/{hook_id}"
+          format: TEXT
+        internalFilesURL:
+          node: api
+          output: internalURL
+        secretKey:
+          parameter: secretKey
+        # The role and database `db` is initialised with. PostgreSQL is also the
+        # vector store, in the same database: pgvector is enabled in it on
+        # first boot.
+        databaseHost:
+          node: db
+          output: host
+        databasePort:
+          node: db
+          output: port
+        databaseUser:
+          value: dify
+        databasePassword:
+          parameter: databasePassword
+        databaseName:
+          value: dify
+        pgvectorHost:
+          node: db
+          output: host
+        pgvectorPort:
+          node: db
+          output: port
+        pgvectorUser:
+          value: dify
+        pgvectorPassword:
+          parameter: databasePassword
+        pgvectorDatabase:
+          value: dify
+        redisHost:
+          node: redis
+          output: hostname
+        redisPort:
+          node: redis
+          output: port
+        redisPassword:
+          parameter: redisPassword
+        # Database 1, as upstream composes it (api.defaults, 1.21.0); the cache
+        # uses database 0.
+        celeryBrokerURL:
+          template: "redis://:${{ parameters.redisPassword }}@${{ nodes.redis.outputs.address }}/1"
+          format: URL
+        s3Endpoint:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKey:
+          node: blob
+          output: accessKeyID
+        s3SecretKey:
+          node: blob
+          output: secretAccessKey
+        codeExecutionEndpoint:
+          node: sandbox
+          output: url
+        codeExecutionAPIKey:
+          parameter: sandboxAPIKey
+        pluginDaemonURL:
+          node: plugin-daemon
+          output: url
+        pluginDaemonKey:
+          parameter: pluginDaemonKey
+        pluginInnerAPIKey:
+          parameter: pluginInnerAPIKey
+        ssrfProxyHTTPURL:
+          node: ssrf-proxy
+          output: proxyURL
+        ssrfProxyHTTPSURL:
+          node: ssrf-proxy
+          output: proxyURL
+    worker:
+      componentRef: ./components/dify-worker.yaml
+      startAfter:
+        - node: api
+          condition: READY
+      # Four tasks at once (CELERY_WORKER_AMOUNT); document parsing, chunking
+      # and embedding for knowledge bases run here.
+      compute:
+        profile: general.standard.small
+      # No exposure: a WORKER is never exposed.
+      bindings:
+        mode:
+          value: worker
+        # The gateway's public address, for every URL Dify writes into a page,
+        # an email, a webhook or a plugin endpoint: one origin, as upstream's
+        # nginx gives it.
+        consoleAPIURL:
+          node: gateway
+          output: publicURL
+        consoleWebURL:
+          node: gateway
+          output: publicURL
+        serviceAPIURL:
+          node: gateway
+          output: publicURL
+        appAPIURL:
+          node: gateway
+          output: publicURL
+        appWebURL:
+          node: gateway
+          output: publicURL
+        filesURL:
+          node: gateway
+          output: publicURL
+        triggerURL:
+          node: gateway
+          output: publicURL
+        endpointURLTemplate:
+          template: "${{ nodes.gateway.outputs.publicURL }}/e/{hook_id}"
+          format: TEXT
+        internalFilesURL:
+          node: api
+          output: internalURL
+        secretKey:
+          parameter: secretKey
+        # The role and database `db` is initialised with. PostgreSQL is also the
+        # vector store, in the same database: pgvector is enabled in it on
+        # first boot.
+        databaseHost:
+          node: db
+          output: host
+        databasePort:
+          node: db
+          output: port
+        databaseUser:
+          value: dify
+        databasePassword:
+          parameter: databasePassword
+        databaseName:
+          value: dify
+        pgvectorHost:
+          node: db
+          output: host
+        pgvectorPort:
+          node: db
+          output: port
+        pgvectorUser:
+          value: dify
+        pgvectorPassword:
+          parameter: databasePassword
+        pgvectorDatabase:
+          value: dify
+        redisHost:
+          node: redis
+          output: hostname
+        redisPort:
+          node: redis
+          output: port
+        redisPassword:
+          parameter: redisPassword
+        # Database 1, as upstream composes it (api.defaults, 1.21.0); the cache
+        # uses database 0.
+        celeryBrokerURL:
+          template: "redis://:${{ parameters.redisPassword }}@${{ nodes.redis.outputs.address }}/1"
+          format: URL
+        s3Endpoint:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKey:
+          node: blob
+          output: accessKeyID
+        s3SecretKey:
+          node: blob
+          output: secretAccessKey
+        codeExecutionEndpoint:
+          node: sandbox
+          output: url
+        codeExecutionAPIKey:
+          parameter: sandboxAPIKey
+        pluginDaemonURL:
+          node: plugin-daemon
+          output: url
+        pluginDaemonKey:
+          parameter: pluginDaemonKey
+        pluginInnerAPIKey:
+          parameter: pluginInnerAPIKey
+        ssrfProxyHTTPURL:
+          node: ssrf-proxy
+          output: proxyURL
+        ssrfProxyHTTPSURL:
+          node: ssrf-proxy
+          output: proxyURL
+    beat:
+      componentRef: ./components/dify-worker.yaml
+      startAfter:
+        - node: api
+          condition: READY
+      # Celery beat only puts periodic tasks on the queue.
+      compute:
+        profile: general.economy.nano
+      bindings:
+        mode:
+          value: beat
+        # The gateway's public address, for every URL Dify writes into a page,
+        # an email, a webhook or a plugin endpoint: one origin, as upstream's
+        # nginx gives it.
+        consoleAPIURL:
+          node: gateway
+          output: publicURL
+        consoleWebURL:
+          node: gateway
+          output: publicURL
+        serviceAPIURL:
+          node: gateway
+          output: publicURL
+        appAPIURL:
+          node: gateway
+          output: publicURL
+        appWebURL:
+          node: gateway
+          output: publicURL
+        filesURL:
+          node: gateway
+          output: publicURL
+        triggerURL:
+          node: gateway
+          output: publicURL
+        endpointURLTemplate:
+          template: "${{ nodes.gateway.outputs.publicURL }}/e/{hook_id}"
+          format: TEXT
+        internalFilesURL:
+          node: api
+          output: internalURL
+        secretKey:
+          parameter: secretKey
+        # The role and database `db` is initialised with. PostgreSQL is also the
+        # vector store, in the same database: pgvector is enabled in it on
+        # first boot.
+        databaseHost:
+          node: db
+          output: host
+        databasePort:
+          node: db
+          output: port
+        databaseUser:
+          value: dify
+        databasePassword:
+          parameter: databasePassword
+        databaseName:
+          value: dify
+        pgvectorHost:
+          node: db
+          output: host
+        pgvectorPort:
+          node: db
+          output: port
+        pgvectorUser:
+          value: dify
+        pgvectorPassword:
+          parameter: databasePassword
+        pgvectorDatabase:
+          value: dify
+        redisHost:
+          node: redis
+          output: hostname
+        redisPort:
+          node: redis
+          output: port
+        redisPassword:
+          parameter: redisPassword
+        # Database 1, as upstream composes it (api.defaults, 1.21.0); the cache
+        # uses database 0.
+        celeryBrokerURL:
+          template: "redis://:${{ parameters.redisPassword }}@${{ nodes.redis.outputs.address }}/1"
+          format: URL
+        s3Endpoint:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKey:
+          node: blob
+          output: accessKeyID
+        s3SecretKey:
+          node: blob
+          output: secretAccessKey
+        codeExecutionEndpoint:
+          node: sandbox
+          output: url
+        codeExecutionAPIKey:
+          parameter: sandboxAPIKey
+        pluginDaemonURL:
+          node: plugin-daemon
+          output: url
+        pluginDaemonKey:
+          parameter: pluginDaemonKey
+        pluginInnerAPIKey:
+          parameter: pluginInnerAPIKey
+        ssrfProxyHTTPURL:
+          node: ssrf-proxy
+          output: proxyURL
+        ssrfProxyHTTPSURL:
+          node: ssrf-proxy
+          output: proxyURL
+    web:
+      componentRef: ./components/dify-web.yaml
+      compute:
+        profile: general.standard.nano
+      # No exposure: PRIVATE. The gateway serves it.
+      bindings:
+        consoleAPIURL:
+          node: gateway
+          output: publicURL
+        appAPIURL:
+          node: gateway
+          output: publicURL
+        consoleWebURL:
+          node: gateway
+          output: publicURL
+        appWebURL:
+          node: gateway
+          output: publicURL
+        serverConsoleAPIURL:
+          node: api
+          output: internalURL
+    gateway:
+      componentRef: ./components/gateway.yaml
+      startAfter:
+        - node: api
+          condition: READY
+        - node: web
+          condition: READY
+        - node: plugin-daemon
+          condition: READY
+      # Caddy proxying three upstreams idles in a few tens of MiB.
+      compute:
+        profile: general.economy.nano
+      # The only public endpoint. Access follows the `flowise` item, the
+      # closest catalog item that builds LLM apps and keeps its own accounts:
+      # the platform signs viewers in before the console, which also limits
+      # the first-run setup page to people allowed into the deployment, and
+      # the paths published web apps, API clients, webhooks and plugin
+      # endpoints use are exempt (components/gateway.yaml), because none of
+      # their callers holds a platform session. Dify then signs people in
+      # with its own accounts. No viewer identity is passed on: Dify's
+      # community edition reads none.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          accessExemptions:
+            - PATHS
+      bindings:
+        apiUpstream:
+          node: api
+          output: address
+        webUpstream:
+          node: web
+          output: address
+        pluginDaemonUpstream:
+          node: plugin-daemon
+          output: address
+        # This node's own allocated address. A node reading its own endpoint
+        # output is a discovery dependency and not a value cycle (BP-BIND-002).
+        publicURL:
+          node: gateway
+          output: publicURL
+  # No language model here. Dify configures model providers in its own
+  # settings, as plugins installed from the Marketplace, and reads no model
+  # address or key from its environment, so an `llm` node's three values would
+  # reach no workload; the deploy form would ask for a connection Dify never
+  # sees. The listing says where to enter the organization's gateway instead.
+  parameters:
+    # Disclosed: the first-run setup page asks for it before the admin
+    # account can be created. 18 bytes in BASE64URL is 24 characters, inside
+    # the 30 Dify accepts.
+    setupPassword:
+      generator:
+        byteLength: 18
+        encoding: BASE64URL
+      ui:
+        label: Setup password
+        order: 1
+    # HEX for every value below that sits inside a URL or a configuration
+    # line, so nothing needs escaping. Disclosed for direct database access
+    # and backups.
+    databasePassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 2
+    # Internal secrets nobody needs to see. Each replaces a default that
+    # upstream publishes in its env files.
+    secretKey:
+      generator:
+        byteLength: 42
+        encoding: BASE64URL
+    redisPassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    sandboxAPIKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    pluginDaemonKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    pluginInnerAPIKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    blobAccessKeyID:
+      generator:
+        byteLength: 16
+        encoding: HEX
+    blobSecretAccessKey:
+      generator:
+        byteLength: 32
+        encoding: HEX

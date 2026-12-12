@@ -1,0 +1,245 @@
+# Dify's plugin daemon: `langgenius/dify-plugin-daemon` in its `-local`
+# variant, the `plugin_daemon` service of upstream's docker/docker-compose.yaml
+# at Dify 1.21.0. Model providers, tools, agent strategies and data sources are
+# all plugins in Dify; the daemon downloads each from the Dify Marketplace,
+# builds its Python environment with uv and runs it as a child process. The
+# API calls it on its private address with PLUGIN_DAEMON_KEY, and it calls the
+# API back with the inner API key. Its `/e/` routes, plugin endpoints, are
+# public through the gateway.
+#
+# It runs as `dify` (uid 1001), not root. Upstream's compose chowns its
+# storage directory to 1001:1001 with a busybox init container; here the
+# volume must be writable by that uid, which relies on the platform mounting
+# it with group or owner 1001, not on anything this document can state.
+#
+# Plugins run as the same user in this container, with network access: a
+# plugin from the Marketplace is code this deployment runs. The daemon
+# installs only plugins whose signature verifies (FORCE_VERIFYING_SIGNATURE).
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Dify plugin daemon: installs model, tool and agent-strategy plugins from
+    the Dify Marketplace and runs them for the API.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 0.6.17-local is the tag Dify 1.21.0's compose runs; index
+      # digest
+      # sha256:3dab8af5bfe6182f7f79b96e7014ba34b0f7814ddc134247b85aa37a7a24d57f,
+      # amd64 and arm64.
+      image: langgenius/dify-plugin-daemon:0.6.17-local
+    # No `command`: the image runs `/app/commandline migrate && exec
+    # /app/main` under tini. The migration creates the `dify_plugin` database
+    # through the role's default database when it is missing
+    # (internal/db/pg/pg.go, 0.6.17).
+    endpoints:
+      primary:
+        targetPort: 5002
+        protocol: HTTP
+    health:
+      # GET /health/check (internal/server/http_server.go, 0.6.17), served
+      # once the migration has run and the server listens.
+      readiness:
+        http:
+          endpoint: primary
+          path: /health/check
+        initialDelaySeconds: 15
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 6
+    volumes:
+      # Plugin packages, installed plugins and each plugin's Python
+      # environment, under /app/storage (PLUGIN_STORAGE_LOCAL_ROOT and
+      # PLUGIN_WORKING_PATH in plugin-daemon.defaults, 1.21.0). A model
+      # provider plugin's environment takes a few hundred MB.
+      storage:
+        minSizeGiB: 10
+        mountPath: /app/storage
+  contract:
+    inputs:
+      serverPort:
+        schema:
+          type: string
+        default: '5002'
+        target:
+          envVar: SERVER_PORT
+        description: Port the daemon listens on; must match the endpoint's targetPort.
+      serverKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: SERVER_KEY
+        description: Key the API must present to the daemon; the API holds the same one.
+      difyInnerAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: DIFY_INNER_API_URL
+        description: Private URL of the Dify API the daemon calls back on.
+      difyInnerAPIKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: DIFY_INNER_API_KEY
+        description: Key the daemon presents to the API's inner API.
+      databaseType:
+        schema:
+          type: string
+        default: postgresql
+        target:
+          envVar: DB_TYPE
+        description: Database the daemon keeps its records in.
+      databaseHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: DB_HOST
+        description: Hostname of the PostgreSQL server.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DB_PORT
+        description: Port of the PostgreSQL server.
+      databaseUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_USERNAME
+        description: Role the daemon connects as; it must be allowed to create a database.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DB_PASSWORD
+        description: Password of that role.
+      databaseName:
+        schema:
+          type: string
+        default: dify_plugin
+        target:
+          envVar: DB_DATABASE
+        description: Database the daemon creates on first start and keeps its records in.
+      databaseSSLMode:
+        schema:
+          type: string
+        default: disable
+        target:
+          envVar: DB_SSL_MODE
+        description: TLS mode of the database connection; the connection stays inside the deployment.
+      redisHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: REDIS_HOST
+        description: Hostname of the Redis server.
+      redisPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: REDIS_PORT
+        description: Port of that Redis server.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_PASSWORD
+        description: Password the daemon presents to Redis (AUTH).
+      storageType:
+        schema:
+          type: string
+        default: local
+        target:
+          envVar: PLUGIN_STORAGE_TYPE
+        description: Where plugin packages are kept; on the local volume.
+      storageRoot:
+        schema:
+          type: string
+        default: /app/storage
+        target:
+          envVar: PLUGIN_STORAGE_LOCAL_ROOT
+        description: Directory plugin packages are kept under; the volume's mount.
+      workingPath:
+        schema:
+          type: string
+        default: /app/storage/cwd
+        target:
+          envVar: PLUGIN_WORKING_PATH
+        description: Directory installed plugins run from, on the volume.
+      # Remote debugging lets a developer's machine attach a plugin over a
+      # raw TCP port (5003 upstream), which this deployment does not expose.
+      remoteInstallingEnabled:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: PLUGIN_REMOTE_INSTALLING_ENABLED
+        description: >-
+          Whether the daemon listens for plugins debugged from a developer's
+          machine; off, as nothing could reach its port.
+      forceVerifyingSignature:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: FORCE_VERIFYING_SIGNATURE
+        description: Whether the daemon installs only plugins whose signature verifies.
+      pythonEnvInitTimeout:
+        schema:
+          type: string
+        default: '120'
+        target:
+          envVar: PYTHON_ENV_INIT_TIMEOUT
+        description: Seconds a plugin's Python environment may take to build.
+      maxExecutionTimeout:
+        schema:
+          type: string
+        default: '600'
+        target:
+          envVar: PLUGIN_MAX_EXECUTION_TIMEOUT
+        description: Seconds one plugin call may run.
+      maxPluginPackageSize:
+        schema:
+          type: string
+        default: '52428800'
+        target:
+          envVar: MAX_PLUGIN_PACKAGE_SIZE
+        description: Largest plugin package, in bytes, the daemon accepts.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the daemon, for the gateway's `/e/` route.
+        from:
+          endpoint: primary
+          property: privateAddress
+      url:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Mesh-internal URL of the daemon, for the API and the worker.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"
