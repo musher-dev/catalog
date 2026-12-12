@@ -139,7 +139,7 @@ base_install_mise() {
   retry 3 5 bash -c 'curl -fsSL https://mise.run | sh'
 }
 
-# Installs the CLIs pinned in .devcontainer/mise.toml (tools with no Feature),
+# Installs the CLIs pinned in .config/mise/config.toml (tools with no Feature),
 # then regenerates shims. MISE_GLOBAL_CONFIG_FILE (devcontainer.json →
 # containerEnv) points mise at that manifest.
 #
@@ -152,7 +152,7 @@ base_install_mise() {
 base_install_tools() {
   local mise
   mise="$(command -v mise || echo "${_MISE_BIN}")"
-  local config="${MISE_GLOBAL_CONFIG_FILE:-${_LIB_DIR}/../../mise.toml}"
+  local config="${MISE_GLOBAL_CONFIG_FILE:-${_LIB_DIR}/../../../.config/mise/config.toml}"
   log "Installing pinned CLIs from ${config}..."
   "${mise}" trust "${config}" >/dev/null 2>&1 || true
   retry 3 5 "${mise}" install

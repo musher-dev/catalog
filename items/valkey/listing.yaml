@@ -43,8 +43,10 @@ spec:
     authenticates with it before Valkey answers, for example with the URL
     `redis://:<password>@<host>:6379`. Use at least 16 letters, digits or
     `._~+/=-`: Valkey reads the password as one word of its configuration,
-    so it can carry no spaces or quotes. The endpoint is private as well, so
-    the public internet cannot reach it.
+    so it can carry no spaces or quotes. In a URL, write `/`, `+` and `=` as
+    `%2F`, `%2B` and `%3D`; a password of letters, digits and `._~-` needs no
+    encoding. The endpoint is private as well, so the public internet cannot
+    reach it.
 
     ## Limitations
     This is the plain Valkey server. The JSON, Bloom and Search modules ship
