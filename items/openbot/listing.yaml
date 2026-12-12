@@ -1,0 +1,118 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: openbot
+spec:
+  itemType: BLUEPRINT
+  displayName: OpenBot
+  summary: >-
+    Self-host OpenBot, CopilotKit's workspace of AI coworkers that browse the
+    web, run code and use your apps, on your own language model and sign-in
+  overview: |
+    ## What it is
+    OpenBot is CopilotKit's workspace for AI coworkers, called Bots, that a
+    team shares in the browser. A Bot answers in conversations, runs routines
+    on a schedule, keeps memory and skills, and works on a computer of its
+    own: a Chromium browser it drives, a shell and a folder of files. Every
+    browser, file and app action goes through OpenBot's policy gateway, which
+    can ask a person for approval and writes an audit row, so admins can see
+    and limit what Bots do.
+
+    This deployment runs OpenBot's all-in-one container on Musher, the shape
+    upstream documents for a single server. The application template is
+    MIT-licensed. It depends on CopilotKit Intelligence, a separately licensed
+    service that stores conversations and memory.
+
+    ## When to use
+    - You want to self-host OpenBot for a small team that trusts its own Bots,
+      without running Kubernetes.
+    - You want Bots that do browser and file work with approvals and an audit
+      trail, on the language model your organization already pays for.
+    - You want to evaluate OpenBot on a public HTTPS address behind your
+      organization's sign-in before choosing CopilotKit's hosted or Helm
+      setup.
+
+    ## What you'll be asked for
+    - A **language model**. It defaults to your organization's model
+      connection. Anything that speaks the OpenAI chat-completions protocol
+      with streaming and tool calls will do. Its model becomes the Bots'
+      default, and people can pick another model the endpoint lists.
+    - A **CopilotKit Intelligence project key**. OpenBot refuses to start
+      without one that Intelligence accepts. Create a project at
+      [intelligence.copilotkit.ai](https://intelligence.copilotkit.ai) and
+      copy its key from **API Keys**. CopilotKit's free hosted plan includes
+      1,000 interactions a month and is for development, staging, test and
+      demo use; production use needs a paid plan. Review CopilotKit's and
+      OpenBot's pricing pages before you put a team on it. The Intelligence
+      addresses default to CopilotKit's managed service, and you can point
+      them at one you run yourself.
+
+    ## Defaults
+    One container runs `ghcr.io/copilotkit/openbot:v1.2.18`, pinned by
+    digest, on port 3001 behind Musher's HTTPS edge and sign-in, with 2 vCPU
+    and 4 GiB of memory. It holds the app, the API, the LangGraph engine new
+    Bots run on, the shared Chromium computer and a PostgreSQL 16 database on
+    loopback. Three volumes keep its state:
+
+    - 10 GiB at `/var/lib/postgresql`: accounts, Bots, policies, the audit
+      trail, encrypted credentials and attachments.
+    - 10 GiB at `/workspace`: the files Bots create and edit.
+    - 5 GiB at `/profiles`: each Bot's browser profile, with the sites it is
+      signed in to.
+
+    The encryption key and the session secret are generated and never shown.
+    Report a bug, which sends reports to CopilotKit, is turned off, and so is
+    the bar offering CopilotKit's self-hosting help.
+
+    ## Access and security
+    OpenBot signs people in through Musher's OpenID Connect provider, so
+    there's no second password. Musher admits only the people your access
+    policy allows, and each gets an OpenBot account on first sign-in, with
+    their verified email and name. You, the person who deploys it, are
+    OpenBot's administrator. That's checked at every sign-in against the
+    email you deployed with. Everyone else joins as a member, and an admin
+    can promote them under **Admin → People**. No path skips Musher's
+    sign-in.
+
+    All signed-in people share one computer. Every Bot runs in the same
+    container, with one browser and one shell, so a command one Bot runs can
+    read the files and browser sessions of another person's Bots. Upstream
+    says this suits a team that trusts its own Bots, not a boundary between
+    people. Per-person computers need upstream's Kubernetes sandbox mode,
+    which this deployment doesn't include.
+
+    ## Limitations
+    - Slack and Microsoft Teams need a separate OpenTag deployment, paired
+      with OpenBot. Neither is set up here.
+    - Bots cannot install system packages with `apt` in this container,
+      because Musher doesn't let processes gain root.
+    - Programs that call OpenBot's API with an API key, and the mobile and
+      desktop apps, can't reach it through Musher's sign-in.
+    - The image is built by CopilotKit from sources that are not all in the
+      public repository.
+  gettingStarted: |
+    1. Open the deployment's URL and sign in to Musher. OpenBot signs you in
+       through Musher too, as its administrator. Allow a few minutes on first
+       boot while the database is created.
+    2. If the deployment does not start, read its logs. The last line names
+       the setting OpenBot refused, most often the **CopilotKit Intelligence
+       project key**.
+    3. Start a conversation with the General Assistant and give it a browser
+       task to confirm the model and the computer work.
+    4. Open **Admin → Boundaries** to set what Bots may do, and
+       **Admin → Audit** to see what they did.
+    5. Ask your team to sign in the same way. Each person gets an account as
+       a member.
+  category: AGENTS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - ai
+    - agents
+    - assistant
+    - automation
+    - browser
+  homepageURL: https://open.bot
+  sourceRepositoryURL: https://github.com/CopilotKit/OpenBot
+  supportURL: https://github.com/CopilotKit/OpenBot/tree/main/docs
+  license: MIT
+  icon: media/icon.png
