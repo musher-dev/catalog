@@ -95,6 +95,37 @@ spec:
        Musher sign-in emails, and make sure the deployment admits them.
     5. To reach Basil from a messaging app, add Telegram, Discord or Slack on
        the dashboard's **Channels** page, then restart the gateway from there.
+  faqs:
+    - question: Which language model does the Mealie meal planner use?
+      answer: >-
+        The **Language model** chosen on the deploy form, which defaults to your organization's
+        model connection. Any endpoint speaking the OpenAI chat-completions protocol with
+        streaming and tool calls works, and Basil offers every model it lists in the agent's
+        dashboard.
+    - question: How do I sign in to Mealie on Musher?
+      answer: >-
+        Open Mealie's address and sign in to Musher. Musher passes your email to Mealie, which
+        signs you in as its admin, with no second password. The **Mealie admin password** on the
+        Installation tab is for Mealie's own sign-in screen.
+    - question: How do I add household members to Mealie?
+      answer: >-
+        Create their Mealie accounts with their Musher sign-in emails from Mealie's admin
+        settings, and make sure the deployment admits them. Accounts are not created
+        automatically.
+    - question: Where does Mealie store recipes?
+      answer: >-
+        In SQLite on a 5 GiB volume, with recipe images and backups. Basil keeps its
+        configuration, memory, skills, sessions and workspace on a separate 10 GiB volume.
+    - question: Who can control the Basil agent?
+      answer: >-
+        Everyone admitted to the agent's dashboard has full control, including saved keys and
+        channel tokens and the shell commands it runs in its container. Limit who can open the
+        deployment accordingly.
+  alternatives:
+    - name: Tandoor Recipes
+      url: https://tandoor.dev
+    - name: Paprika
+      url: https://www.paprikaapp.com
   category: PRODUCTIVITY
   lifecycleStage: BETA
   tags:
@@ -108,6 +139,7 @@ spec:
   supportURL: https://docs.mealie.io
   license: AGPL-3.0-only AND MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-recipe-search.webp
       caption: The recipe search page, with category, tag, tool and food filters above recipe cards

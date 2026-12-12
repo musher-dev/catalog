@@ -97,7 +97,40 @@ spec:
        `http://<private address>` as the URL with the key from step 3. For
        OpenClaw or any other agent, give it the same address and key, and
        have it call `remember` and `recall` over HTTP.
+  faqs:
+    - question: Does Cognee need a GPU?
+      answer: >-
+        No. It runs on `general.standard.small` (2 vCPU and 4 GiB), and embeddings are computed on
+        CPU by `perplexity-ai/pplx-embed-v1-0.6b`, at about a second per 512 tokens. Store large
+        imports in the background.
+    - question: Which language model does Cognee use on Musher?
+      answer: >-
+        The **Language model** on the deploy form, which defaults to your organization's LLM
+        connection. Cognee calls it for every chunk it stores and every answer it composes, and the
+        model must return JSON reliably.
+    - question: Is Cognee reachable from the internet?
+      answer: >-
+        No. The API answers on port 8000 at a private address, reachable only by your other
+        workloads, because Cognee's sign-up route is open to anyone who can reach it.
+    - question: Which database does Cognee use?
+      answer: >-
+        No separate database runs. A 20 GiB volume at `/cognee-storage` holds SQLite for accounts
+        and datasets, LanceDB for vectors, Cognee's embedded graph database, the stored documents
+        and the embedding model. It runs as one replica.
+    - question: Does Cognee have a web interface or an MCP server here?
+      answer: >-
+        No. Cognee's separate UI and its MCP server are not part of this blueprint. Agents call the
+        REST API with an `X-Api-Key` header.
+  alternatives:
+    - listingRef: graphiti
+    - listingRef: hindsight
+    - name: Mem0
+      url: https://mem0.ai
+    - name: Zep
+      url: https://www.getzep.com
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: EXPERIMENTAL
   tags:
     - agent-memory
@@ -111,3 +144,4 @@ spec:
   supportURL: https://docs.cognee.ai
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

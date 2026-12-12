@@ -132,7 +132,42 @@ spec:
        Slack Socket Mode, work as usual.
     4. Review paired devices in the Control UI from time to time, and revoke any
        you no longer trust.
+  faqs:
+    - question: How do I sign in to OpenClaw on Musher?
+      answer: >-
+        Open the deployment's URL and sign in to Musher. The platform tells OpenClaw who you are, so
+        you land in the Control UI already connected, with no token to copy, and a new browser is
+        paired automatically instead of waiting for `openclaw devices approve`.
+    - question: Which models can OpenClaw use here?
+      answer: >-
+        The **Language model** connection you choose, which defaults to your organization's and must
+        speak the OpenAI chat-completions protocol with streaming and tool calls. Every model the
+        connection's gateway offers can be picked in the Control UI, and other providers you add
+        under Settings → Models are kept.
+    - question: Where does OpenClaw keep its configuration and session history?
+      answer: >-
+        On two volumes: 10 GiB at `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`.
+        They keep configuration, session history, paired browsers and connected-channel credentials
+        across restarts.
+    - question: How is OpenClaw updated on Musher?
+      answer: >-
+        The version moves with this catalog item, currently `ghcr.io/openclaw/openclaw:2026.11.2`.
+        OpenClaw does not update itself inside a container, so ignore any update notice in the
+        Control UI. The first start on a new version can take several minutes while it migrates its
+        state.
+    - question: Which messaging channels work with OpenClaw here?
+      answer: >-
+        Channels that connect out, such as Telegram long polling and Slack Socket Mode, set up under
+        Settings → Connections → Channels. A channel that needs an inbound webhook can't reach the
+        deployment, because the platform requires a sign-in on every request.
+  alternatives:
+    - listingRef: openclaw-computer
+    - listingRef: zeroclaw
+    - listingRef: hermes-agent
+    - listingRef: agent-zero
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -147,6 +182,7 @@ spec:
   supportURL: https://docs.openclaw.ai
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-new-session.jpg
       caption: A new session in the Control UI, ready for a first message on the organization's language model

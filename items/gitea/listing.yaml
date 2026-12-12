@@ -97,6 +97,34 @@ spec:
        Give coding agents their own Gitea account and token in the same way.
     4. Ask your teammates to choose **Sign in with Musher**. Each gets an
        account on first sign-in.
+  faqs:
+    - question: How do I clone a Gitea repository on Musher?
+      answer: >-
+        Over HTTPS with a personal access token sent as a bearer header, for example
+        `git -c http.extraHeader="Authorization: Bearer <token>" clone <URL>`. Plain username and
+        password prompts do not reach Gitea on repository URLs.
+    - question: Does Gitea on Musher support SSH or Git LFS?
+      answer: >-
+        No. The platform routes only HTTP to the deployment, so Git over SSH is off, and LFS clients
+        authenticate in a way Musher's sign-in does not let through, so the LFS server is off.
+    - question: Can I run Gitea Actions on Musher?
+      answer: >-
+        Gitea Actions is on, but jobs need an `act_runner` with Docker on your own machine or
+        cloud. `actions/checkout` clones with Basic auth, which the sign-in does not let through,
+        so a workflow fetches the repository with a bearer header instead.
+    - question: How much storage does Gitea get?
+      answer: >-
+        A 20 GiB volume at `/var/lib/gitea` for repositories, attachments, packages and `app.ini`,
+        and a private PostgreSQL 17 database on its own 10 GiB volume.
+    - question: How do I update Gitea?
+      answer: >-
+        Gitea migrates its database schema when it starts on a newer version. The move is one-way,
+        so back up the database and the volume first.
+  alternatives:
+    - name: GitHub
+      url: https://github.com
+    - name: GitLab
+      url: https://about.gitlab.com
   category: DEVELOPER_TOOLS
   lifecycleStage: BETA
   tags:
@@ -111,6 +139,7 @@ spec:
   supportURL: https://docs.gitea.com
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-actions-job.webp
       caption: A repository's Actions tab with a workflow job running and its step logs expanded

@@ -99,6 +99,38 @@ spec:
 
     To use the CLI, run `coder login` with the deployment's URL. A browser opens
     and hands the CLI a session token.
+  faqs:
+    - question: Do Coder workspaces run on the Musher deployment?
+      answer: >-
+        No. This deployment is Coder's control plane. Workspaces run wherever a template provisions
+        them, such as a cloud account, a Kubernetes cluster or your own VMs, and that infrastructure
+        needs outbound HTTPS to the deployment's URL. The Docker starter template does not work,
+        because there is no Docker daemon here.
+    - question: How do I sign in to Coder on Musher?
+      answer: >-
+        The deployer signs in as the **Owner** with the email they deployed with and the **Owner
+        password** from the Installation tab. Everyone else chooses **Sign in with Musher** and
+        joins as a member. The CLI signs in with `coder login <deployment URL>`.
+    - question: Which database does Coder use on Musher?
+      answer: >-
+        A private PostgreSQL 17 server (`postgres:17.12-alpine`) that only Coder can reach, with all
+        of Coder's state on a 10 GiB volume. Its **Database password** is on the Installation tab.
+    - question: What licence is Coder under?
+      answer: >-
+        Its core is AGPL-3.0, and its premium features are under Coder's own enterprise licence.
+        Audit logs, template access control, workspace proxies and AI Gateway need a license from
+        Coder.
+    - question: How do I turn on Coder Agents?
+      answer: >-
+        An Owner adds an LLM provider's API key and a model under **Admin settings** > **AI**. Coder
+        calls the provider from this deployment. Without a license, five agents run at a time and
+        the rest queue.
+  alternatives:
+    - listingRef: code-server
+    - name: GitHub Codespaces
+      url: https://github.com/features/codespaces
+    - name: DevPod
+      url: https://devpod.sh
   category: DEVELOPER_TOOLS
   lifecycleStage: BETA
   tags:
@@ -112,6 +144,7 @@ spec:
   supportURL: https://coder.com/docs
   license: AGPL-3.0-only AND LicenseRef-Coder-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-template-editor.webp
       caption: The template editor, with a template's Terraform main.tf open beside its files and a successful build

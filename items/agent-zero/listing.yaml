@@ -111,7 +111,42 @@ spec:
     4. To call the agent from a script, copy the API token from **Settings >
        External Services** and `POST` to `/api/api_message` with an
        `X-API-KEY` header and a JSON body such as `{"message": "..."}`.
+  faqs:
+    - question: Which model does Agent Zero use on Musher?
+      answer: >-
+        The **Language model** you choose on the deploy form, which defaults to your organization's
+        model connection. Any API that speaks the OpenAI chat-completions protocol with streaming
+        works, and it needs neither native tool calls nor an embeddings endpoint, because memory
+        embeddings are computed locally with `sentence-transformers/all-MiniLM-L6-v2`.
+    - question: Where does Agent Zero keep its chats, memory and files?
+      answer: >-
+        On a 10 GiB volume at `/a0/usr`, which holds settings, chats, memory, knowledge, projects,
+        uploads and the agent's work directory, `/a0/usr/workdir`. Anything the agent installs
+        outside that directory is gone after a restart.
+    - question: What is the sandbox that comes with Agent Zero?
+      answer: >-
+        A second computer, AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`), with a Chromium
+        browser, a shell and a 10 GiB home volume. Agent Zero reaches it as an MCP server named
+        `sandbox`, and nothing else in the deployment can reach it.
+    - question: Who can use Agent Zero once it is deployed?
+      answer: >-
+        Everyone Musher's sign-in admits to the deployment. Agent Zero's own login is off, so each of
+        them has full control of an agent that runs code as root in its container. Limit who can
+        open the deployment.
+    - question: How do I call Agent Zero from a script?
+      answer: >-
+        `POST` to `/api/api_message` with an `X-API-KEY` header holding the API token from
+        **Settings > External Services**. That route skips Musher's sign-in, and Agent Zero checks
+        the token on each request.
+  alternatives:
+    - listingRef: openhands-agent-canvas
+    - listingRef: hermes-agent
+    - listingRef: openclaw
+    - name: Manus
+      url: https://manus.im
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -126,6 +161,7 @@ spec:
   supportURL: https://github.com/agent0ai/agent-zero/tree/main/docs
   license: MIT AND Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-chat.png
       caption: A chat in which Agent Zero clones a Git repository, streaming each terminal step it runs

@@ -86,7 +86,42 @@ spec:
        opens. The image has no git, so ask the agent to run `apk add git` first
        if you need it.
     4. Describe a change in the chat and let the agent make it.
+  faqs:
+    - question: Why does OpenCode ask for a second password after the Musher sign-in?
+      answer: >-
+        OpenCode's own password stays on behind the platform's sign-in, because without it anyone
+        who reached the server would have the agent's full access. When your browser shows its
+        dialog, enter the user name `opencode` and the **OpenCode password (user name opencode)**
+        from the Installation tab.
+    - question: Does the OpenCode image include git, Node.js or Python?
+      answer: >-
+        No. The image is minimal: OpenCode, ripgrep and a basic `sh` on Alpine Linux. The agent can
+        install packages with `apk add`, for example `apk add git`, but anything installed outside
+        `/workspace` is lost on restart.
+    - question: Where does OpenCode keep my code and sessions?
+      answer: >-
+        Projects go under `/workspace`, a 10 GiB volume where the project picker opens. Sessions,
+        provider credentials added in the UI and logs are on 5 GiB at `/var/lib/opencode/data`, and
+        global settings on 1 GiB at `/var/lib/opencode/config`.
+    - question: Does OpenCode send my code to OpenCode's own hosted models?
+      answer: >-
+        No. Those models are turned off, so prompts and code go only to the **Language model** you
+        chose or to providers you add yourself. The model must support tool calls, which is how the
+        agent edits files and runs commands.
+    - question: Can I use opencode attach from my laptop with this deployment?
+      answer: >-
+        No. Tools that talk to the OpenCode server from outside the browser can't get through the
+        platform's sign-in, so use the web UI.
+  alternatives:
+    - listingRef: openhands-agent-canvas
+    - listingRef: code-server
+    - name: Claude Code
+      url: https://claude.com/product/claude-code
+    - name: Cursor
+      url: https://cursor.com
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: BETA
   tags:
     - agents
@@ -99,3 +134,4 @@ spec:
   supportURL: https://opencode.ai/docs
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

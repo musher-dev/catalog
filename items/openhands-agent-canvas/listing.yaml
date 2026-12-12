@@ -103,6 +103,36 @@ spec:
        which survives a restart.
     4. To use Claude Code, Codex or another ACP agent, add its credentials in
        Agent Canvas.
+  faqs:
+    - question: Which coding agents can OpenHands Agent Canvas run?
+      answer: >-
+        The OpenHands agent, on the **Language model** you choose, and Claude Code, Codex and other
+        ACP agents. Those others don't use the connection; you add their credentials in Agent Canvas.
+    - question: Does OpenHands Agent Canvas work with OpenAI's gpt-6 models?
+      answer: >-
+        Not yet. This deployment sends chat-completions requests, and those models need the Responses
+        API for tool calls. Any model speaking the OpenAI chat-completions protocol with streaming
+        and tool calls works.
+    - question: Does each OpenHands conversation run in its own sandbox?
+      answer: >-
+        No. Conversations run as processes inside the one container, as the `openhands` user without
+        root, and nothing isolates one conversation from another. Keep the code under `/projects`, a
+        20 GiB volume; anything elsewhere in the container is lost on restart.
+    - question: Does OpenHands Agent Canvas have user accounts on Musher?
+      answer: >-
+        No. Musher's sign-in decides who gets in, and everyone it admits has the same full control:
+        running the agent, changing its settings and credentials, and using the editor.
+    - question: Why did my model change in OpenHands Agent Canvas reset?
+      answer: >-
+        Your connection is saved as the `default` LLM profile and made active on each install,
+        update and redeploy, so edits to that profile are reset then. Profiles you create under
+        other names are left alone.
+  alternatives:
+    - listingRef: opencode
+    - listingRef: agent-zero
+    - listingRef: coder
+    - name: Devin
+      url: https://devin.ai
   category: AGENTS
   lifecycleStage: BETA
   tags:
@@ -118,3 +148,4 @@ spec:
   supportURL: https://docs.openhands.dev
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

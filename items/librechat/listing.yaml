@@ -94,6 +94,37 @@ spec:
     To build an agent with tools, open **Agents** in the side panel. To call
     an agent from other software, create an API key under **Settings → API
     Keys**, and grant the Remote Agents permissions there before others can.
+  faqs:
+    - question: Does LibreChat need MongoDB on Musher?
+      answer: >-
+        No. LibreChat talks to FerretDB (`ghcr.io/ferretdb/ferretdb:2.7.0`), which speaks the
+        MongoDB protocol and stores every document in PostgreSQL 17 with DocumentDB on a 10 GiB
+        volume. Accounts, conversations, messages, agents and presets all live there.
+    - question: How do people sign in to LibreChat on Musher?
+      answer: >-
+        Through Musher's OpenID Connect provider, so there is no second password; email and
+        password sign-in and registration are off. Anyone your access policy admits gets an account
+        on first sign-in. The person who deployed it is LibreChat's admin.
+    - question: How do I change the model LibreChat uses?
+      answer: >-
+        Change the **Language model** connection, then restart the deployment: LibreChat reads it
+        at every start. It offers exactly that one model, and endpoints that LibreChat configures
+        only through a `librechat.yaml` file are not available here.
+    - question: Does LibreChat's file search over uploaded documents work here?
+      answer: >-
+        No. Upstream's RAG API needs an embeddings API, which a chat-only model connection does not
+        provide, so it is not included. Files can still be attached to a chat, on a 5 GiB uploads
+        volume.
+    - question: Can other software call LibreChat agents?
+      answer: >-
+        Yes, through the Agents API under `/api/agents/v1`, the one path that skips Musher's
+        sign-in. Each request needs an API key created under **Settings → API Keys**; only the
+        admin can create keys until they grant the Remote Agents permissions to other roles.
+  alternatives:
+    - listingRef: open-webui
+    - listingRef: anythingllm
+    - name: ChatGPT
+      url: https://chatgpt.com
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -108,6 +139,7 @@ spec:
   supportURL: https://www.librechat.ai/docs
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-new-chat.png
       caption: A new chat, with projects, pinned and dated conversations in the sidebar

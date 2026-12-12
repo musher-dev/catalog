@@ -59,6 +59,31 @@ spec:
     3. To make it your browser's default search engine, add it from the
        browser's search-engine settings while the page is open. SearXNG
        publishes an OpenSearch description that browsers detect.
+  faqs:
+    - question: Does SearXNG on Musher return JSON results?
+      answer: >-
+        No. Results come back as HTML pages only, because SearXNG enables JSON, CSV and RSS only
+        through a settings file and this deployment configures it from environment variables.
+        Tools that call `/search?format=json`, Open WebUI's web search included, get `403`.
+    - question: Does SearXNG keep a search history?
+      answer: >-
+        No. The deployment has no volume, SearXNG keeps no search history, and preferences live
+        in each browser's cookie. Result images load through the deployment's image proxy, so
+        the sites hosting them never see your team's browsers.
+    - question: Who can use SearXNG on Musher?
+      answer: >-
+        Only members of your organization, through Musher's sign-in. SearXNG has no accounts of
+        its own, so there is no second password, and its bot-protection limiter is off.
+    - question: Why does a search engine stop returning results in SearXNG?
+      answer: >-
+        Some engines rate-limit or challenge requests from cloud IP addresses. SearXNG suspends
+        an engine for a while after errors and serves results from the others; `/stats` shows
+        each engine's status.
+  alternatives:
+    - name: DuckDuckGo
+      url: https://duckduckgo.com
+    - name: Kagi
+      url: https://kagi.com
   category: PRODUCTIVITY
   lifecycleStage: BETA
   tags:
@@ -71,3 +96,4 @@ spec:
   supportURL: https://docs.searxng.org
   license: AGPL-3.0-or-later
   icon: media/icon.png
+  ogImage: media/og.png

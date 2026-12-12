@@ -93,7 +93,37 @@ spec:
        `https://<deployment URL>/servers/<server id>/mcp`.
     4. Under **API Tokens**, create a scoped token. Give the agent the
        endpoint and the token, sent as `Authorization: Bearer <token>`.
+  faqs:
+    - question: How do MCP clients connect to ContextForge on Musher?
+      answer: >-
+        Each virtual server has an endpoint at `/servers/<server id>/mcp` on the deployment's URL.
+        Clients send a scoped ContextForge API token as `Authorization: Bearer <token>`, which skips
+        Musher's sign-in and goes straight to ContextForge's own token check.
+    - question: Can ContextForge federate MCP servers that only speak stdio?
+      answer: >-
+        Not directly. ContextForge reaches upstream servers over streamable HTTP or SSE, so a
+        stdio-only server needs a bridge in front of it, deployed separately.
+    - question: Can ContextForge register MCP servers on private network addresses?
+      answer: >-
+        Not by default. Turn on **Allow MCP servers on private addresses** to federate servers on
+        mesh-internal addresses. Cloud metadata addresses stay blocked either way.
+    - question: Where does ContextForge store its registry?
+      answer: >-
+        In a private PostgreSQL 17 database on a 10 GiB volume, with a password-protected Valkey
+        cache on a 5 GiB volume. The `gateway` node itself keeps no volume.
+    - question: What happens if I rotate ContextForge's keys?
+      answer: >-
+        Rotating the **Credential encryption key** leaves ContextForge unable to read upstream
+        credentials saved before, and rotating the **JWT signing key** invalidates every issued
+        token.
+  alternatives:
+    - name: MetaMCP
+      url: https://github.com/metatool-ai/metamcp
+    - name: Docker MCP Gateway
+      url: https://github.com/docker/mcp-gateway
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - mcp
@@ -107,3 +137,4 @@ spec:
   supportURL: https://ibm.github.io/mcp-context-forge/
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

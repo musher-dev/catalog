@@ -122,28 +122,52 @@ tells and retired positioning vocabulary.
 
 ## Listing 2.2 fields
 
-> **Not yet accepted by the platform.** Listing 2.2 adds these fields, and the
-> catalog's own schema (listing 2.2.1, `tests/lib/spec-schemas.ts`) accepts
-> them, but the platform's importer is pinned at listing 2.1.4 and refuses a
-> listing that carries any of them
-> ([platform-api#2329](https://github.com/musher-dev/platform-api/issues/2329)).
-> Until that lands, `storefront.test.ts` fails on any listing that uses one.
-> The rules below are for when it does. Source: listing v2 §4.3, §4.4 and §5
-> in `musher-dev/specifications`.
+Listing 2.2 adds four optional fields. The catalog fills all four; the
+platform's importer accepts them from listing 2.2
+([platform-api#2329](https://github.com/musher-dev/platform-api/issues/2329)).
+Source: listing v2 §4.3, §4.4 and §5 in `musher-dev/specifications`.
 
-- **`faqs`: 3 to 6 questions a person would type into a search box**: "Does
-  Langfuse need a GPU?", "How do I update n8n?", "What does it cost to
-  self-host Open WebUI?". Not marketing questions. Each answer is at most
-  1,000 characters (the specification's bound); a longer answer belongs in
-  the overview. The specification allows eight; six keeps each one worth
-  reading.
-- **`alternatives`: what a person compares the tool with, not a ranking.** Up
-  to six, a catalog `listingRef` where the catalog holds the tool, otherwise a
-  `name` and `url`. The order is display order, not a verdict, and the copy
-  says nothing about which is better.
+- **`faqs`: 3 to 5 questions a person would type into a search engine about
+  hosting the tool**: "Does Langfuse need a GPU?", "Where does Gitea keep its
+  repositories?", "How do I sign in to Metabase on Musher?", "What licence is
+  n8n under?", "Can I use my own model with Open WebUI?". Not marketing
+  questions, and nothing that restates the summary. Name the tool in the
+  question, and ask what is specific to it: the same question set with the
+  noun swapped is the scaled content #121 is about.
+  - **Answers come only from the item's own files**: its `blueprint.yaml`,
+    `components/*.yaml` and listing (compute profile, volumes and sizes,
+    exposure and sign-in, licence, deploy-form fields by their label). One to
+    three sentences, at most 1,000 characters of Markdown (the
+    specification's bound); a longer answer belongs in the overview. A
+    question is plain text of at most 200 characters.
+  - The voice and word rules above hold: never "one-click", a listing is a
+    "tool", no superlatives, and no promise about uptime, price or support.
+  - A `COMPONENT` listing carries FAQs only where there is something specific
+    to say.
+  - Check: `storefront.test.ts` (3 to 8 on every `BLUEPRINT` listing, the
+    specification's eight being the ceiling; no question asked word for word
+    by more than eight listings; "one-click" and "open source" read the
+    answers too). Vale reads questions as text and answers as Markdown.
+- **`alternatives`: what a person compares the tool with, not a ranking.** 2
+  to 4 on a `BLUEPRINT` listing, at most six. Prefer a catalog `listingRef` to
+  another item that does the same job, plus at most two well-known outside
+  products as `name` and `url` (the product's own homepage), the ones people
+  search "`<tool>` alternative" for. The order is display order, not a verdict,
+  and nothing says which is better. Check: `storefront.test.ts` (at least two
+  on every `BLUEPRINT` listing; every `listingRef` names another listing in
+  the catalog, never its own).
 - **`agentParts`: only the parts a person can choose the tool as**
-  (`HARNESS`, `COMPUTER`, `MEMORY`, `TOOLS`). A builder that assembles agents
-  carries none.
-- **`ogImage`: exactly 1200 by 630 pixels**, at most 300 KiB, showing the
-  tool's mark and name. It follows the icon's provenance rules: a row in
-  `ICONS.md` and `NOTICE`.
+  (`HARNESS`, `COMPUTER`, `MEMORY`, `TOOLS`, as listing v2 §4.3 and
+  [#108](https://github.com/musher-dev/catalog/issues/108) define them): a
+  harness such as OpenClaw or Hermes Agent is `HARNESS`; a sandbox or browser
+  an agent drives is `COMPUTER`; a memory or vector store positioned for
+  agents is `MEMORY`; an MCP server or tool service is `TOOLS`. A harness lists
+  only `HARNESS`, even when its deployment ships a computer it cannot be
+  chosen without. A builder that assembles agents (Langflow, Flowise, Sim,
+  Paperclip) carries none, and neither does anything else.
+- **`ogImage`: `media/og.png`, generated, never drawn by hand.** `task
+  og:build` renders it at exactly 1200 by 630 pixels from the listing's icon,
+  `displayName` and `summary`, well under the 300 KiB bound
+  ([`ICONS.md`](../ICONS.md#social-preview-cards--generated-not-upstream-art)).
+  Change the listing, then rebuild the card. Check: `og-cards.test.ts` fails
+  on a card that is missing or stale.

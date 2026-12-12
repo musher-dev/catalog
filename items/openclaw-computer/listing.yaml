@@ -138,7 +138,42 @@ spec:
     5. Ask the agent to open a web page on its computer and take a
        screenshot. It uses the `computer` MCP server's tools to do it.
        Remember: test data only, and no real logins.
+  faqs:
+    - question: What does OpenClaw with a computer add to OpenClaw?
+      answer: >-
+        An AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`) with a Chromium browser, a shell and
+        file APIs, on `general.standard.nano` with a 10 GiB volume. The agent drives it as the MCP
+        server named `computer` over the deployment's private network, to browse, click, type, take
+        screenshots and run commands.
+    - question: How do I watch what OpenClaw does on its computer?
+      answer: >-
+        Reveal the **Computer API key** on the Installation tab, create a short-lived ticket with a
+        `POST` to the computer's `/tickets` with the key in an `Authorization` header, then open
+        its `/vnc/index.html` with that ticket within 30 seconds. Watching also takes control of the
+        mouse and keyboard.
+    - question: Can OpenClaw's shell commands read the computer's key?
+      answer: >-
+        Yes. Commands the agent runs see the key, which gives it nothing beyond its MCP tools, but a
+        key it prints stays in its session history on the data volume. Commands run on the computer
+        itself can read the key too.
+    - question: Is OpenClaw with a computer safe for real accounts and data?
+      answer: >-
+        No. It is an experimental proof of concept for test data only. The computer's egress is open
+        and unlogged, downloads are not quarantined, and its browser profile and files are readable
+        by whoever holds the key and by the agent.
+    - question: Can the computer be paused apart from the OpenClaw gateway?
+      answer: >-
+        No. The gateway and its computer are one deployment, so stopping, restarting or deleting it
+        affects both. Deleting the deployment also discards the computer's key.
+  alternatives:
+    - listingRef: openclaw
+    - listingRef: hermes-agent-computer
+    - listingRef: agent-zero
+    - name: Manus
+      url: https://manus.im
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: EXPERIMENTAL
   tags:
     - agents
@@ -152,3 +187,4 @@ spec:
   supportURL: https://docs.openclaw.ai
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
