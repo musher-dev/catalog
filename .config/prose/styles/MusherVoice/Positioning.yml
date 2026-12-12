@@ -1,0 +1,14 @@
+# Refusal phrasing the positioning retired. A refused deploy shows every
+# problem where it occurs; it does not diagnose, pre-check or prescribe, and
+# billing starts on first healthy start rather than running "while healthy".
+# Policy: .claude/rules/positioning.md.
+extends: existence
+message: "'%s' overstates what Musher does. Describe the behaviour: the deploy is turned away whole and every problem is shown."
+level: error
+ignorecase: true
+tokens:
+  - "suggests? a fix"
+  - "tells you how to fix"
+  - "pre-?check(?:s|ed|ing)?"
+  - "names what is missing"
+  - "only while (?:it is )?healthy"

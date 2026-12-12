@@ -110,9 +110,16 @@ Component and blueprint documents each carry a required `metadata.description`:
 plain text, at most 280 characters, describing the thing itself. The listing's
 `summary` remains the storefront copy.
 
+Listing copy (`displayName`, `summary`, `overview`, `gettingStarted`, tags and
+captions) is held to the written standard in
+[`docs/listing-copy.md`](docs/listing-copy.md): `npm test` checks the fields,
+and `task lint:prose` (Vale) and `task lint:spelling` (typos) check the prose.
+
 ## Adding an item
 
-Create `items/<slug>/` with a component file per building block.
+Create `items/<slug>/` with a component file per building block. The
+[authoring guide](docs/authoring.md) says how to meet the contracts above, and
+what to check before changing an item that is already released.
 
 **`components/my-app.yaml`**
 
@@ -407,11 +414,13 @@ and its source differ by a byte, naming the file to copy where. Add a pair when
 an item copies a component it means to keep identical.
 
 Keep changes to one item per pull request, so a rejection that only the platform
-can raise is easy to attribute. There are two standing exceptions. Adopting a
+can raise is easy to attribute. There are three standing exceptions. Adopting a
 new specification release is one: a release that narrows what validates makes
 every unmigrated item fail at once, so the pins and the documents move
-together. A declared copy is the other: its source and its copy change in the
-same pull request, at the same revision.
+together. A declared copy is another: its source and its copy change in the
+same pull request, at the same revision. The third is listing-only copy and
+media edits, which may be batched across items, because a listing carries no
+revision and is upserted on every import.
 
 ## Contributing
 

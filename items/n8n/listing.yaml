@@ -5,11 +5,17 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: n8n
-  summary: Fair-code workflow automation with 400+ integrations and a built-in code node
+  summary: >-
+    n8n is fair-code workflow automation for technical teams. Self-host its
+    node editor, with 400+ integrations, a JavaScript code node and webhooks
   overview: |
     ## What it is
-    n8n is a fair-code workflow automation tool for technical teams. Build
-    automations visually on a node canvas across hundreds of SaaS, API,
+    n8n is a workflow automation tool for technical teams, distributed under
+    the Sustainable Use License, with enterprise features under n8n's own
+    enterprise licence. Upstream calls this model "fair-code", and the source
+    is available. n8n's licence limits offering n8n to third parties as a
+    service ([Sustainable Use License](https://docs.n8n.io/sustainable-use-license/)).
+    Build automations visually on a node canvas across hundreds of SaaS, API
     and database integrations, and drop into JavaScript in a code node
     whenever the visual building blocks aren't enough.
 
@@ -22,9 +28,10 @@ spec:
       webhook endpoints on your own domain.
 
     ## Defaults
-    Single-container deployment of `n8nio/n8n:2.46.7` with the web UI on
-    port 5678 behind the platform's HTTPS edge and the platform's sign-in:
-    only people allowed into this deployment reach the editor.
+    Single-container deployment of `n8nio/n8n:2.46.7` on 1 vCPU and 1 GiB,
+    with the web UI on port 5678 behind the platform's HTTPS edge and the
+    platform's sign-in: only people allowed into this deployment reach the
+    editor.
     Webhooks, forms, MCP triggers, the public API (`/api`, with an n8n API
     key) and the instance MCP server stay reachable without signing in, so
     the services that call them keep working.
@@ -34,10 +41,10 @@ spec:
     owner password on the deployment's Installation tab. n8n re-applies that
     owner on every start and doesn't let its email or password be changed
     inside n8n, and upgrading an existing deployment replaces an owner set
-    up by hand with the deployer's email and the generated password. Webhook, editor, and
-    host URLs are taken from this deployment's own public https address, so
-    webhook URLs are right the first time. The readiness probe
-    waits for `/healthz/readiness`, so first boot reports ready only after
+    up by hand with the deployer's email and the generated password.
+    Webhook, editor and host URLs are taken from this deployment's own
+    public https address, so webhook URLs are right the first time. The
+    readiness probe waits for `/healthz/readiness`, so first boot reports ready only after
     database migrations finish. A 4 GiB persistent volume mounted at
     `/home/node/.n8n` keeps workflows, credentials, and execution history
     across restarts.

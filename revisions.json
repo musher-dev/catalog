@@ -75,6 +75,18 @@
     "revision": 3,
     "sha256": "cd166383ad992025166bedbdca8bc13713780a6cac92523d0017ee19992abcb0"
   },
+  "items/cognee/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "fe7e485ee7e1515948318bdaef822aee6da52a7fd87741a20efc32455bf66bbc"
+  },
+  "items/cognee/components/cognee.yaml": {
+    "revision": 1,
+    "sha256": "cbf5ec873d481e15ec5e1067f105cf497d55f188fc18da79f0ba16b960c2577e"
+  },
+  "items/cognee/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "027ff75a5b124b0e0fcd71f61f4d53b2d8000138048bae06312d1d875887cdbc"
+  },
   "items/contextforge/blueprint.yaml": {
     "revision": 2,
     "sha256": "b78ad60582fe5e3d173709474b5894bd9fc4b4bae8d91177900f3d6e33d29492"
@@ -236,8 +248,8 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hindsight/components/hindsight.yaml": {
-    "revision": 1,
-    "sha256": "5f8f7eafc157f7b163f5e6c5137e4ed11224ea2b03d7756f7b3169a8667a9adb"
+    "revision": 2,
+    "sha256": "9225a02a1b951e7e515311d3db55498b2cd0422f25c38b1ea531cbb876227691"
   },
   "items/label-studio/blueprint.yaml": {
     "revision": 11,
@@ -406,6 +418,30 @@
   "items/mlflow/components/mlflow.yaml": {
     "revision": 13,
     "sha256": "2eb130f52cd402a5d2a168c92e77054befb3e51917f617670a02bfb7f59158be"
+  },
+  "items/n8n-queue/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "da8f5bff1ae9d43fa10ce48d8f2bddce926f51afa52cc71f2e1eb32ba4aac80b"
+  },
+  "items/n8n-queue/components/n8n-main.yaml": {
+    "revision": 1,
+    "sha256": "b951cec7facc29cdc38a322315cf35da238e22677801b61706106a438ba92f95"
+  },
+  "items/n8n-queue/components/n8n-runners.yaml": {
+    "revision": 1,
+    "sha256": "f740152113c98560f81039818021487a7edc60bf9b172b3621657f83398b06ce"
+  },
+  "items/n8n-queue/components/n8n-worker.yaml": {
+    "revision": 1,
+    "sha256": "717ffe02a18352f93d8f1fe172baeb0b9b7e8e6f45f86b32f73c9c2f7d2d735c"
+  },
+  "items/n8n-queue/components/postgres.yaml": {
+    "revision": 1,
+    "sha256": "6a253d92dfa1a194f7657a715eaa9bdbd87dc1d74a693eca6e9382208ca62c72"
+  },
+  "items/n8n-queue/components/redis.yaml": {
+    "revision": 8,
+    "sha256": "37553632beda64c348193268662a0643c627135b9143a52ec1e3feba3655245f"
   },
   "items/n8n/blueprint.yaml": {
     "revision": 11,
@@ -639,6 +675,14 @@
     "revision": 1,
     "sha256": "567c357b51d9d60a62c92d306676afc072d5be46c33cd4a8160a325d8a5c0e80"
   },
+  "items/steel-browser/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "3d7495800ead471fadec3e360211e1ff0552c93a089d2475255ec80226098f48"
+  },
+  "items/steel-browser/components/steel-browser.yaml": {
+    "revision": 1,
+    "sha256": "816f7ec0e86e09015cc82b28d9832511096656173046d27fd1302dd77c5cb796"
+  },
   "items/temporal/blueprint.yaml": {
     "revision": 2,
     "sha256": "f68f961848cf3ec5dd6625863a797a4181118f6184bb8a50f07231b24fe16a67"
@@ -678,6 +722,18 @@
   "items/valkey/components/valkey.yaml": {
     "revision": 1,
     "sha256": "8f39aa460b5d213d0db3c27d3da10738d22798a999d92b8b3e6414c50809e075"
+  },
+  "items/vane/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "a146f5e93576e2bd95f688ffd0259badf5546f575176a9f51fc374a94e3e46a8"
+  },
+  "items/vane/components/llm.yaml": {
+    "revision": 1,
+    "sha256": "5256626a510a1b1637d1f788a960986a86804da868c828f9396d77ddaf560338"
+  },
+  "items/vane/components/vane.yaml": {
+    "revision": 1,
+    "sha256": "74ef8e2928bc3237c6aa0e91ec8b285b6cda371525a2e43fdd55485e26b77ef9"
   },
   "items/voicestudio/blueprint.yaml": {
     "revision": 3,

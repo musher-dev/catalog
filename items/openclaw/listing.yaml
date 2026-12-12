@@ -5,13 +5,17 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: OpenClaw
-  summary: Self-hosted AI agent gateway with a browser Control UI, running on your organization's language model
+  summary: >-
+    For people who want a private, always-on AI assistant: OpenClaw is a
+    self-hosted agent gateway with a browser Control UI, memory and scheduled
+    tasks.
   overview: |
     ## What it is
-    OpenClaw (formerly Clawdbot/Moltbot) is a self-hosted AI agent gateway.
-    It puts a language model behind a browser-based Control UI with stateful
-    memory, scheduled tasks, and tool execution — a private, always-on
-    assistant rather than a hosted chatbot subscription.
+    OpenClaw (formerly Clawdbot and Moltbot) is a self-hosted AI agent
+    gateway. It puts a language model behind a browser-based Control UI with
+    stateful memory, scheduled tasks and tool execution, giving you a
+    private, always-on assistant rather than a hosted chatbot subscription.
+    OpenClaw is open source under the MIT licence.
 
     ## When to use
     - You want a persistent AI assistant on infrastructure you control,
@@ -40,8 +44,9 @@ spec:
     Models are kept.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/openclaw/openclaw:2026.11.2`
-    with the Control UI on port 18789 behind the platform's HTTPS edge.
+    A single container runs `ghcr.io/openclaw/openclaw:2026.11.2` with the
+    Control UI on port 18789, behind the platform's HTTPS edge, on 1 vCPU and
+    2 GiB of memory.
     Open the deployment's URL and you land in the Control UI, already
     connected. There is no token to copy. The agent is already on the
     language model you chose. The deployment's public origin is written into
@@ -130,11 +135,13 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - assistant
+    - openclaw
     - gateway
-    - automation
+    - messaging
+    - mcp
+    - openai-compatible
   homepageURL: https://openclaw.ai
   sourceRepositoryURL: https://github.com/openclaw/openclaw
   supportURL: https://docs.openclaw.ai

@@ -1,0 +1,111 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: steel-browser
+spec:
+  itemType: BLUEPRINT
+  displayName: Steel Browser
+  summary: >-
+    Self-hosted headless browser for AI agents: Steel Browser runs Chromium
+    sessions your agents drive over CDP with Puppeteer or Playwright, or by REST
+  overview: |
+    ## What it is
+    Steel Browser is a browser API for AI agents, released by Steel under
+    Apache-2.0. It runs a headless Chromium behind a REST API: an agent
+    creates a session, then attaches Puppeteer, Playwright or a Selenium
+    client to it, or calls quick actions that return a page as Markdown,
+    cleaned HTML, a screenshot or a PDF without writing any browser code.
+    Sessions take a proxy, cookies and local storage, a user agent and a
+    viewport, and Steel injects a browser fingerprint and blocks ads by
+    default.
+
+    ## When to use
+    - Your agent or scraper already speaks Puppeteer or Playwright and needs
+      a remote Chromium to connect to, instead of one bundled in its own
+      container.
+    - You use Steel's Node or Python SDK, or want plain HTTP calls that turn
+      a URL into Markdown or a screenshot.
+    - A session needs its own proxy, cookies or fingerprint.
+
+    Choose Playwright MCP instead when the agent is an MCP client that should
+    browse through tool calls and accessibility snapshots, with no browser
+    code. Choose AIO Sandbox when the agent also needs a shell, files and
+    code execution, or when a person needs to watch the browser over VNC.
+
+    ## What you'll be asked for
+    Nothing is required. **Commands API** turns on Steel's experimental
+    `/v1/sessions/{id}/commands` route, which snapshots a page and acts on
+    elements by reference; it is off unless you set it to `true`.
+
+    ## Defaults
+    One container runs `ghcr.io/steel-dev/steel-browser-api`, pinned by
+    digest to upstream's build of commit `d9b1f0a`, four commits after the
+    v0.5.7-beta release. It listens on port 3000 as a private endpoint, on
+    2 vCPU and 4 GiB. Puppeteer and Playwright connect to the same port over
+    WebSocket, and the API reference is at `/documentation`.
+
+    There is no volume. Sessions, the browser profile, session files and the
+    last 1,000 log events live in the container and are gone after a
+    restart.
+
+    ## Access and security
+    Steel has no sign-in of its own. Anyone who reaches the port can drive
+    the browser, including opening internal addresses, so the endpoint is
+    never public and the platform's sign-in is not put in front of it. It is
+    offered to your other deployments as an export, and a deployment reaches
+    it only once you grant that export to it.
+
+    Steel's web UI is not included. Its live view builds its addresses from
+    the one Steel reports to agents, so putting it behind the platform's
+    sign-in would break the agents' connection URLs. The viewer page the API
+    serves at `/v1/sessions/debug` answers only on the private address.
+
+    Chromium runs as root without its own process sandbox, so the container
+    is the isolation boundary. On start, Steel asks `ipinfo.io` for the
+    browser's time zone.
+
+    ## Limitations
+    - Beta: every upstream release so far carries a `-beta` suffix, and
+      upstream publishes only a moving `latest` image.
+    - One session at a time. Starting a session relaunches the browser and
+      replaces the one in progress, so run one deployment per concurrent
+      agent.
+    - Chromium only, headless.
+    - The DevTools inspector link a session reports does not load: it needs
+      Chromium's raw DevTools port, which is not served.
+  gettingStarted: |
+    1. Let the workload that will drive the browser reach it: grant its
+       deployment this deployment's `api` export, which is named
+       `<deployment-name>-api`. Workloads then call the export's private
+       address, shown below as `<address>`.
+    2. Check it answers: `GET http://<address>/v1/health` returns
+       `{"status":"ok"}`. No key or header is needed.
+    3. Start a session: `POST http://<address>/v1/sessions` with the body
+       `{}`, or options such as `{"proxyUrl": "http://user:pass@host:port"}`.
+       The reply holds the session `id` and its `websocketUrl`,
+       `ws://<address>/`.
+    4. Connect a client to that WebSocket URL. In Playwright, call
+       `chromium.connectOverCDP` with it and use the first page of
+       `browser.contexts()[0]`. In Puppeteer, pass it to `puppeteer.connect`
+       as `browserWSEndpoint`.
+    5. For a page without a session, call
+       `POST http://<address>/v1/scrape` with
+       `{"url": "https://example.com", "format": ["markdown"]}`, or
+       `/v1/screenshot` and `/v1/pdf` with the same `url`.
+    6. End the session with `POST http://<address>/v1/sessions/<id>/release`.
+       With Steel's SDKs, set `baseURL` (Node) or `base_url` (Python) to
+       `http://<address>` instead of calling these routes by hand.
+  category: DEVELOPER_TOOLS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - headless-browser
+    - browser-automation
+    - browser
+    - playwright
+    - web-scraping
+    - agents
+  homepageURL: https://steel.dev
+  sourceRepositoryURL: https://github.com/steel-dev/steel-browser
+  supportURL: https://docs.steel.dev
+  license: Apache-2.0
+  icon: media/icon.png

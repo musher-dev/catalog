@@ -1,0 +1,14 @@
+# The styles copied verbatim from musher-dev/platform-marketing, and the sha256
+# of each file as copied. `task lint:prose` checks the copies against it;
+# .config/prose/README.md says how to refresh it.
+source	musher-dev/platform-marketing	1d9c6604486095588bedaf0c537fd13626c7b3aa	.config/prose/styles/MusherVoice .config/prose/vendor.lock
+file	b23c716cffcbd94af4a84fe1e5ff74287cedbdc952a41ec5120991a559becf88	.config/prose/styles/MusherVoice/Banned.yml
+file	a48a5c681f0baa2a7739b862c130899efe5897be0ac32f054fc15cc989f2c560	.config/prose/styles/MusherVoice/EmDash.yml
+file	ae6209d95ea330db2c50b3047461f1e34bad6f59d111b791bbfbd54cb5ddde50	.config/prose/styles/MusherVoice/Exclamation.yml
+file	cb0745bc49d2362be548ff3441dd87db3d48552422e08901da247da1c6fa0ba1	.config/prose/styles/MusherVoice/Filler.yml
+file	b46937078b59a38fa219c51ee48d7badd855ede5c348af71124d8332399c2429	.config/prose/styles/MusherVoice/Generic.yml
+file	a2e9f6580062487b785fbcf335a114cefba9238754219023835080981e909666	.config/prose/styles/MusherVoice/HeadingCase.yml
+file	a2a36b973c4eade53e451dd83d8ef40074459770c9421eaa88b11e3a88408f58	.config/prose/styles/MusherVoice/Hyperbole.yml
+file	c6aa47bf5f7508b595b3232b8b0fe985aed11136cf6f12890b768c37e66f2946	.config/prose/styles/MusherVoice/Positioning.yml
+file	b7cfcc6b5790df375fcc4ec68c02802c30fa17c6d32745e7dce5f094ab35bd5b	.config/prose/styles/MusherVoice/Retired.yml
+file	6ddcaa7fdd9f20c3e832ce965c4b84f75f217daf6bc06d291d993be9659ed117	.config/prose/styles/MusherVoice/Slop.yml

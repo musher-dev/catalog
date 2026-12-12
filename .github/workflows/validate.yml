@@ -46,19 +46,19 @@ jobs:
       - name: Lint the workflows
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca  # v1.7.12
 
-      # Same pin as .devcontainer/mise.toml, which CI does not read.
+      # Same pin as .config/mise/config.toml, which CI does not read.
       - name: Lint the YAML
         run: |
           pipx install yamllint==1.38.0
           git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -c .config/yaml/yamllint.yaml --strict
 
-      # Same pin as .devcontainer/mise.toml, which CI does not read.
+      # Same pin as .config/mise/config.toml, which CI does not read.
       - name: Audit the workflows for security issues
         run: |
           pipx install zizmor==1.30.1
           zizmor --offline --min-severity medium --persona regular --config .config/actions/zizmor.yaml .github
 
-      # Same pin as .devcontainer/mise.toml, checked against the release's
+      # Same pin as .config/mise/config.toml, checked against the release's
       # SHA-256 before it runs.
       - name: Scan every commit for secrets
         env:
@@ -74,7 +74,41 @@ jobs:
           "${RUNNER_TEMP}/gitleaks" git --redact --no-banner --config .config/security/gitleaks.toml
 
       - name: Lint the Markdown
-        run: node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc "**/*.md" "#node_modules"
+        run: >-
+          node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc
+          "**/*.md" "#node_modules" "#.config/prose/styles"
+
+      # Same pin as .config/mise/config.toml, checked against the release's
+      # SHA-256 before it runs. The copied styles are checked against their
+      # locks first (.config/prose/README.md).
+      - name: Lint the listing prose
+        env:
+          VALE_VERSION: 3.22.0
+          VALE_SHA256: 52f5cd0314a1b7384cac6aa102a68193977312f6ba9c9f3ae001b5deec8e3a10
+        run: |
+          set -euo pipefail
+          archive="vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/${archive}"
+          echo "${VALE_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" vale
+          .config/prose/check-copies.sh
+          "${RUNNER_TEMP}/vale" --config .config/prose/vale.ini items/*/listing.yaml
+
+      # Same pin as .config/mise/config.toml, checked against the release's
+      # SHA-256 before it runs.
+      - name: Spell-check the listings
+        env:
+          TYPOS_VERSION: 1.50.2
+          TYPOS_SHA256: abcb3e257c7c2abeff4d903f7fe68071357637605bdb283ce2251f44bc70dc09
+        run: |
+          set -euo pipefail
+          archive="typos-v${TYPOS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/crate-ci/typos/releases/download/v${TYPOS_VERSION}/${archive}"
+          echo "${TYPOS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" ./typos
+          "${RUNNER_TEMP}/typos" --config .config/spelling/typos.toml items/*/listing.yaml
 
       - name: Validate the corpus
         run: npm test

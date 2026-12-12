@@ -6,12 +6,14 @@ spec:
   itemType: BLUEPRINT
   displayName: Langfuse
   summary: >-
-    Open-source LLM observability: traces, prompt management, evaluations and
-    datasets for your agents and LLM apps, with ClickHouse, Valkey and S3
-    storage in the same deployment
+    LLM observability for teams running agents: Langfuse traces each call and
+    manages prompts, evaluations and datasets, self-hosted with ClickHouse and
+    S3 storage
   overview: |
     ## What it is
-    Langfuse is an open-source LLM engineering platform. Your applications and
+    Langfuse is an LLM engineering platform for tracing, prompts and
+    evaluations. Its core is licensed under MIT, and its enterprise features
+    under Langfuse's own commercial licence. Your applications and
     agents send it traces through its SDKs (Python, JavaScript), through
     OpenTelemetry, or through integrations such as LiteLLM, LangChain, the
     OpenAI SDK and Vercel AI SDK. You then inspect each call with its inputs,

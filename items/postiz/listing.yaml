@@ -6,17 +6,17 @@ spec:
   itemType: BLUEPRINT
   displayName: Postiz
   summary: >-
-    Open-source social media scheduler: plan, write and schedule posts to
-    LinkedIn, Bluesky and more from one calendar, with PostgreSQL, Redis and
-    Temporal included.
+    Postiz is a self-hosted social media scheduler for teams: write posts once
+    and schedule them to LinkedIn, Bluesky and more from one shared calendar
   overview: |
     ## What it is
-    Postiz is an open-source alternative to Buffer and Hootsuite. You connect
+    Postiz is an open-source social media scheduler, licensed under AGPL-3.0,
+    and an alternative to Buffer and Hootsuite. You connect
     your social accounts, write posts in one editor, preview how each network
     shows them, and place them on a shared calendar. Postiz publishes them at
     the scheduled time and reports analytics for the channels that offer
-    them. Teams can work in one workspace, and a
-    public API lets other tools and AI agents schedule posts too.
+    them. Teams can work in one workspace, and a public API lets other tools
+    and AI agents schedule posts too.
 
     ## When to use
     - You post to several networks and want one calendar instead of each
@@ -30,7 +30,7 @@ spec:
 
     - **Postiz**: `ghcr.io/gitroomhq/postiz-app:v2.26.0` on 2 vCPU and
       4 GiB, served on port 5000 behind the platform's HTTPS edge and
-      sign-in. One container runs the web app, the API and the workers that
+      sign-in. One container runs the web UI, the API and the workers that
       publish posts. Uploaded media is stored on a 10 GiB volume.
     - **Database**: a private PostgreSQL 17 server on 1 vCPU and 1 GiB, with
       a 10 GiB volume. It holds Postiz's data and Temporal's two databases.

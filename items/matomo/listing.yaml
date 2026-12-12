@@ -6,11 +6,12 @@ spec:
   itemType: BLUEPRINT
   displayName: Matomo
   summary: >-
-    Open-source web analytics you own: visitors, campaigns, goals and real-time
-    reports, as an alternative to Google Analytics, with its own database
+    Self-hosted Matomo web analytics, a Google Analytics alternative that keeps
+    visitor data in your own database: visits, campaigns, goals and reports
   overview: |
     ## What it is
-    Matomo is an open-source alternative to Google Analytics. You add a small
+    Matomo is an open-source web analytics platform, licensed under GPL-3.0
+    or later, and an alternative to Google Analytics. You add a small
     script to your sites, and Matomo shows who visits, where they came from,
     what they looked at and which campaigns led to the goals you set. The data
     stays in your own database.
@@ -29,10 +30,12 @@ spec:
     everything under `/js`) and recording a visit (`/matomo.php`).
 
     ## Defaults
-    Two containers. `web` runs `matomo:6.0.0-apache` on 1 vCPU and 2 GiB, with
-    Matomo's files and settings on a 5 GiB volume. `db` runs MariaDB 11.8 on
-    1 vCPU and 1 GiB, with your analytics on a 10 GiB volume, and only `web`
-    can reach it. The database passwords are generated.
+    Two containers. `web` runs `matomo:6.0.0-apache` on port 8080 with 1 vCPU
+    and 2 GiB, behind the platform's HTTPS edge, with Matomo's files and
+    settings on a 5 GiB volume at `/var/www/html`. `db` runs MariaDB 11.8
+    (`mariadb:11.8.10`) on 1 vCPU and 1 GiB, with your analytics on a 10 GiB
+    volume, and only `web` can reach it. The database passwords are
+    generated.
 
     ## Limitations
     - Matomo's reporting API and mobile app need an address that skips Musher's

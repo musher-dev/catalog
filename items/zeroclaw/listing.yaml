@@ -6,16 +6,17 @@ spec:
   itemType: BLUEPRINT
   displayName: ZeroClaw
   summary: >-
-    Small, self-hosted autonomous assistant written in Rust, with a web
-    dashboard, memory, scheduled jobs and messaging channels
+    Small self-hosted AI assistant in a single Rust binary, for running an
+    always-on agent with memory, scheduled jobs and Telegram on 1 vCPU and
+    1 GiB.
   overview: |
     ## What it is
     ZeroClaw is a self-hosted personal-assistant runtime in a single Rust
-    binary. A long-running daemon hosts one or more agents. Each agent has
+    binary, dual-licensed under MIT or Apache-2.0. A long-running daemon hosts one or more agents. Each agent has
     its own model provider, persistent memory, tools, scheduled jobs and
     messaging channels. A web dashboard handles chat, configuration and
     approvals. It is in the same family as OpenClaw, built to be small enough
-    to run on very little memory.
+    to run on little memory.
 
     ## When to use
     - You want an always-on assistant on infrastructure you control, with
@@ -41,7 +42,8 @@ spec:
     ## Defaults
     Single-container deployment of `ghcr.io/zeroclaw-labs/zeroclaw:v0.8.5`,
     the project's distroless image. The gateway and dashboard run on port
-    42617 behind the platform's HTTPS edge. A 5 GiB volume at
+    42617 behind the platform's HTTPS edge, on 1 vCPU and 1 GiB of memory. A
+    5 GiB volume at
     `/zeroclaw-data` keeps the configuration, agent memory, chat sessions and
     paired devices across restarts. Provider credentials are stored
     encrypted on that volume, with the key beside them.
@@ -57,8 +59,8 @@ spec:
     its access policy allows for this deployment. Second, ZeroClaw requires
     each browser to pair before it can do anything. Until the first browser
     pairs, the dashboard shows a one-time pairing code and fills it in for
-    you, so the first person through the platform's sign-in pairs with one
-    click. Open the deployment right after installing it.
+    you, so the first person through the platform's sign-in only has to
+    confirm it. Open the deployment right after installing it.
 
     Pairing gives that browser a token, kept in the browser and saved
     (hashed) on the volume, so restarts don't unpair it. To add another
@@ -79,7 +81,8 @@ spec:
     ZeroClaw is pre-1.0 and changes quickly between releases.
   gettingStarted: |
     1. Open the deployment right after installing it. The first person through
-       the platform's sign-in pairs their browser with one click.
+       the platform's sign-in pairs their browser by confirming the code the
+       dashboard fills in.
     2. In **Quickstart**, pick a model provider, enter its credential and model,
        and choose a risk profile. For any OpenAI-compatible API, choose the
        **custom** provider and enter a base URL ending in its version segment,
@@ -90,11 +93,12 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - assistant
     - automation
+    - messaging
     - rust
+    - openai-compatible
   homepageURL: https://www.zeroclaw.com
   sourceRepositoryURL: https://github.com/zeroclaw-labs/zeroclaw
   supportURL: https://docs.zeroclaw.com

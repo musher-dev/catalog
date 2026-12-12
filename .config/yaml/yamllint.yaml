@@ -5,6 +5,14 @@
 
 extends: default
 
+# Vale styles copied verbatim from upstream (.config/prose/README.md): their
+# bytes are checked against a lock, so they keep upstream's formatting. The
+# catalog's own style and the listing view are linted like everything else.
+ignore: |
+  .config/prose/styles/*
+  !.config/prose/styles/Catalog/
+  !.config/prose/styles/config/
+
 rules:
   # Workflows carry SHA pins with a version comment, and single-line shell
   # commands that cannot be wrapped without breaking them.

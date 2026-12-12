@@ -5,13 +5,16 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: code-server
-  summary: VS Code in the browser, running on infrastructure you control
+  summary: >-
+    Run VS Code in the browser from your own server. code-server keeps the
+    editor, extensions and terminal on a self-hosted machine you reach from any
+    device
   overview: |
     ## What it is
-    code-server runs the full VS Code editor on a remote server and serves
-    it to any modern browser. The editor, extensions, terminal, and
-    workspace all live on the server — the device you connect from only
-    needs a browser.
+    code-server is VS Code running on a remote server and served to a web
+    browser. It is MIT-licensed and maintained by Coder. The editor,
+    extensions, terminal and workspace all live on the server, so the device
+    you connect from needs only a browser.
 
     ## When to use
     - You want one consistent dev environment reachable from a laptop,
@@ -23,7 +26,8 @@ spec:
 
     ## Defaults
     Single-container deployment of `codercom/code-server:4.145.2` with the
-    web UI published on port 8080 behind the platform's HTTPS edge. There
+    web UI published on port 8080 behind the platform's HTTPS edge, on
+    1 vCPU and 2 GiB. There
     is no separate password: opening the editor requires signing in to
     Musher as a member of the deployment's organization, and code-server's
     own login screen is turned off. An 8 GiB persistent volume is mounted

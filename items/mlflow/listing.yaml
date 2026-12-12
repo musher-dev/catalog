@@ -5,13 +5,16 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: MLflow
-  summary: Experiment tracking and model registry for ML teams — runs, metrics, artifacts
+  summary: >-
+    For ML teams that want their own MLflow: a self-hosted tracking server and
+    model registry for runs, metrics, artifacts and LLM traces, behind a login.
   overview: |
     ## What it is
-    MLflow is the de-facto standard for tracking machine-learning
-    experiments, packaging code, and managing a model registry. The
-    tracking UI gives a single pane of glass over runs, parameters,
-    metrics, and artifacts produced by your training pipelines.
+    MLflow is an open-source platform, licensed Apache-2.0, for tracking
+    machine-learning experiments, packaging code and managing a model
+    registry. Its tracking UI shows the runs, parameters, metrics and
+    artifacts your training pipelines produce, and the traces and
+    evaluations of LLM calls.
 
     ## When to use
     - You're self-hosting an experiment-tracking server in front of your
@@ -23,19 +26,19 @@ spec:
 
     ## Defaults
     Single-container deployment of `ghcr.io/mlflow/mlflow:v3.18.0-full`
-    running `mlflow server` with the tracking UI on port 5000 behind the
-    platform's HTTPS edge. The backend store defaults to SQLite and
-    artifacts are server-proxied onto the 20 GiB persistent volume at
-    `/mlflow` — suitable for a small team. First boot creates the database
-    schema before the server listens, so allow a couple of minutes before
-    the app reports ready. Production teams point the two store URIs at
+    running `mlflow server` on 1 vCPU and 2 GiB, with the tracking UI on
+    port 5000 behind the platform's HTTPS edge. The backend store defaults
+    to SQLite and artifacts are server-proxied onto the 20 GiB persistent
+    volume at `/mlflow`, which suits a small team. First boot creates the
+    database schema before the server listens, so allow a couple of minutes
+    before MLflow reports ready. Production teams point the two store URIs at
     Postgres or MySQL and at S3, GCS or Azure storage. The `-full` image
     carries those drivers, and both URIs are deploy parameters.
 
     ## Upgrades
     When this listing moves to a newer MLflow version, an existing deployment
     can migrate its database in place the first time it starts on the new
-    version, and the app stays unavailable until that finishes. MLflow notes
+    version, and MLflow stays unavailable until that finishes. MLflow notes
     that these migrations can be slow and are not guaranteed to be
     transactional, and it asks for a restorable backup first. This deployment
     has no way to take or restore one of the default SQLite store, so if your
@@ -59,7 +62,7 @@ spec:
     **The backend store URI is not treated as a secret.** It defaults to a
     SQLite path, which is not one. If you point it at Postgres or MySQL, the
     URI you enter embeds a password, and it is handled like any other
-    deployment setting — it appears in the deployment's configuration, and in
+    deployment setting: it appears in the deployment's configuration, and in
     the records and logs of the deployment. Give MLflow a database role
     scoped to it, and rotate that role's password rather than a shared one.
   gettingStarted: |
@@ -81,7 +84,7 @@ spec:
     - model-registry
   homepageURL: https://mlflow.org
   sourceRepositoryURL: https://github.com/mlflow/mlflow
-  supportURL: https://mlflow.org/docs
+  supportURL: https://mlflow.org/docs/latest/
   license: Apache-2.0
   icon: media/icon.png
   screenshots:

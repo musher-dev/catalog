@@ -1,0 +1,113 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: cognee
+spec:
+  itemType: BLUEPRINT
+  displayName: Cognee
+  summary: >-
+    Self-hosted agent memory: Cognee turns documents and conversations into a
+    knowledge graph that your agents store into and recall from over a private
+    API
+  overview: |
+    ## What it is
+    Cognee is an open-source memory engine for AI agents. It takes text,
+    files and conversations, splits them into chunks, asks a language model
+    to extract the entities and relationships in them, and stores the result
+    as a knowledge graph beside a vector index. Agents then ask it questions
+    and get answers grounded in what was stored, combining graph traversal
+    with vector search. This blueprint runs Cognee's REST API server, which
+    agents call with `remember` to store and `recall` to query.
+
+    ## When to use
+    - You want self-hosted agent memory that several agents share and that
+      outlives any one conversation or session.
+    - You want recall that follows how facts connect, not only text that
+      looks similar to the question.
+    - You run Hermes Agent, which has a Cognee memory plugin, or an agent you
+      can point at an HTTP API with a key.
+
+    ## What you'll be asked for
+    - A **Language model** with an OpenAI-compatible chat-completions API,
+      defaulting to your organization's connection. Cognee sends it prompts
+      for every chunk it stores and for answers it composes, so memory you add
+      uses model quota.
+
+    The **Cognee password** is generated for you, and the account it opens
+    uses your own email address.
+
+    ## Defaults
+    One container runs `cognee/cognee:1.6.12` (Apache-2.0) on port 8000 as a
+    private endpoint, reachable by your other workloads and not by the public
+    internet. It runs on 2 vCPU and 4 GiB.
+
+    A 20 GiB volume at `/cognee-storage` holds everything Cognee keeps:
+    SQLite for accounts, API keys and datasets, LanceDB for vectors, Cognee's
+    embedded graph database, the documents you store, and the embedding
+    model. No separate database runs.
+
+    Embeddings are computed inside the container on CPU by
+    `perplexity-ai/pplx-embed-v1-0.6b` (MIT, 1,024 dimensions, multilingual),
+    the local model Cognee itself ships as its default. Cognee downloads it
+    from Hugging Face while it starts, about 710 MB on the first start only,
+    and it uses none of your model quota.
+
+    Each user's datasets are kept apart, and every memory route needs an API
+    key or a sign-in token. Telemetry is off.
+
+    ## Access and security
+    The API answers only on the private network. On first start Cognee
+    creates one account, a superuser, with your email and the generated
+    password, and you use it to issue API keys for your agents. Clients send
+    a key as the `X-Api-Key` header. `/health` and `/` answer without one.
+
+    Cognee's sign-up route is open to anyone who can reach the API, so any
+    of your workloads could create an account. It stays private for that
+    reason. Fetching web URLs, reading server-side file paths and raw graph
+    queries are off, as upstream ships them.
+
+    ## Limitations
+    - No web interface. Cognee's separate UI and its MCP server are not part
+      of this blueprint; agents use the REST API.
+    - Storing is slow on CPU: each chunk is embedded locally, about a second
+      per 512 tokens, and sent to the model for extraction. Store in the
+      background for large imports.
+    - The model must return JSON reliably. Small models produce thin or
+      failed graphs.
+    - The password is applied on first start only. Changing it later is done
+      through Cognee, not by redeploying.
+    - One replica: the embedded databases are files on one volume.
+  gettingStarted: |
+    1. Reveal the **Cognee password** on the deployment's Installation tab.
+       The account's email is the address you deployed with.
+    2. From another of your workloads, sign in at the deployment's private
+       address on port 8000: `POST /api/v1/auth/login` with the form fields
+       `username` (your email) and `password`. It returns an `access_token`.
+    3. Create an API key for your agent: `POST /api/v1/auth/api-keys` with
+       `Authorization: Bearer <access_token>` and the body
+       `{"name": "my-agent"}`. Keep the `key` it returns.
+    4. Store a first memory: `POST /api/v1/remember` with `X-Api-Key: <key>`
+       and the form fields `raw_data` (your text) and `datasetName`
+       (for example `main_dataset`).
+    5. Ask about it: `POST /api/v1/recall` with the same header and the body
+       `{"query": "…", "datasets": ["main_dataset"]}`.
+    6. Connect an agent. For Hermes Agent, install Cognee's Hermes memory
+       plugin (`cognee-integration-hermes-agent`), run
+       `hermes memory setup cognee` in remote mode, and give it
+       `http://<private address>` as the URL with the key from step 3. For
+       OpenClaw or any other agent, give it the same address and key, and
+       have it call `remember` and `recall` over HTTP.
+  category: DATABASES
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - agent-memory
+    - knowledge-graph
+    - embeddings
+    - rag
+    - agents
+    - ai
+  homepageURL: https://www.cognee.ai
+  sourceRepositoryURL: https://github.com/topoteretes/cognee
+  supportURL: https://docs.cognee.ai
+  license: Apache-2.0
+  icon: media/icon.png

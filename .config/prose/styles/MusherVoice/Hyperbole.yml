@@ -1,0 +1,13 @@
+# This repository's voice, owned here: the engineering-conventions charter
+# leaves voice to each product. Policy: .claude/rules/marketing-design-system.md.
+extends: existence
+message: "'%s' is a claim without proof. Replace it with a number, a name or a link."
+level: error
+ignorecase: true
+tokens:
+  - "the (?:leading|premier|ultimate|definitive)"
+  - "(?:never|always) (?:fails?|breaks?|goes down)"
+  - "\\d{3,}% (?:faster|better|more|cheaper)"
+  - "(?:transforms?|revolutioni[sz]es?|disrupts?) your"
+  - "everything you(?:'ll)? (?:ever )?need"
+  - "(?:unlimited|infinite|endless|limitless) \\w+"

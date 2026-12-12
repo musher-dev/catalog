@@ -6,13 +6,14 @@ spec:
   itemType: BLUEPRINT
   displayName: Hermes Agent
   summary: >-
-    Nous Research's self-improving AI agent, with long-term Hindsight memory, a
-    web dashboard and a messaging gateway, running on your organization's
-    language model
+    Run Nous Research's Hermes Agent on your own infrastructure: a self-hosted
+    AI assistant with long-term Hindsight memory, a web dashboard and chat
+    apps.
   overview: |
     ## What it is
-    Hermes Agent, from Nous Research, is an open-source agent that keeps
-    memory across sessions and writes its own reusable skills as it works.
+    Hermes Agent is an open-source AI agent from Nous Research, released
+    under the MIT licence, that keeps memory across sessions and writes its
+    own reusable skills as it works.
     It has a terminal-style chat, scheduled jobs and tool use. A long-running
     gateway connects it to messaging apps such as Telegram, Discord and Slack.
     This deployment runs the gateway together with Hermes's web dashboard,
@@ -46,7 +47,8 @@ spec:
 
     ## Defaults
     A single container runs `nousresearch/hermes-agent:v0.23.3` with the
-    dashboard on port 9119, behind the platform's HTTPS edge and sign-in. The
+    dashboard on port 9119, behind the platform's HTTPS edge and sign-in, on
+    2 vCPU and 4 GiB of memory. The
     messaging gateway runs beside it, supervised so that a crash restarts the
     gateway, not the container. No messaging channel is connected at first.
     Add Telegram, Discord, Slack or another channel on the dashboard's
@@ -68,9 +70,10 @@ spec:
     reflect on memories. Hermes's built-in memory keeps working alongside it.
 
     Two more containers run for this, and only this deployment can reach
-    them. One runs `ghcr.io/vectorize-io/hindsight-api:1.2.0`, with its
-    embedding and reranking models built in. The other is a PostgreSQL 17
-    server with pgvector on its own 10 GiB volume. Its password is generated
+    them. One runs `ghcr.io/vectorize-io/hindsight-api:1.2.0` on 2 vCPU and
+    4 GiB, with its embedding and reranking models built in. The other is a
+    PostgreSQL 17 server with pgvector (`pgvector/pgvector:0.8.7-pg17`) on
+    its own 10 GiB volume. Its password is generated
     for you, and you can reveal it on the deployment's Installation tab.
 
     ## Memory UI
@@ -159,11 +162,12 @@ spec:
   category: AGENTS
   lifecycleStage: BETA
   tags:
-    - ai
     - agents
     - assistant
-    - automation
+    - agent-memory
     - messaging
+    - mcp
+    - openai-compatible
   homepageURL: https://hermes-agent.nousresearch.com
   sourceRepositoryURL: https://github.com/NousResearch/hermes-agent
   supportURL: https://hermes-agent.nousresearch.com/docs/
