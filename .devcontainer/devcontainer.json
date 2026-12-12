@@ -20,7 +20,7 @@
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
 
   // Every Feature is version-pinned and captured in devcontainer-lock.json.
-  // Tools with no Feature (lefthook, actionlint, crane) live in
+  // Tools with no Feature (lefthook, actionlint) live in
   // .config/mise/config.toml; Claude Code self-updates via its own installer.
   //
   // Node is pinned to 24 because the test suite is TypeScript run directly by

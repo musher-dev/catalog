@@ -193,8 +193,7 @@ base_install_claude() {
 #
 # actionlint and shellcheck are here because `task check` runs both, and a tool
 # that is absent or built for the wrong CPU architecture should fail loudly at
-# container build rather than at the first push. crane is here because authoring
-# an item reads image tags and config with it, and this container has no Docker.
+# container build rather than at the first push.
 #
 # Claude is checked only when it was meant to be installed, so a container
 # built with MUSHER_INSTALL_CLAUDE=0 does not fail its own verification.
@@ -206,7 +205,7 @@ base_install_claude() {
 # Returns:
 #   0 if all tools found, 1 if any are missing
 base_verify_tools() {
-  local tools=(gh task node npm lefthook actionlint shellcheck yamllint codex crane)
+  local tools=(gh task node npm lefthook actionlint shellcheck yamllint codex)
   [[ "${MUSHER_INSTALL_CLAUDE:-1}" == "0" ]] || tools+=(claude)
   verify_tools "${tools[@]}"
 }
