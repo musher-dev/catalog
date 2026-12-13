@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: hermes-agent
-  revision: 10
+  revision: 11
   description: >-
     Hermes Agent gateway and web dashboard on the deployer's language-model
     connection, with Hindsight as long-term memory on its own PostgreSQL, and
@@ -183,6 +183,11 @@ spec:
           parameter: chatRelayURL
         chatKey:
           parameter: chatKey
+        # The agent's access, one entry per token and key pair (components:
+        # agentAccess). Musher fills it for a hosted agent; a plain deploy
+        # leaves it unset and the harness gets no extra variable.
+        agentAccess:
+          parameter: agentAccess
   parameters:
     # The language model the agent runs on: endpoint, credential and model
     # acquired together as one connection, defaulting to the organization's. A
@@ -266,3 +271,8 @@ spec:
     # only a sensitive input, so the platform keeps it as a secret parameter.
     chatRelayURL: {}
     chatKey: {}
+    # Filled by the platform when it hands a hosted agent its access
+    # (platform-api decision 0162): entry name to value, one entry per service
+    # token and key pair. No default and no form field, and it binds only an
+    # optional input, so a form deploy leaves it absent (BP-UI-005).
+    agentAccess: {}

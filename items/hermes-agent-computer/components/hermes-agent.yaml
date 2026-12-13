@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 11
+  revision: 12
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -786,6 +786,26 @@ spec:
         description: >-
           The agent-chat key the bridge authenticates to the relay with. Unset
           for no chat bridge.
+      # The hosted agent's access (platform-api decision 0162): one entry per
+      # service token and key pair a member gives this agent, each written as
+      # an environment variable of the name its owner chose (component
+      # §5.3.1). The platform fills it through the blueprint's `agentAccess`
+      # parameter and updates the deployment on each change. Left unset, as on
+      # a plain catalog deploy or for an agent given nothing, it writes no
+      # variable. An entry may not take a name another input here targets
+      # (COMP-ENVFROM-004).
+      agentAccess:
+        schema:
+          type: object
+          additionalProperties:
+            type: string
+        required: false
+        sensitive: true
+        target:
+          envFrom: {}
+        description: >-
+          Credentials the agent is given, one environment variable each, named
+          as their owner chose. Unset for none.
     outputs:
       publicURL:
         schema:
