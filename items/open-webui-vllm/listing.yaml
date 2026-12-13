@@ -85,6 +85,36 @@ spec:
 
     If you rotate the vLLM API key, enter the new one under **Admin Settings →
     Connections** too. API clients use an Open WebUI API key.
+  faqs:
+    - question: What GPU does Open WebUI + vLLM need?
+      answer: >-
+        One NVIDIA GPU with at least 24 GB of memory, beside 8 vCPU and 32 GiB of RAM
+        (`gpu.economy.small`). GPU compute must be open in a region before the model can be placed;
+        the chat interface runs on ordinary CPU compute and reaches the model over the private
+        network.
+    - question: Which model does vLLM serve in Open WebUI + vLLM?
+      answer: >-
+        `Qwen/Qwen3-4B-Instruct-2507`, licensed Apache-2.0, on `vllm/vllm-openai:v0.31.0` with a
+        32,768-token context, streaming and tool calls. Its API on port 8000 is private to the
+        deployment and requires the generated **vLLM API key**.
+    - question: How long does Open WebUI + vLLM take to start the first time?
+      answer: >-
+        Allow about 20 minutes, and up to 45 on a slow download. The GPU host pulls the 9 GB vLLM
+        image, then vLLM downloads about 8 GB of weights from Hugging Face, loads them and compiles
+        the model. Until then Open WebUI has no model to offer.
+    - question: Why does vLLM download the model again after a redeploy?
+      answer: >-
+        The weights are not kept on a volume, so every new model container fetches them again:
+        after a redeploy, an update, a rotated key or a move to another host. A restart of the same
+        container keeps them.
+    - question: What do I do after rotating the vLLM API key?
+      answer: >-
+        Enter the new key under **Admin Settings → Connections** in Open WebUI as well. Open WebUI
+        saves the model's address, key and name the first time it starts and keeps using that copy.
+  alternatives:
+    - listingRef: ollama
+    - listingRef: open-webui
+    - listingRef: llama-cpp
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -100,3 +130,4 @@ spec:
   supportURL: https://docs.openwebui.com
   license: LicenseRef-Open-WebUI AND Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

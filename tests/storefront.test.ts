@@ -15,7 +15,8 @@
  * The copy rules from docs/listing-copy.md that a test can decide live here too:
  * the summary floor, gettingStarted and supportURL, the banned "one-click",
  * "open source" only for an OSI licence, screenshot captions, the tag
- * vocabulary (tests/data/tags.txt) and media provenance in ICONS.md and NOTICE.
+ * vocabulary (tests/data/tags.txt), media provenance in ICONS.md and NOTICE,
+ * and the listing 2.2 fields: FAQs, alternatives and the social preview card.
  * Those that read prose rather than fields apply to every listing, not only to
  * BLUEPRINT ones: a COMPONENT listing is public too.
  */
@@ -108,11 +109,24 @@ const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MEDIA_PROVENANCE_ALLOWLIST = new Set(['openclaw-computer']);
 
 /**
- * Listing 2.2 fields the catalog's schema accepts but the platform's importer,
- * pinned at listing 2.1.4, refuses (musher-dev/platform-api#2329). Delete this
- * and its test when that lands.
+ * The listing 2.2 fields (docs/listing-copy.md, "Listing 2.2 fields"). Every
+ * BLUEPRINT listing answers 3 to 8 questions, names at least two
+ * alternatives and carries a social preview card (og-cards.test.ts holds the
+ * card's bytes). The specification's own bounds (eight FAQs, six
+ * alternatives, the lengths) are structural and checked by the schema.
  */
-const PLATFORM_REFUSED_FIELDS = ['faqs', 'alternatives', 'ogImage', 'agentParts'] as const;
+const FAQ_MIN = 3;
+const FAQ_MAX = 8;
+const ALTERNATIVES_MIN = 2;
+
+/**
+ * A question asked word for word by more than this many listings is a template
+ * with the noun left out, not a question about the tool (#121).
+ */
+const FAQ_REPEAT_MAX = 8;
+
+/** The Vale view that lifts listing prose out of the YAML (.config/prose/). */
+const VALE_VIEW = path.join(REPO_ROOT, '.config', 'prose', 'styles', 'config', 'views', 'Listing.yml');
 
 /**
  * Pairs of overviews allowed to share more than OVERLAP_MAX: none. The two
@@ -139,6 +153,9 @@ type Spec = {
   icon?: string;
   tags?: string[];
   screenshots?: { file?: string; caption?: string }[];
+  faqs?: { question?: string; answer?: string }[];
+  alternatives?: { listingRef?: string; name?: string; url?: string }[];
+  ogImage?: string;
 };
 
 /** Every listing, BLUEPRINT or COMPONENT: the prose rules apply to all of them. */
@@ -153,7 +170,8 @@ const storefront = listings.filter(({ spec }) => spec.itemType === 'BLUEPRINT');
 
 /** The copy a reader sees as prose: what Vale also reads, less the captions. */
 function prose(spec: Spec): string {
-  return [spec.summary, spec.overview, spec.gettingStarted].filter(Boolean).join('\n');
+  const faqs = (spec.faqs ?? []).flatMap(({ question, answer }) => [question, answer]);
+  return [spec.summary, spec.overview, spec.gettingStarted, ...faqs].filter(Boolean).join('\n');
 }
 
 /** The licence identifiers of an SPDX expression; an exception after WITH is not a licence. */
@@ -369,16 +387,57 @@ describe('storefront quality', () => {
     });
   });
 
-  it('uses no listing 2.2 field the platform still refuses', () => {
-    const used = listings.flatMap(({ slug, spec }) =>
-      PLATFORM_REFUSED_FIELDS.filter((field) => field in spec).map((field) => `${slug}: ${field}`),
-    );
-    assert.deepEqual(
-      used,
-      [],
-      `the platform's importer (listing 2.1.4) refuses these fields until musher-dev/platform-api#2329 lands; ` +
-        `remove them, or delete this check once it has landed: ${used.join(', ')}`,
-    );
+  describe('listing 2.2 fields', () => {
+    const slugs = new Set(listings.map(({ slug }) => slug));
+
+    it(`asks ${FAQ_MIN} to ${FAQ_MAX} questions on every BLUEPRINT listing`, () => {
+      const off = storefront
+        .map(({ slug, spec }) => ({ slug, count: (spec.faqs ?? []).length }))
+        .filter(({ count }) => count < FAQ_MIN || count > FAQ_MAX)
+        .map(({ slug, count }) => `${slug} (${count})`);
+      assert.deepEqual(off, [], `FAQ counts outside ${FAQ_MIN} to ${FAQ_MAX}: ${off.join(', ')}`);
+    });
+
+    it(`repeats no question word for word in more than ${FAQ_REPEAT_MAX} listings`, () => {
+      const askedBy = new Map<string, Set<string>>();
+      for (const { slug, spec } of listings) {
+        for (const { question } of spec.faqs ?? []) {
+          const key = (question ?? '').trim().toLowerCase();
+          askedBy.set(key, (askedBy.get(key) ?? new Set()).add(slug));
+        }
+      }
+      const templated = [...askedBy].filter(([, by]) => by.size > FAQ_REPEAT_MAX).map(([q, by]) => `"${q}" (${by.size})`);
+      assert.deepEqual(templated, [], `questions asked by more than ${FAQ_REPEAT_MAX} listings: ${templated.join(', ')}`);
+    });
+
+    it(`names at least ${ALTERNATIVES_MIN} alternatives on every BLUEPRINT listing`, () => {
+      const short = storefront
+        .filter(({ spec }) => (spec.alternatives ?? []).length < ALTERNATIVES_MIN)
+        .map(({ slug, spec }) => `${slug} (${(spec.alternatives ?? []).length})`);
+      assert.deepEqual(short, [], `fewer than ${ALTERNATIVES_MIN} alternatives: ${short.join(', ')}`);
+    });
+
+    it('points every listingRef at another listing in the catalog', () => {
+      const broken = listings.flatMap(({ slug, spec }) =>
+        (spec.alternatives ?? [])
+          .map(({ listingRef }) => listingRef)
+          .filter((ref): ref is string => ref !== undefined && (ref === slug || !slugs.has(ref)))
+          .map((ref) => `${slug} -> ${ref}${ref === slug ? ' (itself)' : ''}`),
+      );
+      assert.deepEqual(broken, [], `listingRefs that name no other listing: ${broken.join(', ')}`);
+    });
+
+    it('gives every BLUEPRINT listing a social preview card', () => {
+      const missing = storefront.filter(({ spec }) => !spec.ogImage).map(({ slug }) => slug);
+      assert.deepEqual(missing, [], `no ogImage: ${missing.join(', ')}`);
+    });
+
+    it("has Vale read FAQ questions as text and answers as Markdown", () => {
+      const view = YAML.parse(fs.readFileSync(VALE_VIEW, 'utf8')) as { scopes: { expr: string; type: string }[] };
+      const scope = (field: string) => view.scopes.find(({ expr }) => expr === `spec.property(faqs?).all().${field}`)?.type;
+      assert.equal(scope('question'), 'text', `${VALE_VIEW} must read faqs[].question as text`);
+      assert.equal(scope('answer'), 'md', `${VALE_VIEW} must read faqs[].answer as md`);
+    });
   });
 
   describe('media provenance', () => {

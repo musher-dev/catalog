@@ -63,6 +63,19 @@ spec:
        outputs.
     4. Deploy. The form asks for the **Language model** once, and defaults
        to your organization's model connection.
+  faqs:
+    - question: Does LLM Endpoint check that the model API answers?
+      answer: >-
+        No. Musher never connects to the address, probes it or confirms that anything answers
+        there, at deploy time or afterwards. If the endpoint or key is wrong, the application
+        consuming them is the first thing to find out.
+    - question: Which model APIs can LLM Endpoint hold?
+      answer: >-
+        Any service speaking the OpenAI chat-completions protocol with streaming and tool calls,
+        including an inference engine you host yourself. The deploy form defaults to your
+        organization's model connection.
+  alternatives:
+    - listingRef: llama-cpp
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -71,3 +84,4 @@ spec:
     - inference
     - endpoint
     - openai-compatible
+  ogImage: media/og.png

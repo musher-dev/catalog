@@ -88,6 +88,36 @@ spec:
     4. To use Metabase from Claude Code or another MCP client, add
        `<deployment URL>/api/metabase-mcp` as an HTTP MCP server and sign in
        when the client opens your browser.
+  faqs:
+    - question: How do I sign in to Metabase on Musher?
+      answer: >-
+        Sign in to Musher, then to Metabase with the email you deployed with and the **Admin
+        password** from the Installation tab. Invite everyone else from **Admin > People**; they
+        also need to be able to sign in to Musher.
+    - question: Can AI agents use Metabase's MCP server on Musher?
+      answer: >-
+        Yes. `/api/metabase-mcp` skips Musher's sign-in and takes an OAuth token from Metabase's
+        own OAuth server. Add `<deployment URL>/api/metabase-mcp` as an HTTP MCP server and sign
+        in when the client opens your browser.
+    - question: Where does Metabase keep its dashboards and questions?
+      answer: >-
+        In a private PostgreSQL 17 server on a 10 GiB volume that only Metabase can reach.
+        Metabase itself keeps nothing on disk. Keep the **Encryption key** with any database
+        backup, because saved connections can't be read without it.
+    - question: Do Metabase public links and embeds work on Musher?
+      answer: >-
+        No. Public sharing links are off, and embedding pages are served behind Musher's
+        sign-in, so embeds don't load on outside sites.
+    - question: Which edition of Metabase does Musher run?
+      answer: >-
+        The open-source edition, `metabase/metabase:v0.65.4.3`, under AGPL-3.0. Single sign-on
+        with OIDC, SAML or JWT is a paid Metabase feature, and Metabot needs an AI provider you
+        add with your own key in **Admin > AI**.
+  alternatives:
+    - name: Apache Superset
+      url: https://superset.apache.org
+    - name: Tableau
+      url: https://www.tableau.com
   category: PRODUCTIVITY
   lifecycleStage: BETA
   tags:
@@ -102,6 +132,7 @@ spec:
   supportURL: https://www.metabase.com/docs/latest/
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-explore-dimension.png
       caption: Exploring a metric over time, choosing the dimension to break it down by from the linked tables

@@ -51,6 +51,35 @@ spec:
        it.
 
     There is no sound, and save games are lost when the deployment restarts.
+  faqs:
+    - question: Does Doom on Musher have sound?
+      answer: >-
+        No. KasmVNC's standalone web client, which streams the game to your browser, does not
+        play audio.
+    - question: Can I save games in Doom on Musher?
+      answer: >-
+        You can save, but nothing is persisted, so save games are lost when the deployment
+        restarts.
+    - question: Do I need a password to play Doom on Musher?
+      answer: >-
+        No. KasmVNC's own login prompt is off, and only people signed in to Musher as members of
+        the deployment's organization can open the session. The **Internal VNC password
+        (auto-generated)** is never entered by hand.
+    - question: Which version of Doom does Musher run?
+      answer: >-
+        The shareware episode in Chocolate Doom, from `kasmweb/doom:1.19.0` on
+        `general.standard.small` (2 vCPU, 4 GiB). The image also bundles Freedoom and the PrBoom+
+        engine.
+    - question: Why don't KasmVNC's quality controls change Doom's picture?
+      answer: >-
+        Streaming is fixed by the deployment for low input lag: up to 60 frames per second, with
+        motion at reduced quality and resolution. The in-browser panel's settings have no
+        effect.
+  alternatives:
+    - name: Freedoom
+      url: https://freedoom.github.io
+    - name: GZDoom
+      url: https://zdoom.org
   category: MEDIA
   lifecycleStage: BETA
   tags:
@@ -63,3 +92,4 @@ spec:
   supportURL: https://docs.kasm.com
   license: GPL-2.0-or-later AND LicenseRef-Doom-Shareware
   icon: media/icon.png
+  ogImage: media/og.png

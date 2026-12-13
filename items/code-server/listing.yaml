@@ -49,6 +49,33 @@ spec:
     3. Open a folder from that directory and start working, using the built-in
        terminal for your toolchain. The terminal has no root, so install
        tools under `/home/coder` rather than with `sudo`.
+  faqs:
+    - question: How do I sign in to code-server on Musher?
+      answer: >-
+        Through Musher's sign-in. code-server's own password screen is turned off
+        (`--auth none`), and the editor is open only to members of the deployment's organization
+        once they have signed in to Musher.
+    - question: Can I use sudo or apt install in code-server's terminal?
+      answer: >-
+        No. The terminal runs as `coder`, and `sudo` fails because every container runs with
+        no-new-privileges. Install tools without root, under `/home/coder`.
+    - question: Where does code-server keep my projects and extensions?
+      answer: >-
+        On an 8 GiB persistent volume mounted at `/home/coder`. Projects, extensions and settings
+        there survive restarts.
+    - question: Which version of code-server does Musher run?
+      answer: >-
+        `codercom/code-server:4.145.2`, on the `general.standard.nano` profile (1 vCPU and 2 GiB).
+    - question: Why does code-server log a fixuid error on every start?
+      answer: >-
+        `fixuid` expects to run as root, which no-new-privileges prevents. The uid already matches
+        `coder`, so nothing needs remapping: the error is harmless and the editor starts normally.
+  alternatives:
+    - listingRef: coder
+    - name: GitHub Codespaces
+      url: https://github.com/features/codespaces
+    - name: Eclipse Theia
+      url: https://theia-ide.org
   category: DEVELOPER_TOOLS
   lifecycleStage: STABLE
   tags:
@@ -61,6 +88,7 @@ spec:
   supportURL: https://coder.com/docs/code-server
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-welcome.png
       caption: code-server in the browser on the VS Code welcome page, choosing a theme

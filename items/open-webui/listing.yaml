@@ -71,6 +71,39 @@ spec:
 
     To switch providers later, edit the connection under **Admin Settings →
     Connections**. API clients use an Open WebUI API key.
+  faqs:
+    - question: Can I connect Open WebUI on Musher to my own model or to Ollama?
+      answer: >-
+        Yes, through the **Language model** connection, which defaults to your organization's. It
+        must speak the OpenAI chat-completions protocol with streaming and tool calls and list its
+        models at `/models`. The native Ollama integration is off, so point the connection at an
+        Ollama server's `/v1` URL.
+    - question: Why doesn't Open WebUI pick up a change to my organization's model connection?
+      answer: >-
+        Open WebUI saves the connection into its own settings the first time it starts and uses
+        that copy from then on. To switch providers or a rotated credential, edit the connection
+        under **Admin Settings → Connections**, or deploy again.
+    - question: Who becomes the admin of Open WebUI on Musher?
+      answer: >-
+        The first person to sign in. Open WebUI signs people in through Musher's OpenID Connect
+        provider, with no second password, and each account carries the person's verified email
+        and name.
+    - question: What licence is Open WebUI under?
+      answer: >-
+        The Open WebUI License: BSD-3-Clause terms plus a clause that forbids altering or removing
+        its "Open WebUI" branding in deployments with more than 50 users in a 30-day period, unless
+        the copyright holder allows it.
+    - question: Can I call Open WebUI's API from other software?
+      answer: >-
+        Yes. The chat-completion, model and embedding APIs are reachable without Musher's sign-in
+        for clients holding an Open WebUI API key. API keys are on for admins on new deployments,
+        and other users need the permission granted.
+  alternatives:
+    - listingRef: open-webui-stack
+    - listingRef: librechat
+    - listingRef: anythingllm
+    - name: ChatGPT
+      url: https://chatgpt.com
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -84,3 +117,4 @@ spec:
   supportURL: https://docs.openwebui.com
   license: LicenseRef-Open-WebUI
   icon: media/icon.png
+  ogImage: media/og.png

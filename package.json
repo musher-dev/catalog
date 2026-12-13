@@ -12,9 +12,12 @@
     "revisions:lock": "node --disable-warning=ExperimentalWarning tests/lock-revisions.ts",
     "bridge:build": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts build",
     "bridge:check": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts check",
-    "bridge:inline": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts inline"
+    "bridge:inline": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts inline",
+    "og:build": "node --disable-warning=ExperimentalWarning tests/og-cards.ts"
   },
   "devDependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/commonmark": "^0.27.9",
     "@types/node": "^24.0.0",
     "ajv": "^8.17.1",

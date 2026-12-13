@@ -116,6 +116,18 @@ tasks:
       - agents/chat-bridge/smoke/smoke.sh
 
   # ===========================================================================
+  # Social preview cards (tests/lib/og-card.ts)
+  #
+  # Every listing's media/og.png is drawn from its icon, displayName and
+  # summary. npm test fails while a card is stale or missing.
+  # ===========================================================================
+
+  og:build:
+    desc: Redraw every listing's social preview card, items/<slug>/media/og.png
+    cmds:
+      - npm run og:build
+
+  # ===========================================================================
   # Linting
   #
   # actionlint and yamllint are pinned in .config/mise/config.toml, and

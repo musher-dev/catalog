@@ -95,6 +95,39 @@ spec:
 
     For API access, create a key under **Settings → Tools → Developer API**
     and call `/api/v1` with it as a bearer token.
+  faqs:
+    - question: Does AnythingLLM need a separate vector database or an embeddings API?
+      answer: >-
+        No. AnythingLLM embeds documents with its built-in `all-MiniLM-L6-v2` model and keeps the
+        vectors in an embedded LanceDB, both on the deployment's 10 GiB volume at
+        `/app/server/storage`. Documents are not sent to the language model to be indexed.
+    - question: Which language model does AnythingLLM use on Musher?
+      answer: >-
+        The one chosen as **Language model** on the deploy form, which defaults to your
+        organization's model connection. It must speak the OpenAI chat-completions protocol with
+        streaming and tool calls; because it needs no embeddings API, a model such as Claude works.
+    - question: How do I sign in to AnythingLLM on Musher?
+      answer: >-
+        Through Musher's sign-in. AnythingLLM itself runs in single-user mode with no password, so
+        everyone let in shares one admin workspace. For separate accounts and roles, turn on
+        multi-user mode under **Settings → Security**.
+    - question: Why did AnythingLLM's AI provider settings reset after a restart?
+      answer: >-
+        AnythingLLM writes the choices under **Settings → AI Providers** to a file in the
+        container, not to the volume, so a restart brings back the deployment's own model
+        connection, embedder and LanceDB. Workspaces, documents, chats, users, API keys and
+        per-workspace model choices are on the volume and are kept.
+    - question: Can I call AnythingLLM's API from outside Musher's sign-in?
+      answer: >-
+        Yes, the developer API under `/api/v1`. Create a key under **Settings → Tools → Developer
+        API** and send it as a bearer token; AnythingLLM checks it on every call. The chat-embed
+        widget stays behind Musher's sign-in, so it does not work on public websites.
+  alternatives:
+    - listingRef: open-webui
+    - listingRef: librechat
+    - listingRef: flowise
+    - name: NotebookLM
+      url: https://notebooklm.google.com
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -109,6 +142,7 @@ spec:
   supportURL: https://docs.anythingllm.com
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-workspace-chats.webp
       caption: Workspace Chats in the admin settings, listing each prompt and response by workspace
