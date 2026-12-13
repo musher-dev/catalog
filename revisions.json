@@ -204,8 +204,8 @@
     "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
-    "revision": 12,
-    "sha256": "3795b32a5657e4423829e471cab2e023f166f3e81b2d4df04960fc60fd1c1fec"
+    "revision": 11,
+    "sha256": "5e53836fb56ef5ec3e4b66ce0ca57a95c80357f679ca75b2154cccd23670e651"
   },
   "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -224,12 +224,12 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hermes-agent/blueprint.yaml": {
-    "revision": 11,
-    "sha256": "ad12f821bdb9f97b92f84b343041d883209ebe8da2937aa5d9a547a7da361cf3"
+    "revision": 10,
+    "sha256": "94c397317dfb19831893d3513f9603f8c4ed936e447d5320c5c9ece3646ebe31"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
-    "revision": 12,
-    "sha256": "3795b32a5657e4423829e471cab2e023f166f3e81b2d4df04960fc60fd1c1fec"
+    "revision": 11,
+    "sha256": "5e53836fb56ef5ec3e4b66ce0ca57a95c80357f679ca75b2154cccd23670e651"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
