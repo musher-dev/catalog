@@ -17,9 +17,10 @@
 # package-lock.json, and validate.yml proves the same `npm ci` on every change.
 #
 # The filter sits on the workflow, not on a job, because nothing here is a
-# required check: no ruleset protects main, and validate.yml is one job with no
-# aggregate to report into. A required check whose workflow never starts waits
-# forever, so the day one is required, the filter moves into a job, as in
+# required check: the one required context is validate.yml's
+# `Validate / Required`, which does not depend on this workflow. A required
+# check whose workflow never starts waits forever, so the day this one is
+# required, the filter moves into a job, as in
 # musher-dev/engineering-conventions' validate.yml.
 name: Dev Container
 
