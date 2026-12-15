@@ -60,7 +60,7 @@ Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `openclaw`
 and `langflow` ship screenshots captured from a deployment of the listing on
 Musher (2026-12-10), and `musher-agent-openclaw` ships the same two `openclaw`
-files. Twenty-one more items ship screenshots reproduced from their
+files. Twenty more items ship screenshots reproduced from their
 upstream project's own repository, under that repository's licence; each is
 recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 
@@ -96,7 +96,6 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `metabase` | <https://github.com/metabase.png?size=512> | GitHub org avatar (served at its native 256 px, the listing v2 minimum; used as is) | Metabase mark via the metabase GitHub org avatar (AGPL-3.0-licensed open-source edition); nominative use. |
 | `mlflow` | <https://github.com/mlflow.png?size=512> | GitHub org avatar | MLflow mark via the mlflow GitHub org avatar; nominative use. |
 | `musher-agent-hermes` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar (the same file as `hermes-agent`) | The same Hermes Agent mark as `hermes-agent`, on the listing kept for the hosted Hermes Agent's template; nominative use. |
-| `musher-agent-hermes-memory` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar (the same file as `hermes-agent`) | The same Hermes Agent mark as `hermes-agent`, on the listing kept for the hosted Hermes Agent with memory's template; nominative use. |
 | `musher-agent-openclaw` | <https://github.com/openclaw.png?size=512> | GitHub org avatar (the same file as `openclaw`) | The same OpenClaw mark as `openclaw`, on the listing kept for the hosted OpenClaw agent's template; nominative use. |
 | `n8n` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar | n8n mark via the n8n-io GitHub org avatar; nominative use. |
 | `n8n-queue` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar (the same file as `n8n`) | The same n8n mark as `n8n`; nominative use. |
@@ -175,9 +174,6 @@ are not listed here.
 | `musher-agent-hermes` | `media/screenshots/01-kanban.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/kanban-tutorial/01-board-overview.png> | MIT |
 | `musher-agent-hermes` | `media/screenshots/02-models.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/docs/dashboard-models/overview.png> | MIT |
 | `musher-agent-hermes` | `media/screenshots/03-sessions.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/dashboard/admin-sessions.png> | MIT |
-| `musher-agent-hermes-memory` | `media/screenshots/01-kanban.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/kanban-tutorial/01-board-overview.png> | MIT |
-| `musher-agent-hermes-memory` | `media/screenshots/02-models.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/docs/dashboard-models/overview.png> | MIT |
-| `musher-agent-hermes-memory` | `media/screenshots/03-sessions.webp` | <https://raw.githubusercontent.com/NousResearch/hermes-agent/01f982f2309b3e08c5d5032d715516e9083bb105/apps/docs/public/img/dashboard/admin-sessions.png> | MIT |
 | `paperclip` | `media/screenshots/01-task-detail.png` | <https://raw.githubusercontent.com/paperclipai/paperclip/fc09a601b1c2bc523dfef8a1bc3395b8af14aed2/screenshots/PR-8000-task-thread-flag-on.png> | MIT |
 | `paperclip` | `media/screenshots/02-workspace-changes.png` | <https://raw.githubusercontent.com/paperclipai/paperclip/fc09a601b1c2bc523dfef8a1bc3395b8af14aed2/screenshots/PAP-9841-workspace-diff.png> | MIT |
 | `sim` | `media/screenshots/01-chat-and-workflow.png` | <https://raw.githubusercontent.com/simstudioai/sim/e5d924cfa697a32cdd27ab006b1923877afa5528/apps/sim/public/static/readme-platform.png> | Apache-2.0 |

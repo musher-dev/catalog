@@ -26,9 +26,7 @@ spec:
 
     It is `hermes-agent` at Blueprint revision 12 without Hindsight. A
     Blueprint has no optional node, so memory is left out here instead of
-    being switched off, and nothing runs or bills for it. The template shown
-    as "Hermes Agent with memory" follows `musher-agent-hermes-memory`, which
-    keeps Hindsight.
+    being switched off, and nothing runs or bills for it.
 
     ## What a hosted agent gets
     One container runs `nousresearch/hermes-agent:v0.23.3`, the gateway and

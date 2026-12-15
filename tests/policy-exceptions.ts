@@ -1,7 +1,7 @@
 /**
  * Deliberate exceptions to the catalog policy (lib/policy.ts).
  *
- * Each entry is keyed by the finding's anchor, `<folder>/<slug>/<file>#<JSON
+ * Each entry is keyed by the finding's anchor, `items/<slug>/<file>#<JSON
  * pointer>`, and names the rule it excuses, why, and the issue whose fix
  * would retire it. policy.test.ts fails when an entry no longer matches a
  * finding, so an exception cannot outlive its reason: fix the item, and the
@@ -34,7 +34,6 @@ const NO_READINESS = [
   'items/gitea/components/postgres.yaml#/spec/workload/health/readiness',
   'items/hermes-agent-computer/components/pgvector.yaml#/spec/workload/health/readiness',
   'items/hermes-agent/components/pgvector.yaml#/spec/workload/health/readiness',
-  'musher-agents/musher-agent-hermes-memory/components/pgvector.yaml#/spec/workload/health/readiness',
   'items/langfuse/components/postgres.yaml#/spec/workload/health/readiness',
   'items/langfuse/components/valkey.yaml#/spec/workload/health/readiness',
   'items/litellm-stack/components/postgres.yaml#/spec/workload/health/readiness',
@@ -76,7 +75,6 @@ const URL_SECRETS = [
   'items/firecrawl/components/firecrawl.yaml#/spec/contract/inputs/redisPassword/schema',
   'items/hermes-agent-computer/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
   'items/hermes-agent/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
-  'musher-agents/musher-agent-hermes-memory/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
   'items/librechat/components/librechat.yaml#/spec/contract/inputs/mongoPassword/schema',
   'items/open-webui-stack/components/open-webui.yaml#/spec/contract/inputs/redisPassword/schema',
   'items/paperclip/components/paperclip.yaml#/spec/contract/inputs/pgPassword/schema',
