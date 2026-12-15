@@ -34,6 +34,30 @@ items/
 
 The directory name **is** the slug, so slug uniqueness is structural.
 
+### Listings kept for agent templates
+
+`musher-agents/<slug>/` holds the Blueprints behind Musher's hosted agents
+([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
+[#155](https://github.com/musher-dev/catalog/issues/155)). An item there has the
+same layout and meets every contract below, and `npm test`, Vale and typos read
+it as they read `items/`. On top of that, `tests/musher-agents.test.ts` holds
+what is particular to it:
+
+- its slug is `musher-agent-<harness>`, a prefix no item under `items/` takes,
+  and no slug appears in both folders;
+- its listing is a `BLUEPRINT` whose `agentParts` are exactly `HARNESS`, and
+  its summary says it is a hosted agent's;
+- its Blueprint declares `mcpServers` and `mcpCredential1`, the parameters an
+  agent template names for the Musher MCP server, and binds each on a node;
+- no listing names it as an alternative.
+
+An agent template follows such a listing by slug, so releasing it moves what
+new hosted agents run. The platform marks it *kept for agent templates*: it is
+published but offered nowhere a customer browses or deploys a tool from. Until
+platform-api ships that flag
+([platform-api#2469](https://github.com/musher-dev/platform-api/issues/2469)),
+nobody imports these items, because the storefront would show them.
+
 ## Item contracts
 
 These are hard requirements. A violation is rejected when the platform syncs

@@ -738,5 +738,17 @@
   "items/zeroclaw/components/zeroclaw.yaml": {
     "revision": 3,
     "sha256": "953871d10f9677c25b7a921b9473d76df328da6a59d7871e6088a4152c6b6b88"
+  },
+  "musher-agents/musher-agent-openclaw/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "6a1764147e449ec7acfec54921822c028d835cdb0756b104f8a0f46e0934888d"
+  },
+  "musher-agents/musher-agent-openclaw/components/llm.yaml": {
+    "revision": 4,
+    "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
+  },
+  "musher-agents/musher-agent-openclaw/components/openclaw.yaml": {
+    "revision": 21,
+    "sha256": "969f2f897d3e77d1265a0a3d69189a4650c45f01d332f657bd3f724d51d6a163"
   }
 }

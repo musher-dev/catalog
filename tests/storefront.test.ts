@@ -163,7 +163,7 @@ const listings = discoverItems()
   .filter((item) => item.listingPath !== null)
   .map((item) => {
     const document = YAML.parse(fs.readFileSync(item.listingPath as string, 'utf8')) as { spec?: Spec };
-    return { slug: item.slug, root: item.root, spec: document.spec ?? {} };
+    return { slug: item.slug, label: item.label, root: item.root, spec: document.spec ?? {} };
   });
 
 const storefront = listings.filter(({ spec }) => spec.itemType === 'BLUEPRINT');
@@ -445,7 +445,7 @@ describe('storefront quality', () => {
     const notice = fs.readFileSync(path.join(REPO_ROOT, 'NOTICE'), 'utf8');
     const unrecorded = listings
       .filter(({ root }) => holdsFiles(path.join(root, MEDIA_DIR)))
-      .filter(({ slug }) => !icons.includes(`| \`${slug}\` |`) || !notice.includes(`items/${slug}/${MEDIA_DIR}/`))
+      .filter(({ slug, label }) => !icons.includes(`| \`${slug}\` |`) || !notice.includes(`${label}/${MEDIA_DIR}/`))
       .map(({ slug }) => slug);
     const { unexpected, stale } = ratchet(unrecorded, MEDIA_PROVENANCE_ALLOWLIST);
 

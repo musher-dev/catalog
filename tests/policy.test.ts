@@ -53,7 +53,7 @@ const RULES: [string, (context: SemanticContext) => Diagnostic[]][] = [
 ];
 
 for (const item of items) {
-  describe(`items/${item.slug}`, () => {
+  describe(item.label, () => {
     for (const [name, check] of RULES) {
       it(name, async () => {
         assert.deepEqual(report(check(await contextForItem(item))), []);
