@@ -29,7 +29,7 @@ spec:
     being switched off, and nothing runs or bills for it.
 
     ## What a hosted agent gets
-    One container runs `nousresearch/hermes-agent:v0.23.3`, the gateway and
+    One container runs `nousresearch/hermes-agent:v1.0.4`, the gateway and
     its dashboard on port 9119, on 2 vCPU and 4 GiB of memory. A 10 GiB
     volume at `/opt/data` keeps configuration, sessions, skills, cron jobs
     and Hermes's built-in memories across restarts. The viewer signs in

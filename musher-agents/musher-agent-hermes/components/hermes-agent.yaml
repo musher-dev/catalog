@@ -2,11 +2,13 @@
 # change: `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
 # Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
 # command leaves memory alone and Hermes uses its built-in memory. A document
-# of its own, so its revisions count from 1 (catalog#155).
+# of its own, so its revisions count from 1 (catalog#155). Revision 2 moves
+# it to Hermes v1.0.4 and states `dashboard.sessions`; items/hermes-agent
+# stays on v0.23.3.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -15,14 +17,18 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.23.3 is the latest stable release (2026-11-19); the item was
-      # written against v0.23.0. Between the two, the config writer the boot
-      # calls (atomic_config_replace, require_readable_config_before_write,
-      # get_config_path), the keyed-provider route (_match_new_style_provider,
-      # custom_provider_slug, _shadowed_by_builtin), the dashboard's s6 run
-      # script, main-wrapper.sh, the self-hosted OIDC plugin, /api/health,
-      # _redirect_uri and plugin-catalog/hindsight.yaml are unchanged.
-      # stage2-hook.sh only seeds .env and auth.json owner-only. Upstream
+      # PINNED. v1.0.4 is the latest stable release (2026-12-14); revision 1
+      # pinned v0.23.3. Between the two, re-read at both tags: the config
+      # writer the boot calls (atomic_config_replace,
+      # require_readable_config_before_write, get_config_path), the
+      # keyed-provider route (_match_new_style_provider, custom_provider_slug,
+      # _shadowed_by_builtin), the self-hosted OIDC plugin (unchanged) and
+      # /api/health are all still there. main-wrapper.sh and stage2-hook.sh
+      # now run as root from system directories only and give commands run
+      # as `hermes` the inherited PATH back, with /opt/data/.local/bin after
+      # the venv; API_SERVER_KEY handling is unchanged. The dashboard's s6 run
+      # script now passes --external-supervisor (see PROCESS MODEL). v1.0.0
+      # made `dashboard.sessions` default to `gateway` (see the boot list). Upstream
       # moved from CalVer tags to SemVer after v2026.9.24 (which was v0.21.5).
       # Docker Hub tags carry the `v` prefix and are multi-arch (amd64, arm64).
       # The `-desktop` variants add an Xfce desktop (built with
@@ -36,7 +42,7 @@ spec:
       # calls), hermes_cli/runtime_provider_custom.py (the model route the
       # boot command writes) and plugin-catalog/hindsight.yaml (the memory
       # provider the boot command installs).
-      image: nousresearch/hermes-agent:v0.23.3
+      image: nousresearch/hermes-agent:v1.0.4
     # PROCESS MODEL. One container runs both the messaging gateway and the
     # dashboard, which is the layout upstream documents for its image
     # (website/docs/user-guide/docker.md, "Running the dashboard": `-e
@@ -53,7 +59,13 @@ spec:
     # is one of those s6 services (docker/s6-rc.d/dashboard/run): it runs only
     # when HERMES_DASHBOARD is truthy, binds HERMES_DASHBOARD_HOST (default
     # 0.0.0.0) on HERMES_DASHBOARD_PORT (default 9119), and s6 restarts it if
-    # it exits.
+    # it exits. Since v1.0 it runs with --external-supervisor: the dashboard
+    # may retire itself between sessions once a dependency rebuild leaves it
+    # on a stale install generation, and s6 starts it again. While it is
+    # down, /api/health on 9119 does not answer. Measured locally on v1.0.4,
+    # a dashboard stopped with SIGTERM answered again after about 26 s. The
+    # probes below tolerate that: readiness takes 18 misses 10 s apart
+    # (180 s) before routing stops, liveness 3 misses 30 s apart (90 s).
     #
     # `command` replaces the image's empty CMD and keeps its ENTRYPOINT. The
     # main program is the Python below. It converges config.yaml, then execs
@@ -199,6 +211,11 @@ spec:
     #     set in the dashboard is left alone. `background_review` is not
     #     touched: on `auto` it replays the conversation on the main model and
     #     reuses its warm cache.
+    #   - `dashboard.sessions: gateway`, written only while unset. Since v1.0
+    #     dashboard chats run in the profile's gateway by default, the one s6
+    #     already supervises here; `legacy`, the old in-process mode, prints a
+    #     deprecation notice. Stating it keeps the choice from moving with
+    #     upstream's default.
     #   - `prompt_caching.cache_ttl: auto`, written only while unset. It is
     #     already Hermes's default; stating it keeps the choice visible. On
     #     this chat_completions route Hermes sends no cache markers to a
@@ -326,6 +343,10 @@ spec:
         prompt_caching = cfg.get("prompt_caching") if isinstance(cfg.get("prompt_caching"), dict) else {}
         prompt_caching.setdefault("cache_ttl", "auto")
         cfg["prompt_caching"] = prompt_caching
+
+        dashboard = cfg.get("dashboard") if isinstance(cfg.get("dashboard"), dict) else {}
+        dashboard.setdefault("sessions", "gateway")
+        cfg["dashboard"] = dashboard
 
         terminal = cfg.get("terminal")
         if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
