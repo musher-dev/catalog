@@ -176,6 +176,7 @@ spec:
         key on every API request, and the key alone does not get through the sign-in.
   alternatives:
     - listingRef: hermes-agent
+    - listingRef: openclaw-computer
     - listingRef: agent-zero
     - name: Manus
       url: https://manus.im
