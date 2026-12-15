@@ -1,0 +1,103 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: musher-agent-hermes
+spec:
+  itemType: BLUEPRINT
+  displayName: Hermes Agent
+  summary: >-
+    The Blueprint behind Musher's hosted Hermes Agent, one container with its
+    built-in memory, kept for the agent template. Start one from the Agents page.
+  overview: |
+    ## What it is
+    This is the Blueprint Musher runs when someone starts a Hermes Agent from
+    the Agents page. The plain Hermes Agent template, `hermes-agent-plain`,
+    follows this listing, so a curator moves every new hosted agent of that
+    kind by releasing it. It is kept for agent templates: Musher does not
+    offer it in the catalog, and it cannot be deployed as a tool. Hermes
+    Agent itself, Nous Research's agent under the MIT licence, is in the
+    catalog as `hermes-agent`, and that is the item to deploy by hand.
+
+    ## When to use
+    - You curate the hosted agents and want to change what a new plain Hermes
+      Agent runs: its version, its compute or its defaults.
+    - You are reading which Blueprint revision an agent template pins, from
+      Backstage or from an agent's page.
+
+    It is `hermes-agent` at Blueprint revision 12 without Hindsight. A
+    Blueprint has no optional node, so memory is left out here instead of
+    being switched off, and nothing runs or bills for it.
+
+    ## What a hosted agent gets
+    One container runs `nousresearch/hermes-agent:v0.23.3`, the gateway and
+    its dashboard on port 9119, on 2 vCPU and 4 GiB of memory. A 10 GiB
+    volume at `/opt/data` keeps configuration, sessions, skills, cron jobs
+    and Hermes's built-in memories across restarts. The viewer signs in
+    through Musher, and Hermes signs the same viewer in to its dashboard.
+    There is no memory database, memory API or memory UI.
+
+    Musher fills four things a person never types when it commissions the
+    agent:
+    - the language model, from the agent's model connection;
+    - the chat bridge's relay and key, so the agent answers in Musher's chat;
+    - the agent's access, one entry per service token and key pair;
+    - the Musher MCP server: **MCP servers** names it, and **MCP credential
+      1** holds the agent's own key, when the template allows the agent to
+      deploy tools on Musher. The other three credential slots stay free for
+      servers the owner adds.
+  gettingStarted: |
+    1. Start a Hermes Agent from the Agents page in the Musher console. The
+       agent template picks this Blueprint; there is nothing to deploy here.
+    2. Open the agent's page to see the template revision it runs, and
+       whether deploying tools on Musher is on.
+    3. To change what new agents run, release a new revision of this item and
+       publish a template revision that follows it. Agents already running
+       move only when someone upgrades them.
+  faqs:
+    - question: Why can't I deploy the musher-agent-hermes listing?
+      answer: >-
+        It is kept for agent templates. Musher refuses an app deploy of it and
+        leaves it out of the catalog, the public lists and MCP. Start a Hermes
+        Agent from the Agents page, or deploy the `hermes-agent` tool to run
+        Hermes Agent yourself.
+    - question: Where does the plain hosted Hermes Agent keep its memory?
+      answer: >-
+        In Hermes's built-in memory, on the agent's 10 GiB volume at
+        `/opt/data`. There is no Hindsight; start a Hermes Agent with memory
+        for long-term memory in its own database.
+    - question: Where does the hosted Hermes Agent get its Musher MCP key?
+      answer: >-
+        From Musher, at commission, when the agent template names the tools
+        the agent may deploy. The key fills **MCP credential 1**, and **MCP
+        servers** lists the Musher server with credential 1. A template that
+        names none gives the agent no key.
+    - question: When does a running Hermes Agent move to a new revision of this Blueprint?
+      answer: >-
+        Only when someone upgrades it. A new template revision changes what
+        new agents start on; an agent stays on the revision it was
+        commissioned or last upgraded on.
+  alternatives:
+    - listingRef: hermes-agent
+    - listingRef: openclaw
+  category: AGENTS
+  agentParts:
+    - HARNESS
+  lifecycleStage: BETA
+  tags:
+    - agents
+    - assistant
+    - messaging
+    - mcp
+  homepageURL: https://hermes-agent.nousresearch.com
+  sourceRepositoryURL: https://github.com/NousResearch/hermes-agent
+  supportURL: https://hermes-agent.nousresearch.com/docs/
+  license: MIT
+  icon: media/icon.png
+  ogImage: media/og.png
+  screenshots:
+    - file: media/screenshots/01-kanban.webp
+      caption: The dashboard's Kanban board, with agent tasks across triage, todo, ready, in progress, blocked and done
+    - file: media/screenshots/02-models.webp
+      caption: The dashboard's Models page, with tokens, estimated cost and sessions for each model used
+    - file: media/screenshots/03-sessions.webp
+      caption: The dashboard's Sessions page, listing sessions from cron, Discord, Telegram and the CLI
