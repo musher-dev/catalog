@@ -59,7 +59,8 @@ these files are **not** covered by this repository's `LICENSE`. See `NOTICE`.
 Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `openclaw`
 and `langflow` ship screenshots captured from a deployment of the listing on
-Musher (2026-12-10). Nineteen more items ship screenshots reproduced from their
+Musher (2026-12-10), and `musher-agent-openclaw` ships the same two `openclaw`
+files. Nineteen more items ship screenshots reproduced from their
 upstream project's own repository, under that repository's licence; each is
 recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 
@@ -94,6 +95,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `meilisearch` | <https://github.com/meilisearch.png?size=512> | GitHub org avatar | Meilisearch mark via the meilisearch GitHub org avatar; nominative use. |
 | `metabase` | <https://github.com/metabase.png?size=512> | GitHub org avatar (served at its native 256 px, the listing v2 minimum; used as is) | Metabase mark via the metabase GitHub org avatar (AGPL-3.0-licensed open-source edition); nominative use. |
 | `mlflow` | <https://github.com/mlflow.png?size=512> | GitHub org avatar | MLflow mark via the mlflow GitHub org avatar; nominative use. |
+| `musher-agent-openclaw` | <https://github.com/openclaw.png?size=512> | GitHub org avatar (the same file as `openclaw`) | The same OpenClaw mark as `openclaw`, on the listing kept for the hosted OpenClaw agent's template; nominative use. |
 | `n8n` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar | n8n mark via the n8n-io GitHub org avatar; nominative use. |
 | `n8n-queue` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar (the same file as `n8n`) | The same n8n mark as `n8n`; nominative use. |
 | `ollama` | <https://github.com/ollama.png?size=512> | GitHub org avatar, resampled from its native 460 px to 512 px | Ollama llama mark via the ollama GitHub org avatar (MIT-licensed project); nominative use. |
@@ -133,8 +135,9 @@ GNU Affero General Public License v3.0 only. Every file is re-encoded (WebP at
 quality 85 where the PNG exceeded 400 KB, and for `mealie-meal-planner`'s WebP
 original) and scaled so its longest side is at most 2400 px; `paperclip`'s
 `01-task-detail.png` also has the upstream development build's "WORKTREE" strip
-cropped from its top edge. Nothing else in them is changed. The `openclaw` and
-`langflow` screenshots were captured on Musher and are not listed here.
+cropped from its top edge. Nothing else in them is changed. The `openclaw`,
+`musher-agent-openclaw` and `langflow` screenshots were captured on Musher and
+are not listed here.
 
 | Item | File | Source | Upstream licence (SPDX) |
 | --- | --- | --- | --- |

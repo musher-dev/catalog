@@ -205,13 +205,16 @@ export function inlineIntoComponentText(text: string, dist: string): string {
 
 export type Stale = { file: string; problem: string };
 
+/** The folders holding items: the catalog's, and the listings kept for agent templates (catalog#155). */
+const ITEM_DIRS = [path.join(REPO, 'items'), path.join(REPO, 'musher-agents')];
+
 /** Every stale generated artefact: dist/bridge.mjs, and any component carrying an old bridge. */
-export function check(itemsDir = path.join(REPO, 'items')): Stale[] {
+export function check(itemDirs: string | string[] = ITEM_DIRS): Stale[] {
   const stale: Stale[] = [];
   const dist = buildDist(fs.readFileSync(SOURCE, 'utf8'));
   const committed = fs.existsSync(DIST) ? fs.readFileSync(DIST, 'utf8') : '';
   if (committed !== dist) stale.push({ file: path.relative(REPO, DIST), problem: 'not built from src/bridge.ts' });
-  for (const file of componentFiles(itemsDir)) {
+  for (const file of [itemDirs].flat().flatMap(componentFiles)) {
     const doc = parseDocument(fs.readFileSync(file, 'utf8'));
     const command = doc.getIn(['spec', 'workload', 'command']);
     const image = doc.getIn(['spec', 'workload', 'source', 'image']);

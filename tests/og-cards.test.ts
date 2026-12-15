@@ -19,7 +19,7 @@ import { OG_FILE, OG_HEIGHT, OG_MAX_BYTES, OG_WIDTH, cardFor, renderCard } from 
 const listings = discoverItems()
   .filter((item) => item.listingPath !== null)
   .map((item) => ({
-    slug: item.slug,
+    label: item.label,
     root: item.root,
     spec: (YAML.parse(fs.readFileSync(item.listingPath as string, 'utf8')) as { spec: Record<string, string> }).spec,
   }));
@@ -36,16 +36,16 @@ describe('social preview cards', () => {
     assert.ok(renderCard(input).equals(renderCard(input)));
   });
 
-  for (const { slug, root, spec } of listings) {
-    describe(`items/${slug}`, () => {
+  for (const { label, root, spec } of listings) {
+    describe(label, () => {
       it(`${OG_FILE} is current`, () => {
-        assert.equal(spec.ogImage, OG_FILE, `items/${slug}/listing.yaml: set ogImage: ${OG_FILE}`);
+        assert.equal(spec.ogImage, OG_FILE, `${label}/listing.yaml: set ogImage: ${OG_FILE}`);
         const file = path.join(root, OG_FILE);
-        assert.ok(fs.existsSync(file), `items/${slug}/${OG_FILE} is missing: run task og:build`);
+        assert.ok(fs.existsSync(file), `${label}/${OG_FILE} is missing: run task og:build`);
         const committed = fs.readFileSync(file);
         assert.deepEqual(pngSize(committed), { width: OG_WIDTH, height: OG_HEIGHT });
         assert.ok(committed.length <= OG_MAX_BYTES, `${committed.length} bytes, over ${OG_MAX_BYTES}`);
-        assert.ok(committed.equals(cardFor(root, spec)), `items/${slug}/${OG_FILE} is stale: run task og:build`);
+        assert.ok(committed.equals(cardFor(root, spec)), `${label}/${OG_FILE} is stale: run task og:build`);
       });
     });
   }
