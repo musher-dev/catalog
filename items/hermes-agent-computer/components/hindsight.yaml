@@ -10,7 +10,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Hindsight agent-memory API with its embedding and reranking models built in,
     keeping memory banks in an external PostgreSQL with pgvector.
@@ -50,10 +50,24 @@ spec:
     # (hindsight_api/config.py, engine/memory_engine.py, v1.2.0). Reflect
     # stays on the connection's model. If the list cannot be read, everything
     # stays on the connection's model.
+    #
+    # NO SAMPLING TEMPERATURE. Hindsight sends a temperature on every call by
+    # default (retain 0.1, consolidation 0.0, reflect 0.9;
+    # DEFAULT_LLM_TEMPERATURE_* in hindsight_api/config.py, v1.2.0), and the
+    # Claude 5 models refuse any non-default one: the gateway answers 400
+    # `unsupported_parameter` before calling the model, as Anthropic does.
+    # Hindsight retries every 4xx but 401 and 403, then fails the task, so
+    # every retained turn became four refused calls, and a backlog of them
+    # ran at up to a hundred a minute (platform-api#2450). `none` is
+    # Hindsight's own sentinel for omitting the field (_TEMPERATURE_OMIT_VALUES)
+    # and, set on HINDSIGHT_API_LLM_TEMPERATURE, reaches every operation that
+    # names no temperature of its own; a model that takes one then uses its
+    # default.
     command:
       - sh
       - -c
       - >-
+        export HINDSIGHT_API_LLM_TEMPERATURE=none;
         export HINDSIGHT_API_DATABASE_URL="postgresql://${PG_USER}:${PG_PASSWORD}@${PG_ADDRESS}/${PG_DB}";
         CHEAP="$(python3 -c 'import json, os, sys, urllib.request as u; e = os.environ;
         c = e.get("MUSHER_CHEAP_MODEL", "").strip();
