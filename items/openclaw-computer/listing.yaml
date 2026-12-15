@@ -167,7 +167,6 @@ spec:
         affects both. Deleting the deployment also discards the computer's key.
   alternatives:
     - listingRef: openclaw
-    - listingRef: hermes-agent-computer
     - listingRef: agent-zero
     - name: Manus
       url: https://manus.im
