@@ -196,8 +196,8 @@
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
   "items/hermes-agent-computer/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "8afc4431fd1a3d16aecf3683f49b6afa716deeb7f8c91b984adfcd5b6f2ec9f6"
+    "revision": 5,
+    "sha256": "74d3361a2677fdd41661afe76fcd8ae9ecfcfffd384f180442495be384bf2696"
   },
   "items/hermes-agent-computer/components/aio-sandbox.yaml": {
     "revision": 3,
@@ -212,8 +212,8 @@
     "sha256": "7518e91432ca33f0f879be20273f18f32877550e07c290f739fa662bf4b12027"
   },
   "items/hermes-agent-computer/components/hindsight.yaml": {
-    "revision": 2,
-    "sha256": "d36b3c561135d79b8c439961b3962485fdb841066af297ed96dcfe8d9db31737"
+    "revision": 3,
+    "sha256": "c3dd202b8bec3163cf76bb5049f2f0d2ebf875fda002c071556f04c9ec9dccac"
   },
   "items/hermes-agent-computer/components/llm.yaml": {
     "revision": 4,
@@ -224,8 +224,8 @@
     "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
   },
   "items/hermes-agent/blueprint.yaml": {
-    "revision": 11,
-    "sha256": "ad12f821bdb9f97b92f84b343041d883209ebe8da2937aa5d9a547a7da361cf3"
+    "revision": 12,
+    "sha256": "5173802a410be2d34c0c460e62306ee624e92a80b4c9a9982a2fde132052a647"
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
     "revision": 12,
@@ -236,8 +236,8 @@
     "sha256": "7518e91432ca33f0f879be20273f18f32877550e07c290f739fa662bf4b12027"
   },
   "items/hermes-agent/components/hindsight.yaml": {
-    "revision": 2,
-    "sha256": "d36b3c561135d79b8c439961b3962485fdb841066af297ed96dcfe8d9db31737"
+    "revision": 3,
+    "sha256": "c3dd202b8bec3163cf76bb5049f2f0d2ebf875fda002c071556f04c9ec9dccac"
   },
   "items/hermes-agent/components/llm.yaml": {
     "revision": 4,
