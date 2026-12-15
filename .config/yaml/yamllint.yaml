@@ -29,6 +29,7 @@ rules:
       items/openclaw-computer/components/openclaw.yaml
       items/hermes-agent/components/hermes-agent.yaml
       items/hermes-agent-computer/components/hermes-agent.yaml
+      musher-agents/musher-agent-hermes/components/hermes-agent.yaml
       musher-agents/musher-agent-hermes-memory/components/hermes-agent.yaml
       musher-agents/musher-agent-openclaw/components/openclaw.yaml
 
