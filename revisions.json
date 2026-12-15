@@ -739,6 +739,30 @@
     "revision": 3,
     "sha256": "953871d10f9677c25b7a921b9473d76df328da6a59d7871e6088a4152c6b6b88"
   },
+  "musher-agents/musher-agent-hermes-memory/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "a332d84202ca229b0fb416ac1d9183da6feaffe931f1c9bdfc6076219922572c"
+  },
+  "musher-agents/musher-agent-hermes-memory/components/hermes-agent.yaml": {
+    "revision": 12,
+    "sha256": "3795b32a5657e4423829e471cab2e023f166f3e81b2d4df04960fc60fd1c1fec"
+  },
+  "musher-agents/musher-agent-hermes-memory/components/hindsight-control-plane.yaml": {
+    "revision": 1,
+    "sha256": "7518e91432ca33f0f879be20273f18f32877550e07c290f739fa662bf4b12027"
+  },
+  "musher-agents/musher-agent-hermes-memory/components/hindsight.yaml": {
+    "revision": 3,
+    "sha256": "c3dd202b8bec3163cf76bb5049f2f0d2ebf875fda002c071556f04c9ec9dccac"
+  },
+  "musher-agents/musher-agent-hermes-memory/components/llm.yaml": {
+    "revision": 4,
+    "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
+  },
+  "musher-agents/musher-agent-hermes-memory/components/pgvector.yaml": {
+    "revision": 1,
+    "sha256": "bb630dd0f2dbe9fd3ffe33e974b584088daa4f7da30adfda893fea48a08754a2"
+  },
   "musher-agents/musher-agent-openclaw/blueprint.yaml": {
     "revision": 1,
     "sha256": "6a1764147e449ec7acfec54921822c028d835cdb0756b104f8a0f46e0934888d"

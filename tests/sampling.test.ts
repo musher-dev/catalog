@@ -19,6 +19,7 @@ import { REPO_ROOT } from './lib/paths.ts';
 const GATEWAY_HINDSIGHT: readonly string[] = [
   'items/hermes-agent/components/hindsight.yaml',
   'items/hermes-agent-computer/components/hindsight.yaml',
+  'musher-agents/musher-agent-hermes-memory/components/hindsight.yaml',
 ];
 
 const OMIT = /export HINDSIGHT_API_LLM_TEMPERATURE=none;/;
