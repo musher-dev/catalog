@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 24
+  revision: 25
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -524,12 +524,19 @@ spec:
         # The live routes are answered before the Control UI, auth and proxy
         # attribution, so /healthz returns JSON `{ok:true,status:"live"}`,
         # never the UI shell.
+        #
+        # 6 x 30 = 180 s of a closed port before a kill, not 90. When the
+        # gateway process exits, the image's wrapper relaunches it in the same
+        # container, startup has already passed, and the relaunch runs Doctor
+        # with the port closed for about 75 s on staging's nano node. Three
+        # refusals in that gap killed the container, and the next boot did the
+        # same until the host gave up (platform-console#690).
         http:
           endpoint: primary
           path: /healthz
         periodSeconds: 30
         timeoutSeconds: 5
-        failureThreshold: 3
+        failureThreshold: 6
     volumes:
       # Core state: openclaw.json, the SQLite databases (state/openclaw.sqlite and
       # agents/<id>/agent/openclaw-agent.sqlite, which hold connected-channel

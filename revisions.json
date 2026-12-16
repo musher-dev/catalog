@@ -768,7 +768,7 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "musher-agents/musher-agent-openclaw/components/openclaw.yaml": {
-    "revision": 24,
-    "sha256": "7c12a23aa844d201b7b1291b67933df15110b62c1543af3f499e2091497fe3af"
+    "revision": 25,
+    "sha256": "f612f54f4864fbdaba25298c87e5fe5a07774432355d7d31b9ce3449454fa192"
   }
 }
