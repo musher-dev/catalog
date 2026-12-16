@@ -116,6 +116,30 @@ tasks:
       - agents/chat-bridge/smoke/smoke.sh
 
   # ===========================================================================
+  # CDP relay (agents/cdp-relay/relay.mjs)
+  #
+  # `npm test` fails when a component's inlined relay is stale. The smoke
+  # tasks need Docker and the pinned images (OpenClaw or Hermes, and the AIO
+  # Sandbox); run them under `heavy --light` whenever the relay or a pin
+  # changes.
+  # ===========================================================================
+
+  cdp-relay:inline:
+    desc: Inline the CDP relay into the components that run it
+    cmds:
+      - npm run cdp-relay:inline
+
+  cdp-relay:smoke:
+    desc: Drive OpenClaw's browser through the relay against the pinned AIO Sandbox (Docker)
+    cmds:
+      - agents/cdp-relay/smoke/smoke.sh
+
+  cdp-relay:smoke:hermes:
+    desc: Drive Hermes's browser_exec through the relay against the pinned AIO Sandbox (Docker)
+    cmds:
+      - agents/cdp-relay/smoke/hermes.sh
+
+  # ===========================================================================
   # Social preview cards (tests/lib/og-card.ts)
   #
   # Every listing's media/og.png is drawn from its icon, displayName and
