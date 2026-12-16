@@ -1,18 +1,23 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # `openclaw` agent template follows. Copied from items/openclaw at its
 # revision 19; its components are that item's, byte for byte, at the revisions
-# they carry there. It is not a declared copy (tests/copies.test.ts): the two
-# are released apart, so the app and the Start page change apart.
+# they carry there, bar openclaw.yaml's revision line (below). It is not a
+# declared copy (tests/copies.test.ts): the two are released apart, so the app
+# and the Start page change apart.
 #
 # Revision 2 adds the agent's computer: the `computer` node, its
 # `aio-sandbox.yaml` and the `computerAPIKey` parameter, wired to the harness
 # exactly as items/openclaw-computer wires them (the hosted agent is the
 # harness and its computer, platform-console#690).
+#
+# Revision 3 is revision 2's Blueprint, and openclaw.yaml's revision 23 is its
+# revision 21: staging imported catalog#161's draft at Blueprint revision 2 and
+# component revision 22 to prove it, and a published revision only goes up.
 specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 2
+  revision: 3
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
