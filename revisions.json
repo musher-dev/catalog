@@ -740,16 +740,16 @@
     "sha256": "953871d10f9677c25b7a921b9473d76df328da6a59d7871e6088a4152c6b6b88"
   },
   "musher-agents/musher-agent-hermes/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "471aa9582e54f1cf821ed396f8420fae835180cd5ab4a1db965c13ce5b2de01a"
+    "revision": 3,
+    "sha256": "e6b7cf4b83395a2a95aee5801163e3b85a01144c26b6ab010f4d9924bb943c0d"
   },
   "musher-agents/musher-agent-hermes/components/aio-sandbox.yaml": {
     "revision": 3,
     "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "musher-agents/musher-agent-hermes/components/hermes-agent.yaml": {
-    "revision": 1,
-    "sha256": "ffc6790d52b1c9d5969853d45e1f9230b2ea417c81c7552f3121b849f99dde96"
+    "revision": 2,
+    "sha256": "143f7d9d14b63ddb75bc4c9c547ad8f0db73404ea4d1c2ddbee40ca9f09bed6e"
   },
   "musher-agents/musher-agent-hermes/components/llm.yaml": {
     "revision": 4,
