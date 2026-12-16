@@ -38,7 +38,10 @@ spec:
     shell and file APIs, on its own small compute with 10 GiB for the browser
     profile and files. The agent drives it through MCP as `computer`, over
     the deployment's private network, with a key generated for each agent.
-    Whoever manages the agent can watch it after signing in to Musher.
+    OpenClaw's own browser tool drives the same Chromium over CDP, through a
+    relay on the web node's loopback that holds the key, so no browser runs
+    on the web node. Whoever manages the agent can watch it after signing in
+    to Musher.
 
     Musher fills four things a person never types when it commissions the
     agent:

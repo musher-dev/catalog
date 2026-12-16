@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 3
+  revision: 4
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
@@ -36,7 +36,9 @@ spec:
     computer:
       componentRef: ./components/aio-sandbox.yaml
       # The teammate's computer for phase 0 (catalog#101): a browser, a shell
-      # and file APIs, driven by the agent through MCP. Sized as agent-zero
+      # and file APIs, driven by the agent through MCP, and its Chromium by
+      # OpenClaw's browser tool over CDP (the web node's cdp-relay, see
+      # components/openclaw.yaml, BROWSER). Sized as agent-zero
       # sizes the same component. JupyterLab and code-server are off.
       compute:
         profile: general.standard.nano
