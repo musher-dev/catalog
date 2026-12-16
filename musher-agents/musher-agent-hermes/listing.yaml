@@ -36,6 +36,12 @@ spec:
     through Musher, and Hermes signs the same viewer in to its dashboard.
     There is no memory database, memory API or memory UI.
 
+    A second node is the agent's computer: an AIO Sandbox with a browser, a
+    shell and file APIs, on its own small compute with 10 GiB for the browser
+    profile and files. The agent drives it through MCP as `computer`, over
+    the deployment's private network, with a key generated for each agent.
+    Whoever manages the agent can watch it after signing in to Musher.
+
     Musher fills four things a person never types when it commissions the
     agent:
     - the language model, from the agent's model connection;
