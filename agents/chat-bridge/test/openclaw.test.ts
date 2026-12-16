@@ -139,6 +139,43 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
     asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { threads: [thread] } }]);
   });
 
+  it("marks OpenClaw's restart-recovery turn as the harness's, never as the member's", () => {
+    const rows = fixture('openclaw', 'history-restart-recovery')[0]!.history.messages;
+    const messages = openClawMessages(rows);
+    assert.deepEqual(messages.map((m) => [m.role, m.origin, m.note]), [
+      ['user', 'member', null],
+      ['user', 'harness', 'restart_recovery'],
+      ['assistant', undefined, undefined],
+    ]);
+    assert.match(messages[1]!.text, /^\[System\] Your previous turn was interrupted/);
+    asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { messages } }]);
+  });
+
+  it("marks every host-generated provenance kind as the harness's, and passes another source tool through", () => {
+    const row = (provenance: unknown) => ({ role: 'user', content: 'x', timestamp: 1, provenance, __openclaw: { id: 'r' } });
+    const marks = (provenance: unknown) => {
+      const [m] = openClawMessages([row(provenance)]);
+      return [m!.origin, m!.note];
+    };
+    assert.deepEqual(marks({ kind: 'inter_session', sourceTool: 'sessions_send' }), ['harness', 'sessions_send']);
+    assert.deepEqual(marks({ kind: 'internal_system' }), ['harness', null]);
+    assert.deepEqual(marks({ kind: 'external_user' }), ['member', null]);
+    assert.deepEqual(marks(undefined), ['member', null], 'a row with no provenance is the member\'s, as before');
+    assert.deepEqual(marks({ kind: 'something_new' }), ['member', null]);
+  });
+
+  it('does not take a harness row for the last user row when history carries no run ids', () => {
+    const rows = [
+      { role: 'user', content: 'Howdy', provenance: { kind: 'external_user' } },
+      { role: 'assistant', usage: { input: 10, output: 2, cacheRead: 0, cacheWrite: 0 } },
+      { role: 'user', content: '[System] Your previous turn was interrupted…',
+        provenance: { kind: 'internal_system', sourceTool: 'main_session_restart_recovery' } },
+      { role: 'assistant', usage: { input: 20, output: 3, cacheRead: 0, cacheWrite: 0 } },
+    ];
+    assert.deepEqual(openClawUsage(rows, 'run-x'),
+      { inputTokens: 30, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0, modelCalls: 2 });
+  });
+
   it('falls back to the rows after the last user row when history carries no run ids', () => {
     const rows = [
       { role: 'user', content: 'hi' },

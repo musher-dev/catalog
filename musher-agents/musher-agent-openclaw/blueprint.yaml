@@ -1,13 +1,13 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # `openclaw` agent template follows. Copied from items/openclaw at its
-# revision 19; its components are that item's, byte for byte, at the revisions
+# revision 20; its components are that item's, byte for byte, at the revisions
 # they carry there. It is not a declared copy (tests/copies.test.ts): the two
 # are released apart, so the app and the Start page change apart.
 specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 1
+  revision: 2
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's language-model connection, behind the platform's sign-in,

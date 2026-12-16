@@ -38,3 +38,10 @@ item cannot fail those tests. They are not declared copies in `tests/copies.test
 their items. Refresh them when a boot command changes shape (its final `exec` or `os.execvp`, or its
 scalar style), and update the line counts the tests assert in the same change. Only `check()` reads
 `items/**`.
+
+**Composed, not recorded.** `openclaw/history-restart-recovery.jsonl` is one `chat.history` answer built
+from OpenClaw v2026.11.2's source, because the stub cannot make the gateway restart mid-turn: the member's
+`Howdy`, then the turn `main-session-restart-dispatch.ts` dispatches after a restart (its exact text,
+`formatSystemTurnPrompt` of `RESTART_RECOVERY_INTERRUPTION_NOTE` and the instructions after it, with
+`provenance: { kind: "internal_system", sourceSessionKey, sourceTool: "main_session_restart_recovery" }`), then
+the reply. The row shape follows the recorded user rows (catalog#163).
