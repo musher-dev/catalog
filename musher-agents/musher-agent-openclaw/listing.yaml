@@ -30,7 +30,7 @@ spec:
 
     ## What a hosted agent gets
     One node runs `ghcr.io/openclaw/openclaw:2026.11.2` with the Control UI on
-    port 18789, on 1 vCPU and 2 GiB of memory, with 10 GiB at
+    port 18789, on 2 vCPU and 4 GiB of memory, with 10 GiB at
     `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`. The
     viewer signs in through Musher and lands in the Control UI already paired.
 

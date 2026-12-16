@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 4
+  revision: 5
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
@@ -69,9 +69,12 @@ spec:
       # Upstream: "Recommended: 1-2 vCPU, 2 GB+ RAM" (docs/help/faq-first-run/
       # providers-and-hosting.md, v2026.11.2). The component caps the heap at
       # 1536 MiB, as upstream's fly.md does; the 990 s startup budget covers a
-      # slower boot on one vCPU.
+      # slower boot on one vCPU. small (2 vCPU, 4 GiB), not nano: with no
+      # browser in it, the gateway still peaks at 1.8 GiB of nano's 1.9 on
+      # boot (task cdp-relay:smoke), and sat at 1.52 to 1.57 GiB after three
+      # chat turns on staging.
       compute:
-        profile: general.standard.nano
+        profile: general.standard.small
       volumes:
         config:
           sizeGiB: 10

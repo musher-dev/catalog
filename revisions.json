@@ -756,8 +756,8 @@
     "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
   },
   "musher-agents/musher-agent-openclaw/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "3fd425003b00df69f94b64555af2540c58ce65f85da66224f0227d304fe29360"
+    "revision": 5,
+    "sha256": "9ad4e9bf1ef50bd8b173fb58efd8539ba1c5acfe1ec411a7879c8fd21ddad71b"
   },
   "musher-agents/musher-agent-openclaw/components/aio-sandbox.yaml": {
     "revision": 3,
