@@ -21,7 +21,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export const BRIDGE_VERSION = "0.1.0";
+export const BRIDGE_VERSION = "0.2.0";
 // Appended to the relay base, which ends in the bridge surface's own prefix (/hosted-agent-bridge/v1).
 export const RELAY_COMMANDS_PATH = "/commands";
 export const RELAY_EVENTS_PATH = "/events";
@@ -60,6 +60,12 @@ export type Command = {
   choice?: string;
 };
 
+/**
+ * Who wrote a user row: the member, or the harness itself (a restart-recovery turn, a message routed in from
+ * another session). A row without it is the member's: that is what an older bridge meant.
+ */
+export type Origin = "member" | "harness";
+
 /** One history row. `id` and `createdAt` are the harness's own; null only if a harness row lacks them. */
 export type ThreadMessage = {
   id: string | null;
@@ -67,6 +73,10 @@ export type ThreadMessage = {
   role: "user" | "assistant" | "tool";
   text: string;
   toolName?: string | null;
+  /** User rows only. */
+  origin?: Origin;
+  /** User rows only: what kind of harness row it is (`restart_recovery`, or the harness's own name), else null. */
+  note?: string | null;
 };
 
 /** One of the bridge's threads. `createdAt` and `updatedAt` are the harness's own session times. */
@@ -205,12 +215,30 @@ export function openClawChoices(allowed: unknown): Choice[] {
   return out.length ? out : ["once", "deny"];
 }
 
+// OpenClaw's own test for a user row it wrote itself (`isHostGeneratedInputProvenance`,
+// src/sessions/input-provenance.ts): `external_user` is a person; the other two are the gateway or another session.
+const OPENCLAW_HOST_PROVENANCE = new Set(["internal_system", "inter_session"]);
+// The source tool of the turn OpenClaw dispatches after a gateway restart interrupted one
+// (MAIN_SESSION_RESTART_RECOVERY_SOURCE_TOOL, src/agents/main-session-recovery/main-session-restart-dispatch.ts).
+const OPENCLAW_NOTES: Record<string, string> = { main_session_restart_recovery: "restart_recovery" };
+
+/** Who wrote an OpenClaw user row, read from the `provenance` its transcript keeps. */
+export function openClawOrigin(m: Obj): { origin: Origin; note: string | null } {
+  const p = m?.provenance;
+  if (!OPENCLAW_HOST_PROVENANCE.has(p?.kind)) return { origin: "member", note: null };
+  const tool = str(p.sourceTool);
+  return { origin: "harness", note: tool === null ? null : OPENCLAW_NOTES[tool] ?? tool };
+}
+
+const isMemberRow = (m: Obj) => m?.role === "user" && openClawOrigin(m).origin === "member";
+
 /** The turn's usage: every assistant row the run wrote (a tool turn is several model calls). */
 export function openClawUsage(rows: Obj[], runId: string): Usage | null {
   let calls = rows.filter((m) => m?.role === "assistant" && m.usage && m.__openclaw?.runId === runId);
   if (calls.length === 0) {
-    // Older rows carry no run id: take the assistant rows after the last user row.
-    const lastUser = rows.map((m) => m?.role).lastIndexOf("user");
+    // Older rows carry no run id: take the assistant rows after the member's last row. A row the harness
+    // wrote (a restart-recovery turn) continues the member's turn; it does not start one.
+    const lastUser = rows.findLastIndex(isMemberRow);
     calls = rows.slice(lastUser + 1).filter((m) => m?.role === "assistant" && m.usage);
   }
   if (calls.length === 0) return null;
@@ -230,7 +258,8 @@ export function openClawMessages(rows: Obj[]): ThreadMessage[] {
     const row = { id: str(m?.__openclaw?.id) ?? str(m?.id), createdAt: isoOf(m?.timestamp) };
     if (m?.role === "user" || m?.role === "assistant") {
       const text = textOfParts(m.content);
-      if (text || m.role === "user") out.push({ ...row, role: m.role, text });
+      if (m.role === "user") out.push({ ...row, role: "user", text, ...openClawOrigin(m) });
+      else if (text) out.push({ ...row, role: "assistant", text });
     } else if (m?.role === "toolResult" || m?.role === "tool") {
       out.push({ ...row, role: "tool", text: textOfParts(m.content), toolName: str(m.toolName) ?? str(m.name) });
     }
@@ -415,7 +444,10 @@ export function hermesMessages(body: Obj): ThreadMessage[] {
     .map((m): ThreadMessage => {
       const text = typeof m.content === "string" ? m.content : textOfParts(m.content);
       const row = { id: m.id === null || m.id === undefined ? null : String(m.id), createdAt: isoOf(m.timestamp) };
-      return m.role === "tool" ? { ...row, role: "tool", text, toolName: str(m.tool_name) } : { ...row, role: m.role, text };
+      if (m.role === "tool") return { ...row, role: "tool", text, toolName: str(m.tool_name) };
+      // Hermes marks a turn it injected with `display_kind`, but it writes the same value on the rows the
+      // bridge's own runs persist, so it does not tell the member from the harness here: every row is the member's.
+      return m.role === "user" ? { ...row, role: "user", text, origin: "member", note: null } : { ...row, role: m.role, text };
     })
     .filter((m) => m.role !== "assistant" || m.text !== "");
 }

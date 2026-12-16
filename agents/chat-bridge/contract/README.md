@@ -72,7 +72,7 @@ Every command gets exactly one `command.result` event, success or not.
 | --- | --- | --- |
 | `thread.create` | (none) | `{ thread: { id } }` |
 | `thread.list` | (none) | `{ threads: [{ id, title, createdAt, updatedAt }] }`, the bridge's own threads only, with the harness's own session times |
-| `thread.messages` | `threadId` | `{ messages: [{ id, createdAt, role: user\|assistant\|tool, text, toolName? }] }`, without harness-internal rows; `id` and `createdAt` are the harness's own |
+| `thread.messages` | `threadId` | `{ messages: [{ id, createdAt, role: user\|assistant\|tool, text, toolName?, origin?, note? }] }`, without harness-internal rows; `id` and `createdAt` are the harness's own |
 | `message.send` | `threadId`, `text` | `{ turnId }`, after the harness has accepted the turn |
 | `turn.abort` | `threadId`, `turnId` | `{}` |
 | `approval.resolve` | `approvalId`, `choice` (`once`, `always` or `deny`) | `{}`. `not-found` unless the approval was raised in one of the bridge's own threads |
@@ -86,6 +86,13 @@ and `ChatMessage` (pelorus#797) without storing anything:
 - **Messages:** `id` is OpenClaw's message id or Hermes's row number, and `createdAt` the row's timestamp.
   The relay fills `threadId` from the command and folds a `tool` row into the assistant message before it.
 - Either is null only when a harness row lacks it. The recorded frames and the smoke test have none.
+- **Who wrote a user row:** `origin` is `member` for the member's own message and `harness` for a turn the
+  harness wrote itself and recorded as a user row, such as OpenClaw's restart-recovery turn
+  (`[System] Your previous turn was interrupted…`). `note` names a harness row's kind: `restart_recovery` for
+  that turn, otherwise the harness's own name for it (OpenClaw's `provenance.sourceTool`), or null. A row
+  without `origin`, as an older bridge sends, is the member's. OpenClaw marks these rows with
+  `provenance.kind` `internal_system` or `inter_session`; Hermes v0.23.3 writes the same `display_kind` on the
+  bridge's own runs as on the turns it injects, so every Hermes user row is `member`.
 
 An error result names one of these codes:
 

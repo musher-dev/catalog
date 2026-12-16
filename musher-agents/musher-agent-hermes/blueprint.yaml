@@ -1,6 +1,6 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # plain Hermes Agent template, `hermes-agent-plain`, follows. It is
-# items/hermes-agent at its revision 12 less Hindsight: the `memory`,
+# items/hermes-agent at its revision 13 less Hindsight: the `memory`,
 # `memory-db` and `memory-ui` nodes, the agent's two Hindsight bindings, and
 # the `memoryAPIKey` and `memoryDBPassword` parameters. A Blueprint has no
 # optional node, so memory is dropped here rather than switched off (#690,
@@ -12,7 +12,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-hermes
-  revision: 1
+  revision: 2
   description: >-
     The Blueprint behind Musher's hosted Hermes Agent: the Hermes gateway and
     dashboard on the agent's language-model connection with its built-in
