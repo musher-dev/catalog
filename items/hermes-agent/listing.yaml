@@ -84,7 +84,7 @@ spec:
     endpoints, behind the same Musher sign-in as the dashboard. There you can
     browse memory banks, documents, entities and the knowledge graph, and try
     recall and reflect against a bank. The UI calls the memory API from its
-    own server, so the API itself stays private.
+    own server, and the API itself has no public address.
 
     The memory UI has full control of the agent's memory. Whoever it admits
     can edit and delete memories and banks, and recall, reflect and retain

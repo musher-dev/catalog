@@ -22,8 +22,8 @@ spec:
     Beside the agent runs an AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`)
     with a Chromium browser, a shell and file APIs, on 1 vCPU and 2 GiB of
     memory. JupyterLab and code-server are turned off. The agent reaches it
-    as the MCP server named `computer`, over the deployment's private
-    network, sending the computer's key as a bearer header. It can browse,
+    as the MCP server named `computer`, not through the computer's public
+    address, sending the computer's key as a bearer header. It can browse,
     click, type, take screenshots and run commands there. A 10 GiB volume
     keeps the browser profile, downloads and the shell's files across
     restarts.
@@ -151,7 +151,7 @@ spec:
       answer: >-
         An AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`) with a Chromium browser, a shell and
         file APIs, on `general.standard.nano` with a 10 GiB volume. The agent drives it as the MCP
-        server named `computer` over the deployment's private network, so it can browse, click,
+        server named `computer`, not through the computer's public address, so it can browse, click,
         type, take screenshots and run commands there.
     - question: How do I watch the browser of Hermes's computer?
       answer: >-
