@@ -13,11 +13,15 @@
 # `aio-sandbox.yaml` and the `computerAPIKey` parameter, wired to the harness
 # exactly as items/hermes-agent-computer wires them (the hosted agent is the
 # harness and its computer, platform-console#690).
+#
+# Revision 6 caps Hermes's compression point at 90,000 tokens while the agent
+# runs on Claude Haiku 5.5, below that model's 100k price step (catalog#172,
+# components/hermes-agent.yaml).
 specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-hermes
-  revision: 5
+  revision: 6
   description: >-
     The Blueprint behind Musher's hosted Hermes Agent: the Hermes gateway and
     dashboard on the agent's model connection, signed in through the
