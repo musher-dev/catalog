@@ -6,9 +6,9 @@ spec:
   itemType: BLUEPRINT
   displayName: LobeHub
   summary: >-
-    LobeHub, formerly LobeChat, is a self-hosted chat interface for building
-    and sharing AI agents, here with PostgreSQL, Redis, file storage and
-    Musher sign-in.
+    For people who want a team chat for building AI agents: LobeHub is a
+    self-hosted chat interface with MCP tools, file uploads and knowledge
+    bases.
   overview: |
     ## What it is
     LobeHub, formerly LobeChat, is a self-hosted chat interface for teams
@@ -103,6 +103,39 @@ spec:
     4. Attach a file to a chat to check that uploads reach the object store.
     5. Ask your team to sign in the same way. Each person gets their own
        account, agents and chat history.
+  faqs:
+    - question: How do I sign in to LobeHub on Musher?
+      answer: >-
+        Open the deployment's URL, sign in to Musher, then choose the single sign-on option on
+        LobeHub's sign-in page. LobeHub signs people in through the platform's OpenID Connect
+        provider, so there's no second password, and an account is created on first sign-in with
+        your verified email and name.
+    - question: Which models can LobeHub use here?
+      answer: >-
+        The **language model** connection you choose, which defaults to your organization's and must
+        speak the OpenAI chat-completions protocol with streaming and tool calls. LobeHub uses it for
+        chats, new agents and background tasks such as topic titles. After you change it, restart
+        the deployment.
+    - question: Where does LobeHub keep chats and uploaded files?
+      answer: >-
+        Accounts, agents, chats and knowledge-base vectors live in PostgreSQL 17 with pgvector on a
+        10 GiB volume. Uploaded files go to SeaweedFS through its S3 API on a 20 GiB volume, and
+        Redis keeps sessions and agent-run state on a 5 GiB volume.
+    - question: Why does LobeHub's file storage have a public address?
+      answer: >-
+        Browsers upload files to the object store and download them from it directly. Every request
+        must be signed with an access key that never leaves the deployment, the bucket isn't public,
+        and LobeHub hands the browser presigned links valid for up to two hours.
+    - question: What licence is LobeHub under?
+      answer: >-
+        The LobeHub Community License, Apache-2.0 with added conditions. It may be run commercially,
+        including as a hosted service, without changing its source; distributing a modified version
+        needs a commercial licence from LobeHub LLC. This deployment runs the unmodified upstream
+        image.
+  alternatives:
+    - listingRef: librechat
+    - listingRef: open-webui
+    - listingRef: anythingllm
   category: MODELS
   lifecycleStage: EXPERIMENTAL
   tags:
@@ -119,3 +152,4 @@ spec:
   supportURL: https://lobehub.com/docs/self-hosting/start
   license: LicenseRef-LobeHub-Community-License
   icon: media/icon.png
+  ogImage: media/og.png
