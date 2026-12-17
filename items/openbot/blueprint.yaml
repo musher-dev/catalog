@@ -1,0 +1,143 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: openbot
+  revision: 1
+  description: >-
+    OpenBot in its all-in-one container with an embedded PostgreSQL, signing
+    viewers in through the platform's OpenID Connect provider, on the
+    deployer's language model and CopilotKit Intelligence project.
+# Two nodes, one of which runs nothing. Upstream's single-container shape
+# (docs/deployment.md, v1.2.18): app, API, engine and the shared Chromium
+# computer in one image, with EMBEDDED_POSTGRES=on. No supervisor, so every
+# Bot shares one computer. CopilotKit Intelligence is not run here: the
+# deployer brings a project key, on CopilotKit's managed service by default.
+spec:
+  nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002).
+      bindings:
+        llm:
+          parameter: llm
+    web:
+      componentRef: ./components/openbot.yaml
+      # Upstream measured 409 MB idle and 548 MB with one Bot and one page,
+      # and gives 2 GB as the minimum and 4 GB and 2 vCPU as the
+      # recommendation for a handful of Bots working at once
+      # (docs/deployment.md, "Minimum size", v1.2.18). The database, the
+      # server, the engine and every browser share this one memory limit.
+      compute:
+        profile: general.standard.small
+      volumes:
+        data:
+          sizeGiB: 10
+        workspace:
+          sizeGiB: 10
+        profiles:
+          sizeGiB: 5
+      # Signed in, never path-exempt. Every person the platform admits gets
+      # an OpenBot account, and every Bot drives one shared browser and shell.
+      # OpenBot then signs the same viewer in as an OpenID Connect client of
+      # the platform; the platform issues a code only to a viewer its access
+      # policy admits, and the viewer already holds a session, so this adds a
+      # redirect rather than a second password. OpenBot creates accounts with
+      # an email and a name, so the node releases both claims.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: OIDC
+          viewerClaims:
+            - EMAIL
+            - NAME
+      bindings:
+        # This node's own allocated address and OIDC client, from the outputs
+        # the component derives from `primary`. A node reading its own
+        # endpoint outputs is a discovery dependency, not a value cycle
+        # (BP-BIND-002).
+        betterAuthURL:
+          node: web
+          output: publicURL
+        publicURL:
+          node: web
+          output: publicURL
+        trustedOrigins:
+          node: web
+          output: publicURL
+        oidcIssuerURL:
+          node: web
+          output: oidcIssuerURL
+        oidcClientID:
+          node: web
+          output: oidcClientID
+        oidcClientSecret:
+          node: web
+          output: oidcClientSecret
+        adminEmails:
+          parameter: adminEmail
+        keyEncryptionKey:
+          parameter: keyEncryptionKey
+        betterAuthSecret:
+          parameter: betterAuthSecret
+        intelligenceAPIKey:
+          parameter: intelligenceAPIKey
+        intelligenceAPIURL:
+          parameter: intelligenceAPIURL
+        intelligenceGatewayURL:
+          parameter: intelligenceGatewayURL
+        # The three members of the one connection the `llm` node holds.
+        openaiBaseURL:
+          node: llm
+          output: baseURL
+        openaiAPIKey:
+          node: llm
+          output: apiKey
+        botModel:
+          node: llm
+          output: model
+  parameters:
+    # A connection parameter: it names one atomic connection the organization
+    # has configured, and binds only to the `llm` node's connection input
+    # (BP-CONNECTION-001).
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1
+    # Supplied at deployment: a project key from CopilotKit Intelligence. No
+    # default, being sensitive, so the form asks for it.
+    intelligenceAPIKey:
+      ui:
+        label: CopilotKit Intelligence project key
+        order: 2
+    # CopilotKit's managed service, unless the deployer runs their own.
+    intelligenceAPIURL:
+      default: https://api.intelligence.copilotkit.ai
+      ui:
+        label: CopilotKit Intelligence API URL
+        order: 3
+        prominence: SECONDARY
+    intelligenceGatewayURL:
+      default: wss://realtime.intelligence.copilotkit.ai
+      ui:
+        label: CopilotKit Intelligence gateway URL
+        order: 4
+        prominence: SECONDARY
+    # The deployment's creator is OpenBot's administrator: their verified
+    # email, captured once when the deployment is created (BP-PARAM-011).
+    adminEmail:
+      from: "${{ deployment.creator.email }}"
+    # Base64 of 32 random bytes, as upstream's `openssl rand -base64 32`.
+    # Not disclosed: nothing outside OpenBot uses it, and changing it makes
+    # stored credentials unreadable.
+    keyEncryptionKey:
+      generator:
+        byteLength: 32
+        encoding: BASE64
+    # 44 characters, over Better Auth's 32-character floor.
+    betterAuthSecret:
+      generator:
+        byteLength: 32
+        encoding: BASE64
