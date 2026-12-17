@@ -67,7 +67,28 @@ spec:
 
     To add roles or databases later, use `ALTER ROLE` or `CREATE DATABASE`.
     Editing the deployment's values does not change an existing database.
+  faqs:
+    - question: Can I change pgvector's user or database name after deploying?
+      answer: >-
+        Not from the deployment's values. The user, password and database name apply only on first
+        boot, when the data directory is empty, so use `ALTER ROLE` or `CREATE DATABASE` afterwards.
+    - question: Why does a pgvector HNSW index build fail with a shared-memory error?
+      answer: >-
+        The container's `/dev/shm` stays at the runtime default, and parallel HNSW builds use it.
+        If you raise `maintenance_work_mem`, also run `SET max_parallel_maintenance_workers = 0;`
+        in that session.
+    - question: Do new databases get the pgvector extension?
+      answer: >-
+        No. It is created only in the application database on first boot. Run
+        `CREATE EXTENSION vector;` in each database you add.
+  alternatives:
+    - listingRef: qdrant
+    - listingRef: postgres
+    - name: Pinecone
+      url: https://www.pinecone.io
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: BETA
   tags:
     - postgres
@@ -80,3 +101,4 @@ spec:
   supportURL: https://github.com/pgvector/pgvector#getting-started
   license: PostgreSQL
   icon: media/icon.png
+  ogImage: media/og.png

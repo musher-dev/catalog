@@ -15,7 +15,7 @@ import {
 import { BRIDGE_DIR } from './helpers.ts';
 
 // Copies, not the live items: an unrelated edit to an item must not fail these tests (fixtures/README.md).
-// Only check() reads items/**, because proving every live copy of the bridge current is its job.
+// Only check() reads items/** and musher-agents/**, because proving every live copy of the bridge current is its job.
 const COMPONENT_FIXTURES = path.join(BRIDGE_DIR, 'test', 'fixtures', 'components');
 const COMPONENTS = {
   openclaw: path.join(COMPONENT_FIXTURES, 'openclaw.yaml'),

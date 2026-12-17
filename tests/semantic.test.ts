@@ -62,7 +62,7 @@ const report = (diagnostics: Diagnostic[]): string[] =>
   diagnostics.map((diagnostic) => `${diagnostic.code} at ${diagnostic.where}: ${diagnostic.message}`);
 
 for (const item of items) {
-  describe(`items/${item.slug}`, () => {
+  describe(item.label, () => {
     it('slug agrees with the item directory — CORE-ITEM-001', async () => {
       const { context } = await contextFor(item);
       assert.deepEqual(report(checkIdentity(context)), []);
@@ -241,7 +241,7 @@ describe('the corpus as a whole', () => {
 
       for (const absolute of item.mediaPaths) {
         const itemRelative = absolute.slice(item.root.length + 1).split(/[\\/]/).join('/');
-        if (!declared.has(itemRelative)) orphans.push(`items/${item.slug}/${itemRelative}`);
+        if (!declared.has(itemRelative)) orphans.push(`${item.label}/${itemRelative}`);
       }
     }
 

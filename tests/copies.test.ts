@@ -42,6 +42,8 @@ export const COPIES: readonly CopyPair[] = [
   { copy: 'items/dify/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
   { copy: 'items/dify/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
   { copy: 'items/dify/components/seaweedfs.yaml', of: 'items/seaweedfs/components/seaweedfs.yaml' },
+  { copy: 'items/lobehub/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
+  { copy: 'items/lobehub/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */

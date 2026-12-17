@@ -72,6 +72,36 @@ spec:
     get a licence error until the model's licence has been accepted in the web
     UI.
     Clone only voices you have the owner's permission to use.
+  faqs:
+    - question: Does VoiceStudio need a GPU on Musher?
+      answer: >-
+        No. This deployment runs on CPU only, on 4 vCPU and 8 GiB of memory
+        (`general.standard.medium`), so synthesis and transcription are much slower than on a GPU.
+        8 GiB is VoiceStudio's stated minimum, and long dubs or heavier engines may run out of
+        memory.
+    - question: Why do VoiceStudio API requests return a licence error?
+      answer: >-
+        Models without a plainly commercial licence, the default model included, must have their
+        licence accepted once in the web UI's Model Catalogue. Until then, API and MCP requests
+        that use them return a licence error.
+    - question: How do I connect an app or AI agent to VoiceStudio?
+      answer: >-
+        Send the **API key** from the Installation tab as `Authorization: Bearer <key>`, to the
+        OpenAI-compatible `/v1/audio/speech` or `/v1/audio/transcriptions`, or to the MCP server at
+        `/mcp/`. Those requests skip Musher's sign-in. The key is VoiceStudio's root credential and
+        also opens its settings.
+    - question: Where does VoiceStudio keep voices, renders and models?
+      answer: >-
+        On a 30 GiB volume at `/app/omnivoice_data`, which survives restarts. The first use of an
+        engine downloads its weights there; the default model is about 2.4 GB.
+    - question: What licence is VoiceStudio under?
+      answer: >-
+        AGPL-3.0. Each model it runs keeps its own licence, separate from VoiceStudio's.
+  alternatives:
+    - name: ElevenLabs
+      url: https://elevenlabs.io
+    - name: Resemble AI
+      url: https://www.resemble.ai
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -85,3 +115,4 @@ spec:
   supportURL: https://voicestudio.sh/docs
   license: AGPL-3.0-only
   icon: media/icon.png
+  ogImage: media/og.png

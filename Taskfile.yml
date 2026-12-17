@@ -74,15 +74,15 @@ tasks:
     summary: |
       Runs only the suites for a single item.
 
-      Every per-item suite is named `items/<slug>`, so the runner's name filter
-      is anchored: an unanchored `redis` would also pull in a future
-      `redis-stack`.
+      Every per-item suite is named `items/<slug>` or `musher-agents/<slug>`, so
+      the runner's name filter is anchored: an unanchored `redis` would also
+      pull in a future `redis-stack`.
 
       Usage: task test:item -- <slug>
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^items/{{.CLI_ARGS}}$'
+        --test-name-pattern='^(items|musher-agents)/{{.CLI_ARGS}}$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -114,6 +114,18 @@ tasks:
     desc: Run the chat bridge against the pinned OpenClaw and Hermes images (Docker, stub model, stub relay)
     cmds:
       - agents/chat-bridge/smoke/smoke.sh
+
+  # ===========================================================================
+  # Social preview cards (tests/lib/og-card.ts)
+  #
+  # Every listing's media/og.png is drawn from its icon, displayName and
+  # summary. npm test fails while a card is stale or missing.
+  # ===========================================================================
+
+  og:build:
+    desc: Redraw every listing's social preview card, items/<slug>/media/og.png
+    cmds:
+      - npm run og:build
 
   # ===========================================================================
   # Linting
@@ -180,7 +192,8 @@ tasks:
   # ===========================================================================
   # Listing copy (docs/listing-copy.md)
   #
-  # Vale and typos read only items/*/listing.yaml: the copy the storefront
+  # Vale and typos read only the listings, items/*/listing.yaml and
+  # musher-agents/*/listing.yaml: the copy the storefront
   # shows. Both are pinned in .config/mise/config.toml and in the validate
   # workflow, which installs them itself.
   # ===========================================================================
@@ -194,17 +207,19 @@ tasks:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
     cmds:
       - task: lint:prose:vendor:check
-      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml
+      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
 
   lint:prose:all:
     desc: Print every Vale finding in listing prose, warnings and suggestions included (never fails)
     cmds:
-      - vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit items/*/listing.yaml
+      - >-
+        vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit
+        items/*/listing.yaml musher-agents/*/listing.yaml
 
   lint:spelling:
     desc: Spell-check listing prose with typos (.config/spelling/typos.toml)
     cmds:
-      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml
+      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
 
   # ===========================================================================
   # Setup internals

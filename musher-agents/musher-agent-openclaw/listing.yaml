@@ -1,0 +1,110 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: musher-agent-openclaw
+spec:
+  itemType: BLUEPRINT
+  displayName: OpenClaw
+  summary: >-
+    The Blueprint behind Musher's hosted OpenClaw agent, kept for the agent
+    template. Start one from the Agents page; it is not a tool to deploy.
+  overview: |
+    ## What it is
+    This is the Blueprint Musher runs when someone starts an OpenClaw agent
+    from the Agents page. The `openclaw` agent template follows this listing,
+    so a curator moves every new hosted OpenClaw agent by releasing it. It is
+    kept for agent templates: Musher does not offer it in the catalog, and it
+    cannot be deployed as a tool. OpenClaw itself, the self-hosted agent
+    gateway under the MIT licence, is in the catalog as `openclaw`, and that
+    is the item to deploy by hand.
+
+    ## When to use
+    - You curate the hosted agents and want to change what a new OpenClaw
+      agent runs: its version, its compute or its defaults.
+    - You are reading which Blueprint revision an agent template pins, from
+      Backstage or from an agent's page.
+
+    It began as a copy of `openclaw` at Blueprint revision 19, and the two
+    are released apart from then on, so a change to the tool does not move the
+    Start page, and a change here does not move the tool.
+
+    ## What a hosted agent gets
+    One node runs `ghcr.io/openclaw/openclaw:2026.11.2` with the Control UI on
+    port 18789, on 2 vCPU and 4 GiB of memory, with 10 GiB at
+    `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`. The
+    viewer signs in through Musher and lands in the Control UI already paired.
+
+    A second node is the agent's computer: an AIO Sandbox with a browser, a
+    shell and file APIs, on its own small compute with 10 GiB for the browser
+    profile and files. The agent drives it through MCP as `computer`, over
+    the deployment's private network, with a key generated for each agent.
+    OpenClaw's own browser tool drives the same Chromium over CDP, through a
+    relay on the web node's loopback that holds the key, so no browser runs
+    on the web node. Whoever manages the agent can watch it after signing in
+    to Musher.
+
+    Musher fills four things a person never types when it commissions the
+    agent:
+    - the language model, from the agent's model connection;
+    - the chat bridge's relay and key, so the agent answers in Musher's chat;
+    - the agent's access, one entry per service token and key pair;
+    - the Musher MCP server: **MCP servers** names it, and **MCP credential
+      1** holds the agent's own key, when the template allows the agent to
+      deploy tools on Musher. The other three credential slots stay free for
+      servers the owner adds.
+  gettingStarted: |
+    1. Start an OpenClaw agent from the Agents page in the Musher console.
+       The agent template picks this Blueprint; there is nothing to deploy
+       here.
+    2. Open the agent's page to see the template revision it runs, and
+       whether deploying tools on Musher is on.
+    3. To change what new agents run, release a new revision of this item and
+       publish a template revision that follows it. Agents already running
+       move only when someone upgrades them.
+  faqs:
+    - question: Why can't I deploy the musher-agent-openclaw listing?
+      answer: >-
+        It is kept for agent templates. Musher refuses an app deploy of it and
+        leaves it out of the catalog, the public lists and MCP. Start an
+        OpenClaw agent from the Agents page, or deploy the `openclaw` tool to
+        run OpenClaw yourself.
+    - question: How does musher-agent-openclaw differ from the openclaw tool?
+      answer: >-
+        It started as a copy of `openclaw` at Blueprint revision 19. The two
+        are released apart, so the hosted agent and the tool can run different
+        OpenClaw versions until a curator releases one to match the other.
+    - question: Where does the hosted OpenClaw agent get its Musher MCP key?
+      answer: >-
+        From Musher, at commission, when the agent template names the tools
+        the agent may deploy. The key fills **MCP credential 1**, and **MCP
+        servers** lists the Musher server with credential 1. A template that
+        names none gives the agent no key.
+    - question: When does a running OpenClaw agent move to a new revision of this Blueprint?
+      answer: >-
+        Only when someone upgrades it. A new template revision changes what
+        new agents start on; an agent stays on the revision it was
+        commissioned or last upgraded on.
+  alternatives:
+    - listingRef: openclaw
+    - listingRef: hermes-agent
+  category: AGENTS
+  agentParts:
+    - HARNESS
+  lifecycleStage: BETA
+  tags:
+    - agents
+    - assistant
+    - openclaw
+    - gateway
+    - mcp
+  homepageURL: https://openclaw.ai
+  sourceRepositoryURL: https://github.com/openclaw/openclaw
+  supportURL: https://docs.openclaw.ai
+  license: MIT
+  icon: media/icon.png
+  ogImage: media/og.png
+  screenshots:
+    - file: media/screenshots/01-new-session.jpg
+      caption: A new session in the Control UI, ready for a first message on the organization's language model
+    - file: media/screenshots/02-first-reply.jpg
+      caption: The assistant's first reply, listing what it can do

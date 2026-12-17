@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ITEMS_DIR, rel } from './paths.ts';
+import { ITEM_DIRS, rel } from './paths.ts';
 import { parseDocument, type ParserDiagnostic } from './yaml-profile.ts';
 
 /** Only two names in an item tree are fixed by the blueprint family. */
@@ -27,6 +27,8 @@ const isYamlFile = (name: string): boolean => name.endsWith('.yaml') || name.end
 
 export type Item = {
   slug: string;
+  /** The item root, repo-relative: `items/<slug>` or `musher-agents/<slug>`. Names its suites. */
+  label: string;
   /** The item root — absolute. */
   root: string;
   listingPath: string | null;
@@ -64,15 +66,18 @@ function walk(dir: string, onSymlink: (absolute: string) => void): string[] {
   return found;
 }
 
-export function discoverItems(itemsDir: string = ITEMS_DIR): Item[] {
-  if (!fs.existsSync(itemsDir)) return [];
-
-  return fs
-    .readdirSync(itemsDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort()
-    .map((slug) => readItem(path.join(itemsDir, slug)));
+/** Every item under the given folders, `items/` and `musher-agents/` by default, folder by folder. */
+export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS): Item[] {
+  return (typeof itemDirs === 'string' ? [itemDirs] : itemDirs).flatMap((itemsDir) =>
+    fs.existsSync(itemsDir)
+      ? fs
+          .readdirSync(itemsDir, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => entry.name)
+          .sort()
+          .map((slug) => readItem(path.join(itemsDir, slug)))
+      : [],
+  );
 }
 
 /** The item model for one directory, whether or not it lives under `items/`. */
@@ -92,6 +97,7 @@ export function readItem(root: string): Item {
 
   return {
     slug: path.basename(root),
+    label: rel(root),
     root,
     listingPath: fs.existsSync(listingPath) ? listingPath : null,
     blueprintPath: fs.existsSync(blueprintPath) ? blueprintPath : null,

@@ -83,6 +83,34 @@ spec:
     3. Add your workers as nodes of this deployment's blueprint, pointing an
        SDK at the server's private gRPC address and the `default` namespace.
        Their workflows then appear in the UI as they run.
+  faqs:
+    - question: Can workers on my own machine connect to Temporal on Musher?
+      answer: >-
+        No. The server's gRPC endpoint (port 7233) is private to the deployment, and there is no
+        public gRPC address, so the Temporal CLI and workers elsewhere, including other Musher
+        deployments, cannot reach it. Add your workers as nodes of this deployment's blueprint.
+    - question: Does the Temporal Web UI have its own sign-in?
+      answer: >-
+        No. The UI (`temporalio/ui:2.58.1`) is behind Musher's sign-in, and every member who can
+        open the deployment can see and act on every workflow.
+    - question: Which database does Temporal use on Musher?
+      answer: >-
+        A private PostgreSQL 17 server with the `temporal` and `temporal_visibility` databases on
+        a 10 GiB volume. Workflow histories live there, and visibility uses PostgreSQL rather
+        than Elasticsearch.
+    - question: How long does Temporal keep finished workflows?
+      answer: >-
+        The setup job registers the `default` namespace with 72-hour retention. Archival is off.
+    - question: How do I upgrade Temporal on Musher?
+      answer: >-
+        Move the server and the setup job to the same new release. The job
+        (`temporalio/admin-tools`) applies that version's schema migrations, and the server
+        restarts until it has.
+  alternatives:
+    - name: Inngest
+      url: https://www.inngest.com
+    - name: Restate
+      url: https://restate.dev
   category: AUTOMATION
   lifecycleStage: BETA
   tags:
@@ -96,6 +124,7 @@ spec:
   supportURL: https://docs.temporal.io/self-hosted-guide
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-event-history.webp
       caption: "The Web UI's Event History: a failed activity, a retry signal, then the activities that complete"

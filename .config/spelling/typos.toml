@@ -1,4 +1,4 @@
-# typos over listing prose: every items/*/listing.yaml (`task lint:spelling`).
+# typos over listing prose: every items/*/listing.yaml and musher-agents/*/listing.yaml (`task lint:spelling`).
 # Read by: typos, via an explicit --config path, never by discovery. Rules:
 # docs/listing-copy.md.
 #
