@@ -1,12 +1,14 @@
-# items/hermes-agent/components/hermes-agent.yaml at its revision 14, with one
-# change: `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
+# items/hermes-agent/components/hermes-agent.yaml at its revision 14, with two
+# changes. `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
 # Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
-# command leaves memory alone and Hermes uses its built-in memory. A document
-# of its own, so its revisions count from 1 (catalog#155).
+# command leaves memory alone and Hermes uses its built-in memory. And on
+# Claude Haiku 5.5 the boot caps Hermes's compression point below Haiku
+# 5.5's 100k price step (catalog#172, "COMPRESSION BELOW THE PRICE STEP").
+# A document of its own, so its revisions count from 1 (catalog#155).
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -248,6 +250,23 @@ spec:
     #     for the life of the process (`remember_temperature_rejection`): one
     #     refused call per restart, nothing spent upstream.
     #
+    # COMPRESSION BELOW THE PRICE STEP (catalog#172). Checked against v0.23.3's
+    # own source. Hermes compresses a session once its prompt reaches
+    # `compression.threshold` (0.50) of the model's window, and Haiku 5.5's
+    # window is 1,000,000, so it would compress at about 500k tokens. But Haiku
+    # 5.5 costs 5x for every token of a request whose prompt passes 100,000
+    # tokens. So while the agent's model is Haiku 5.5, the boot writes
+    # `compression.threshold_tokens: 90000`, the cap Hermes takes over the
+    # ratio when it is lower (agent/context_compressor.py,
+    # `_apply_threshold_tokens_cap`). Hermes checks it before each request
+    # against an estimate of the prompt, and again after each response, so
+    # the margin keeps the request that crosses it under the step. A session
+    # then keeps a summary of what is older than its recent tail in place of
+    # the verbatim turns. Other models keep Hermes's own threshold. Only a
+    # value the boot wrote is ever changed: it is recorded in
+    # musher-compression-threshold, an owner's own value is left alone, and
+    # the cap is cleared once the model is no longer Haiku 5.5.
+    #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
     # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
@@ -416,6 +435,21 @@ spec:
         overrides["custom"] = custom
         cfg["model_overrides"] = overrides
 
+        compression = cfg.get("compression") if isinstance(cfg.get("compression"), dict) else {}
+        threshold_record = path.parent / "musher-compression-threshold"
+        try:
+            threshold_wrote = int(threshold_record.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            threshold_wrote = None
+        threshold = 90000 if model_id.rsplit("/", 1)[-1] == "claude-haiku-5-5" else None
+        threshold_now = compression.get("threshold_tokens")
+        threshold_ours = threshold_now is None or threshold_now == threshold_wrote
+        if threshold_ours and threshold:
+            compression["threshold_tokens"] = threshold
+        elif threshold_ours and threshold_now is not None:
+            compression["threshold_tokens"] = None
+        cfg["compression"] = compression
+
         terminal = cfg.get("terminal")
         if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
             terminal["backend"] = "local"
@@ -486,6 +520,10 @@ spec:
 
         atomic_config_replace(path, cfg)
         overrides_record.write_text(json.dumps(served), encoding="utf-8")
+        if threshold_ours and threshold:
+            threshold_record.write_text(str(threshold), encoding="utf-8")
+        elif threshold_ours:
+            threshold_record.unlink(missing_ok=True)
 
         if cheap_on:
             cheap_record.write_text(cheap, encoding="utf-8")

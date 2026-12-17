@@ -36,6 +36,13 @@ spec:
     through Musher, and Hermes signs the same viewer in to its dashboard.
     There is no memory database, memory API or memory UI.
 
+    On Claude Haiku 5.5, Hermes compresses a long conversation once its
+    prompt nears 90,000 tokens, instead of at half the model's
+    1,000,000-token window. Haiku 5.5 costs five times as much for a request
+    whose prompt passes 100,000 tokens, so a long session stays on the lower
+    price. Turns older than the recent ones are kept as a summary rather than
+    word for word. Other models keep Hermes's own threshold.
+
     A second node is the agent's computer: an AIO Sandbox with a browser, a
     shell and file APIs, on its own small compute with 10 GiB for the browser
     profile and files. The agent drives it through MCP as `computer`, over
