@@ -107,7 +107,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Sign in to Sim with your verified email and the **Owner password**
-       from the deployment's Installation tab.
+       from the deployment's Deployment tab.
     3. Create a workflow, add an **Agent** block and pick a `litellm/` model
        from your organization's connection, then run it from the editor.
     4. Deploy the workflow, create an API key in Sim's settings, and call
@@ -125,7 +125,7 @@ spec:
     - question: How do I sign in to Sim the first time?
       answer: >-
         Sign in to Musher, then sign in to Sim with your verified email and the **Owner password**
-        from the Installation tab; that account is created for whoever installed the deployment.
+        from the Deployment tab; that account is created for whoever installed the deployment.
         Changing the parameter later doesn't change the account, so change the password inside Sim.
     - question: Do scheduled workflows run in Sim on Musher?
       answer: >-

@@ -33,7 +33,7 @@ spec:
     in to Musher, then choose **Sign in with Musher** on Gitea's sign-in
     page. Because the email matches, Gitea offers to link that sign-in to
     the admin account: sign in once as `admin` with the **Admin password**
-    from the deployment's Installation tab. After that, **Sign in with
+    from the deployment's Deployment tab. After that, **Sign in with
     Musher** takes you straight in. Everyone else in your organization
     chooses **Sign in with Musher** and gets a regular account named after
     the part of their email before the @. If that name is taken, Gitea asks
@@ -62,7 +62,7 @@ spec:
     live on a 20 GiB volume at `/var/lib/gitea`. The second container is a
     private PostgreSQL 17 server (1 vCPU, 1 GiB) on a 10 GiB volume that only
     Gitea can reach. The database password is generated, and you can reveal
-    it on the Installation tab. The setup job uses Gitea's own CLI to create
+    it on the Deployment tab. The setup job uses Gitea's own CLI to create
     the admin account and register Musher as a sign-in source, then exits.
 
     Every page and API read requires a signed-in user. Gitea's check for new
@@ -89,7 +89,7 @@ spec:
     1. Open the deployment's URL and sign in to Musher, then choose **Sign in
        with Musher** on Gitea's sign-in page. The first time, link the
        account by signing in as `admin` with the **Admin password** from the
-       deployment's Installation tab.
+       deployment's Deployment tab.
     2. Create a repository, then create a personal access token under
        Settings, Applications, with read and write access to repositories.
     3. Clone over HTTPS with the token as a bearer header:

@@ -43,7 +43,7 @@ spec:
     embeddings endpoint either.
 
     The **sandbox API key** is generated for you. Agent Zero sends it to the
-    sandbox, and you can reveal it on the deployment's Installation tab.
+    sandbox, and you can reveal it on the deployment's Deployment tab.
 
     ## Defaults
     The `agent-zero` node runs `agent0ai/agent-zero:v2.15` on port 8080, behind

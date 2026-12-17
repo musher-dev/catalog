@@ -38,7 +38,7 @@ spec:
 
     There is no setup screen. The owner account is the person who installed
     the deployment: it signs in with their verified email and the generated
-    owner password on the deployment's Installation tab. n8n re-applies that
+    owner password on the deployment's Deployment tab. n8n re-applies that
     owner on every start and doesn't let its email or password be changed
     inside n8n, and upgrading an existing deployment replaces an owner set
     up by hand with the deployer's email and the generated password.
@@ -51,7 +51,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Sign in to n8n with your verified email and the **Owner password** from
-       the deployment's Installation tab. There is no setup screen.
+       the deployment's Deployment tab. There is no setup screen.
     3. Build your first workflow on the canvas. Webhook URLs already use the
        deployment's own address.
 
@@ -61,7 +61,7 @@ spec:
     - question: How do I sign in to n8n on Musher?
       answer: >-
         Sign in to Musher, then to n8n with your verified email and the **Owner password** from
-        the deployment's Installation tab. There is no setup screen: the person who deployed n8n
+        the deployment's Deployment tab. There is no setup screen: the person who deployed n8n
         is its owner.
     - question: Can I change the n8n owner's email or password?
       answer: >-

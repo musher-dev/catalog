@@ -45,7 +45,7 @@ spec:
     between the nodes, so nothing is typed at deploy. Four secrets are
     generated at deploy: the master key, the credential-encryption salt
     key, the database password and the cache password. Copy them from the
-    deployment's Installation tab. Redis refuses any client without its
+    deployment's Deployment tab. Redis refuses any client without its
     password. LiteLLM applies its own schema to the empty database on first
     boot, which is why the first deploy takes a few minutes longer than a
     restart.
@@ -73,7 +73,7 @@ spec:
   gettingStarted: |
     1. Allow a few extra minutes on the first deploy while LiteLLM applies its
        database schema.
-    2. Copy the **Master key** from the deployment's Installation tab, then sign
+    2. Copy the **Master key** from the deployment's Deployment tab, then sign
        in to the dashboard at `/ui` as `admin`, with the master key as the
        password.
     3. Add your provider upstreams and models in the dashboard. They are stored
@@ -90,7 +90,7 @@ spec:
     - question: How do I sign in to the LiteLLM Stack dashboard?
       answer: >-
         Open `/ui` on the deployment's URL and sign in as `admin`, with the **Master key** from the
-        Installation tab as the password. Musher's sign-in does not sit in front of the proxy:
+        Deployment tab as the password. Musher's sign-in does not sit in front of the proxy:
         LiteLLM's own keys are the sign-in.
     - question: Do I enter provider API keys when deploying LiteLLM Stack?
       answer: >-

@@ -53,7 +53,7 @@ spec:
     - **Database**: a private PostgreSQL 17 server on 1 vCPU and 1 GiB,
       holding the `temporal` and `temporal_visibility` databases on a 10 GiB
       volume. Workflow histories live here. The database password is
-      generated, and you can reveal it on the Installation tab.
+      generated, and you can reveal it on the Deployment tab.
     - **Web UI**: `temporalio/ui:2.58.1` on 1 vCPU and 1 GiB, served on port
       8080 behind the platform's HTTPS edge and sign-in. It has no sign-in of
       its own: every member who can open the deployment can see and act on

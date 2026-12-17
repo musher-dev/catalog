@@ -28,7 +28,7 @@ spec:
     HTTP API on port 7700 behind the platform's HTTPS edge, running in
     production mode with telemetry disabled, on 1 vCPU and 1 GiB. A master
     key is generated for admin and indexing access. Copy it from the
-    deployment's Installation tab and mint scoped tenant tokens for
+    deployment's Deployment tab and mint scoped tenant tokens for
     client-facing searches. An 8 GiB persistent volume mounted at
     `/meili_data` keeps indexes across restarts.
 
@@ -43,7 +43,7 @@ spec:
     as something you can rebuild: keep your documents in their source system
     and be ready to re-index them.
   gettingStarted: |
-    1. Copy the **Master key** from the deployment's Installation tab.
+    1. Copy the **Master key** from the deployment's Deployment tab.
     2. Use it from a trusted server or script to create an index and add your
        documents through the API at the deployment's URL.
     3. Mint scoped tenant tokens for anything client-facing, and keep the master
@@ -55,7 +55,7 @@ spec:
     - question: Is Meilisearch on Musher reachable from the internet?
       answer: >-
         Yes. The HTTP API is public, and Meilisearch runs in production mode, which requires the
-        **Master key** from the Installation tab. Keep that key on trusted servers and mint scoped
+        **Master key** from the Deployment tab. Keep that key on trusted servers and mint scoped
         tenant tokens for anything client-facing.
     - question: Does Meilisearch on Musher have a web interface?
       answer: >-

@@ -79,7 +79,7 @@ spec:
       for the download.
     - Upstream publishes this image without its build source.
   gettingStarted: |
-    1. Reveal the **API key** on the deployment's Installation tab.
+    1. Reveal the **API key** on the deployment's Deployment tab.
     2. Check the sandbox: `GET /v1/sandbox` with
        `Authorization: Bearer <key>` returns its environment, and
        `POST /v1/shell/exec` with `{"command": "uname -a"}` runs a command.

@@ -46,7 +46,7 @@ spec:
     an organization named **Musher**, a project named **Default project**,
     and an owner account with the email you deploy with. Sign in with
     **Musher** on Langfuse's sign-in page, or with your email and the
-    **Owner password** from the deployment's Installation tab. Anyone else
+    **Owner password** from the deployment's Deployment tab. Anyone else
     your organization allows can sign in with Musher too. They join the
     Musher organization as members, and you can change their roles in
     Langfuse.
@@ -54,7 +54,7 @@ spec:
     ## Sending traces
     The project's API key is created with it, so nothing needs to be set up
     by hand. Copy the **Project public key** and **Project secret key** from
-    the deployment's Installation tab and set them in your application as
+    the deployment's Deployment tab and set them in your application as
     `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, with the deployment's
     URL as `LANGFUSE_HOST` (or `LANGFUSE_BASE_URL`). Requests under
     `/api/public` (ingestion, OpenTelemetry at `/api/public/otel`, prompts,
@@ -86,7 +86,7 @@ spec:
       1 vCPU and 2 GiB.
 
     All passwords and keys are generated. The database and ClickHouse
-    passwords can be revealed on the Installation tab. Usage telemetry to
+    passwords can be revealed on the Deployment tab. Usage telemetry to
     Langfuse is turned off. Halo is turned on, with Langfuse's own tools
     only: the code-execution sandbox upstream offers runs on AWS and is not
     set up.
@@ -102,15 +102,15 @@ spec:
       enabled.
     - The organization, project, owner and API key are created on the first
       start. Later changes made in Langfuse are kept, and the owner's
-      password from the Installation tab no longer applies once it has been
+      password from the Deployment tab no longer applies once it has been
       changed in Langfuse.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher, then choose
        **Musher** on Langfuse's sign-in page. You can also sign in with your
-       email and the **Owner password** from the deployment's Installation
+       email and the **Owner password** from the deployment's Deployment
        tab.
     2. Copy the **Project public key** and **Project secret key** from the
-       Installation tab and set them in your application as
+       Deployment tab and set them in your application as
        `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, with the deployment's
        URL as `LANGFUSE_HOST`.
     3. Run your application, then open **Tracing** in the **Default
@@ -120,7 +120,7 @@ spec:
   faqs:
     - question: How do I send traces to Langfuse on Musher?
       answer: >-
-        Copy the **Project public key** and **Project secret key** from the Installation tab into
+        Copy the **Project public key** and **Project secret key** from the Deployment tab into
         `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, and set the deployment's URL as
         `LANGFUSE_HOST`. Requests under `/api/public`, OpenTelemetry at `/api/public/otel`
         included, pass Musher's sign-in, and Langfuse checks the key on each one.

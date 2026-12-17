@@ -29,7 +29,7 @@ spec:
     API on port 6333 behind the platform's HTTPS edge, on 1 vCPU and 1 GiB.
     The gRPC port 6334 exists in Qdrant but is not exposed by this listing.
     Clients authenticate with a generated API key, which you can copy or
-    rotate on the deployment's Installation tab. An 8 GiB persistent volume
+    rotate on the deployment's Deployment tab. An 8 GiB persistent volume
     mounted at `/qdrant/storage` keeps collections and vectors across
     restarts.
 
@@ -41,7 +41,7 @@ spec:
     deployment's API key into the dashboard's key field before it can read
     anything.
   gettingStarted: |
-    1. Copy the **API key** from the deployment's Installation tab.
+    1. Copy the **API key** from the deployment's Deployment tab.
     2. Add `/dashboard` to the deployment's URL and paste the key into the
        dashboard's key field. The URL on its own only returns Qdrant's JSON
        version banner.
@@ -54,7 +54,7 @@ spec:
         No. It runs on CPU, on `general.economy.nano` (1 vCPU and 1 GiB).
     - question: How do I open the Qdrant dashboard?
       answer: >-
-        Add `/dashboard` to the deployment's URL and paste the **API key** from the Installation tab
+        Add `/dashboard` to the deployment's URL and paste the **API key** from the Deployment tab
         into its key field. The URL on its own returns only Qdrant's JSON version banner.
     - question: Can I use Qdrant's gRPC API on Musher?
       answer: >-
@@ -66,7 +66,7 @@ spec:
     - question: How do clients authenticate to Qdrant?
       answer: >-
         With a generated API key sent on each request. You can copy or rotate it on the
-        deployment's Installation tab.
+        deployment's Deployment tab.
   alternatives:
     - listingRef: pgvector
     - name: Pinecone
