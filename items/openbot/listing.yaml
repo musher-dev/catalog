@@ -103,16 +103,50 @@ spec:
        **Admin → Audit** to see what they did.
     5. Ask your team to sign in the same way. Each person gets an account as
        a member.
+  faqs:
+    - question: How do I sign in to OpenBot on Musher?
+      answer: >-
+        Open the deployment's URL and sign in to Musher. OpenBot signs you in through Musher's OpenID
+        Connect provider too, so there's no second password, and each person gets an OpenBot account
+        on first sign-in. The person who deployed it is the administrator.
+    - question: Why does OpenBot need a CopilotKit Intelligence project key?
+      answer: >-
+        OpenBot stores conversations and memory in CopilotKit Intelligence, a separately licensed
+        service, and refuses to start without a key it accepts. Create a project at
+        intelligence.copilotkit.ai and copy its key from **API Keys**. The free hosted plan is for
+        development, staging, test and demo use; production use needs a paid plan.
+    - question: Which models can OpenBot's Bots use here?
+      answer: >-
+        The **Language model** connection you choose, which defaults to your organization's and must
+        speak the OpenAI chat-completions protocol with streaming and tool calls. Its model becomes
+        the Bots' default, and people can pick another model the endpoint lists.
+    - question: Where does OpenBot keep its data?
+      answer: >-
+        On three volumes: 10 GiB at `/var/lib/postgresql` for the embedded PostgreSQL 16 database,
+        10 GiB at `/workspace` for the files Bots create, and 5 GiB at `/profiles` for each Bot's
+        browser profile.
+    - question: Are one person's Bots isolated from another's?
+      answer: >-
+        No. Every Bot runs in the same container with one browser and one shell, so a command one Bot
+        runs can read another person's Bots' files and browser sessions. It suits a team that trusts
+        its own Bots; per-person computers need upstream's Kubernetes sandbox mode.
+  alternatives:
+    - listingRef: openclaw
+    - listingRef: hermes-agent
+    - listingRef: agent-zero
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: EXPERIMENTAL
   tags:
-    - ai
     - agents
     - assistant
-    - automation
-    - browser
+    - browser-automation
+    - openai-compatible
+    - self-hosted
   homepageURL: https://open.bot
   sourceRepositoryURL: https://github.com/CopilotKit/OpenBot
   supportURL: https://github.com/CopilotKit/OpenBot/tree/main/docs
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
