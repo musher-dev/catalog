@@ -38,6 +38,7 @@ const NO_READINESS = [
   'items/langfuse/components/valkey.yaml#/spec/workload/health/readiness',
   'items/litellm-stack/components/postgres.yaml#/spec/workload/health/readiness',
   'items/litellm-stack/components/redis.yaml#/spec/workload/health/readiness',
+  'items/lobehub/components/redis.yaml#/spec/workload/health/readiness',
   'items/matomo/components/mariadb.yaml#/spec/workload/health/readiness',
   'items/metabase/components/postgres.yaml#/spec/workload/health/readiness',
   'items/n8n-queue/components/postgres.yaml#/spec/workload/health/readiness',

@@ -39,6 +39,8 @@ export const COPIES: readonly CopyPair[] = [
   },
   { copy: 'items/hermes-agent-computer/components/pgvector.yaml', of: 'items/hermes-agent/components/pgvector.yaml' },
   { copy: 'items/n8n-queue/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
+  { copy: 'items/lobehub/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
+  { copy: 'items/lobehub/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */
