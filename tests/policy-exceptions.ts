@@ -29,6 +29,7 @@ const NO_READINESS = [
   'items/coder/components/postgres.yaml#/spec/workload/health/readiness',
   'items/contextforge/components/postgres.yaml#/spec/workload/health/readiness',
   'items/contextforge/components/valkey.yaml#/spec/workload/health/readiness',
+  'items/dify/components/redis.yaml#/spec/workload/health/readiness',
   'items/firecrawl/components/nuq-postgres.yaml#/spec/workload/health/readiness',
   'items/firecrawl/components/redis.yaml#/spec/workload/health/readiness',
   'items/gitea/components/postgres.yaml#/spec/workload/health/readiness',

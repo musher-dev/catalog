@@ -107,6 +107,50 @@
     "revision": 1,
     "sha256": "067b3832e45d9c1348603d82c5d8e2eb7201d06f48cf76247bb2e39cd3805dfb"
   },
+  "items/dify/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "71c99f98e1b2031bbac07858977bababb0ce506b37d319011ca2e8012915c629"
+  },
+  "items/dify/components/dify-api.yaml": {
+    "revision": 1,
+    "sha256": "6d531e9bc9f7675a5e4ad471345b8e545eb87fe27d2dc0f33ced49efb23dd1ef"
+  },
+  "items/dify/components/dify-web.yaml": {
+    "revision": 1,
+    "sha256": "7f499bcfda20a96b3e3d13eaa7d04ed5b9a1e533ac68d123d6af3f1c8b69f7af"
+  },
+  "items/dify/components/dify-worker.yaml": {
+    "revision": 1,
+    "sha256": "172dd423aa9b4ebfeb44423e44f9572cb53caafe362d5ee6a2cc7dd8ecf2333d"
+  },
+  "items/dify/components/gateway.yaml": {
+    "revision": 1,
+    "sha256": "f2eb3bcb0ac56071c5270e0511d53d4f5f1d20f1f53f9fa5f5c58d21bd0bac8b"
+  },
+  "items/dify/components/pgvector.yaml": {
+    "revision": 1,
+    "sha256": "a807a2849216106499dd24a4306f84b6ea6f379d26107c64de801907cd1cc37f"
+  },
+  "items/dify/components/plugin-daemon.yaml": {
+    "revision": 1,
+    "sha256": "58a855a1f0dd0b41840dd814d424df906f2bf15ded8cd91a7ddfe021cf87308d"
+  },
+  "items/dify/components/redis.yaml": {
+    "revision": 8,
+    "sha256": "37553632beda64c348193268662a0643c627135b9143a52ec1e3feba3655245f"
+  },
+  "items/dify/components/sandbox.yaml": {
+    "revision": 1,
+    "sha256": "2eec623299506928ed63cdbd60eb3263c1296403b311825e5cf25859c04c35ef"
+  },
+  "items/dify/components/seaweedfs.yaml": {
+    "revision": 1,
+    "sha256": "fbb8ad54f04054b2b787b6c8294b5307aa57f61e162cc13a47feb35cc037d87e"
+  },
+  "items/dify/components/ssrf-proxy.yaml": {
+    "revision": 1,
+    "sha256": "3e9f8371e395493bd4ab10d2381ef951cdb65e41756d323c26c53507d56a6935"
+  },
   "items/docling-serve/components/docling-serve.yaml": {
     "revision": 1,
     "sha256": "4a70cb2d6c19999ed40a3b80830357c7b5d4f84b5d5c2637a6f32f4658b3b7ec"
