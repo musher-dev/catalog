@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: postiz
-  revision: 2
+  revision: 3
   description: >-
     Postiz social media scheduler behind the platform's sign-in, on its own
     PostgreSQL and Redis, with a Temporal server (and its schema setup job)

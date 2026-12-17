@@ -18,7 +18,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: PostgreSQL relational database with a single persistent data volume.
 spec:
   type: SERVICE
@@ -64,7 +64,7 @@ spec:
           envVar: POSTGRES_PASSWORD
         description: >-
           Password the database superuser is created with on first boot; copy
-          it from the deployment's Installation tab.
+          it from the deployment's Deployment tab.
       postgresUser:
         schema:
           type: string
