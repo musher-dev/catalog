@@ -1,4 +1,4 @@
-# items/hermes-agent/components/hermes-agent.yaml at its revision 13, with one
+# items/hermes-agent/components/hermes-agent.yaml at its revision 14, with one
 # change: `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
 # Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
 # command leaves memory alone and Hermes uses its built-in memory. A document
@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -225,7 +225,10 @@ spec:
     #     base URL), so the probe stops and nothing else changes: 1,000,000
     #     for the Claude models the gateway's Anthropic codec gives a long
     #     context (platform-api `_MODEL_TRAITS`), 200,000 for any other
-    #     `claude-` model. Any other model name is left to Hermes as before.
+    #     `claude-` model. The gateway names them `anthropic/claude-…`, and the
+    #     key is that whole name, since Hermes looks it up before stripping the
+    #     prefix; the window is matched on the part after the last `/`. Any
+    #     other model name is left to Hermes as before.
     #     This key, and not `model.context_length`, because it is per model:
     #     it covers the cheap model, and stays right when the model changes.
     #   - No `reasoning_effort`. The custom profile sends `medium` when the
@@ -384,10 +387,11 @@ spec:
         cfg["prompt_caching"] = prompt_caching
 
         def context_window(name):
+            bare = name.rsplit("/", 1)[-1]
             if re.match(r"claude-(?:opus-5-5|sonnet-5-5|fable-5-1|haiku-5-5|fable-5|opus-5"
-                        r"|opus-4-[678]|sonnet-5|sonnet-4-6)(?![0-9])", name):
+                        r"|opus-4-[678]|sonnet-5|sonnet-4-6)(?![0-9])", bare):
                 return 1000000
-            return 200000 if name.startswith("claude-") else None
+            return 200000 if bare.startswith("claude-") else None
 
         served = [name for name in dict.fromkeys([model_id, cheap if cheap_on else ""]) if name]
         windows = {name: context_window(name) for name in served if context_window(name)}

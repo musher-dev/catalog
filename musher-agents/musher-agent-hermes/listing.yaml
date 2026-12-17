@@ -24,7 +24,7 @@ spec:
     - You are reading which Blueprint revision an agent template pins, from
       Backstage or from an agent's page.
 
-    It is `hermes-agent` at Blueprint revision 13 without Hindsight. A
+    It is `hermes-agent` at Blueprint revision 14 without Hindsight. A
     Blueprint has no optional node, so memory is left out here instead of
     being switched off, and nothing runs or bills for it.
 
