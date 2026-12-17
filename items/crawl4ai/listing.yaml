@@ -79,7 +79,30 @@ spec:
        `POST /crawl` with `{"urls": [...]}` returns full results.
     3. Point an MCP client at `/mcp/sse` with the same token to give an agent
        crawl, Markdown, screenshot and PDF tools.
+  faqs:
+    - question: Does Crawl4AI need a language model?
+      answer: >-
+        Not for crawling and Markdown conversion. A **model** is optional, for LLM extraction and
+        questions about pages.
+    - question: Can Crawl4AI crawl my other workloads on private addresses?
+      answer: >-
+        Not by default: crawls can't reach private, loopback or link-local addresses until the
+        **allowInternalURLs** setting lifts that.
+    - question: What licence is Crawl4AI under?
+      answer: >-
+        Apache-2.0 with an added attribution requirement: products and sites that use it must
+        credit the project, as upstream's licence words it.
+    - question: Does Crawl4AI keep crawl results after a restart?
+      answer: >-
+        No. A Redis server inside the container holds job results for an hour, and there is no
+        volume, so results, screenshots and PDFs are lost on restart.
+  alternatives:
+    - listingRef: firecrawl
+    - name: Apify
+      url: https://apify.com
   category: DEVELOPER_TOOLS
+  agentParts:
+    - TOOLS
   lifecycleStage: BETA
   tags:
     - web-crawler
@@ -93,3 +116,4 @@ spec:
   supportURL: https://docs.crawl4ai.com/core/self-hosting/
   license: LicenseRef-Crawl4AI
   icon: media/icon.png
+  ogImage: media/og.png

@@ -57,6 +57,38 @@ spec:
 
     Keep using the generated password. n8n manages the owner from the
     deployment, so its password can't be changed inside n8n.
+  faqs:
+    - question: How do I sign in to n8n on Musher?
+      answer: >-
+        Sign in to Musher, then to n8n with your verified email and the **Owner password** from
+        the deployment's Installation tab. There is no setup screen: the person who deployed n8n
+        is its owner.
+    - question: Can I change the n8n owner's email or password?
+      answer: >-
+        Not inside n8n. The deployment re-applies the owner on every start, so keep using the
+        generated **Owner password**.
+    - question: Do n8n webhooks work without a Musher sign-in?
+      answer: >-
+        Yes. Webhooks, forms, MCP triggers, the public API (`/api`, with an n8n API key) and the
+        instance MCP server stay reachable without signing in; the editor is behind Musher's
+        sign-in. Webhook URLs already use the deployment's own https address.
+    - question: Where does n8n keep workflows and credentials on Musher?
+      answer: >-
+        On a 4 GiB volume mounted at `/home/node/.n8n`, which keeps workflows, credentials and
+        execution history across restarts. The container runs `n8nio/n8n:2.46.7` on
+        `general.economy.nano` (1 vCPU, 1 GiB).
+    - question: What licence is n8n under?
+      answer: >-
+        The Sustainable Use License, with enterprise features under n8n's own
+        licence; upstream calls this "fair-code", and the source is available. The licence
+        limits offering n8n to third parties as a service.
+  alternatives:
+    - listingRef: n8n-queue
+    - listingRef: activepieces
+    - name: Zapier
+      url: https://zapier.com
+    - name: Make
+      url: https://www.make.com
   category: AUTOMATION
   lifecycleStage: STABLE
   tags:
@@ -69,3 +101,4 @@ spec:
   supportURL: https://docs.n8n.io
   license: SUL-1.0 AND LicenseRef-n8n-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png

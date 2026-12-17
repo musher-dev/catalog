@@ -74,6 +74,37 @@ spec:
        usage has no reliable price** under that budget's **Advanced settings**.
     4. Plan backups of the database and of the master key on the `/paperclip`
        volume. Secrets can't be decrypted without that key.
+  faqs:
+    - question: How do I become the admin of Paperclip on Musher?
+      answer: >-
+        Right after deploying, open the URL, sign in to Musher, create a Paperclip account and choose
+        **Claim this instance**. Paperclip keeps its own accounts, and the first person to claim the
+        instance owns it.
+    - question: Which agents can Paperclip run?
+      answer: >-
+        Claude Code, Codex, OpenCode, Gemini and Hermes agents, and OpenClaw gateways. Agents on the
+        built-in **Claude Code** adapter run on the **Language model** you choose; other adapters
+        take their own credentials, which you add in Paperclip.
+    - question: Does Paperclip's language model need the Anthropic API?
+      answer: >-
+        Yes. The connection must speak the Anthropic Messages API with streaming and tool calls. It
+        defaults to your organization's model connection and is read at every start, so a rotated
+        credential reaches the deployment on its next restart.
+    - question: What should I back up for Paperclip?
+      answer: >-
+        The PostgreSQL 17 database, on its own 10 GiB volume, and the master key on the 20 GiB
+        `/paperclip` volume, which also keeps agent workspaces and uploads. Encrypted secrets can't
+        be decrypted without that key.
+    - question: How many Paperclip agents can work at once?
+      answer: >-
+        Keep to one or two. Paperclip runs on `general.standard.small`, and agent runs start CLIs, git
+        and build tools inside the same container.
+  alternatives:
+    - listingRef: openhands-agent-canvas
+    - listingRef: openclaw
+    - listingRef: hermes-agent
+    - name: CrewAI
+      url: https://www.crewai.com
   category: AGENTS
   lifecycleStage: BETA
   tags:
@@ -87,6 +118,7 @@ spec:
   supportURL: https://docs.paperclip.ing
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-task-detail.png
       caption: A task's page with its description, sub-tasks and properties such as the assignee agent and blockers

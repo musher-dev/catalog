@@ -146,7 +146,43 @@ spec:
     6. Ask the agent to open a web page on its computer and take a
        screenshot. It uses the `computer` MCP server's tools to do it.
        Remember: test data only, and no real logins.
+  faqs:
+    - question: What does Hermes with a computer add to Hermes Agent?
+      answer: >-
+        An AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`) with a Chromium browser, a shell and
+        file APIs, on `general.standard.nano` with a 10 GiB volume. The agent drives it as the MCP
+        server named `computer` over the deployment's private network, so it can browse, click,
+        type, take screenshots and run commands there.
+    - question: How do I watch the browser of Hermes's computer?
+      answer: >-
+        Reveal the **Computer API key** on the Installation tab, `POST` to the computer's `/tickets`
+        with the key in an `Authorization` header, and open its `/vnc/index.html` with that ticket
+        within 30 seconds. The view takes your mouse and keyboard as well as the agent's; there is no
+        read-only watching yet.
+    - question: Can I sign Hermes's computer in to my real accounts?
+      answer: >-
+        No. This is an experimental proof of concept for test data only: the browser profile, its
+        files and anything typed into it are readable by whoever holds the key and by the agent,
+        and the computer's egress is open and unlogged.
+    - question: Can I stop the computer without stopping the Hermes agent?
+      answer: >-
+        No. The agent and its computer are one deployment, so stopping, restarting or deleting it
+        affects both. Musher's next phase gives the computer a deployment of its own and replaces
+        this listing.
+    - question: Who can open Hermes's computer?
+      answer: >-
+        Only the people the deployment's access policy admits, by default its managers. The
+        computer's address sits behind the same Musher sign-in as the agent, the sandbox checks its
+        key on every API request, and the key alone does not get through the sign-in.
+  alternatives:
+    - listingRef: hermes-agent
+    - listingRef: openclaw-computer
+    - listingRef: agent-zero
+    - name: Manus
+      url: https://manus.im
   category: AGENTS
+  agentParts:
+    - HARNESS
   lifecycleStage: EXPERIMENTAL
   tags:
     - agents
@@ -161,6 +197,7 @@ spec:
   supportURL: https://hermes-agent.nousresearch.com/docs/
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-kanban.webp
       caption: The dashboard's Kanban board, with agent tasks across triage, todo, ready, in progress, blocked and done
