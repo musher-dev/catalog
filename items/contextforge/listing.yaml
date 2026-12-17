@@ -50,7 +50,7 @@ spec:
     change the password inside ContextForge. The JWT signing key, the
     credential encryption key, the temporary password for new users, and
     the database and cache passwords are also generated. You can copy them
-    from the deployment's Installation tab.
+    from the deployment's Deployment tab.
 
     The built-in admin UI is on. Upstream now marks it as deprecated in
     favour of a separate web UI, which this blueprint doesn't include.
@@ -85,7 +85,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. Then sign in to
        ContextForge with your Musher email and the **Admin password** from
-       the deployment's Installation tab.
+       the deployment's Deployment tab.
     2. Under **MCP Servers**, register each upstream MCP server by its
        streamable HTTP or SSE URL. ContextForge discovers its tools.
     3. Under **Virtual Servers**, group the tools an agent should see. Each

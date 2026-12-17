@@ -28,7 +28,7 @@ spec:
     ## What you'll be asked for
     Nothing. The two secrets the deployment runs on, Open WebUI's session
     signing key and the API key Open WebUI presents to vLLM, are generated
-    for you, and you can reveal them on the deployment's Installation tab.
+    for you, and you can reveal them on the deployment's Deployment tab.
 
     ## Before you deploy
     The model runs on GPU compute: one NVIDIA GPU with at least 24 GB of

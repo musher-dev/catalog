@@ -44,7 +44,7 @@ spec:
       and changes only what is missing.
 
     The database and Redis passwords and Postiz's session secret are
-    generated. You can reveal the two passwords on the Installation tab.
+    generated. You can reveal the two passwords on the Deployment tab.
 
     ## Access and security
     Postiz is behind the platform's sign-in, and then Postiz's own accounts.

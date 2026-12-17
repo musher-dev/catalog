@@ -88,7 +88,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Sign in to Activepieces with your verified email and the **Owner
-       password** from the deployment's Installation tab.
+       password** from the deployment's Deployment tab.
     3. Create a flow, pick a trigger such as **Webhook** or **Schedule**, add
        steps, and publish it. Webhook URLs already use the deployment's own
        address.
@@ -102,7 +102,7 @@ spec:
     - question: How do I sign in to Activepieces on Musher?
       answer: >-
         Sign in to Musher first, then to Activepieces with your verified email and the **Owner
-        password** from the deployment's Installation tab. The app creates that owner account on
+        password** from the deployment's Deployment tab. The app creates that owner account on
         its first start. Others join by invitation from Activepieces' settings and must also be
         allowed into the deployment on Musher.
     - question: Can outside services call Activepieces webhooks and its MCP server?

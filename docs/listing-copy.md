@@ -75,7 +75,7 @@ tells and retired positioning vocabulary.
   account to create, what to open first. Source: listing v2 §4. Check:
   `storefront.test.ts` requires it on every `BLUEPRINT` listing.
 - **Holds no credential.** Name a deploy-form field by its label ("the
-  **Owner password** from the Installation tab"), never its value. Source:
+  **Owner password** from the Deployment tab"), never its value. Source:
   listing v2 §4 ("SHOULD NOT hold a parameter's value or any credential").
 
 ## `tags` and `category`

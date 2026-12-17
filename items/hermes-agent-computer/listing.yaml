@@ -32,7 +32,7 @@ spec:
     deployment's endpoints. It sits behind the same Musher sign-in as the
     agent, and the sandbox checks its key on every API request as well. Nothing
     lets the key alone through the sign-in. To watch the browser, reveal the
-    **Computer API key** on the Installation tab. Then create a short-lived
+    **Computer API key** on the Deployment tab. Then create a short-lived
     ticket with the key in a header, for example
     `curl -X POST -H "Authorization: Bearer <key>" <computer address>/tickets`,
     and open `<computer address>/vnc/index.html?autoconnect=true&ticket=<ticket>`
@@ -97,7 +97,7 @@ spec:
     Hindsight (`ghcr.io/vectorize-io/hindsight-api:1.2.0`) stores what the
     agent learns as a knowledge graph, in a PostgreSQL 17 server with
     pgvector on its own 10 GiB volume, whose password you can reveal on the
-    Installation tab. Its Control Plane
+    Deployment tab. Its Control Plane
     (`ghcr.io/vectorize-io/hindsight-control-plane:1.2.0`) is a web UI at a
     separate address, behind the same Musher sign-in. Whoever it admits can
     edit and delete memories and banks.
@@ -155,7 +155,7 @@ spec:
         type, take screenshots and run commands there.
     - question: How do I watch the browser of Hermes's computer?
       answer: >-
-        Reveal the **Computer API key** on the Installation tab, `POST` to the computer's `/tickets`
+        Reveal the **Computer API key** on the Deployment tab, `POST` to the computer's `/tickets`
         with the key in an `Authorization` header, and open its `/vnc/index.html` with that ticket
         within 30 seconds. The view takes your mouse and keyboard as well as the agent's; there is no
         read-only watching yet.

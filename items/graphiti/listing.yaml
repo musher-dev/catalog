@@ -87,7 +87,7 @@ spec:
     - MCP sessions live in the server's memory, so a restart ends them and
       clients reconnect.
   gettingStarted: |
-    1. Reveal the **MCP API key** on the deployment's Installation tab.
+    1. Reveal the **MCP API key** on the deployment's Deployment tab.
     2. Add the server to your MCP client as a streamable HTTP server at the
        deployment's URL followed by `/mcp`, with the header
        `Authorization: Bearer <key>`. In Claude Code, for example:
@@ -100,7 +100,7 @@ spec:
     - question: How do I connect Claude Code to Graphiti on Musher?
       answer: >-
         Add it as a streamable HTTP MCP server at the deployment's URL followed by `/mcp`, with the
-        **MCP API key** from the Installation tab as `Authorization: Bearer <key>`. A gateway in
+        **MCP API key** from the Deployment tab as `Authorization: Bearer <key>`. A gateway in
         front of Graphiti admits nothing without that key.
     - question: Which graph database does Graphiti use?
       answer: >-
