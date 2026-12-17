@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: dify
-  revision: 1
+  revision: 2
   description: >-
     Dify 1.21.0 for one workspace run by its deployer: API, worker, beat, web,
     sandbox, plugin daemon and SSRF proxy on PostgreSQL with pgvector, Redis

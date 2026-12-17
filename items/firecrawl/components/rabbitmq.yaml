@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     RabbitMQ message broker with one password-protected user, carrying
     Firecrawl's prefetch queue and the channels scrape results are returned on.
@@ -76,7 +76,7 @@ spec:
         target:
           envVar: RABBITMQ_DEFAULT_PASS
         description: >-
-          Password of that user; copy it from the deployment's Installation
+          Password of that user; copy it from the deployment's Deployment
           tab. At least 16 letters, digits or `._~-`.
     outputs:
       address:

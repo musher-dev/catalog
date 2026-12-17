@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: graphiti
-  revision: 1
+  revision: 2
   description: >-
     Graphiti's MCP server on the deployer's OpenAI-compatible model
     connection, with its knowledge graph in Neo4j, embeddings from a private
@@ -120,7 +120,7 @@ spec:
       ui:
         label: Language model
         order: 1
-    # The key MCP clients send. Disclosed on the Installation tab.
+    # The key MCP clients send. Disclosed on the Deployment tab.
     mcpAPIKey:
       generator:
         byteLength: 32
