@@ -1,4 +1,4 @@
-# items/hermes-agent/components/hermes-agent.yaml at its revision 12, with one
+# items/hermes-agent/components/hermes-agent.yaml at its revision 13, with one
 # change: `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
 # Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
 # command leaves memory alone and Hermes uses its built-in memory. A document
@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -210,6 +210,41 @@ spec:
     #     those depend on /models publishing cache prices, which the gateway
     #     does not do today (agent/prompt_cache_lifecycle/warmer.py).
     #
+    # MODEL FACTS THE GATEWAY DOES NOT PUBLISH. Checked against v0.23.3's own
+    # source. Both are written for the agent's model and, when it is on, the
+    # cheap model; nothing else in `model_overrides` or `providers` is touched.
+    #
+    #   - Context window. The gateway's /models gives no `context_length`, so
+    #     Hermes asks the endpoint as if it were Ollama (POST <base>/api/show,
+    #     agent/model_metadata.py), gets a 404 from the gateway's
+    #     /inference/v1/unsupported, and does not cache the failure: two
+    #     wasted calls a message on staging. It then takes the window from its
+    #     own table. The boot writes that same window as
+    #     `providers.musher.models.<model>.context_length`, which Hermes reads
+    #     before any probe (`get_custom_provider_context_length`, matched by
+    #     base URL), so the probe stops and nothing else changes: 1,000,000
+    #     for the Claude models the gateway's Anthropic codec gives a long
+    #     context (platform-api `_MODEL_TRAITS`), 200,000 for any other
+    #     `claude-` model. Any other model name is left to Hermes as before.
+    #     This key, and not `model.context_length`, because it is per model:
+    #     it covers the cheap model, and stays right when the model changes.
+    #   - No `reasoning_effort`. The custom profile sends `medium` when the
+    #     effort is unset (plugins/model-providers/custom), and the gateway
+    #     refuses the field with a 400 until platform-api#2680's change ships:
+    #     a new session's first reply and its title were each sent twice.
+    #     `model_overrides.custom.<model>.supports_reasoning: false` keeps it
+    #     off the wire (`unset_reasoning_default`, agent/reasoning_params.py);
+    #     `agent.reasoning_effort: none` would not, since that is sent as
+    #     "none". The runtime provider of a `custom:` entry is `custom`. The
+    #     names written are recorded in musher-model-overrides, and an entry
+    #     left exactly as written is removed once its model is no longer used.
+    #   - The approval classifier's `temperature=0` is hard-coded
+    #     (tools/approval_smart.py) with no setting to drop it. On a model that
+    #     takes no sampling (Haiku 5.5) the gateway refuses it before calling
+    #     the model; Hermes retries without it and remembers that per route
+    #     for the life of the process (`remember_temperature_rejection`): one
+    #     refused call per restart, nothing spent upstream.
+    #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
     # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
@@ -279,6 +314,7 @@ spec:
       - |
         import json
         import os
+        import re
         import subprocess
         import urllib.request
         from hermes_cli.config import (
@@ -346,6 +382,35 @@ spec:
         prompt_caching = cfg.get("prompt_caching") if isinstance(cfg.get("prompt_caching"), dict) else {}
         prompt_caching.setdefault("cache_ttl", "auto")
         cfg["prompt_caching"] = prompt_caching
+
+        def context_window(name):
+            if re.match(r"claude-(?:opus-5-5|sonnet-5-5|fable-5-1|haiku-5-5|fable-5|opus-5"
+                        r"|opus-4-[678]|sonnet-5|sonnet-4-6)(?![0-9])", name):
+                return 1000000
+            return 200000 if name.startswith("claude-") else None
+
+        served = [name for name in dict.fromkeys([model_id, cheap if cheap_on else ""]) if name]
+        windows = {name: context_window(name) for name in served if context_window(name)}
+        if windows:
+            providers["musher"]["models"] = {
+                name: {"context_length": window} for name, window in windows.items()}
+
+        overrides = cfg.get("model_overrides") if isinstance(cfg.get("model_overrides"), dict) else {}
+        custom = overrides.get("custom") if isinstance(overrides.get("custom"), dict) else {}
+        overrides_record = path.parent / "musher-model-overrides"
+        try:
+            overrides_wrote = json.loads(overrides_record.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            overrides_wrote = []
+        for name in overrides_wrote if isinstance(overrides_wrote, list) else []:
+            if name not in served and custom.get(name) == {"supports_reasoning": False}:
+                del custom[name]
+        for name in served:
+            entry = custom.get(name) if isinstance(custom.get(name), dict) else {}
+            entry["supports_reasoning"] = False
+            custom[name] = entry
+        overrides["custom"] = custom
+        cfg["model_overrides"] = overrides
 
         terminal = cfg.get("terminal")
         if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
@@ -416,6 +481,7 @@ spec:
             cfg["browser"] = {k: v for k, v in browser.items() if k != "cdp_url"}
 
         atomic_config_replace(path, cfg)
+        overrides_record.write_text(json.dumps(served), encoding="utf-8")
 
         if cheap_on:
             cheap_record.write_text(cheap, encoding="utf-8")
