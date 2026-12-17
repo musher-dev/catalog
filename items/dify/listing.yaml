@@ -112,6 +112,38 @@ spec:
        knowledge bases.
     5. Create an app from **Studio**, publish it, and share its web app link
        or API key. Those links work without a Musher sign-in.
+  faqs:
+    - question: How do I sign in to Dify on Musher?
+      answer: >-
+        Open the deployment's URL and sign in to Musher. On first visit Dify asks for the **Setup
+        password** from the deployment's Installation tab, then you create its admin account with
+        your email and a password of your own.
+    - question: How do I connect a language model to Dify?
+      answer: >-
+        Inside Dify, not on the deploy form. Open **Settings**, then **Model Provider**, install the
+        **OpenAI-API-compatible** provider from the Marketplace, and add your organization's inference
+        gateway's base URL, API key and model name. Any other provider Dify lists works with its own
+        key.
+    - question: Which parts of Dify are reachable without a Musher sign-in?
+      answer: >-
+        Published web apps, the web-app API, the service API at `/v1`, MCP servers, webhook triggers,
+        file links and plugin endpoints, so the people and services they're shared with can use them.
+        Dify checks each of those requests itself. The console needs a Musher sign-in.
+    - question: Where does Dify keep its data?
+      answer: >-
+        Dify's data, the plugin daemon's database and knowledge-base vectors are in PostgreSQL 17 with
+        pgvector on a 20 GiB volume. Uploaded files go to SeaweedFS on 10 GiB, installed plugins to
+        10 GiB, and Redis to 5 GiB.
+    - question: What licence is Dify under?
+      answer: >-
+        The Dify License, a modified Apache License 2.0. You may run it for your own organization,
+        including commercially, but not as a multi-tenant service with several workspaces, and the
+        Dify logo and copyright notices must stay. This item runs one workspace from upstream's
+        unmodified images.
+  alternatives:
+    - listingRef: flowise
+    - listingRef: langflow
+    - listingRef: sim
   category: AGENTS
   lifecycleStage: EXPERIMENTAL
   tags:
@@ -128,3 +160,4 @@ spec:
   supportURL: https://docs.dify.ai/en/self-host/quick-start/docker-compose
   license: LicenseRef-Dify
   icon: media/icon.png
+  ogImage: media/og.png
