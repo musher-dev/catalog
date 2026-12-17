@@ -47,6 +47,11 @@
 # an item pins an exact tag and cites the image's own defaults, and this
 # container has no Docker to pull with.
 "github:google/go-containerregistry" = "0.22.1"
+# The pull request title check (.github/workflows/validate-pull-request.yml)
+# installs these two through jdx/mise-action, and the commit rules live in
+# .config/commits/committed.toml.
+"github:crate-ci/committed" = "1.1.11"
+"aqua:mikefarah/yq" = "4.53.6"
 
 [settings]
 # pipx tools install through uv rather than a system pipx.

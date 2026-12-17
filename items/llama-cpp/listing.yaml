@@ -80,6 +80,25 @@ spec:
 
     The first boot downloads the model, so allow a few minutes before the
     deployment reports ready.
+  faqs:
+    - question: Does llama.cpp Server need a GPU on Musher?
+      answer: >-
+        No. This component runs `llama-server` on CPU only, with 2 generation threads by default.
+        The default model needs about 2.5 GB of memory, so run it on a node with at least 4 GB
+        (2 vCPU, 4 GiB) and set the thread count to the node's vCPUs.
+    - question: Which model does llama.cpp Server run, and can I change it?
+      answer: >-
+        Qwen3 1.7B at Q4_K_M quantization (Apache-2.0, about 1.2 GB), reported as `qwen3-1.7b`. Set
+        a different **model** as a Hugging Face repository with an optional quantization, plus a
+        Hugging Face token for a gated or private one. It runs one model per deployment, kept on a
+        volume of at least 10 GiB at `/models`.
+    - question: Is llama.cpp Server reachable from the internet?
+      answer: >-
+        No. It listens on port 8080 as a private endpoint that only your other workloads reach, and
+        every route except `/health` needs the **API key** as a bearer token or `X-Api-Key`.
+  alternatives:
+    - listingRef: ollama
+    - listingRef: open-webui-vllm
   category: MODELS
   lifecycleStage: BETA
   tags:
@@ -94,3 +113,4 @@ spec:
   supportURL: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

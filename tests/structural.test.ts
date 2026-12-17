@@ -32,10 +32,10 @@ async function assertValidates(family: Family, document: LoadedDocument): Promis
 }
 
 for (const item of items) {
-  describe(`items/${item.slug}`, () => {
+  describe(item.label, () => {
     it('listing.yaml validates against the listing schema', async () => {
       const { listing } = await loadItemDocuments(item);
-      assert.ok(listing, `items/${item.slug} holds no listing.yaml`);
+      assert.ok(listing, `${item.label} holds no listing.yaml`);
       await assertValidates('listing', listing);
     });
 
@@ -47,13 +47,13 @@ for (const item of items) {
         return;
       }
       const { blueprint } = await loadItemDocuments(item);
-      assert.ok(blueprint, `items/${item.slug} holds no blueprint.yaml`);
+      assert.ok(blueprint, `${item.label} holds no blueprint.yaml`);
       await assertValidates('blueprint', blueprint);
     });
 
     it('every component document validates against the component schema', async () => {
       const { components } = await loadItemDocuments(item);
-      assert.ok(components.size > 0, `items/${item.slug} holds no component document`);
+      assert.ok(components.size > 0, `${item.label} holds no component document`);
 
       const failures: string[] = [];
       for (const [componentPath, document] of components) {

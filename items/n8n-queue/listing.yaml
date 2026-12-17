@@ -98,6 +98,35 @@ spec:
 
     Keep using the generated owner password. n8n manages the owner from the
     deployment, so its password can't be changed inside n8n.
+  faqs:
+    - question: What does n8n queue mode run on Musher?
+      answer: >-
+        Seven nodes: `main` (editor, APIs and every webhook), `worker-1` and `worker-2`, a runner
+        node for each worker, PostgreSQL and Redis. Main puts each execution on the Redis queue
+        and the workers run it, including manual runs from the editor.
+    - question: How many n8n executions run at once in queue mode?
+      answer: >-
+        Up to ten at a time on each of the two workers, so twenty across the deployment.
+    - question: Can I add more n8n workers by adding replicas?
+      answer: >-
+        No. Workers and runners scale in pairs, and an extra replica of a worker or runner node
+        can reach the wrong partner. More pairs mean editing the blueprint.
+    - question: Where do n8n Code nodes run in queue mode?
+      answer: >-
+        In separate runner containers (`n8nio/runners:2.46.7`, JavaScript and Python), one paired
+        with each worker and reached with the **Task runner token**. Code runs away from n8n's
+        database connection, encryption key and stored credentials.
+    - question: Where does n8n queue mode keep its data?
+      answer: >-
+        Executions, binary data and workflows are in PostgreSQL 17 on a 10 GiB volume. Redis
+        holds the queue with append-only persistence on 5 GiB, and main keeps a 2 GiB volume at
+        `/home/node/.n8n`. Keep the **Encryption key** with any database backup.
+  alternatives:
+    - listingRef: n8n
+    - listingRef: activepieces
+    - listingRef: temporal
+    - name: Zapier
+      url: https://zapier.com
   category: AUTOMATION
   lifecycleStage: EXPERIMENTAL
   tags:
@@ -112,3 +141,4 @@ spec:
   supportURL: https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode
   license: SUL-1.0 AND LicenseRef-n8n-Enterprise
   icon: media/icon.png
+  ogImage: media/og.png

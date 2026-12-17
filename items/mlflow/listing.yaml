@@ -75,6 +75,39 @@ spec:
        `MLFLOW_TRACKING_URI`, `MLFLOW_TRACKING_USERNAME` and
        `MLFLOW_TRACKING_PASSWORD`, then log a first run.
     4. Add MLflow users for your team from the UI.
+  faqs:
+    - question: How do I log runs to MLflow on Musher from a notebook or CI?
+      answer: >-
+        Set `MLFLOW_TRACKING_URI` to the deployment's URL, with `MLFLOW_TRACKING_USERNAME` and
+        `MLFLOW_TRACKING_PASSWORD`. The tracking API, artifact downloads and OTLP traces at
+        `/v1/traces` are reachable without Musher's sign-in, but MLflow's own login still checks
+        every call.
+    - question: Where does MLflow store runs and artifacts on Musher?
+      answer: >-
+        By default, runs go to SQLite and artifacts are server-proxied onto a 20 GiB volume at
+        `/mlflow`. The **Backend store URI** and **Artifact storage destination** on the deploy form
+        can point them at Postgres or MySQL and at S3, GCS or Azure storage instead.
+    - question: Is MLflow's backend store URI kept secret?
+      answer: >-
+        No. It is handled like any other deployment setting, so a Postgres or MySQL URI that embeds
+        a password appears in the deployment's configuration, records and logs. Give MLflow a
+        database role scoped to it.
+    - question: What is the MLflow admin login on Musher?
+      answer: >-
+        After Musher's sign-in, the browser asks for MLflow's own credentials: `admin`, with the
+        **Admin password** from the deployment's Installation tab. An admin can then add MLflow
+        users from the UI.
+    - question: Is it safe to upgrade MLflow when the listing moves to a new version?
+      answer: >-
+        The first start on a new version can migrate the database in place, and MLflow asks for a
+        restorable backup first. This deployment cannot back up the default SQLite store, so if
+        your run history matters, use Postgres or MySQL with its own backups.
+  alternatives:
+    - listingRef: langfuse
+    - name: Weights & Biases
+      url: https://wandb.ai
+    - name: Comet
+      url: https://www.comet.com
   category: MODELS
   lifecycleStage: STABLE
   tags:
@@ -87,6 +120,7 @@ spec:
   supportURL: https://mlflow.org/docs/latest/
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-experiment-charts.webp
       caption: An experiment's Chart tab, comparing runs in a parallel coordinates plot and metric charts

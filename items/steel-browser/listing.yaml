@@ -95,7 +95,36 @@ spec:
     6. End the session with `POST http://<address>/v1/sessions/<id>/release`.
        With Steel's SDKs, set `baseURL` (Node) or `base_url` (Python) to
        `http://<address>` instead of calling these routes by hand.
+  faqs:
+    - question: Is Steel Browser reachable from the internet?
+      answer: >-
+        No. Its port is a private endpoint, never public, because Steel has no sign-in of its own.
+        Another deployment reaches it only once you grant it this deployment's `api` export.
+    - question: Does Steel Browser keep sessions after a restart?
+      answer: >-
+        No. There is no volume: sessions, the browser profile, session files and the last 1,000 log
+        events live in the container and are gone after a restart.
+    - question: How many browser sessions can one Steel Browser deployment run?
+      answer: >-
+        One at a time. Starting a session relaunches the browser and replaces the one in progress, so
+        run one deployment per concurrent agent.
+    - question: How do I connect Playwright to Steel Browser?
+      answer: >-
+        Start a session with `POST /v1/sessions`, then pass the `websocketUrl` it returns to
+        `chromium.connectOverCDP` and use the first page of `browser.contexts()[0]`. Puppeteer takes
+        the same URL as `browserWSEndpoint`.
+    - question: How much memory does Steel Browser get on Musher?
+      answer: >-
+        It runs on 2 vCPU and 4 GiB (`general.standard.small`), with one headless Chromium in the
+        container.
+  alternatives:
+    - listingRef: playwright-mcp
+    - listingRef: aio-sandbox
+    - name: Browserbase
+      url: https://www.browserbase.com
   category: DEVELOPER_TOOLS
+  agentParts:
+    - COMPUTER
   lifecycleStage: EXPERIMENTAL
   tags:
     - headless-browser
@@ -109,3 +138,4 @@ spec:
   supportURL: https://docs.steel.dev
   license: Apache-2.0
   icon: media/icon.png
+  ogImage: media/og.png

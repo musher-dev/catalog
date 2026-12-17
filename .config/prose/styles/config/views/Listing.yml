@@ -8,3 +8,7 @@ scopes:
     type: md
   - expr: spec.property(screenshots?).all().caption
     type: text
+  - expr: spec.property(faqs?).all().question
+    type: text
+  - expr: spec.property(faqs?).all().answer
+    type: md

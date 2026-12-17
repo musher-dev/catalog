@@ -63,7 +63,28 @@ spec:
        first time something is written to it.
 
     MCP clients connect to `/mcp/<bank-id>/` with the same key.
+  faqs:
+    - question: Does Hindsight need a separate database?
+      answer: >-
+        No. An embedded PostgreSQL runs on a 10 GiB volume at `/home/hindsight/.pg0`. To use your
+        own server instead, supply a PostgreSQL connection URL with pgvector available.
+    - question: Which model does Hindsight need?
+      answer: >-
+        One you name, with its credential, called each time a memory is stored. An
+        OpenAI-compatible chat-completions endpoint works if it supports JSON-schema structured
+        output. Embeddings and reranking run on CPU and use none of your model quota.
+    - question: Does Hindsight include a web interface?
+      answer: >-
+        No. The Control Plane, Hindsight's web UI for browsing memory banks, is not part of this
+        component.
+  alternatives:
+    - listingRef: graphiti
+    - listingRef: cognee
+    - name: Mem0
+      url: https://mem0.ai
   category: DATABASES
+  agentParts:
+    - MEMORY
   lifecycleStage: BETA
   tags:
     - agent-memory
@@ -76,3 +97,4 @@ spec:
   supportURL: https://hindsight.vectorize.io/developer/installation
   license: MIT
   icon: media/icon.png
+  ogImage: media/og.png

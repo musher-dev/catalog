@@ -15,7 +15,7 @@ import { BOUNDS, parseText } from './lib/yaml-profile.ts';
 const items = discoverItems();
 
 for (const item of items) {
-  describe(`items/${item.slug}`, () => {
+  describe(item.label, () => {
     it('every document satisfies the Musher YAML profile', async () => {
       const documents = await loadItemDocuments(item);
       const all = [documents.listing, documents.blueprint, ...documents.components.values()].filter(

@@ -24,7 +24,7 @@ import {
   SLUG_PATTERN,
   discoverItems,
 } from './lib/catalog.ts';
-import { ITEMS_DIR, rel } from './lib/paths.ts';
+import { ITEM_DIRS, ITEMS_DIR, rel } from './lib/paths.ts';
 
 /** Extensions listing spec §5 permits for a media path. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
@@ -39,24 +39,35 @@ describe('catalog layout', () => {
     assert.ok(items.length > 0, `no item directories found under ${rel(ITEMS_DIR)}`);
   });
 
-  it('puts every item in its own directory directly under items/', () => {
-    const strays = fs
-      .readdirSync(ITEMS_DIR, { withFileTypes: true })
-      .filter((entry) => !entry.isDirectory())
-      .map((entry) => entry.name);
-    assert.deepEqual(strays, [], `items/ holds entries that are not item directories: ${strays.join(', ')}`);
-  });
+  for (const dir of ITEM_DIRS) {
+    it(`puts every item in its own directory directly under ${rel(dir)}/`, () => {
+      const strays = fs.existsSync(dir)
+        ? fs
+            .readdirSync(dir, { withFileTypes: true })
+            .filter((entry) => !entry.isDirectory())
+            .map((entry) => entry.name)
+        : [];
+      assert.deepEqual(strays, [], `${rel(dir)}/ holds entries that are not item directories: ${strays.join(', ')}`);
+    });
+  }
 
-  it('derives slug uniqueness from the directory name', () => {
-    // The directory name *is* the slug, so uniqueness is structural. This asserts
-    // the property the corpus relies on rather than re-deriving it.
-    const slugs = items.map((item) => item.slug);
-    assert.equal(new Set(slugs).size, slugs.length);
+  it('gives no two items one slug, across items/ and musher-agents/', () => {
+    // Within one folder the directory name *is* the slug, so uniqueness is
+    // structural. Across the two folders it is not: the platform keys a
+    // listing by slug alone, so the same name in both would be one listing.
+    const seen = new Map<string, string>();
+    const clashes: string[] = [];
+    for (const item of items) {
+      const other = seen.get(item.slug);
+      if (other) clashes.push(`${other} and ${item.label}`);
+      else seen.set(item.slug, item.label);
+    }
+    assert.deepEqual(clashes, [], `one slug, two items: ${clashes.join('; ')}`);
   });
 });
 
 for (const item of items) {
-  describe(`items/${item.slug}`, () => {
+  describe(item.label, () => {
     it('is named by a valid slug', () => {
       assert.match(item.slug, SLUG_PATTERN);
     });

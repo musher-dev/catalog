@@ -55,7 +55,7 @@ describe('value-schema patterns pass the platform pattern screen', () => {
   });
 
   for (const item of discoverItems()) {
-    it(`items/${item.slug}`, async () => {
+    it(item.label, async () => {
       const docs = await loadItemDocuments(item);
       const all = [...docs.components.values(), ...(docs.blueprint ? [docs.blueprint] : [])];
       for (const doc of all) {
