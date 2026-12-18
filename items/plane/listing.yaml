@@ -1,0 +1,138 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: plane
+spec:
+  itemType: BLUEPRINT
+  displayName: Plane
+  summary: >-
+    Self-host Plane, an open-source project management tool for software
+    teams, with work items, cycles, modules, pages and boards in your own
+    database.
+  overview: |
+    ## What it is
+    Plane is an open-source project management tool for software teams:
+    work items on list, board, calendar and spreadsheet layouts, cycles for
+    sprints, modules for larger pieces of work, intake for requests, and
+    pages written together in real time. It is licensed under the GNU Affero
+    General Public License v3.0. This item runs the community edition at
+    v1.5.2 from upstream's unmodified images.
+
+    ## When to use
+    - You want issue tracking and sprint planning for a team, with the data
+      in a PostgreSQL database you control.
+    - You want to drive the tracker from scripts and CI through Plane's REST
+      API with an API key.
+    - You want project docs and specs written as pages beside the work items
+      they describe.
+
+    For a tracker attached to your Git repositories, the `gitea` item keeps
+    issues next to the code. Plane runs thirteen nodes.
+
+    ## What you'll be asked for
+    Nothing. Every secret is generated: Django's secret key, the database,
+    Valkey and RabbitMQ passwords, the object store's keys and the key
+    between the live server and the API. The three passwords are shown on
+    the deployment's Deployment tab.
+
+    ## Defaults
+    - `api` runs `makeplane/plane-backend:v1.5.2` on port 8000; `worker`
+      and `beat` run the same image as the Celery worker and scheduler, and
+      the `migrator` job applies the database migrations on every rollout.
+    - `web`, `admin` and `space` run `makeplane/plane-frontend`,
+      `makeplane/plane-admin` and `makeplane/plane-space` at v1.5.2, and
+      `live` runs `makeplane/plane-live:v1.5.2` for real-time editing, each
+      on port 3000.
+    - `db` runs `postgres:17.12-alpine` with a 20 GiB volume, `cache` runs
+      Valkey 9.1.3 with 5 GiB, `queue` runs `rabbitmq:4.4.0-alpine` with
+      2 GiB, and `blob` runs SeaweedFS 4.53 with 10 GiB for attachments and
+      images.
+    - `gateway` runs Caddy 2.11.9 on port 8080 behind the platform's HTTPS
+      edge. It keeps upstream's proxy routes, so the web app, `/god-mode`,
+      `/spaces`, `/live`, the API and uploads share one address. Uploads are
+      limited to 5 MiB, upstream's default.
+
+    ## Access and security
+    Only `gateway` is public. The platform signs people in before they reach
+    Plane, and Plane then asks for its own account. Two paths stay reachable
+    without the platform's sign-in: the REST API at `/api/v1`, which checks
+    an API key on every request, and `/uploads`, where every file link
+    carries a signature from the API.
+
+    The first person to sign up at `/god-mode` becomes the instance admin,
+    so claim it right after deploying. The database, Valkey, RabbitMQ and
+    SeaweedFS have no public address.
+
+    ## Limitations
+    - Published projects (Spaces) need a Musher sign-in to view, because
+      `/spaces` isn't exempt from it.
+    - Email isn't configured, so invitations and password resets send no
+      mail until the instance admin adds SMTP settings in `/god-mode`.
+    - Plane's AI writing help takes a provider and key in `/god-mode` under
+      **AI**. This item doesn't wire your organization's model connection to
+      it.
+    - Experimental: this item has not been deployed on Musher yet. Its
+      routes, start order and sign-in exemptions follow upstream's compose
+      file and source at v1.5.2.
+  gettingStarted: |
+    1. Do this right after deploying: open the deployment's URL, sign in to
+       Musher, then go to `/god-mode` and create the instance admin account
+       with your email and a password of your own. The first person to sign
+       up there is the admin.
+    2. In `/god-mode`, choose how people sign in to Plane, and add SMTP
+       settings under **Email** so invitations and password resets reach
+       people.
+    3. Open the deployment's URL again, create your account and your first
+       workspace, and invite your team. Each person also needs access to the
+       deployment in Musher.
+    4. Create a project, then add work items, a cycle for the current sprint
+       and pages for its specs.
+    5. For scripts and CI, create an API token at
+       `/settings/profile/api-tokens` and call `/api/v1` with it in the
+       `X-Api-Key` header. That path works without a Musher sign-in.
+  faqs:
+    - question: How do I become the instance admin of Plane on Musher?
+      answer: >-
+        Right after deploying, open the deployment's URL, sign in to Musher and go to `/god-mode`.
+        The first person to create an account there becomes the instance admin, who sets sign-in
+        methods, email and workspaces.
+    - question: Can I call Plane's API without a Musher sign-in?
+      answer: >-
+        Yes. The REST API at `/api/v1` is exempt from the platform's sign-in, and Plane checks the API
+        key in the `X-Api-Key` header of every request. The web app, `/god-mode` and `/spaces` need a
+        Musher sign-in.
+    - question: Where does Plane keep its data?
+      answer: >-
+        Work items, projects and pages are in PostgreSQL 17 on a 20 GiB volume. Attachments and images
+        go to SeaweedFS on 10 GiB, the cache to Valkey on 5 GiB, and queued background tasks to
+        RabbitMQ on 2 GiB.
+    - question: Why does Plane need RabbitMQ?
+      answer: >-
+        Plane's Celery worker takes its tasks, such as notifications, emails, webhooks and exports,
+        from an AMQP broker, and Plane accepts no other kind. The `queue` node runs RabbitMQ 4.4 with
+        no public address.
+    - question: What licence is Plane under?
+      answer: >-
+        The GNU Affero General Public License v3.0. This item runs the community edition's unmodified
+        images at v1.5.2, whose source is upstream's repository at that tag.
+  alternatives:
+    - listingRef: gitea
+    - name: Jira
+      url: https://www.atlassian.com/software/jira
+    - name: Linear
+      url: https://linear.app
+  category: PRODUCTIVITY
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - project-management
+    - issue-tracking
+    - kanban
+    - jira-alternative
+    - postgres
+    - self-hosted
+  homepageURL: https://plane.so
+  sourceRepositoryURL: https://github.com/makeplane/plane
+  supportURL: https://developers.plane.so/self-hosting/overview
+  license: AGPL-3.0-only
+  icon: media/icon.png
+  ogImage: media/og.png

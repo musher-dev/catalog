@@ -1,0 +1,197 @@
+# The one public entry point. Upstream fronts Plane with its own Caddy build,
+# `makeplane/plane-proxy`, on path routes (apps/proxy/Caddyfile.ce, v1.5.2),
+# so that the web app, the admin app, Spaces, the live server, the API and
+# the object store share one origin, and the browser calls each with
+# relative paths and session cookies. That image's Caddyfile names its
+# upstreams by compose service (`api:8000`, `plane-minio:9000`), so this node
+# runs stock Caddy with the same routes, as the catalog's other gateways (the
+# `dify`, `firecrawl` and `graphiti` items) do: a shell writes the Caddyfile,
+# and Caddy fills in the private addresses from the environment when it
+# parses it (caddyserver.com/docs/caddyfile/concepts, "Environment
+# variables").
+#
+# Routes, as upstream's proxy has them:
+#
+#   /spaces/*                     -> space:3000   (/spaces redirects to /spaces/)
+#   /god-mode/*                   -> admin:3000   (/god-mode redirects too)
+#   /live/*                       -> live:3000    (websockets included)
+#   /api/*, /auth/*, /static/*    -> api:8000
+#   /<bucket>, /<bucket>/*        -> the S3 store, for signed upload and
+#                                    download URLs
+#   everything else               -> web:3000
+#
+# Left out: TLS, ACME and the DNS plugins, since the platform's edge
+# terminates TLS. Request bodies are limited to FILE_SIZE_LIMIT, as upstream
+# limits them. Caddy passes the client's Host through, so the URLs the API
+# signs for that host verify at the store, and sets X-Forwarded-Proto, which
+# `trusted_proxies private_ranges` keeps as the edge reports it, so Django
+# sees https.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Caddy reverse proxy giving Plane one origin: the API, admin app, Spaces,
+    live server and object store on their paths, the web app at the root.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 2.11.9 is the latest stable Caddy release, the tag the
+      # catalog's other gateways run.
+      image: caddy:2.11.9-alpine
+    # The image has no ENTRYPOINT, so `command` is the whole argv. The
+    # heredoc is quoted, so the shell expands nothing; Caddy substitutes the
+    # {$...} placeholders. `admin off` leaves no admin API listening.
+    command:
+      - sh
+      - -c
+      - |
+        cat > /tmp/Caddyfile <<'CADDY'
+        {
+          admin off
+          auto_https off
+          persist_config off
+          servers {
+            max_header_size 25MB
+            trusted_proxies static private_ranges
+          }
+        }
+
+        :8080 {
+          request_body {
+            max_size {$PLANE_FILE_SIZE_LIMIT}
+          }
+
+          redir /spaces /spaces/ permanent
+          handle /spaces/* {
+            reverse_proxy {$PLANE_SPACE_UPSTREAM}
+          }
+
+          redir /god-mode /god-mode/ permanent
+          handle /god-mode/* {
+            reverse_proxy {$PLANE_ADMIN_UPSTREAM}
+          }
+
+          handle /live/* {
+            reverse_proxy {$PLANE_LIVE_UPSTREAM}
+          }
+
+          @api path /api/* /auth/* /static/*
+          handle @api {
+            reverse_proxy {$PLANE_API_UPSTREAM}
+          }
+
+          @bucket path /{$PLANE_BUCKET} /{$PLANE_BUCKET}/*
+          handle @bucket {
+            reverse_proxy {$PLANE_STORE_UPSTREAM}
+          }
+
+          handle {
+            reverse_proxy {$PLANE_WEB_UPSTREAM}
+          }
+        }
+        CADDY
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    endpoints:
+      primary:
+        targetPort: 8080
+        protocol: HTTP
+        # What callers without a platform session are sent to. The web app,
+        # the admin app, Spaces, the live server and the rest of the API are
+        # not here, so they stay behind the platform's sign-in when a
+        # blueprint grants these.
+        #
+        # - /api/v1, Plane's public REST API. Every request carries an API
+        #   key in X-Api-Key, which Plane checks (APIKeyAuthentication,
+        #   apps/api/plane/api/middleware/api_authentication.py, v1.5.2);
+        #   scripts and integrations hold no platform session.
+        # - The bucket path. Every object request there is signed by the API
+        #   (S3 signature version 4), and the store refuses an unsigned one.
+        #   An API client that downloads an attachment is redirected here.
+        exemptibleRequests:
+          paths:
+            - /api/v1
+            - /uploads
+    health:
+      # Proxied to the API's GET /api/instances/, which needs no session
+      # (InstanceEndpoint, apps/api/plane/license/urls.py, v1.5.2): a 200
+      # proves Caddy and the API together. Until the API answers, Caddy
+      # returns 502.
+      readiness:
+        http:
+          endpoint: primary
+          path: /api/instances/
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      apiUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_API_UPSTREAM
+        description: Mesh-internal `host:port` of the Plane API.
+      webUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_WEB_UPSTREAM
+        description: Mesh-internal `host:port` of the Plane web app.
+      adminUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_ADMIN_UPSTREAM
+        description: Mesh-internal `host:port` of the Plane admin app.
+      spaceUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_SPACE_UPSTREAM
+        description: Mesh-internal `host:port` of Plane Spaces.
+      liveUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_LIVE_UPSTREAM
+        description: Mesh-internal `host:port` of the Plane live server.
+      storeUpstream:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PLANE_STORE_UPSTREAM
+        description: Mesh-internal `host:port` of the S3 store.
+      # The exemption above names /uploads, so this stays at its default.
+      bucket:
+        schema:
+          type: string
+        default: uploads
+        target:
+          envVar: PLANE_BUCKET
+        description: Bucket whose path is routed to the store; the API must sign for the same bucket.
+      fileSizeLimit:
+        schema:
+          type: integer
+        default: 5242880
+        target:
+          envVar: PLANE_FILE_SIZE_LIMIT
+        description: Largest request body Caddy accepts, in bytes; the API's upload limit.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Public https base URL of Plane, the one origin of every part of it.
+        from:
+          endpoint: primary
+          property: publicURL

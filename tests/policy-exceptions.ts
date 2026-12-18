@@ -46,6 +46,8 @@ const NO_READINESS = [
   'items/n8n-queue/components/redis.yaml#/spec/workload/health/readiness',
   'items/open-webui-stack/components/valkey.yaml#/spec/workload/health/readiness',
   'items/paperclip/components/postgres.yaml#/spec/workload/health/readiness',
+  'items/plane/components/postgres.yaml#/spec/workload/health/readiness',
+  'items/plane/components/valkey.yaml#/spec/workload/health/readiness',
   'items/postgres/components/postgres.yaml#/spec/workload/health/readiness',
   'items/postiz/components/postgres.yaml#/spec/workload/health/readiness',
   'items/postiz/components/redis.yaml#/spec/workload/health/readiness',
