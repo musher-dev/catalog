@@ -663,6 +663,58 @@
     "revision": 1,
     "sha256": "a807a2849216106499dd24a4306f84b6ea6f379d26107c64de801907cd1cc37f"
   },
+  "items/plane/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "e65d340aa5bc7c10dead2d0e316a8676e34cfca4c16324995aedd73eaa42dac0"
+  },
+  "items/plane/components/gateway.yaml": {
+    "revision": 1,
+    "sha256": "4994937aa185441ed9e3b6d34f6f46014195d48aa6330dc12b13000cb1a3e66e"
+  },
+  "items/plane/components/plane-admin.yaml": {
+    "revision": 1,
+    "sha256": "d7269b08d9f36d7e790faacc212a32338c94c96749351a5e2ecefec9c62dfee6"
+  },
+  "items/plane/components/plane-api.yaml": {
+    "revision": 1,
+    "sha256": "c40bf44bcc80996f37374bb412667da2d3e43da6c6ddf3b25021385be1292d88"
+  },
+  "items/plane/components/plane-live.yaml": {
+    "revision": 1,
+    "sha256": "c2e9e2f01b9f5830c979b872795c6493642e6a03bac1a66ff189be57bf1504c0"
+  },
+  "items/plane/components/plane-migrator.yaml": {
+    "revision": 1,
+    "sha256": "9c60bb0b3a5cd347634543a682481e49520950428f33841b6f9c7c0e85e98287"
+  },
+  "items/plane/components/plane-space.yaml": {
+    "revision": 1,
+    "sha256": "f1b51cc1cb3820a3af3c259586f3c91c61d7dfd9bd59eb281d4b2756fe6cfe80"
+  },
+  "items/plane/components/plane-web.yaml": {
+    "revision": 1,
+    "sha256": "dd30bc75446b2a35df4b7acf9e4ef72605d9ad96ce4faa840d9a2d3fe4cbb45c"
+  },
+  "items/plane/components/plane-worker.yaml": {
+    "revision": 1,
+    "sha256": "45cdafca8eb6f133839599b156f4c5faee3ef6327295e81547d9f7318bb38ca6"
+  },
+  "items/plane/components/postgres.yaml": {
+    "revision": 9,
+    "sha256": "73f48c15bbca6cb62c34ca5fc89f1ec9429e6bd605681d5b49fa6700b66135f5"
+  },
+  "items/plane/components/rabbitmq.yaml": {
+    "revision": 1,
+    "sha256": "e3ee5d6528f635b19bab27087da830bb912154368f6c3b99a27900f56c2a2291"
+  },
+  "items/plane/components/seaweedfs.yaml": {
+    "revision": 1,
+    "sha256": "fbb8ad54f04054b2b787b6c8294b5307aa57f61e162cc13a47feb35cc037d87e"
+  },
+  "items/plane/components/valkey.yaml": {
+    "revision": 1,
+    "sha256": "8f39aa460b5d213d0db3c27d3da10738d22798a999d92b8b3e6414c50809e075"
+  },
   "items/playwright-mcp/components/playwright-mcp.yaml": {
     "revision": 1,
     "sha256": "4fb0df67ae9e604741c52216ccc36dcdec1ab5419cb73732d80c3bf655bc2086"
