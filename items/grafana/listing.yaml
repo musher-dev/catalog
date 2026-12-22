@@ -1,0 +1,156 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: grafana
+spec:
+  itemType: BLUEPRINT
+  displayName: Grafana
+  summary: >-
+    Self-hosted Grafana dashboards and alerts for engineering teams, with
+    Musher sign-in and a PostgreSQL database already connected
+  overview: |
+    ## What it is
+    Grafana is an open-source tool for dashboards, alerts and data
+    exploration, licensed under AGPL-3.0. It reads data where it already
+    lives, such as PostgreSQL, Prometheus, Loki, MySQL or CloudWatch, and
+    draws it as charts, tables and single numbers on pages your team shares.
+    Alert rules run on the same queries and send to Slack, PagerDuty, webhooks
+    and other contact points.
+
+    This deployment also comes with an empty PostgreSQL database named `data`,
+    connected to Grafana from the start. A script or another deployment writes
+    numbers into it, and you chart them without setting up a database first.
+
+    ## When to use
+    - You want one place to watch your services, databases and jobs, over the
+      data sources you already run.
+    - You want to chart numbers that live in an API today, such as CI runs,
+      costs or sales: a small collector copies them into the `data` database,
+      and Grafana reads them there.
+    - You want dashboards kept as files in a repository and published by a
+      script or an agent through Grafana's HTTP API.
+    - You want everyone in your organization to open a dashboard with the
+      account they already have.
+
+    ## Signing in
+    Opening the deployment's URL asks you to sign in to Musher. On Grafana's
+    own page, choose **Sign in with Musher**: Grafana creates your account at
+    the first sign-in, with the Viewer role.
+
+    At first Musher admits only the people who can change the deployment. To
+    let the rest of your organization in, set **Allowed viewers** of its
+    address to **Organization members** on the **Networking** tab.
+
+    Someone has to be the first admin. Sign in once as `admin` with the
+    **Admin password** from the Deployment tab, and make your own account an
+    admin under **Administration > Users and access > Users**. From then on,
+    you give everyone else their role there, and signing in again never
+    changes it.
+
+    ## Defaults
+    Two containers, each on 1 vCPU and 1 GiB. The first runs
+    `grafana/grafana:13.4.1`, the open-source edition, with the web UI and API
+    on port 3000 behind the platform's HTTPS edge and sign-in. The second is a
+    private PostgreSQL 17 server with a 10 GiB volume. It holds two databases:
+    `grafana`, for Grafana's own accounts, dashboards and alert rules, and
+    `data`, for yours. Grafana itself keeps nothing on disk.
+
+    Usage statistics, update checks and publishing to Grafana's public
+    snapshot site are turned off. All passwords and the encryption key are
+    generated. Keep the **Encryption key** with any database backup, because
+    saved data source passwords can't be read without it.
+
+    ## Filling the data database
+    Each side of the `data` database has a role of its own. A program that
+    fills it connects as `data_writer`, with the **Data writer password** from
+    the Deployment tab, and can create tables. Grafana reads it as
+    `data_reader`, which can only read, so a query in a dashboard cannot
+    change your data. Neither role can open Grafana's own database.
+
+    The database has no public address. To let another deployment in your
+    organization reach it, open this deployment's **Networking** tab, publish
+    the `data` export, and grant that deployment access to it.
+
+    ## Access and security
+    Musher's sign-in stands in front of every page. A request that carries an
+    `Authorization: Bearer` header skips it, because programs rather than
+    people send one, and Grafana checks the token itself. Create one under
+    **Administration > Users and access > Service accounts**, with only the
+    role the script needs. Grafana's own `/metrics` page is turned off.
+
+    ## Limitations
+    - Email isn't set up, so alerts go to Slack, webhooks and other contact
+      points, and Grafana can't send invitations.
+    - Plugins installed in Grafana's UI are gone after a restart. Name them in
+      **Extra plugins** on the deploy form, and Grafana installs them at each
+      start.
+    - The database is one container with one volume, so restarting or
+      redeploying the whole deployment takes Grafana offline for some minutes.
+      Dashboards, accounts and data stay.
+    - Public dashboard links still ask for a Musher sign-in.
+    - Grafana Enterprise features, such as reports and data source
+      permissions, are not part of the open-source edition.
+  gettingStarted: |
+    1. Copy the **Admin password** from the deployment's Deployment tab.
+    2. Open the deployment's URL, sign in to Musher, and choose **Sign in with
+       Musher** so that your own account exists.
+    3. Sign out, sign in as `admin` with that password, and make your account
+       an admin under **Administration > Users and access > Users**.
+    4. Add your own data source under **Connections > Data sources**, or have a
+       program write to the `data` database, which is already connected as
+       **Data**.
+    5. To publish dashboards from a script, create a service account token
+       under **Administration > Users and access > Service accounts** and send
+       it as `Authorization: Bearer <token>`.
+  faqs:
+    - question: How do I sign in to Grafana on Musher?
+      answer: >-
+        Sign in to Musher, then choose **Sign in with Musher** on Grafana's page. New accounts start
+        as Viewer. The first admin signs in once as `admin` with the **Admin password** from the
+        Deployment tab and promotes their own account.
+    - question: Where does Grafana keep its dashboards and alert rules?
+      answer: >-
+        In a private PostgreSQL 17 server on a 10 GiB volume, not in the Grafana container, so they
+        survive a restart. Keep the **Encryption key** with any database backup, because saved data
+        source passwords can't be read without it.
+    - question: How do I get my own data into Grafana without running a database?
+      answer: >-
+        Write it to the `data` database that comes with the deployment. Connect as `data_writer`
+        with the **Data writer password**. Grafana already reads that database through the data
+        source named **Data**, as a role that can only read.
+    - question: Can a script or an AI agent publish Grafana dashboards?
+      answer: >-
+        Yes. Create a service account token in Grafana and send it as `Authorization: Bearer`. A
+        request with that header skips Musher's sign-in, and Grafana checks the token.
+    - question: How do I install Grafana plugins that survive a restart?
+      answer: >-
+        List their plugin IDs in **Extra plugins** on the deploy form, separated by commas. Grafana
+        installs them at each start.
+  alternatives:
+    - listingRef: metabase
+    - listingRef: uptime-kuma
+    - name: Datadog
+      url: https://www.datadoghq.com
+    - name: Kibana
+      url: https://www.elastic.co/kibana
+  category: OBSERVABILITY
+  lifecycleStage: BETA
+  tags:
+    - dashboards
+    - monitoring
+    - observability
+    - alerting
+    - data-visualization
+    - postgres
+    - self-hosted
+  homepageURL: https://grafana.com/oss/grafana/
+  sourceRepositoryURL: https://github.com/grafana/grafana
+  supportURL: https://grafana.com/docs/grafana/latest/
+  license: AGPL-3.0-only
+  icon: media/icon.png
+  ogImage: media/og.png
+  screenshots:
+    - file: media/screenshots/01-dashboard.png
+      caption: A dashboard over the deployment's own data database, here with a public repository's CI runs
+    - file: media/screenshots/02-sign-in.png
+      caption: Grafana's sign-in page, with a button for signing in with Musher

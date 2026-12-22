@@ -215,6 +215,18 @@
     "revision": 9,
     "sha256": "657274e8b7654eaa672eb58d77afdaf6e662e1e000f3c415b01d5db345387ed4"
   },
+  "items/grafana/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "5bfb576a5b9d8dfbc0b9dc4f8b4c6c5b58c6a91f02758d4652fcc0407ca156e5"
+  },
+  "items/grafana/components/grafana.yaml": {
+    "revision": 1,
+    "sha256": "2c77fe4854077b9cd5838f20d11deecde0a185550992a5e62cbbddd029151828"
+  },
+  "items/grafana/components/postgres.yaml": {
+    "revision": 1,
+    "sha256": "9a10e01b931bba8af9c1925fc830378f7430c6b7df8849f265caab23113c46b8"
+  },
   "items/graphiti/blueprint.yaml": {
     "revision": 1,
     "sha256": "1c7daff86c792bb18fe177517cbb9bd84483dcabcf70a65b2da3e8a284c7be3a"
