@@ -29,6 +29,11 @@ spec:
       through headless Chromium first, with a plain HTTP fetch as the
       fallback.
 
+    ## What you get
+    - The scrape, crawl and map API, at its own web address
+    - An API key, which we create
+    - Headless Chromium, for pages that need a browser
+
     ## Defaults
     - **`gateway`**: `caddy:2.11.9-alpine` on port 8080, the deployment's
       public HTTPS endpoint. It forwards a request only when it carries

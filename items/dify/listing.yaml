@@ -32,6 +32,11 @@ spec:
     For a single canvas in one container, the `flowise` and `langflow` items
     are lighter. Dify runs eleven nodes.
 
+    ## What you get
+    - The Dify console, behind your Musher sign-in
+    - A setup password we create, for your admin account
+    - 45 GiB of storage for apps, documents and plugins
+
     ## What you'll be asked for
     Nothing. Every secret is generated: the setup password the first-run page
     asks for, the database password, and the internal keys between Dify's

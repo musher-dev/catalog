@@ -24,6 +24,11 @@ spec:
     - You're serving embedding-based recommendations or semantic search
       from your own infrastructure.
 
+    ## What you get
+    - An HTTP API and a dashboard
+    - An API key, which we create
+    - 8 GiB of storage for your vectors
+
     ## Defaults
     Single-container deployment of `qdrant/qdrant:v1.20.0` with the HTTP
     API on port 6333 behind the platform's HTTPS edge, on 1 vCPU and 1 GiB.

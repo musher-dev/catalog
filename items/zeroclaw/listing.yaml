@@ -26,6 +26,11 @@ spec:
     - You want a lightweight agent runtime and can pick its model provider
       yourself, including any OpenAI-compatible endpoint.
 
+    ## What you get
+    - The agent dashboard, behind your Musher sign-in
+    - A pairing code that links your browser to the agent
+    - 5 GiB of storage for memory and settings
+
     ## What you'll be asked for
     Nothing at deploy time. ZeroClaw doesn't use your organization's model
     connection. You choose the model the first time you open the dashboard.

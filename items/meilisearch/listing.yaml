@@ -23,6 +23,11 @@ spec:
     - You need search your frontend can query directly with scoped,
       client-safe tokens.
 
+    ## What you get
+    - A search API, at its own web address
+    - A master key, which we create
+    - 8 GiB of storage for your indexes
+
     ## Defaults
     Single-container deployment of `getmeili/meilisearch:v1.56.2` with the
     HTTP API on port 7700 behind the platform's HTTPS edge, running in

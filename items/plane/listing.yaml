@@ -29,6 +29,11 @@ spec:
     For a tracker attached to your Git repositories, the `gitea` item keeps
     issues next to the code. Plane runs thirteen nodes.
 
+    ## What you get
+    - The Plane app, behind your Musher sign-in
+    - An admin account, which you create at /god-mode
+    - 37 GiB of storage for projects and uploads
+
     ## What you'll be asked for
     Nothing. Every secret is generated: Django's secret key, the database,
     Valkey and RabbitMQ passwords, the object store's keys and the key

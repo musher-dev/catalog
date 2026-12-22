@@ -33,6 +33,11 @@ spec:
     - You want AI coding agents to work in isolated workspaces under the same
       templates, quotas and audit trail as people.
 
+    ## What you get
+    - The Coder dashboard, behind your Musher sign-in
+    - An owner account in your email, with a password we create
+    - 10 GiB of storage for templates, workspaces and users
+
     ## Before you start
     This deployment is Coder's **control plane**. Workspaces do not run here.
     They run wherever a template provisions them: an AWS, Google Cloud, Azure

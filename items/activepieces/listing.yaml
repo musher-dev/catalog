@@ -29,6 +29,11 @@ spec:
     - You want a permissively licensed workflow engine you can build a
       product around.
 
+    ## What you get
+    - The flow builder, behind your Musher sign-in
+    - An owner account in your email, with a password we create
+    - 20 GiB of storage for flows, runs and connections
+
     ## Defaults
     Four nodes, the shape of upstream's own Docker Compose setup:
 
