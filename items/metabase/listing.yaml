@@ -31,6 +31,11 @@ spec:
     - You want AI agents to answer questions from your data through Metabase's
       semantic layer instead of raw database access.
 
+    ## What you get
+    - The Metabase app, behind your Musher sign-in
+    - An admin account in your email, with a password we create
+    - 10 GiB of storage for questions and dashboards
+
     ## Signing in
     An **admin** account is created for you when the deployment first starts.
     Its email is the one you deploy with, and its password is generated. Copy

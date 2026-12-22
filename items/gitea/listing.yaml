@@ -27,6 +27,11 @@ spec:
     - You want to mirror upstream repositories or host packages and container
       images close to the rest of your Musher stack.
 
+    ## What you get
+    - Git hosting, behind your Musher sign-in
+    - An admin account, with a password we create
+    - 30 GiB of storage for repositories and packages
+
     ## Signing in
     An **admin** account is created for you when the deployment first
     starts, with the email you deploy with. Open the deployment's URL, sign

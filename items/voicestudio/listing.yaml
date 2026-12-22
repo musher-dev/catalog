@@ -28,6 +28,11 @@ spec:
     - You need transcription or dubbing in languages hosted services don't
       cover.
 
+    ## What you get
+    - A web UI, an audio API and an MCP server
+    - An API key, which we create
+    - 30 GiB of storage for models and voices
+
     ## Defaults
     Single-container deployment of `ghcr.io/debpalash/voicestudio:0.5.7`.
     The web UI, REST and OpenAI-compatible API, and the MCP server at `/mcp/`

@@ -25,6 +25,11 @@ spec:
     - You want Open WebUI's document chat and tool calling backed by a model
       you run yourself.
 
+    ## What you get
+    - Open WebUI, behind your Musher sign-in
+    - Qwen3 4B on a GPU of its own, already connected
+    - 8 GiB of storage for accounts and chats
+
     ## What you'll be asked for
     Nothing. The two secrets the deployment runs on, Open WebUI's session
     signing key and the API key Open WebUI presents to vLLM, are generated

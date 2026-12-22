@@ -45,6 +45,17 @@ const OVERVIEW_MIN_WORDS = 150;
 /** The two sections every storefront page reads as "what" and "why". */
 const REQUIRED_SECTIONS = ['## What it is', '## When to use'];
 
+/** The Configure page shows each "What you get" bullet on one line of a phone, near enough. */
+const GET_MAX = 60;
+
+/** Whether an item's blueprint asks the person deploying it for nothing: no parameter they answer. */
+function asksNothing(root: string): boolean {
+  const { spec } = YAML.parse(fs.readFileSync(path.join(root, 'blueprint.yaml'), 'utf8')) as {
+    spec: { parameters?: Record<string, { ui?: unknown; generator?: unknown }> };
+  };
+  return !Object.values(spec.parameters ?? {}).some(({ ui, generator }) => ui && !generator);
+}
+
 /** Above this share of 5-word shingles, two overviews read as one page twice. */
 const OVERLAP_MAX = 0.5;
 
@@ -255,6 +266,23 @@ describe('storefront quality', () => {
       ),
     );
     assert.deepEqual(missing, []);
+  });
+
+  it('says what you get where the form asks for nothing, in lines the Configure page can show', () => {
+    const wrong = storefront.flatMap(({ slug, root, spec }) => {
+      const section = /^## What you get\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(spec.overview ?? '')?.[1];
+      if (section === undefined) return asksNothing(root) ? [`${slug}: no "## What you get"`] : [];
+      const lines = section.trim().split('\n');
+      if (lines.some((line) => !line.startsWith('- '))) return [`${slug}: only one-line bullets`];
+      return [
+        ...(lines.length < 2 || lines.length > 4 ? [`${slug}: ${lines.length} bullets, not 2 to 4`] : []),
+        ...lines
+          .map((line) => line.slice(2))
+          .filter((line) => line.length > GET_MAX || /[`*_[\]]/.test(line))
+          .map((line) => `${slug}: "${line}" is long or holds Markdown`),
+      ];
+    });
+    assert.deepEqual(wrong, []);
   });
 
   it('gives every overview enough to be a page', () => {

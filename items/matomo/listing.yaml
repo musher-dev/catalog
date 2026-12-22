@@ -22,6 +22,11 @@ spec:
     - You want to see which posts, emails and ads bring visits and sign-ups.
     - You measure several sites and want them in one place.
 
+    ## What you get
+    - The Matomo dashboard, behind your Musher sign-in
+    - A database, already connected when setup asks for one
+    - 15 GiB of storage for visits and reports
+
     ## Signing in
     Matomo is behind Musher's sign-in, so only people your organization allows
     can reach it. Matomo then asks for its own account, which you create in its

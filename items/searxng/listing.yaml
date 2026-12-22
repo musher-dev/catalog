@@ -27,6 +27,11 @@ spec:
     - You want to make it the default search engine in your team's browsers.
       SearXNG publishes an OpenSearch description, so browsers offer to add it.
 
+    ## What you get
+    - A search page, behind your Musher sign-in
+    - No second login after Musher
+    - Preferences that stay in your own browser
+
     ## Defaults
     One node runs `searxng/searxng:2026.11.12-de722ab1b` on port 8080 behind
     the platform's HTTPS edge, on 1 vCPU and 1 GiB. It keeps no volume:

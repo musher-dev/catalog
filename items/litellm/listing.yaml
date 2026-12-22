@@ -26,6 +26,11 @@ spec:
       with fallbacks, load balancing and per-team budgets, deploy **LiteLLM
       Stack**: this item has no way to register a model.
 
+    ## What you get
+    - The LiteLLM proxy, at its own web address
+    - A master key, which we create
+    - One small container, to try it before LiteLLM Stack
+
     ## Defaults
     A single container of `ghcr.io/berriai/litellm:v1.108.3` on 1 vCPU and
     1 GiB, with the proxy on port 4000 behind the platform's HTTPS edge. It

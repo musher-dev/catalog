@@ -31,6 +31,11 @@ spec:
     - You want provider fallbacks and load balancing in front of your
       model traffic, with models managed from the dashboard.
 
+    ## What you get
+    - An OpenAI-compatible API and a dashboard
+    - A master key, which we create
+    - 15 GiB of storage for keys, budgets and spend
+
     ## Defaults
     Three nodes:
 

@@ -24,6 +24,11 @@ spec:
     - You're reviewing or correcting model predictions with a
       human-in-the-loop workflow.
 
+    ## What you get
+    - The labeling app, behind your Musher sign-in
+    - An admin account in your email, with a password we create
+    - 10 GiB of storage for projects and annotations
+
     ## Defaults
     A single container of `heartexlabs/label-studio:1.23.2` on 1 vCPU and
     2 GiB, with the web UI on port 8080 behind the platform's HTTPS edge and

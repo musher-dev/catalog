@@ -33,6 +33,11 @@ spec:
     - You want to see every step a workflow took, with its inputs and
       outputs, in a browser.
 
+    ## What you get
+    - A Temporal server, private to this deployment
+    - The Temporal Web UI, behind your Musher sign-in
+    - 10 GiB of storage for workflow history
+
     ## Before you start
     Temporal runs your code in **workers** that you write and run yourself;
     the server only orchestrates them. In this deployment the server's gRPC

@@ -25,6 +25,11 @@ spec:
     - You want a quick round of Doom from any machine with a browser.
     - You want a small, shareable demo of a streamed desktop program.
 
+    ## What you get
+    - The Doom shareware episode, in a browser tab
+    - No second login after Musher
+    - Keyboard and mouse play, with nothing to install
+
     ## Defaults
     Single-container deployment of `kasmweb/doom:1.19.0` on 2 vCPU and
     4 GiB, with the KasmVNC web client published on port 6901 behind the
