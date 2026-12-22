@@ -60,9 +60,10 @@ Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `openclaw`
 and `langflow` ship screenshots captured from a deployment of the listing on
 Musher (2026-12-10), and `musher-agent-openclaw` ships the same two `openclaw`
-files. Twenty more items ship screenshots reproduced from their
-upstream project's own repository, under that repository's licence; each is
-recorded in [Screenshots](#screenshots) below. The rest ship none yet.
+files. `grafana` ships screenshots captured on Musher (2026-12-22). Twenty more
+items ship screenshots reproduced from their upstream project's own repository,
+under that repository's licence; each is recorded in
+[Screenshots](#screenshots) below. The rest ship none yet.
 
 | Item | Source | Method | License note |
 | --- | --- | --- | --- |
@@ -81,6 +82,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `firecrawl` | <https://raw.githubusercontent.com/firecrawl/firecrawl/v2.11.0/img/firecrawl_logo.png> | in-repo asset | Firecrawl flame mark from the firecrawl/firecrawl repository (AGPL-3.0-licensed project), 512 px square, used as is; nominative use. |
 | `flowise` | <https://github.com/FlowiseAI.png?size=512> | GitHub org avatar | Flowise mark via the FlowiseAI GitHub org avatar; nominative use. |
 | `gitea` | <https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/public/assets/img/logo.png> | in-repo asset (512 px, used as is) | Gitea teacup mark from the go-gitea/gitea repository (MIT-licensed project); nominative use. |
+| `grafana` | <https://github.com/grafana.png?size=512> | GitHub org avatar (served at its native 460 px) | Grafana mark via the grafana GitHub org avatar (AGPL-3.0-licensed open-source edition); the mark belongs to Raintank, Inc. (Grafana Labs); nominative use. Avatar served as JPEG; converted losslessly to PNG. |
 | `graphiti` | <https://github.com/getzep.png?size=512> | GitHub org avatar (served at its native 460 px) | Zep mark via the getzep GitHub org avatar (Graphiti is an Apache-2.0 project by Zep Software, Inc., which owns the mark); nominative use. |
 | `hermes-agent` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar | Hermes Agent maintainer (Nous Research) GitHub org avatar (MIT-licensed project); nominative use. |
 | `hindsight` | <https://raw.githubusercontent.com/vectorize-io/hindsight/v1.2.0/hindsight-control-plane/public/icon-512.png> | in-repo asset | Hindsight mark from the vectorize-io/hindsight repository (MIT-licensed project); nominative use. |
@@ -140,9 +142,9 @@ GNU Affero General Public License v3.0 only. Every file is re-encoded (WebP at
 quality 85 where the PNG exceeded 400 KB, and for `mealie-meal-planner`'s WebP
 original) and scaled so its longest side is at most 2400 px; `paperclip`'s
 `01-task-detail.png` also has the upstream development build's "WORKTREE" strip
-cropped from its top edge. Nothing else in them is changed. The `openclaw`,
-`musher-agent-openclaw` and `langflow` screenshots were captured on Musher and
-are not listed here.
+cropped from its top edge. Nothing else in them is changed. The `grafana`,
+`openclaw`, `musher-agent-openclaw` and `langflow` screenshots were captured on
+Musher and are not listed here.
 
 | Item | File | Source | Upstream licence (SPDX) |
 | --- | --- | --- | --- |

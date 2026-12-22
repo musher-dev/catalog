@@ -1,0 +1,435 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Grafana, dashboards, alerting and data exploration over many data sources,
+    keeping its state in an external PostgreSQL and reading a second database
+    through a data source that is connected from the start.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. The open-source edition: since 12.4 `grafana/grafana` is the
+      # open-source image and `grafana/grafana-enterprise` the other one. It
+      # runs as uid 472 under /run.sh, which starts `grafana server`; every
+      # setting is a `GF_<SECTION>_<KEY>` variable (conf/defaults.ini).
+      image: grafana/grafana:13.4.1
+    files:
+      # Grafana provisions this at every start, expanding `$NAME` from its
+      # environment. The data source cannot be edited in the UI, and its uid is
+      # fixed, so a dashboard published by a script can name it.
+      datasource:
+        path: /etc/grafana/provisioning/datasources/data.yaml
+        mode: "0444"
+        content:
+          value: |
+            apiVersion: 1
+            datasources:
+              - name: Data
+                uid: data
+                type: grafana-postgresql-datasource
+                access: proxy
+                isDefault: true
+                url: $DATA_DB_ADDRESS
+                user: data_reader
+                jsonData:
+                  database: data
+                  sslmode: disable
+                  postgresVersion: 1700
+                  maxOpenConns: 10
+                secureJsonData:
+                  password: $DATA_READER_PASSWORD
+    endpoints:
+      primary:
+        # http_port's default, and the image's EXPOSE.
+        targetPort: 3000
+        protocol: HTTP
+        # Grafana's generic OAuth client finishes a sign-in at
+        # `<root_url>/login/generic_oauth`.
+        oidc:
+          redirectPaths:
+            - /login/generic_oauth
+        # Scripts and agents reach the HTTP API with a Grafana service account
+        # token as `Authorization: Bearer`, which Grafana checks itself. A
+        # request whose token it does not know is answered 401. What needs no
+        # token there is what needs none in any Grafana: the sign-in page, its
+        # static files, and the health routes. `/metrics`, which would be on
+        # that list, is off (`metricsEnabled` below).
+        exemptibleRequests:
+          bearerToken: true
+    # No volume. Everything Grafana has to keep is in PostgreSQL. A plugin
+    # installed in the UI lives in the container and is gone after a restart,
+    # so plugins are named in `plugins` below and installed at each start.
+    health:
+      # /api/health answers 200 only while the database answers, and needs no
+      # sign-in; /healthz answers 200 whenever the web server is up
+      # (pkg/api/http_server.go, v13.4.0). Grafana listens only after it has
+      # run its schema migrations, about 700 on an empty database, so the first
+      # boot gets a budget of its own: 10 + 10 x 60 = 610 s.
+      startup:
+        http:
+          endpoint: primary
+          path: /api/health
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 60
+      readiness:
+        http:
+          endpoint: primary
+          path: /api/health
+        initialDelaySeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 3
+      # Not /api/health: restarting Grafana does not mend a database that is
+      # down.
+      liveness:
+        http:
+          endpoint: primary
+          path: /healthz
+        initialDelaySeconds: 30
+        periodSeconds: 30
+        timeoutSeconds: 5
+        failureThreshold: 3
+  contract:
+    inputs:
+      # Links, the sign-in redirect and the origin check on live updates are
+      # built from it.
+      rootURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: GF_SERVER_ROOT_URL
+        description: Public URL Grafana is reached at, used for links and its sign-in redirect.
+      httpPort:
+        schema:
+          type: string
+        default: '3000'
+        target:
+          envVar: GF_SERVER_HTTP_PORT
+        description: Port the Grafana web server listens on inside the container.
+      # Grafana's own database.
+      dbType:
+        schema:
+          type: string
+        default: postgres
+        target:
+          envVar: GF_DATABASE_TYPE
+        description: Engine of the database Grafana keeps its state in.
+      dbHost:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_DATABASE_HOST
+        description: Mesh-internal host:port of the PostgreSQL server holding Grafana's state.
+      dbName:
+        schema:
+          type: string
+        default: grafana
+        target:
+          envVar: GF_DATABASE_NAME
+        description: Database Grafana keeps its state in.
+      dbUser:
+        schema:
+          type: string
+        default: grafana
+        target:
+          envVar: GF_DATABASE_USER
+        description: Role Grafana connects to its own database as.
+      dbPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GF_DATABASE_PASSWORD
+        description: Password of the role above.
+      dbSSLMode:
+        schema:
+          type: string
+        default: disable
+        target:
+          envVar: GF_DATABASE_SSL_MODE
+        description: SSL mode for the PostgreSQL connection, which stays on the private network.
+      # Unlimited by default, and PostgreSQL takes 100 connections in all.
+      dbMaxOpenConn:
+        schema:
+          type: string
+        default: '20'
+        target:
+          envVar: GF_DATABASE_MAX_OPEN_CONN
+        description: Most connections Grafana opens to its own database.
+      # Read by the provisioned data source file above, not by Grafana's
+      # configuration.
+      dataDBAddress:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DATA_DB_ADDRESS
+        description: Mesh-internal host:port of the PostgreSQL server holding the `data` database.
+      dataReaderPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATA_READER_PASSWORD
+        description: Password of the `data_reader` role the data source connects as.
+      # Read once, when the empty database gets its first account. Changing it
+      # later changes nothing: use the profile page, or `grafana cli admin
+      # reset-admin-password`.
+      adminPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GF_SECURITY_ADMIN_PASSWORD
+        description: Password of the built-in `admin` account, set when the deployment first starts.
+      # Encrypts data source passwords and other secrets in the database. The
+      # default is a fixed, publicly known string (conf/defaults.ini). Never
+      # change it on a running deployment: what it encrypted becomes
+      # unreadable.
+      secretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GF_SECURITY_SECRET_KEY
+        description: Key Grafana encrypts stored credentials with; fixed for the deployment's lifetime.
+      # The same for the newer secrets store, which has a setting and a
+      # publicly known default of its own ([secrets_manager.encryption.
+      # secret_key.v1], conf/defaults.ini).
+      secretsManagerKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GF_SECRETS_MANAGER_ENCRYPTION_SECRET_KEY_V1_SECRET_KEY
+        description: Key Grafana's secrets store encrypts with; fixed for the deployment's lifetime.
+      cookieSecure:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: GF_SECURITY_COOKIE_SECURE
+        description: Whether session cookies are sent over HTTPS only, as the literal string Grafana parses.
+      # Sign-in through the platform. Grafana has no discovery setting for
+      # generic OAuth, so it is given each address; the platform's issuer
+      # publishes them at /.well-known/openid-configuration. Grafana finds a
+      # returning person by the token's `sub` (UserInfoJson, pkg/login/social/
+      # connectors/generic_oauth.go; getUser, pkg/services/authn/authnimpl/
+      # sync/user_sync.go, v13.4.0) and never by email, because
+      # `oauth_allow_insecure_email_lookup` stays off, its default.
+      oauthEnabled:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_ENABLED
+        description: Whether people can sign in through the platform, as the literal string Grafana parses.
+      oauthName:
+        schema:
+          type: string
+        default: Musher
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_NAME
+        description: Name on the sign-in button, after "Sign in with".
+      oauthScopes:
+        schema:
+          type: string
+        default: openid email profile
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_SCOPES
+        description: OpenID Connect scopes Grafana asks for.
+      oauthClientID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+        description: Client identifier the platform registered for this endpoint.
+      oauthClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+        description: Client secret the platform registered for this endpoint.
+      oauthAuthURL:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_AUTH_URL
+        description: The platform issuer's authorization endpoint.
+      oauthTokenURL:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_TOKEN_URL
+        description: The platform issuer's token endpoint.
+      oauthAPIURL:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_API_URL
+        description: The platform issuer's user information endpoint.
+      oauthJWKSetURL:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_JWK_SET_URL
+        description: The platform issuer's published keys, which ID tokens are checked against.
+      # Off by default: Grafana would read the ID token without checking its
+      # signature.
+      oauthValidateIDToken:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_VALIDATE_ID_TOKEN
+        description: Whether ID token signatures are checked, as the literal string Grafana parses.
+      oauthUsePKCE:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_USE_PKCE
+        description: Whether sign-ins use PKCE, which the platform requires, as the literal string Grafana parses.
+      oauthAuthStyle:
+        schema:
+          type: string
+        default: InHeader
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_AUTH_STYLE
+        description: How Grafana sends its client secret; `InHeader` is HTTP Basic.
+      # With role sync on, every sign-in would set a person's role from the
+      # token, which carries none, and so put everyone an admin has promoted
+      # back to Viewer.
+      oauthSkipOrgRoleSync:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: GF_AUTH_GENERIC_OAUTH_SKIP_ORG_ROLE_SYNC
+        description: >-
+          Whether roles are managed in Grafana rather than reset at each
+          sign-in, as the literal string Grafana parses.
+      autoAssignOrgRole:
+        schema:
+          type: string
+        default: Viewer
+        target:
+          envVar: GF_USERS_AUTO_ASSIGN_ORG_ROLE
+        description: Role a person gets at their first sign-in.
+      # Loaded in the background at each start, beside the ones Grafana adds
+      # itself; one that cannot be downloaded is logged and skipped.
+      plugins:
+        schema:
+          type: string
+        default: ''
+        target:
+          envVar: GF_PLUGINS_PREINSTALL
+        description: >-
+          Extra plugins to install at each start: plugin IDs from
+          grafana.com/plugins, separated by commas.
+      metricsEnabled:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: GF_METRICS_ENABLED
+        description: >-
+          Whether Grafana serves its own metrics at /metrics, which needs no
+          sign-in, as the literal string Grafana parses.
+      # Publishing a snapshot to snapshots.raintank.io puts its data on a
+      # public site.
+      externalSnapshots:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: GF_SNAPSHOTS_EXTERNAL_ENABLED
+        description: >-
+          Whether people can publish a snapshot of a dashboard to Grafana's
+          public snapshot site, as the literal string Grafana parses.
+      reportingEnabled:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: GF_ANALYTICS_REPORTING_ENABLED
+        description: Whether Grafana sends usage statistics upstream, as the literal string Grafana parses.
+      # The image is pinned here, so an update notice asks for something a
+      # person cannot do in Grafana.
+      checkForUpdates:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: GF_ANALYTICS_CHECK_FOR_UPDATES
+        description: Whether Grafana checks for new versions of itself, as the literal string Grafana parses.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Public https URL this deployment answers at.
+        from:
+          endpoint: primary
+          property: publicURL
+      # The client the platform registers for `primary` (component §5.2), and
+      # the issuer's addresses. Reading these means any blueprint deploying
+      # this component must select viewerIdentity OIDC there. The blueprint
+      # binds each output back into the input it belongs to.
+      oauthClientID:
+        schema:
+          type: string
+        description: Client identifier the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientID
+      oauthClientSecret:
+        schema:
+          type: string
+        sensitive: true
+        description: Client secret the platform registered for this endpoint.
+        from:
+          endpoint: primary
+          property: oidcClientSecret
+      oauthAuthURL:
+        schema:
+          type: string
+        description: The platform issuer's authorization endpoint.
+        from:
+          template: '${{ self.endpoints.primary.oidcIssuerURL }}/authorize'
+      oauthTokenURL:
+        schema:
+          type: string
+        description: The platform issuer's token endpoint.
+        from:
+          template: '${{ self.endpoints.primary.oidcIssuerURL }}/token'
+      oauthAPIURL:
+        schema:
+          type: string
+        description: The platform issuer's user information endpoint.
+        from:
+          template: '${{ self.endpoints.primary.oidcIssuerURL }}/userinfo'
+      oauthJWKSetURL:
+        schema:
+          type: string
+        description: The platform issuer's published keys.
+        from:
+          template: '${{ self.endpoints.primary.oidcIssuerURL }}/.well-known/jwks.json'
