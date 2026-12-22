@@ -17,7 +17,6 @@ allowed_scopes = [
   "tests",         # tests/ -- the corpus suite
   "vendor",        # vendor/ -- the vendored specifications
   "docs",          # docs/ and the READMEs
-  "devcontainer",  # .devcontainer/ -- this repository's dev container
   "config",        # .config/ -- tool configuration
   "repo",          # Taskfile.yml and repository machinery
   "ci",            # .github/ -- workflows and CODEOWNERS

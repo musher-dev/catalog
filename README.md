@@ -392,6 +392,28 @@ component documents carry their own. A blueprint that needs one of these
 building blocks carries its own copy under `components/`, because an item-local
 reference cannot leave its item directory.
 
+## Development
+
+You need git and [mise](https://mise.jdx.dev). At the repository root, in a
+shell where
+[mise is activated](https://mise.jdx.dev/getting-started.html#activate-mise):
+
+```sh
+mise trust
+mise install   # every tool, at the version .config/mise/config.toml pins
+task setup     # npm dependencies and git hooks
+task check     # the checks CI runs
+```
+
+This repository has no dev container of its own. Musher's own developers work
+in the organization's shared one, which reads the same pins, so nothing in it is
+needed to contribute here.
+
+VS Code reads [`.vscode/settings.json`](.vscode/settings.json), which points the
+[YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+at the schemas `npm test` uses. Open this repository as its own folder for it
+to apply.
+
 ## Validation
 
 ```sh
