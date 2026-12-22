@@ -38,6 +38,11 @@ and the issue that would remove it.
   depends on it races its first boot.
 - A service that answers no HTTP, such as PostgreSQL, Redis or Valkey, uses a
   `tcp` or `exec` probe (component spec §5.4).
+- A slow first boot is carried by a `startup` probe, never by the readiness
+  probe's `initialDelaySeconds` (`CATALOG_READINESS_DELAY`). The delay is
+  served in full however soon the app is up, so it is time a person waits for
+  nothing. Beside a startup probe, readiness waits no longer than startup
+  does; without one, at most 30 s.
 - `pg_isready` run as root logs `FATAL: role "root" does not exist` on every
   call unless it is given `-U <user> -d <db>`.
 

@@ -2411,6 +2411,29 @@ describe('catalog policy — readiness, CATALOG_SERVICE_WITHOUT_READINESS', () =
   });
 });
 
+describe('catalog policy — readiness, CATALOG_READINESS_DELAY', () => {
+  const probe = (seconds?: number): Doc => ({
+    http: { endpoint: 'primary', path: '/health' },
+    ...(seconds === undefined ? {} : { initialDelaySeconds: seconds }),
+  });
+  const probed = (health: Doc): Fixture => ({ components: { 'components/web.yaml': webWith({ workload: { health } }) } });
+
+  it('fails when readiness waits longer than the startup probe beside it', async () => {
+    await assertPolicyReports(probed({ startup: probe(30), readiness: probe(31) }), 'CATALOG_READINESS_DELAY');
+    await assertPolicyReports(probed({ startup: probe(), readiness: probe(1) }), 'CATALOG_READINESS_DELAY');
+  });
+
+  it('passes when it waits no longer', async () => {
+    await assertPolicyLacks(probed({ startup: probe(30), readiness: probe(30) }), 'CATALOG_READINESS_DELAY');
+    await assertPolicyLacks(probed({ startup: probe(30), readiness: probe() }), 'CATALOG_READINESS_DELAY');
+  });
+
+  it('allows 30 s and no more without a startup probe', async () => {
+    await assertPolicyLacks(probed({ readiness: probe(30) }), 'CATALOG_READINESS_DELAY');
+    await assertPolicyReports(probed({ readiness: probe(31) }), 'CATALOG_READINESS_DELAY');
+  });
+});
+
 /** The first 24 bytes of a PNG: signature, then the IHDR chunk's length, type, width and height. */
 const png = (width: number, height: number): Buffer => {
   const bytes = Buffer.alloc(33);

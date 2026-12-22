@@ -57,6 +57,21 @@ const NO_READINESS = [
   'items/valkey/components/valkey.yaml#/spec/workload/health/readiness',
 ];
 
+/** Readiness delays that outlast the start they wait for. The first seven have a startup probe already; the last four need one. */
+const READINESS_DELAY = [
+  'items/label-studio/components/label-studio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/langflow/components/langflow.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/litellm-stack/components/litellm.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/mlflow/components/mlflow.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/ollama/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/open-webui-stack/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/open-webui-vllm/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/flowise/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/n8n-queue/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/n8n/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'items/voicestudio/components/voicestudio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+];
+
 /** Comments citing an internal deploy-test run id. */
 const RUN_IDS = [
   'items/activepieces/blueprint.yaml#',
@@ -93,6 +108,11 @@ export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Obje
   ...each(NO_READINESS, {
     rule: 'CATALOG_SERVICE_WITHOUT_READINESS',
     reason: 'Speaks no HTTP and predates tcp and exec probes (component §5.4); adding one is a revision of its own.',
+    issue: 'musher-dev/catalog#142',
+  }),
+  ...each(READINESS_DELAY, {
+    rule: 'CATALOG_READINESS_DELAY',
+    reason: 'Predates staged probes, when the delay was the only way to outlast a slow boot; moving it to a startup probe is a revision of its own.',
     issue: 'musher-dev/catalog#142',
   }),
   ...each(RUN_IDS, {
