@@ -1,0 +1,54 @@
+# Plane's instance admin app ("god mode"): `makeplane/plane-admin`, the
+# `admin` service of upstream's deployments/cli/community/docker-compose.yml
+# at v1.5.2. A static single-page build served by Caddy on port 3000 under
+# /god-mode (apps/admin/Dockerfile.admin and apps/admin/caddy/Caddyfile,
+# v1.5.2). The first person to sign up here becomes the instance admin.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane's instance admin app under /god-mode, where the instance admin sets
+    sign-in methods, email and workspaces, served by Caddy on port 3000.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.5.2, the API's release; index digest
+      # sha256:738ad7966104582cfc1852ec94980de8bd3a8b92a9ec223556f844e47ac2379d.
+      # Caddy runs as root, the image's default user. No `command`: the CMD
+      # is `caddy run --config /etc/caddy/Caddyfile`.
+      image: makeplane/plane-admin:v1.5.2
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # Upstream's HEALTHCHECK reads /god-mode, which Caddy redirects; the
+      # slash form answers 200 from the SPA fallback.
+      readiness:
+        http:
+          endpoint: primary
+          path: /god-mode/
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      assetRateLimit:
+        schema:
+          type: integer
+        default: 3000
+        target:
+          envVar: ADMIN_ASSET_RATE_LIMIT
+        description: Static files one client address may fetch a minute.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the admin app, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress

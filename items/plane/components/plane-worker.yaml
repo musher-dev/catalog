@@ -1,0 +1,165 @@
+# Plane's Celery processes: `makeplane/plane-backend` running
+# ./bin/docker-entrypoint-worker.sh or ./bin/docker-entrypoint-beat.sh, the
+# `worker` and `beat-worker` services of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2. The worker runs
+# issue activity, notifications, emails, webhooks, imports and exports; beat
+# queues the periodic tasks. Both read the API's environment (upstream gives
+# all three the same anchors), so this component declares the same inputs as
+# components/plane-api.yaml, less the gunicorn setting.
+#
+# Each entrypoint waits for the `migrator` job to apply every migration
+# (`manage.py wait_for_migrations`), then execs `celery -A plane worker` or
+# `celery -A plane beat` (apps/api/bin/docker-entrypoint-worker.sh and
+# docker-entrypoint-beat.sh, v1.5.2). The command below picks the script by
+# the `process` input; it adds nothing else.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane's Celery worker or beat scheduler, chosen by an input, reading the
+    API's database, cache, object store and RabbitMQ broker.
+spec:
+  type: WORKER
+  workload:
+    source:
+      # PINNED. The same tag and digest as components/plane-api.yaml:
+      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
+      # Runs as root, as upstream's compose runs it.
+      image: makeplane/plane-backend:v1.5.2
+    # The image has no ENTRYPOINT, so this is the whole argv. The `process`
+    # input's enum keeps the path to the two scripts.
+    command:
+      - /bin/sh
+      - -c
+      - exec "./bin/docker-entrypoint-${PLANE_PROCESS}.sh"
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, the constants included. Those with a default need no binding.
+      process:
+        schema:
+          type: string
+          enum:
+            - worker
+            - beat
+        required: true
+        target:
+          envVar: PLANE_PROCESS
+        description: Which Celery process to run, `worker` or `beat`.
+      webURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: WEB_URL
+        description: >-
+          Public base URL of Plane. Plane builds every link it sends from it,
+          allows it as the one CORS origin, and marks cookies Secure when it
+          is https.
+      secretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: SECRET_KEY
+        description: Django secret key, which signs sessions and tokens.
+      liveServerSecretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: LIVE_SERVER_SECRET_KEY
+        description: Key the live collaboration server presents when it calls the API.
+      databaseURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATABASE_URL
+        description: PostgreSQL connection URL, password included.
+      redisURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_URL
+        description: Valkey connection URL for the cache, password included.
+      amqpURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AMQP_URL
+        description: RabbitMQ URL of the Celery broker, password and vhost included.
+      useMinio:
+        schema:
+          type: string
+        default: "1"
+        target:
+          envVar: USE_MINIO
+        description: >-
+          `1` signs object URLs for the host the browser used, so files are
+          reached through the gateway's bucket route.
+      minioEndpointSSL:
+        schema:
+          type: string
+        default: "1"
+        target:
+          envVar: MINIO_ENDPOINT_SSL
+        description: '`1` signs object URLs for https, the scheme of the public address.'
+      s3EndpointURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: AWS_S3_ENDPOINT_URL
+        description: Mesh-internal URL of the S3 store, used when no browser request is involved.
+      s3Region:
+        schema:
+          type: string
+        default: us-east-1
+        target:
+          envVar: AWS_REGION
+        description: Region name S3 requests are signed with.
+      s3Bucket:
+        schema:
+          type: string
+        default: uploads
+        target:
+          envVar: AWS_S3_BUCKET_NAME
+        description: >-
+          Bucket for attachments, images and exports. The gateway routes the
+          path of the same name to the store.
+      s3AccessKeyID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: AWS_ACCESS_KEY_ID
+        description: Access key ID for the S3 store.
+      s3SecretAccessKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AWS_SECRET_ACCESS_KEY
+        description: Secret access key for the S3 store.
+      # Upstream's default, 5 MiB; the gateway limits request bodies to the
+      # same size, as upstream's proxy does.
+      fileSizeLimit:
+        schema:
+          type: integer
+        default: 5242880
+        target:
+          envVar: FILE_SIZE_LIMIT
+        description: Largest file a person may upload, in bytes.
+    outputs: {}

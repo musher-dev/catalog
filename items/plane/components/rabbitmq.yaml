@@ -1,0 +1,103 @@
+# Plane's Celery broker, the `plane-mq` service of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2. Plane takes its
+# broker only as an AMQP URL (CELERY_BROKER_URL = AMQP_URL, apps/api/plane/
+# settings/common.py, v1.5.2), so this is RabbitMQ rather than the Valkey
+# node. Adapted from the `firecrawl` item's broker (items/firecrawl/
+# components/rabbitmq.yaml), not a copy of it: Plane's queues hold work that
+# has not run yet, so this one keeps its data on a volume and has a vhost of
+# its own, as upstream's does.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    RabbitMQ message broker with one password-protected user and vhost,
+    carrying Plane's Celery task queue, with its data on one volume.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 4.4.0, the release the `firecrawl` item runs. Upstream pins
+      # rabbitmq:3.13.6-management-alpine, a series out of community support.
+      # Celery declares durable classic queues, which 4.x keeps. Alpine with
+      # no management plugin: nothing here uses the UI.
+      image: rabbitmq:4.4.0-alpine
+    # No command. The CMD is `rabbitmq-server`; the entrypoint chowns
+    # /var/lib/rabbitmq and drops root to the `rabbitmq` user through su-exec
+    # (4.4/alpine/docker-entrypoint.sh in docker-library/rabbitmq).
+    endpoints:
+      primary:
+        targetPort: 5672
+        protocol: TCP
+      # rabbitmq_prometheus, on by default, serves /metrics on 15692 with no
+      # credentials. It is the broker's only HTTP listener, so the readiness
+      # probe reads it. Private, like the broker.
+      metrics:
+        targetPort: 15692
+        protocol: HTTP
+    health:
+      readiness:
+        http:
+          endpoint: metrics
+          path: /metrics
+        initialDelaySeconds: 30
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+    volumes:
+      data:
+        minSizeGiB: 2
+        mountPath: /var/lib/rabbitmq
+  contract:
+    inputs:
+      # RabbitMQ keeps its data under a directory named for the node, which
+      # defaults to rabbit@<hostname>. A replacement container has a new
+      # hostname and would start from an empty directory beside the old one,
+      # so the name is fixed. Nothing clusters with this node.
+      nodeName:
+        schema:
+          type: string
+        default: rabbit@localhost
+        target:
+          envVar: RABBITMQ_NODENAME
+        description: Erlang node name, which names the data directory on the volume.
+      # The built-in `guest` user may connect only from localhost, so the
+      # broker creates this one on first boot (rabbit_env.erl in
+      # rabbitmq/rabbitmq-server).
+      defaultUser:
+        schema:
+          type: string
+        default: plane
+        target:
+          envVar: RABBITMQ_DEFAULT_USER
+        description: User the broker creates on first boot, with full rights on the vhost below.
+      defaultPassword:
+        schema:
+          type: string
+          minLength: 16
+          pattern: ^[A-Za-z0-9._~-]+$
+        sensitive: true
+        required: true
+        target:
+          envVar: RABBITMQ_DEFAULT_PASS
+        description: >-
+          Password of that user, set on first boot; copy it from the
+          deployment's Installation tab. At least 16 letters, digits or
+          `._~-`.
+      defaultVhost:
+        schema:
+          type: string
+        default: plane
+        target:
+          envVar: RABBITMQ_DEFAULT_VHOST
+        description: Vhost the broker creates on first boot, upstream's `plane`.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: >-
+          Mesh-internal `host:port` of the broker's AMQP listener, resolvable
+          only by workloads in the same deployment.
+        from:
+          endpoint: primary
+          property: privateAddress
