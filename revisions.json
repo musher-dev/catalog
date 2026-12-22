@@ -156,8 +156,8 @@
     "sha256": "4a70cb2d6c19999ed40a3b80830357c7b5d4f84b5d5c2637a6f32f4658b3b7ec"
   },
   "items/doom/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "b02a484f5565392ed92dbef9c5ac41bda38494c3616cbdd944d36a7220fbfb41"
+    "revision": 6,
+    "sha256": "59b015aff58b0bc0e18a71539928f47ec7778f99b9021bee84002c23378eb84b"
   },
   "items/doom/components/doom.yaml": {
     "revision": 4,

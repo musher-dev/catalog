@@ -63,8 +63,8 @@ spec:
     - question: Do I need a password to play Doom on Musher?
       answer: >-
         No. KasmVNC's own login prompt is off, and only people signed in to Musher as members of
-        the deployment's organization can open the session. The **Internal VNC password
-        (auto-generated)** is never entered by hand.
+        the deployment's organization can open the session. The internal VNC password is generated
+        automatically and never entered by hand.
     - question: Which version of Doom does Musher run?
       answer: >-
         The shareware episode in Chocolate Doom, from `kasmweb/doom:1.19.0` on
