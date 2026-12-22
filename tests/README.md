@@ -55,7 +55,7 @@ missing or a digest disagrees, the suite fails loudly and names the file.
 It is one pull request, and
 [`vendor/specifications/README.md`](../vendor/specifications/README.md) lists
 the steps: replace and verify the archives, edit `RELEASES`, point the editor's
-`yaml.schemas` in [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json)
+`yaml.schemas` in [`.vscode/settings.json`](../.vscode/settings.json)
 at the same releases (`spec.test.ts` fails while the two disagree), and run
 `npm test`. Any item or rule the new release disagrees with fails by name. A
 release that narrows what validates migrates the items in the same pull

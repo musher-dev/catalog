@@ -1,0 +1,16 @@
+{
+  // Flags an item in the editor against the same schemas `npm test` validates
+  // it with: the exact releases pinned in RELEASES (tests/lib/spec-schemas.ts),
+  // not the floating v2 alias, which moves the moment a release ships, before
+  // this repository adopts it. tests/spec.test.ts fails if these URLs and
+  // RELEASES disagree, so adopting a release updates both in one pull request.
+  "yaml.schemas": {
+    "https://specifications.musher.dev/listing/v2.2.1/listing.schema.json": "items/*/listing.yaml",
+    "https://specifications.musher.dev/blueprint/v2.6.1/blueprint.schema.json": "items/*/blueprint.yaml",
+    "https://specifications.musher.dev/component/v2.6.1/component.schema.json": "items/*/components/*.yaml"
+  },
+
+  // The corpus is authored YAML, not generated. Keep the formatter off it so a
+  // drive-by save does not reflow a document nobody edited.
+  "[yaml]": { "editor.formatOnSave": false }
+}

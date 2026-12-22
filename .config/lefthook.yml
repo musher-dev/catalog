@@ -24,7 +24,7 @@ pre-commit:
       run: task typecheck
 
     - name: shell
-      glob: ['.devcontainer/**/*.sh', '.config/prose/*.sh']
+      glob: '.config/prose/*.sh'
       run: task check:shell
 
     - name: workflow
@@ -94,7 +94,7 @@ commit-msg:
           printf "  Got:      %s\n" "$first_line" >&2
           printf "%s\n" "" >&2
           printf "%s\n" "  Types:  feat, fix, chore, docs, style, refactor, perf, test, ci, build, revert" >&2
-          printf "%s\n" "  Scopes: items, tests, devcontainer, ci, docs, repo, deps" >&2
+          printf "%s\n" "  Scopes: items, tests, ci, docs, repo, deps" >&2
           exit 1
         fi
         ' -- {1}
