@@ -199,6 +199,47 @@ export function checkServiceReadiness(context: SemanticContext): Diagnostic[] {
   return found;
 }
 
+/** The longest a readiness probe may wait before its first attempt when no startup probe carries the wait. */
+export const MAX_READINESS_DELAY_SECONDS = 30;
+
+/**
+ * CATALOG_READINESS_DELAY.
+ *
+ * A readiness delay is counted from the container's start and is always served
+ * in full, so an app that is up sooner is kept out of routing until it runs
+ * out. It protects nothing: a failing readiness probe only stops traffic, and
+ * never restarts the workload (component §5.4). A slow first boot belongs to a
+ * startup probe, which ends the wait the moment the app answers and suspends
+ * readiness until then.
+ *
+ * So beside a startup probe, readiness waits no longer than startup does; and
+ * without one it waits at most MAX_READINESS_DELAY_SECONDS.
+ */
+export function checkReadinessDelay(context: SemanticContext): Diagnostic[] {
+  const found: Diagnostic[] = [];
+  const delayOf = (probe: unknown): number => {
+    const delay = record(probe)['initialDelaySeconds'];
+    return typeof delay === 'number' ? delay : 0;
+  };
+  for (const doc of components(context)) {
+    const health = record(workloadOf(doc.value ?? null)['health']);
+    const delay = delayOf(health['readiness']);
+    const hasStartup = isRecord(health['startup']);
+    const limit = hasStartup ? delayOf(health['startup']) : MAX_READINESS_DELAY_SECONDS;
+    if (delay <= limit) continue;
+    found.push(
+      diag(
+        'CATALOG_READINESS_DELAY',
+        at(doc.path, '/spec/workload/health/readiness/initialDelaySeconds'),
+        hasStartup
+          ? `readiness waits ${delay} s and the startup probe ${limit} s, so an app that has already started stays out of routing; remove the readiness delay`
+          : `readiness waits ${delay} s before its first attempt, however soon the app is up; carry a boot longer than ${limit} s in a startup probe`,
+      ),
+    );
+  }
+  return found;
+}
+
 /* ------------------------------------------------------------------- media */
 
 export type Dimensions = { width: number; height: number };
@@ -462,6 +503,7 @@ export const POLICY_CHECKS: readonly ((context: SemanticContext) => Diagnostic[]
   checkPrivilegedPort,
   checkPortInputMismatch,
   checkServiceReadiness,
+  checkReadinessDelay,
   checkMediaDimensions,
   checkLineEndings,
   checkInternalReferences,
