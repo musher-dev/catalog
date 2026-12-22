@@ -60,6 +60,10 @@ const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 /** `slug: field` pairs missing today: none. Kept for the ratchet, so it can only stay empty. */
 const MISSING_COPY_FIELD_ALLOWLIST = new Set<string>([]);
 
+/** One or two bold names said to be on the Deployment tab: "the **Owner password** from the deployment's Deployment tab". */
+const BOLD_ON_DEPLOYMENT_TAB =
+  /\*\*([^*]+)\*\*(?: and \*\*([^*]+)\*\*)? (?:from|on) the (?:deployment's )?Deployment tab/g;
+
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
 
@@ -314,6 +318,25 @@ describe('storefront quality', () => {
 
     it('removes an allowlisted gap once it is filled', () => {
       assert.deepEqual(stale, [], `now present; drop from MISSING_COPY_FIELD_ALLOWLIST: ${stale.join(', ')}`);
+    });
+
+    // The console's sign-in banner finds a password by the bold label in these
+    // steps, so a label that is close but not exact names nothing.
+    it('names a password by its exact deploy-form label', () => {
+      const misnamed = discoverItems().flatMap(({ slug, listingPath, blueprintPath }) => {
+        if (!listingPath || !blueprintPath) return [];
+        const steps = String(YAML.parse(fs.readFileSync(listingPath, 'utf8')).spec.gettingStarted ?? '');
+        const parameters: Record<string, { generator?: unknown; ui?: { label?: string } }> =
+          YAML.parse(fs.readFileSync(blueprintPath, 'utf8')).spec.parameters ?? {};
+        const labels = Object.values(parameters).flatMap(({ generator, ui }) =>
+          generator && ui?.label ? [ui.label] : [],
+        );
+        return [...steps.replace(/\s+/g, ' ').matchAll(BOLD_ON_DEPLOYMENT_TAB)]
+          .flatMap(([, first, second]) => [first, second])
+          .filter((name) => name !== undefined && !labels.includes(name))
+          .map((name) => `${slug}: ${name}`);
+      });
+      assert.deepEqual(misnamed, []);
     });
   });
 

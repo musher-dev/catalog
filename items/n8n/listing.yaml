@@ -50,7 +50,7 @@ spec:
     across restarts.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
-    2. Sign in to n8n with your verified email and the **Owner password** from
+    2. Sign in to n8n with your Musher email and the **Owner password** from
        the deployment's Deployment tab. There is no setup screen.
     3. Build your first workflow on the canvas. Webhook URLs already use the
        deployment's own address.

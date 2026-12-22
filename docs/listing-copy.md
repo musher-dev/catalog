@@ -77,6 +77,15 @@ tells and retired positioning vocabulary.
 - **Holds no credential.** Name a deploy-form field by its label ("the
   **Owner password** from the Deployment tab"), never its value. Source:
   listing v2 §4 ("SHOULD NOT hold a parameter's value or any credential").
+- **Bold a password's label only when these steps need it, and write the label
+  exactly.** The console's sign-in banner is to name the labels in bold here
+  ([platform-console#791](https://github.com/musher-dev/platform-console/issues/791)),
+  so a bold database password sends a new person looking for something they
+  never type. Say the rest in plain words ("keep the encryption key with your
+  backups"). Check: `storefront.test.ts` (a bold name said to be on the
+  Deployment tab is a deploy-form label, word for word).
+- **Start with "sign in to Musher"** when the deployment's URL asks for it, then
+  the tool's own sign-in, if it has one, with "your Musher email".
 
 ## `tags` and `category`
 

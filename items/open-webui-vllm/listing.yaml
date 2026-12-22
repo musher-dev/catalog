@@ -76,8 +76,8 @@ spec:
     branding in deployments with more than 50 users in a 30-day period,
     unless the copyright holder allows it.
   gettingStarted: |
-    1. Open the deployment's URL and sign in through the platform. Do this first
-       if you want to be the admin: the first person to sign in becomes it.
+    1. Open the deployment's URL and sign in to Musher. Do this first if you
+       want to be the admin: the first person to sign in becomes it.
     2. Start a chat. The model is already connected, but on a first start it
        answers only once vLLM has loaded it, which can take 20 minutes or more.
     3. Ask your team to sign in the same way, and manage their access from the

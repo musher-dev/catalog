@@ -59,8 +59,9 @@ spec:
     token there.
   gettingStarted: |
     1. Allow a few minutes on first boot while the database migrations run.
-    2. Copy the **Admin password** from the deployment's Deployment tab and
-       sign in with your Musher email.
+    2. Open the deployment's URL and sign in to Musher. Then sign in to Label
+       Studio with your Musher email and the **Admin password** from the
+       deployment's Deployment tab.
     3. Change the password in Label Studio's account settings. Editing the
        parameter later does not update the account.
     4. Create a project, set up its labeling template and import your data.
