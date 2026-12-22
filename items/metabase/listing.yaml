@@ -81,7 +81,7 @@ spec:
   gettingStarted: |
     1. Copy the **Admin password** from the deployment's Deployment tab.
     2. Open the deployment's URL, sign in to Musher, then sign in to Metabase
-       with the email you deployed with and that password.
+       with your Musher email and that password.
     3. Add a database in **Admin > Databases**. Use a read-only database user
        that can see only the schemas you want to explore. Another deployment's
        database works if it can be reached from the internet.

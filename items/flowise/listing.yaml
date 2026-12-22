@@ -48,8 +48,8 @@ spec:
     checks a chatflow's API key where you assign one. Share links
     (`/chatbot/…`) open only for signed-in people.
   gettingStarted: |
-    1. Open the deployment's URL and create the Flowise admin account on the
-       sign-up screen. Do this right away: the first signed-in person to reach
+    1. Open the deployment's URL and sign in to Musher, then create the
+       Flowise admin account on the sign-up screen. Do this right away: the first signed-in person to reach
        that screen becomes the admin.
     2. Add your model provider as a credential inside Flowise.
     3. Build a chatflow on the canvas, wiring together a model and any

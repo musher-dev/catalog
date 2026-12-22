@@ -91,7 +91,8 @@ spec:
     - Grafana Enterprise features, such as reports and data source
       permissions, are not part of the open-source edition.
   gettingStarted: |
-    1. Copy the **Admin password** from the deployment's Deployment tab.
+    1. Copy the **Admin password (user name admin)** from the deployment's
+       Deployment tab.
     2. Open the deployment's URL, sign in to Musher, and choose **Sign in with
        Musher** so that your own account exists.
     3. Sign out, sign in as `admin` with that password, and make your account

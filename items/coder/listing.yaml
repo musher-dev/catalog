@@ -86,8 +86,9 @@ spec:
     template build fails if an external app URL uses a scheme such as
     `javascript:` or `data:`.
   gettingStarted: |
-    1. Copy the **Owner password** from the deployment's Deployment tab and
-       sign in with the email you deployed with.
+    1. Open the deployment's URL and sign in to Musher. Then sign in to Coder
+       with your Musher email and the **Owner password** from the deployment's
+       Deployment tab.
     2. Create a template for where workspaces will run: an AWS, Google Cloud,
        Azure or DigitalOcean account, a Kubernetes cluster, or VMs you already
        have. Give it its credentials as template variables. The Docker starter

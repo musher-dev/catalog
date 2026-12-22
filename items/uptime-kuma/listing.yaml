@@ -73,8 +73,8 @@ spec:
     3. To share status publicly, open **Status Pages**, create a page, add
        monitors to it and save. Anyone can open it at `/status/<slug>` on the
        deployment's URL, without a Musher account.
-    4. Keep the **Admin password** from the deployment's Deployment tab in
-       case you switch Uptime Kuma's login back on.
+    4. If you ever switch Uptime Kuma's own login back on, its admin password
+       is on the deployment's Deployment tab.
   faqs:
     - question: Do I need a password to open Uptime Kuma on Musher?
       answer: >-

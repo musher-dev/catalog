@@ -87,7 +87,7 @@ spec:
       turn that off.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
-    2. Sign in to Activepieces with your verified email and the **Owner
+    2. Sign in to Activepieces with your Musher email and the **Owner
        password** from the deployment's Deployment tab.
     3. Create a flow, pick a trigger such as **Webhook** or **Schedule**, add
        steps, and publish it. Webhook URLs already use the deployment's own

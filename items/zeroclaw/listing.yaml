@@ -80,8 +80,8 @@ spec:
 
     ZeroClaw is pre-1.0 and changes quickly between releases.
   gettingStarted: |
-    1. Open the deployment right after installing it. The first person through
-       the platform's sign-in pairs their browser by confirming the code the
+    1. Right after deploying, open the deployment's URL and sign in to Musher.
+       The first person in pairs their browser by confirming the code the
        dashboard fills in.
     2. In **Quickstart**, pick a model provider, enter its credential and model,
        and choose a risk profile. For any OpenAI-compatible API, choose the

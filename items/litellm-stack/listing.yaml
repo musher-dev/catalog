@@ -84,7 +84,7 @@ spec:
     5. Turn on response caching from the dashboard if you want it. It is off by
        default.
 
-    Leave the **Salt key** as it is. Rotating it after saving a provider
+    Leave the salt key as it is. Rotating it after saving a provider
     credential makes that credential unreadable.
   faqs:
     - question: How do I sign in to the LiteLLM Stack dashboard?

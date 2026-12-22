@@ -106,7 +106,7 @@ spec:
     new migrations when it starts on the new release.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
-    2. Sign in to Sim with your verified email and the **Owner password**
+    2. Sign in to Sim with your Musher email and the **Owner password**
        from the deployment's Deployment tab.
     3. Create a workflow, add an **Agent** block and pick a `litellm/` model
        from your organization's connection, then run it from the editor.
