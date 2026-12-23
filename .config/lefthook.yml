@@ -59,7 +59,11 @@ pre-commit:
     - name: prose
       # A style or the view changes what every listing is held to, so the
       # whole corpus is linted, not only the staged files.
-      glob: ['items/*/listing.yaml', 'musher-agents/*/listing.yaml', 'musher-engines/*/listing.yaml', '.config/prose/**']
+      glob:
+        - 'items/*/listing.yaml'
+        - 'musher-agents/*/listing.yaml'
+        - 'musher-engines/*/listing.yaml'
+        - '.config/prose/**'
       run: task lint:prose
       fail_text: >-
         Vale found an error in listing prose. The rules are in
