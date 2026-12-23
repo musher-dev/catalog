@@ -27,7 +27,7 @@ spec:
 
     ## What you get
     - Open WebUI, behind your Musher sign-in
-    - The model you choose, on a GPU of its own and already connected
+    - The model you choose, on a GPU of its own
     - 8 GiB of storage for accounts and chats
 
     ## What you'll be asked for
