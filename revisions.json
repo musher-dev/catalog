@@ -867,6 +867,14 @@
     "revision": 1,
     "sha256": "74ef8e2928bc3237c6aa0e91ec8b285b6cda371525a2e43fdd55485e26b77ef9"
   },
+  "items/vllm/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "00760e4ffbd800e5676aea58a32635607f699d2cea07722fd1e148cddd77ec68"
+  },
+  "items/vllm/components/vllm.yaml": {
+    "revision": 1,
+    "sha256": "fcffdafb6e6dac698dfcb231ea776804a93579f8fc01525b0d4b3e6ef73119e3"
+  },
   "items/voicestudio/blueprint.yaml": {
     "revision": 3,
     "sha256": "db7a07b51fa217644bd013a497b18c8bdcb56a1333e1a3a3547bde49afe07c57"

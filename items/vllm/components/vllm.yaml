@@ -1,0 +1,200 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    vLLM serving one Hugging Face model on one NVIDIA GPU through an
+    OpenAI-compatible API behind a key, publishing its private base URL, the
+    key and the model's name.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED to the build the open-webui-vllm item runs, which has served a
+      # model on this platform's GPU hosts. That item's components/vllm.yaml
+      # records why it is the bare CUDA 13 tag (it needs NVIDIA driver 580) and
+      # not `-cu129`, which does not start. Move the two together.
+      image: vllm/vllm-openai:v0.31.0
+    # The image's ENTRYPOINT is `vllm serve` (docker/Dockerfile at v0.31.0),
+    # which takes the model as an argument and nothing from the environment,
+    # and a model brings arguments of its own. The shell looks those up, then
+    # becomes `vllm serve`.
+    #
+    # - Qwen/Qwen3-4B-Instruct-2507, the default, runs with the arguments the
+    #   open-webui-vllm item gives it. Its weights are 8.04 GB, and 32768 of its
+    #   262144 tokens leave a 24 GB card room for two full-length requests at
+    #   once; that item's component shows the sums.
+    # - openai/gpt-oss-20b writes OpenAI's harmony format, whose tool calls the
+    #   `openai` parser reads (docs/features/tool_calling.md). Its weights are
+    #   about 13.8 GB.
+    # - Any other model runs at its repository's current commit, with no
+    #   tool-call parser: each family needs its own, several need a chat
+    #   template too, and a wrong one garbles replies. `auto` gives it the
+    #   longest context that fits the card, up to its own limit
+    #   (vllm/config/model.py), where a fixed length would stop a model with a
+    #   shorter one from starting.
+    #
+    # --enable-auto-tool-choice makes vLLM parse a tool call out of a request
+    # whose tool_choice is "auto", the default once a request carries tools.
+    # Code a model repository ships is never run: --trust-remote-code is off.
+    #
+    # --gpu-memory-utilization 0.90, below v0.31.0's default of 0.92, leaves
+    # about 0.45 GiB of a 24 GB card for memory vLLM's profile does not see.
+    # --disable-access-log-for-endpoints keeps the probes out of the log.
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        case "$SERVED_MODEL" in
+          Qwen/Qwen3-4B-Instruct-2507)
+            set -- --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+              --max-model-len 32768 \
+              --enable-auto-tool-choice --tool-call-parser hermes ;;
+          openai/gpt-oss-20b)
+            set -- --revision 6cee5e81ee83917806bbde320786a8fb61efebee \
+              --max-model-len 32768 \
+              --enable-auto-tool-choice --tool-call-parser openai ;;
+          *)
+            set -- --max-model-len auto ;;
+        esac
+        exec vllm serve "$SERVED_MODEL" "$@" \
+          --gpu-memory-utilization 0.90 \
+          --disable-access-log-for-endpoints /health
+    endpoints:
+      # vLLM's default --port. With --host unset it binds every IPv4 interface.
+      primary:
+        targetPort: 8000
+        protocol: HTTP
+        # vLLM checks the key on every path under /v1, and answers 401 without
+        # it (vllm/entrypoints/serve/middleware/authenticate.py), so a
+        # blueprint may let /v1 past the platform's sign-in.
+        #
+        # Not `bearerToken`. The key guards /v1, /v2, /inference and /cohere
+        # only. /invocations serves the same model with no check, so any
+        # made-up bearer token would open the GPU to the internet.
+        exemptibleRequests:
+          paths:
+            - /v1
+    health:
+      # /health needs no key. vLLM listens on 8000 only once the engine has
+      # downloaded the weights, loaded them and compiled the model, so the
+      # startup probe carries the whole wait: a first attempt after 60 s, then
+      # one every 10 s for 264 attempts, about 45 minutes. A first start of
+      # Qwen3 4B took 19 min 42 s on a pilot host, 17 of them downloading 8 GB
+      # at about 8 MB/s; at that speed gpt-oss 20B's 13.8 GB takes about 29
+      # minutes. A start that exhausts the probe is restarted in place, which
+      # keeps the container's writable layer, so the next attempt resumes the
+      # download. A later start of the same container takes a minute or two.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 60
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 264
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+      # The API server answers /health apart from the engine, which runs in a
+      # process of its own, so a long generation does not hold it up.
+      liveness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 3
+  contract:
+    inputs:
+      # The name vLLM serves the model under, too. The pattern takes a Hugging
+      # Face `owner/name` and refuses a leading dash, which `vllm serve` would
+      # read as an option.
+      model:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+        default: Qwen/Qwen3-4B-Instruct-2507
+        target:
+          envVar: SERVED_MODEL
+        description: >-
+          Hugging Face model to serve, as owner/name. It has to be one vLLM
+          supports, and to fit a GPU with 24 GB of memory.
+      hfToken:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: HF_TOKEN
+        description: >-
+          Hugging Face access token, needed only for a gated or private model.
+      # vLLM reads VLLM_API_KEY when no --api-key is given, so the key never
+      # sits in argv. It reads an empty one as no key at all and then serves
+      # /v1 to anyone, so the schema refuses a short one.
+      apiKey:
+        schema:
+          type: string
+          minLength: 16
+        sensitive: true
+        required: true
+        target:
+          envVar: VLLM_API_KEY
+        description: >-
+          Key clients send on every /v1 request, as `Authorization: Bearer
+          <key>`.
+      # vLLM's API server waits this long for the engine, the download
+      # included, then exits. An hour is past the startup probe's 45 minutes,
+      # so the probe decides first, and its restart keeps what was downloaded.
+      engineReadyTimeoutSeconds:
+        schema:
+          type: integer
+          minimum: 1
+        default: 3600
+        target:
+          envVar: VLLM_ENGINE_READY_TIMEOUT_S
+        description: >-
+          Seconds vLLM waits on a start for its engine to download, load and
+          compile the model before it gives up.
+      # huggingface_hub reads the same variable to turn its telemetry off.
+      doNotTrack:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: DO_NOT_TRACK
+        description: >-
+          Whether vLLM's usage statistics and Hugging Face Hub telemetry are
+          off, as the literal string both parse.
+    outputs:
+      # The three members of an OpenAI-compatible connection, under the names
+      # the open-webui-vllm item's `llm` node publishes them with.
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of vLLM's OpenAI-compatible API on the deployment's private
+          network, resolvable only by workloads in the same deployment.
+        from:
+          template: "http://${{ self.endpoints.primary.privateHostname }}:${{ self.endpoints.primary.privatePort }}/v1"
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer token for the API above.
+        from:
+          input: apiKey
+      model:
+        schema:
+          type: string
+        description: Model the API above serves, as /v1/models lists it.
+        from:
+          input: model

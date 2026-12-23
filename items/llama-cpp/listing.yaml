@@ -98,6 +98,7 @@ spec:
         every route except `/health` needs the **API key** as a bearer token or `X-Api-Key`.
   alternatives:
     - listingRef: ollama
+    - listingRef: vllm
     - listingRef: open-webui-vllm
   category: MODELS
   lifecycleStage: BETA

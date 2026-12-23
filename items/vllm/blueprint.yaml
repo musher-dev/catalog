@@ -1,0 +1,71 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: vllm
+  revision: 1
+  description: >-
+    vLLM on one NVIDIA GPU, serving an open model from Hugging Face through an
+    OpenAI-compatible API that clients call with a generated key.
+# One node. It is a blueprint and not a COMPONENT item because only a node can
+# ask for a GPU, and vLLM's CUDA image runs on nothing else.
+spec:
+  nodes:
+    vllm:
+      componentRef: ./components/vllm.yaml
+      # One NVIDIA GPU, with 8 vCPU and 32 GiB of memory. The profile names no
+      # card, and the default model's context is sized for 24 GB
+      # (components/vllm.yaml), so the node pins a card with at least that
+      # much. `cuda`, because the image is a CUDA build.
+      compute:
+        profile: gpu.economy.small
+        placement:
+          acceleratorRuntimes:
+            - cuda
+          minAcceleratorMemoryGiB: 24
+      # No volumes: a new container downloads the weights on its first start
+      # (components/vllm.yaml).
+      #
+      # Every route needs one credential or the other. /v1 passes the
+      # platform's sign-in, because API clients have no session, and vLLM
+      # checks the key there itself. Everything else vLLM serves has no check
+      # of its own, /invocations included, so it stays behind the sign-in.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+          accessExemptions:
+            - PATHS
+      bindings:
+        apiKey:
+          parameter: apiKey
+        model:
+          parameter: model
+        hfToken:
+          parameter: hfToken
+  parameters:
+    # Two to pick from, and any other Hugging Face id can be typed. Both have
+    # an entry in the component's command, which pins their commit and turns
+    # their tool calls on.
+    model:
+      default: Qwen/Qwen3-4B-Instruct-2507
+      ui:
+        label: Model
+        order: 1
+        options:
+          - value: Qwen/Qwen3-4B-Instruct-2507
+            label: Qwen3 4B
+          - value: openai/gpt-oss-20b
+            label: gpt-oss 20B, larger and slower to start
+        editable: true
+    hfToken:
+      ui:
+        label: Hugging Face token
+        order: 2
+    apiKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: API key
+        order: 3

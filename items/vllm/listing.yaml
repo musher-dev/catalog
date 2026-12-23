@@ -1,0 +1,131 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: vllm
+spec:
+  itemType: BLUEPRINT
+  displayName: vLLM
+  summary: >-
+    Run an open Hugging Face model on your own GPU and call it from your code
+    through vLLM's OpenAI-compatible API and a key.
+  overview: |
+    ## What it is
+    vLLM is an open source inference server for large language models. It loads
+    a model onto a GPU and answers many requests at once through an
+    OpenAI-compatible API, so code written for OpenAI's client libraries works
+    once its base URL, key and model name are changed. This deployment runs one
+    model on one GPU, and no model provider sees your prompts.
+
+    ## When to use
+    - Your own software needs a model API, and you want to choose the model and
+      the hardware it runs on.
+    - Your prompts must not be sent to a hosted model API.
+    - You send enough requests that paying for a GPU by the hour suits you
+      better than paying by the token.
+    - For a chat interface over the same engine, deploy **Open WebUI + vLLM**
+      instead. This listing is the API alone.
+
+    ## What you'll be asked for
+    - A **model**, already answered with Qwen3 4B. Pick gpt-oss 20B, or type the
+      Hugging Face name of another model, such as `owner/name`.
+    - A **Hugging Face token**, only if that model is gated or private.
+
+    The API key is generated for you, and you can reveal it on the deployment's
+    Deployment tab.
+
+    ## Before you deploy
+    vLLM needs GPU compute: one NVIDIA GPU with at least 24 GB of memory, beside
+    8 vCPU and 32 GiB of RAM (`gpu.economy.small`). GPU compute must be open in
+    a region before it can be placed. The GPU is billed for every hour the
+    deployment runs, whether or not requests arrive.
+
+    The first start takes a while. The host pulls the vLLM image, a 9 GB
+    download, then vLLM downloads the model from Hugging Face, loads it and
+    compiles it for the card. Allow about 20 minutes for Qwen3 4B, an 8 GB
+    model, and about 35 for gpt-oss 20B, which is 14 GB. The model is not kept
+    on a volume, so a new container downloads it again: after a redeploy, an
+    update, a changed setting or a move to another host.
+
+    ## Defaults
+    A single container runs `vllm/vllm-openai:v0.31.0` on port 8000 behind
+    Musher's HTTPS edge. It serves `Qwen/Qwen3-4B-Instruct-2507` with a
+    32,768-token context, streaming and tool calls. gpt-oss 20B runs with the
+    same context and with tool calls too. Any other model gets the longest
+    context that fits the card. vLLM's usage statistics are switched off.
+
+    ## Access and security
+    Paths under `/v1` need the API key, sent as `Authorization: Bearer <key>`,
+    and nothing else, so your code can call them from anywhere. Every other
+    path, the API reference at `/docs` included, needs your Musher sign-in.
+    There is one key: anyone who holds it can use the model.
+
+    ## Choosing another model
+    - It has to be a model [vLLM
+      supports](https://docs.vllm.ai/en/latest/models/supported_models.html),
+      and its weights have to leave room for the context on a 24 GB GPU. As a
+      guide, stay under about 16 GB of weights.
+    - A model that doesn't fit, or that needs its own code from Hugging Face,
+      doesn't start. The deployment's logs say why.
+    - Tool calls work with Qwen3 4B and gpt-oss 20B only. Each family of models
+      needs its own setting for them.
+    - The model's own licence applies to how you use it.
+
+    ## Licences
+    vLLM is licensed Apache-2.0, as are Qwen3 4B and gpt-oss 20B.
+  gettingStarted: |
+    1. Wait for the deployment to report healthy. A first start takes about 20
+       minutes with Qwen3 4B, and longer with a larger model.
+    2. Copy the deployment's URL, and reveal the **API key** on its Deployment
+       tab.
+    3. In your code, set the OpenAI client's base URL to the deployment's URL
+       followed by `/v1`, its key to the API key, and the model to the name you
+       deployed, such as `Qwen/Qwen3-4B-Instruct-2507`.
+    4. To check it first, send `GET /v1/models` with the header
+       `Authorization: Bearer <key>`. It lists the model being served.
+
+    To read the API reference, open `/docs` on the deployment's URL and sign in
+    to Musher.
+  faqs:
+    - question: What GPU does vLLM need on Musher?
+      answer: >-
+        One NVIDIA GPU with at least 24 GB of memory, beside 8 vCPU and 32 GiB of RAM
+        (`gpu.economy.small`). GPU compute must be open in a region before vLLM can be placed.
+    - question: Which models can I serve with vLLM on Musher?
+      answer: >-
+        Qwen3 4B, the default, gpt-oss 20B, or another Hugging Face model that vLLM supports and
+        that fits a 24 GB GPU: type its name as the **Model**. A gated or private one also needs a
+        **Hugging Face token**. Each deployment serves one model.
+    - question: Can I use the OpenAI SDK with vLLM?
+      answer: >-
+        Yes. Set the client's base URL to the deployment's URL followed by `/v1`, and its key to the
+        generated **API key**. The model name is the Hugging Face name you deployed, such as
+        `Qwen/Qwen3-4B-Instruct-2507`.
+    - question: Is the vLLM API open to the internet?
+      answer: >-
+        It can be reached from anywhere, but every path under `/v1` refuses a request without the
+        **API key**, and every other path needs a Musher sign-in.
+    - question: Does vLLM on Musher support tool calling?
+      answer: >-
+        With Qwen3 4B and gpt-oss 20B, yes. Other models run without it, because vLLM needs a
+        setting particular to each family of models.
+  alternatives:
+    - listingRef: open-webui-vllm
+    - listingRef: llama-cpp
+    - listingRef: ollama
+  category: MODELS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - llm
+    - inference
+    - gpu
+    - vllm
+    - openai-compatible
+    - self-hosted
+    - hugging-face
+    - ai
+  homepageURL: https://vllm.ai
+  sourceRepositoryURL: https://github.com/vllm-project/vllm
+  supportURL: https://docs.vllm.ai
+  license: Apache-2.0
+  icon: media/icon.png
+  ogImage: media/og.png

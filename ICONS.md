@@ -128,6 +128,7 @@ under that repository's licence; each is recorded in
 | `uptime-kuma` | <https://raw.githubusercontent.com/louislam/uptime-kuma/2.5.11/public/icon-512x512.png> | in-repo asset | Uptime Kuma mark from the louislam/uptime-kuma repository (MIT-licensed project); nominative use. |
 | `valkey` | <https://github.com/valkey-io.png?size=512> | GitHub org avatar | Valkey mark via the valkey-io GitHub org avatar (BSD-3-Clause project; the mark belongs to the Linux Foundation); nominative use. Served at 460 px square. |
 | `vane` | <https://raw.githubusercontent.com/ItzCrazyKns/Vane/v1.12.2/public/icon.png> | in-repo asset (440 px square, used as is) | Vane mark from the ItzCrazyKns/Vane repository (formerly Perplexica; MIT-licensed project); nominative use. |
+| `vllm` | <https://github.com/vllm-project.png?size=512> | GitHub org avatar (served at its native 460 px, used as is) | vLLM mark via the vllm-project GitHub org avatar (Apache-2.0-licensed project; neither the licence nor this use grants trademark rights); nominative use. |
 | `voicestudio` | <https://raw.githubusercontent.com/debpalash/VoiceStudio/v0.5.6/docs/logo.png> | in-repo asset | VoiceStudio logo from the debpalash/VoiceStudio repository (AGPL-3.0-licensed project); nominative use. |
 | `zeroclaw` | <https://raw.githubusercontent.com/zeroclaw-labs/zeroclaw/v0.8.5/web/public/logo.png> | in-repo asset | ZeroClaw web dashboard logo from the zeroclaw-labs/zeroclaw repository (MIT OR Apache-2.0-licensed project); nominative use. |
 
