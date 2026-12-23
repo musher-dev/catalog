@@ -564,16 +564,16 @@
     "sha256": "aa9e1ce8a9e006cb6e921db3da125effe48fa115d89db1f2d533761917e65377"
   },
   "items/open-webui-vllm/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "7abfdbae4c9bdcbdffcaa1cf223fb08f8d045261800d9982c145d8c18b4d4d75"
+    "revision": 4,
+    "sha256": "035d6c13bc75da6c363232dbf75120ccfa6ae64288cfa32f8cf58d8dad931a83"
   },
   "items/open-webui-vllm/components/open-webui.yaml": {
     "revision": 3,
     "sha256": "125ff9326aef78cf4706da2b08a67d81668e40b9b878527781e1b0427f6928f9"
   },
   "items/open-webui-vllm/components/vllm.yaml": {
-    "revision": 3,
-    "sha256": "8bee2c2fbda971da370b5829ce83bc2e285c52ca1967fbf3c2a6e06c91f7ecc7"
+    "revision": 4,
+    "sha256": "b96877b23909bb790c0e1065febc3bc72255f8d74f04ea06746f0e400c6d5081"
   },
   "items/open-webui/blueprint.yaml": {
     "revision": 12,
