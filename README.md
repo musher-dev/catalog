@@ -58,6 +58,29 @@ platform-api ships that flag
 ([platform-api#2469](https://github.com/musher-dev/platform-api/issues/2469)),
 nobody imports these items, because the storefront would show them.
 
+### Listings kept for running a model
+
+`musher-engines/<slug>/` holds the engines behind **Run a model** on the
+Console's Models page: vLLM, the default, SGLang and llama.cpp. They are kept as
+the agents' listings are: same layout, same contracts, and never offered in the
+catalog. `tests/musher-engines.test.ts` holds what is particular to them:
+
+- the slug is `musher-engine-<engine>`, a prefix nothing outside the folder takes;
+- the listing is a `BLUEPRINT` with no `agentParts`, and no listing names it as an
+  alternative;
+- the Blueprint has one node, `engine`, on one NVIDIA GPU, and declares `model`,
+  `contextLength`, `hfToken` and a generated `apiKey`, each bound to the input of
+  the same name;
+- only `/v1` passes the platform's sign-in, and the key is required and at least
+  16 characters.
+
+`engine-models.yaml` lists the models offered by name, with what each
+engine needs to serve them and which engines have served them on a Musher GPU.
+
+platform-api hides a kept listing by its slug's prefix and knows only
+`musher-agent-` today, so **nobody imports these items until it knows
+`musher-engine-`**: the storefront would show them.
+
 ## Item contracts
 
 These are hard requirements. A violation is rejected when the platform syncs

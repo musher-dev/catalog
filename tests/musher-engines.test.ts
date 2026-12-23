@@ -1,0 +1,134 @@
+/**
+ * The engines behind "Run a model", under `musher-engines/`.
+ *
+ * Each item is the Blueprint the platform runs, hidden, for a model an
+ * organization runs for itself. The platform answers its parameters and calls it
+ * through the model gateway, so what those two rely on is held here; every other
+ * suite holds these items to what any item is held to.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import YAML from 'yaml';
+
+import { discoverItems, isRecord } from './lib/catalog.ts';
+import { ITEMS_DIR, MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR, REPO_ROOT } from './lib/paths.ts';
+
+const PREFIX = 'musher-engine-';
+const SLUG = /^musher-engine-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** What the platform answers on every engine. */
+const PARAMETERS = ['model', 'contextLength', 'hfToken', 'apiKey'] as const;
+/** What only some engines take; a model may set one only for an engine that has it. */
+const OPTIONAL_SETTINGS = ['modelRevision', 'toolCallParser', 'reasoningParser'] as const;
+
+const get = (value: unknown, ...keys: string[]): unknown =>
+  keys.reduce<unknown>((acc, key) => (isRecord(acc) ? acc[key] : undefined), value);
+const read = (file: string | null): unknown =>
+  file === null ? undefined : YAML.parse(fs.readFileSync(file, 'utf8'));
+
+const engines = discoverItems(MUSHER_ENGINES_DIR);
+const others = [...discoverItems(ITEMS_DIR), ...discoverItems(MUSHER_AGENTS_DIR)];
+const engineSlugs = new Set(engines.map((item) => item.slug));
+
+describe('listings kept for running a model', () => {
+  it(`leaves the ${PREFIX} prefix to musher-engines/`, () => {
+    const taken = others.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
+    assert.deepEqual(taken, []);
+  });
+
+  it('is never named as an alternative', () => {
+    const links = [...others, ...engines].flatMap((item) => {
+      const alternatives = get(read(item.listingPath), 'spec', 'alternatives');
+      return (Array.isArray(alternatives) ? alternatives : [])
+        .map((alternative) => get(alternative, 'listingRef'))
+        .filter((ref) => typeof ref === 'string' && engineSlugs.has(ref))
+        .map((ref) => `${item.label} -> ${String(ref)}`);
+    });
+    assert.deepEqual(links, []);
+  });
+});
+
+for (const item of engines) {
+  describe(item.label, () => {
+    const listing = read(item.listingPath);
+    const blueprint = read(item.blueprintPath);
+    const node = get(blueprint, 'spec', 'nodes', 'engine');
+    const component = read(path.join(item.root, String(get(node, 'componentRef'))));
+
+    it(`is named ${PREFIX}<engine>`, () => {
+      assert.match(item.slug, SLUG);
+    });
+
+    it('is a BLUEPRINT listing that is part of no agent', () => {
+      assert.equal(get(listing, 'spec', 'itemType'), 'BLUEPRINT');
+      assert.equal(get(listing, 'spec', 'agentParts'), undefined);
+    });
+
+    it('is one node on one NVIDIA GPU', () => {
+      assert.deepEqual(Object.keys(get(blueprint, 'spec', 'nodes') as object), ['engine']);
+      assert.match(String(get(node, 'compute', 'profile')), /^gpu\./);
+      assert.deepEqual(get(node, 'compute', 'placement', 'acceleratorRuntimes'), ['cuda']);
+    });
+
+    for (const name of PARAMETERS) {
+      it(`takes ${name} and passes it to the engine's ${name}`, () => {
+        assert.ok(isRecord(get(blueprint, 'spec', 'parameters', name)));
+        assert.equal(get(node, 'bindings', name, 'parameter'), name);
+      });
+    }
+
+    it('lets only /v1 past the sign-in, behind a key it generates', () => {
+      assert.equal(get(node, 'exposure', 'primary', 'access'), 'RESTRICTED');
+      assert.deepEqual(get(node, 'exposure', 'primary', 'accessExemptions'), ['PATHS']);
+      assert.deepEqual(
+        get(component, 'spec', 'workload', 'endpoints', 'primary', 'exemptibleRequests', 'paths') ??
+          get(component, 'spec', 'endpoints', 'primary', 'exemptibleRequests', 'paths'),
+        ['/v1'],
+      );
+      assert.ok(isRecord(get(blueprint, 'spec', 'parameters', 'apiKey', 'generator')));
+      const key = get(component, 'spec', 'contract', 'inputs', 'apiKey');
+      assert.equal(get(key, 'required'), true);
+      assert.equal(get(key, 'sensitive'), true);
+      assert.ok(Number(get(key, 'schema', 'minLength')) >= 16);
+    });
+  });
+}
+
+describe('engine-models.yaml', () => {
+  const models = get(read(path.join(REPO_ROOT, 'engine-models.yaml')), 'models') as unknown[];
+  const inputsOf = (engine: string): unknown => {
+    const item = engines.find((candidate) => candidate.slug === `${PREFIX}${engine}`);
+    return item && get(read(item.blueprintPath), 'spec', 'parameters');
+  };
+
+  it('names each model once', () => {
+    const ids = models.map((model) => get(model, 'id'));
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  for (const model of models) {
+    it(`${String(get(model, 'id'))} says what a person and each engine need`, () => {
+      for (const field of ['name', 'author', 'licence', 'goodFor']) {
+        assert.equal(typeof get(model, field), 'string', field);
+      }
+      const download = Number(get(model, 'downloadGB'));
+      assert.ok(download > 0 && download < Number(get(model, 'minGpuMemoryGiB')), 'the weights fit the card');
+      assert.ok(Number(get(model, 'contextLength')) >= 1024);
+
+      const settings = get(model, 'engines');
+      assert.ok(isRecord(settings) && 'vllm' in settings, 'vLLM, the default, can serve it');
+      for (const [engine, values] of Object.entries(settings)) {
+        const inputs = inputsOf(engine);
+        assert.ok(isRecord(inputs), `${engine} is no engine here`);
+        for (const key of Object.keys(values as object)) {
+          assert.ok(['model', ...OPTIONAL_SETTINGS].includes(key as never) && key in inputs, `${engine} takes no ${key}`);
+        }
+        const revision = get(values, 'modelRevision');
+        if (revision !== undefined) assert.match(String(revision), /^[0-9a-f]{40}$/, 'a commit, so nothing moves by itself');
+      }
+      for (const engine of get(model, 'testedOn') as string[]) assert.ok(engine in settings);
+    });
+  }
+});

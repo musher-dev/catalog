@@ -1,0 +1,66 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: musher-engine-vllm
+  revision: 1
+  description: >-
+    vLLM on one NVIDIA GPU, the Blueprint behind a model an organization
+    runs for itself, called through Musher's model gateway.
+spec:
+  nodes:
+    engine:
+      componentRef: ./components/vllm.yaml
+      # The smallest GPU the platform sells: one NVIDIA card with at least 24
+      # GB, 8 vCPU and 32 GiB of memory. A larger model needs a larger one, and
+      # a Blueprint cannot take its compute from a parameter, so the platform
+      # sets it for the deployment from the model list.
+      compute:
+        profile: gpu.economy.small
+        placement:
+          acceleratorRuntimes:
+            - cuda
+          minAcceleratorMemoryGiB: 24
+      # The gateway reaches the engine at its public address, because it calls
+      # a model provider at a public https URL only. /v1 passes the platform's
+      # sign-in and the engine checks the key there itself. Everything else
+      # stays behind the sign-in.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+          accessExemptions:
+            - PATHS
+      bindings:
+        model:
+          parameter: model
+        modelRevision:
+          parameter: modelRevision
+        contextLength:
+          parameter: contextLength
+        toolCallParser:
+          parameter: toolCallParser
+        reasoningParser:
+          parameter: reasoningParser
+        hfToken:
+          parameter: hfToken
+        apiKey:
+          parameter: apiKey
+  # Nobody fills these in on a form: the platform answers them from the model
+  # list (engine-models.yaml) or from what the person typed on "Run a
+  # model", and generates the key.
+  parameters:
+    # Labelled because a required value with no default must be one a form
+    # could ask for (BP-UI-003).
+    model:
+      ui:
+        label: Model
+    modelRevision: {}
+    contextLength: {}
+    toolCallParser: {}
+    reasoningParser: {}
+    hfToken: {}
+    apiKey:
+      generator:
+        byteLength: 32
+        encoding: HEX

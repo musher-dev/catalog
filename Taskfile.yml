@@ -79,7 +79,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(items|musher-agents)/{{.CLI_ARGS}}$'
+        --test-name-pattern='^(items|musher-agents|musher-engines)/{{.CLI_ARGS}}$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -196,19 +196,19 @@ tasks:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
     cmds:
       - task: lint:prose:vendor:check
-      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
+      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   lint:prose:all:
     desc: Print every Vale finding in listing prose, warnings and suggestions included (never fails)
     cmds:
       - >-
         vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit
-        items/*/listing.yaml musher-agents/*/listing.yaml
+        items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   lint:spelling:
     desc: Spell-check listing prose with typos (.config/spelling/typos.toml)
     cmds:
-      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
+      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   # ===========================================================================
   # Setup internals
