@@ -119,7 +119,8 @@ spec:
         Allow about 20 minutes with Qwen3 4B and about 35 with gpt-oss 20B, longer on a slow
         download. The GPU host pulls the 9 GB vLLM image, then vLLM downloads the weights from
         Hugging Face, about 8 GB or 14 GB, loads them and compiles the model. Until then Open WebUI
-        has no model to offer. - question: Why does vLLM download the model again after a redeploy?
+        has no model to offer.
+    - question: Why does vLLM download the model again after a redeploy?
       answer: >-
         The weights are not kept on a volume, so every new model container fetches them again:
         after a redeploy, an update, a rotated key or a move to another host. A restart of the same
