@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     SGLang serving one Hugging Face model on one NVIDIA GPU, for Musher's model
     gateway to call through an OpenAI-compatible API behind a key.
@@ -13,10 +13,11 @@ spec:
       # build (docker/Dockerfile at v0.5.23), so it needs NVIDIA driver 580,
       # as the pinned vLLM does.
       image: lmsysorg/sglang:v0.5.23
-    # The image has no ENTRYPOINT, only `CMD /bin/bash`. SGLang takes its
-    # settings as options and none from the environment (srt/server_args.py),
-    # so the shell turns each input that was given into its option, then
-    # becomes the server. It listens on 127.0.0.1 unless told otherwise.
+    # The image's ENTRYPOINT is the NVIDIA base image's banner script, which
+    # this replaces. SGLang takes its settings as options and none from the
+    # environment (srt/server_args.py), so the shell turns each input that was
+    # given into its option, then becomes the server. It listens on 127.0.0.1
+    # unless told otherwise.
     #
     # The key is an option too, because SGLang reads no variable for it. It is
     # visible in the process list inside this container and nowhere else.

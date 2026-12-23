@@ -928,8 +928,8 @@
     "sha256": "93bb1dc2100cb8690138aa0f564a4934f54d3c97f9a8b717cf6c661da313bd99"
   },
   "musher-engines/musher-engine-sglang/components/sglang.yaml": {
-    "revision": 1,
-    "sha256": "4d8ee7a4ffc045febf03e1cca4f336417a530fb8aba42eb334b58aa514941ce4"
+    "revision": 2,
+    "sha256": "b9071b07c9c2a5c49cc2b13a2cd4ecc347eba0dfc2264be906f031ab91b2aa84"
   },
   "musher-engines/musher-engine-vllm/blueprint.yaml": {
     "revision": 1,
