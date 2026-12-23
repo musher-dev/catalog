@@ -7,7 +7,8 @@ This product includes software developed at Musher (https://musher.dev).
 Third-party trademarks and logos
 --------------------------------------------------------------------------------
 
-The image files under `items/*/media/` and `musher-agents/*/media/` are the
+The image files under `items/*/media/`, `musher-agents/*/media/` and
+`musher-engines/*/media/` are the
 official marks of the upstream projects they identify. They are NOT covered by
 the Apache License, Version 2.0 that governs the remainder of this repository.
 
@@ -44,7 +45,7 @@ Marks reproduced in this repository:
   - LibreChat (items/librechat/media/)
   - LiteLLM (items/litellm/media/, items/litellm-stack/media/)
   - LobeHub (items/lobehub/media/)
-  - llama.cpp (items/llama-cpp/media/)
+  - llama.cpp (items/llama-cpp/media/, musher-engines/musher-engine-llama-cpp/media/)
   - Matomo (items/matomo/media/)
   - Mealie (items/mealie-meal-planner/media/)
   - Meilisearch (items/meilisearch/media/)
@@ -69,6 +70,7 @@ Marks reproduced in this repository:
   - Sim (items/sim/media/)
   - Steel Browser (Steel) (items/steel-browser/media/)
   - Temporal (items/temporal/media/)
+  - SGLang (musher-engines/musher-engine-sglang/media/)
   - Uptime Kuma (items/uptime-kuma/media/)
   - Valkey (items/valkey/media/)
   - Vane, formerly Perplexica (items/vane/media/)
@@ -117,6 +119,7 @@ Screenshots reproduced in this repository:
   - Paperclip, MIT License (items/paperclip/media/screenshots/)
   - Sim, Apache License 2.0 (items/sim/media/screenshots/)
   - Temporal documentation, MIT License (items/temporal/media/screenshots/)
+  - vLLM (musher-engines/musher-engine-vllm/media/)
 
 The following screenshots are reproduced under their upstream license, the GNU
 Affero General Public License, version 3.0 only (AGPL-3.0-only). They are

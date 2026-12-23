@@ -914,5 +914,29 @@
   "musher-agents/musher-agent-openclaw/components/openclaw.yaml": {
     "revision": 25,
     "sha256": "f612f54f4864fbdaba25298c87e5fe5a07774432355d7d31b9ce3449454fa192"
+  },
+  "musher-engines/musher-engine-llama-cpp/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "da45fe55c8555d346f78eff991e1fc3b444891162e72622a5942c02c378e681f"
+  },
+  "musher-engines/musher-engine-llama-cpp/components/llama-cpp.yaml": {
+    "revision": 1,
+    "sha256": "d854d10bb7cf828004224f399d2cc9283f2abfe4df8fd4459c4d77a831932afd"
+  },
+  "musher-engines/musher-engine-sglang/blueprint.yaml": {
+    "revision": 2,
+    "sha256": "aa282294b8dae8a71c50268ac4649246e38998c23364eb231a0233806302b3f9"
+  },
+  "musher-engines/musher-engine-sglang/components/sglang.yaml": {
+    "revision": 3,
+    "sha256": "18c7ef52c223df1f791c8e02fc6068877488c203bf32b9435285225827eef134"
+  },
+  "musher-engines/musher-engine-vllm/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "1a5c6fd8bb638be8e3ab863343c3d3d7eed70c7b5f3138f7416274c7338709a9"
+  },
+  "musher-engines/musher-engine-vllm/components/vllm.yaml": {
+    "revision": 1,
+    "sha256": "f67193053b14f8e61c5898d8f4a9f10754964ef65def41a764ab4637b0c3743f"
   }
 }

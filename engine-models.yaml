@@ -1,0 +1,52 @@
+# The models "Run a model" offers by name, best first.
+#
+# One entry per model, with what each engine needs to serve it: the repository,
+# the commit, and the engine's own names for its parsers. The platform answers an
+# engine Blueprint's parameters from here; a model typed from Hugging Face has no
+# entry and runs on what the engine works out.
+#
+# `minGpuMemoryGiB` is the smallest card that holds the weights and the context
+# below. `testedOn` lists the engines that have served it on a Musher GPU. Offer a
+# model on an engine only once it is listed there.
+#
+# tests/musher-engines.test.ts holds the shape.
+models:
+  - id: qwen3-4b
+    name: Qwen3 4B
+    author: Qwen
+    licence: Apache-2.0
+    goodFor: Chat, summaries and simple tool use
+    downloadGB: 8.04
+    minGpuMemoryGiB: 24
+    contextLength: 32768
+    engines:
+      vllm:
+        model: Qwen/Qwen3-4B-Instruct-2507
+        modelRevision: cdbee75f17c01a7cc42f958dc650907174af0554
+        toolCallParser: hermes
+      sglang:
+        model: Qwen/Qwen3-4B-Instruct-2507
+        modelRevision: cdbee75f17c01a7cc42f958dc650907174af0554
+        toolCallParser: hermes
+    testedOn:
+      - vllm
+  - id: gpt-oss-20b
+    name: gpt-oss 20B
+    author: OpenAI
+    licence: Apache-2.0
+    goodFor: Harder questions, with its reasoning kept apart
+    downloadGB: 13.8
+    minGpuMemoryGiB: 24
+    contextLength: 32768
+    engines:
+      vllm:
+        model: openai/gpt-oss-20b
+        modelRevision: 6cee5e81ee83917806bbde320786a8fb61efebee
+        toolCallParser: openai
+        reasoningParser: openai_gptoss
+      sglang:
+        model: openai/gpt-oss-20b
+        modelRevision: 6cee5e81ee83917806bbde320786a8fb61efebee
+        toolCallParser: gpt-oss
+        reasoningParser: gpt-oss
+    testedOn: []
