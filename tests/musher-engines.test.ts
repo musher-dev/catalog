@@ -23,6 +23,14 @@ const PARAMETERS = ['model', 'contextLength', 'hfToken', 'apiKey'] as const;
 /** What only some engines take; a model may set one only for an engine that has it. */
 const OPTIONAL_SETTINGS = ['modelRevision', 'toolCallParser', 'reasoningParser'] as const;
 
+/**
+ * An engine that leaves something under /v1 without a key opens only the paths
+ * the gateway calls. SGLang checks no key on a websocket, and /v1/realtime is one.
+ */
+const EXEMPT_PATHS: Record<string, string[]> = {
+  'musher-engine-sglang': ['/v1/chat/completions', '/v1/embeddings', '/v1/models'],
+};
+
 const get = (value: unknown, ...keys: string[]): unknown =>
   keys.reduce<unknown>((acc, key) => (isRecord(acc) ? acc[key] : undefined), value);
 const read = (file: string | null): unknown =>
@@ -79,13 +87,13 @@ for (const item of engines) {
       });
     }
 
-    it('lets only /v1 past the sign-in, behind a key it generates', () => {
+    it('lets only what the gateway calls past the sign-in, behind a key it generates', () => {
       assert.equal(get(node, 'exposure', 'primary', 'access'), 'RESTRICTED');
       assert.deepEqual(get(node, 'exposure', 'primary', 'accessExemptions'), ['PATHS']);
       assert.deepEqual(
         get(component, 'spec', 'workload', 'endpoints', 'primary', 'exemptibleRequests', 'paths') ??
           get(component, 'spec', 'endpoints', 'primary', 'exemptibleRequests', 'paths'),
-        ['/v1'],
+        EXEMPT_PATHS[item.slug] ?? ['/v1'],
       );
       assert.ok(isRecord(get(blueprint, 'spec', 'parameters', 'apiKey', 'generator')));
       const key = get(component, 'spec', 'contract', 'inputs', 'apiKey');

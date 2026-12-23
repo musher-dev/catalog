@@ -71,8 +71,8 @@ catalog. `tests/musher-engines.test.ts` holds what is particular to them:
 - the Blueprint has one node, `engine`, on one NVIDIA GPU, and declares `model`,
   `contextLength`, `hfToken` and a generated `apiKey`, each bound to the input of
   the same name;
-- only `/v1` passes the platform's sign-in, and the key is required and at least
-  16 characters.
+- only `/v1` passes the platform's sign-in, or for SGLang the three paths under it
+  the gateway calls, and the key is required and at least 16 characters.
 
 `engine-models.yaml` lists the models offered by name, with what each
 engine needs to serve them and which engines have served them on a Musher GPU.

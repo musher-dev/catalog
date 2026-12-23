@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     SGLang serving one Hugging Face model on one NVIDIA GPU, for Musher's model
     gateway to call through an OpenAI-compatible API behind a key.
@@ -40,12 +40,16 @@ spec:
       primary:
         targetPort: 30000
         protocol: HTTP
-        # With a key set, SGLang checks it on every path but /health, /ready and
-        # /metrics (srt/utils/auth.py at v0.5.23). Those three stay behind the
-        # platform's sign-in, because only /v1 may pass it.
+        # With a key set, SGLang checks it on every HTTP path but /health, /ready
+        # and /metrics, and on no websocket (srt/utils/auth.py at v0.5.23).
+        # /v1/realtime is a websocket that transcribes speech, so with a speech
+        # model, all of /v1 past the sign-in would open the GPU to the internet.
+        # Only the three paths Musher's gateway calls may pass it.
         exemptibleRequests:
           paths:
-            - /v1
+            - /v1/chat/completions
+            - /v1/embeddings
+            - /v1/models
     health:
       # /health answers 503 while the server starts (srt/entrypoints/
       # http_server.py). The startup probe carries the download, the load and the

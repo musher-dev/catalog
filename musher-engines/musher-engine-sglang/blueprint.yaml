@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-engine-sglang
-  revision: 1
+  revision: 2
   description: >-
     SGLang on one NVIDIA GPU, the Blueprint behind a model an organization
     runs for itself, called through Musher's model gateway.
@@ -21,9 +21,9 @@ spec:
             - cuda
           minAcceleratorMemoryGiB: 24
       # The gateway reaches the engine at its public address, because it calls
-      # a model provider at a public https URL only. /v1 passes the platform's
-      # sign-in and the engine checks the key there itself. Everything else
-      # stays behind the sign-in.
+      # a model provider at a public https URL only. The paths it calls under
+      # /v1 pass the platform's sign-in and the engine checks the key there
+      # itself. Everything else stays behind the sign-in.
       exposure:
         primary:
           visibility: PUBLIC

@@ -924,12 +924,12 @@
     "sha256": "d854d10bb7cf828004224f399d2cc9283f2abfe4df8fd4459c4d77a831932afd"
   },
   "musher-engines/musher-engine-sglang/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "93bb1dc2100cb8690138aa0f564a4934f54d3c97f9a8b717cf6c661da313bd99"
+    "revision": 2,
+    "sha256": "aa282294b8dae8a71c50268ac4649246e38998c23364eb231a0233806302b3f9"
   },
   "musher-engines/musher-engine-sglang/components/sglang.yaml": {
-    "revision": 2,
-    "sha256": "b9071b07c9c2a5c49cc2b13a2cd4ecc347eba0dfc2264be906f031ab91b2aa84"
+    "revision": 3,
+    "sha256": "18c7ef52c223df1f791c8e02fc6068877488c203bf32b9435285225827eef134"
   },
   "musher-engines/musher-engine-vllm/blueprint.yaml": {
     "revision": 1,
