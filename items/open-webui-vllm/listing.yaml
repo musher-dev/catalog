@@ -6,17 +6,17 @@ spec:
   itemType: BLUEPRINT
   displayName: Open WebUI + vLLM
   summary: >-
-    Run Open WebUI and its model on your own GPU: vLLM serves Qwen3-4B inside
-    the deployment, so prompts never reach an outside model API.
+    Run Open WebUI and its model on your own GPU: vLLM serves Qwen3 4B or
+    gpt-oss 20B inside the deployment, so prompts never reach an outside model
+    API.
   overview: |
     ## What it is
     Open WebUI is a self-hosted, multi-user chat interface, and here its
     language model runs inside the same deployment. [vLLM](https://docs.vllm.ai)
-    serves Qwen3-4B-Instruct-2507, an open model from Alibaba's Qwen team, on a
-    GPU, through the same OpenAI-compatible API Open WebUI talks to anywhere
-    else. Prompts, documents and replies stay in your deployment, and no model
-    provider is involved. A four-billion-parameter model handles everyday chat,
-    summaries and tool use, and falls well short of the largest hosted models.
+    serves an open model you choose on a GPU, through the same
+    OpenAI-compatible API Open WebUI talks to anywhere else. Prompts, documents
+    and replies stay in your deployment, and no model provider is involved.
+    Either model falls well short of the largest hosted ones.
 
     ## When to use
     - You want a private chat assistant whose model runs on your deployment's
@@ -27,13 +27,21 @@ spec:
 
     ## What you get
     - Open WebUI, behind your Musher sign-in
-    - Qwen3 4B on a GPU of its own, already connected
+    - The model you choose, on a GPU of its own
     - 8 GiB of storage for accounts and chats
 
     ## What you'll be asked for
-    Nothing. The two secrets the deployment runs on, Open WebUI's session
-    signing key and the API key Open WebUI presents to vLLM, are generated
-    for you, and you can reveal them on the deployment's Deployment tab.
+    Which **model** to run, already answered with the first:
+
+    - **Qwen3 4B**, from Alibaba's Qwen team, handles everyday chat, summaries
+      and tool use, and starts soonest.
+    - **gpt-oss 20B**, from OpenAI, is a larger model that reasons before it
+      answers. It downloads about 14 GB on each start, against 8 GB.
+
+    Both run on the same machine at the same price. The two secrets the
+    deployment runs on, Open WebUI's session signing key and the API key Open
+    WebUI presents to vLLM, are generated for you, and you can reveal them on
+    the deployment's Deployment tab.
 
     ## Before you deploy
     The model runs on GPU compute: one NVIDIA GPU with at least 24 GB of
@@ -44,17 +52,17 @@ spec:
 
     The first start takes a while. The GPU host pulls the vLLM image,
     a 9 GB download that unpacks to about 23 GB, then vLLM downloads the
-    model's weights, about 8 GB, from Hugging Face, loads them and compiles
-    the model for the card. Allow about 20 minutes, and up to 45 on a slow
-    download, before the model answers; until then Open WebUI has no model to
-    offer. The weights are not kept on a volume, so every new model container
+    model's weights from Hugging Face, loads them and compiles the model for
+    the card. Allow about 20 minutes with Qwen3 4B and about 35 with gpt-oss
+    20B, longer on a slow download, before the model answers; until then Open
+    WebUI has no model to offer. The weights are not kept on a volume, so every new model container
     downloads them again: after a redeploy, an update, a rotated key or a move
     to another host. A restart of the same container keeps them.
 
     ## Defaults
     Two nodes. `llm` runs `vllm/vllm-openai:v0.31.0`, serving
-    `Qwen/Qwen3-4B-Instruct-2507` with a 32,768-token context, streaming and
-    tool calls, so Open WebUI's built-in tools and any you add work with it.
+    `Qwen/Qwen3-4B-Instruct-2507` or `openai/gpt-oss-20b` with a 32,768-token
+    context, streaming and tool calls, so Open WebUI's built-in tools and any you add work with it.
     Its API, on port 8000, is private to the deployment and requires the
     generated key.
 
@@ -70,12 +78,14 @@ spec:
 
     Open WebUI saves the model's address, key and name the first time it
     starts, and uses that saved copy from then on. If you rotate the vLLM API
-    key, enter the new one under **Admin Settings → Connections** as well.
+    key, enter the new one under **Admin Settings → Connections** as well. If
+    you change the model, pick the new one in the chat's model menu, and make it
+    the default under **Admin Settings → Models**.
 
     vLLM's usage statistics are switched off.
 
     ## Licences
-    Qwen3-4B-Instruct-2507 is licensed Apache-2.0, as vLLM is.
+    Both models are licensed Apache-2.0, as vLLM is.
     Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
     terms plus a clause that forbids altering or removing its "Open WebUI"
     branding in deployments with more than 50 users in a 30-day period,
@@ -84,7 +94,8 @@ spec:
     1. Open the deployment's URL and sign in to Musher. Do this first if you
        want to be the admin: the first person to sign in becomes it.
     2. Start a chat. The model is already connected, but on a first start it
-       answers only once vLLM has loaded it, which can take 20 minutes or more.
+       answers only once vLLM has loaded it, which takes about 20 minutes with
+       Qwen3 4B and longer with gpt-oss 20B.
     3. Ask your team to sign in the same way, and manage their access from the
        admin settings.
 
@@ -97,16 +108,18 @@ spec:
         (`gpu.economy.small`). GPU compute must be open in a region before the model can be placed;
         the chat interface runs on ordinary CPU compute and reaches the model over the private
         network.
-    - question: Which model does vLLM serve in Open WebUI + vLLM?
+    - question: Which model can I run with Open WebUI + vLLM?
       answer: >-
-        `Qwen/Qwen3-4B-Instruct-2507`, licensed Apache-2.0, on `vllm/vllm-openai:v0.31.0` with a
+        Qwen3 4B (`Qwen/Qwen3-4B-Instruct-2507`) or gpt-oss 20B (`openai/gpt-oss-20b`), chosen on the
+        deploy form. Both are licensed Apache-2.0 and run on `vllm/vllm-openai:v0.31.0` with a
         32,768-token context, streaming and tool calls. Its API on port 8000 is private to the
         deployment and requires the generated **vLLM API key**.
     - question: How long does Open WebUI + vLLM take to start the first time?
       answer: >-
-        Allow about 20 minutes, and up to 45 on a slow download. The GPU host pulls the 9 GB vLLM
-        image, then vLLM downloads about 8 GB of weights from Hugging Face, loads them and compiles
-        the model. Until then Open WebUI has no model to offer.
+        Allow about 20 minutes with Qwen3 4B and about 35 with gpt-oss 20B, longer on a slow
+        download. The GPU host pulls the 9 GB vLLM image, then vLLM downloads the weights from
+        Hugging Face, about 8 GB or 14 GB, loads them and compiles the model. Until then Open WebUI
+        has no model to offer.
     - question: Why does vLLM download the model again after a redeploy?
       answer: >-
         The weights are not kept on a volume, so every new model container fetches them again:
