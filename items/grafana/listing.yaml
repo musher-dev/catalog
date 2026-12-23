@@ -108,8 +108,8 @@ spec:
     - question: How do I sign in to Grafana on Musher?
       answer: >-
         Sign in to Musher, then choose **Sign in with Musher** on Grafana's page. New accounts start
-        with the **Role for people who join** you chose, Viewer by default. The first admin signs in once as `admin` with the **Admin password** from the
-        Deployment tab and promotes their own account.
+        with the **Role for people who join** you chose, Viewer by default. The first admin signs in
+        once as `admin` with the **Admin password** from the Deployment tab and promotes their own account.
     - question: Where does Grafana keep its dashboards and alert rules?
       answer: >-
         In a private PostgreSQL 17 server on a 10 GiB volume, not in the Grafana container, so they
