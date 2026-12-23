@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: ollama
-  revision: 1
+  revision: 2
   description: >-
     Ollama serving a small open model on CPU, private to the deployment, with
     Open WebUI in front of it behind the platform's sign-in, signing viewers
@@ -93,7 +93,8 @@ spec:
         defaultModels:
           parameter: model
   parameters:
-    # Any name from the Ollama library (ollama.com/library) or a hf.co/...
+    # A few to pick from, and any other name can be typed: one from the
+    # Ollama library (ollama.com/library) or a hf.co/...
     # GGUF reference that fits the `ollama` node: about 2.5 GB loaded at
     # most. Qwen3 1.7B is Apache-2.0, supports tool calling and thinking,
     # and answers at a usable speed on two vCPUs.
@@ -102,11 +103,16 @@ spec:
       ui:
         label: Model
         order: 1
-        examples:
-          - qwen3:1.7b
-          - qwen3:0.6b
-          - llama3.2:1b
-          - gemma3:1b
+        options:
+          - value: "qwen3:1.7b"
+            label: Qwen3 1.7B
+          - value: "qwen3:0.6b"
+            label: Qwen3 0.6B, the fastest
+          - value: "llama3.2:1b"
+            label: Llama 3.2 1B
+          - value: "gemma3:1b"
+            label: Gemma 3 1B
+        editable: true
     webuiSecretKey:
       generator:
         byteLength: 32

@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langflow
-  revision: 11
+  revision: 12
   description: >-
     Langflow behind the platform's sign-in, signing viewers in from its signed
     assertion, with a generated admin password and flow-secret key.
@@ -61,6 +61,7 @@ spec:
       default: admin
       ui:
         label: Admin username
+        prominence: SECONDARY
     superuserPassword:
       generator:
         byteLength: 24

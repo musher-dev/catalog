@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: grafana
-  revision: 1
+  revision: 2
   description: >-
     Grafana behind the platform's sign-in, on its own PostgreSQL, with an empty
     `data` database already connected as a data source and offered to other
@@ -62,6 +62,8 @@ spec:
           accessExemptions:
             - BEARER
       bindings:
+        autoAssignOrgRole:
+          parameter: memberRole
         # This node's own allocated address and OIDC client. A node reading its
         # own endpoint outputs is a discovery dependency and not a value cycle
         # (BP-BIND-002): both exist before anything runs.
@@ -124,11 +126,26 @@ spec:
       ui:
         label: Data writer password
         order: 2
+    # What a person gets at their first sign-in. An admin gives roles in Grafana
+    # from then on, and signing in again never changes one.
+    memberRole:
+      default: Viewer
+      ui:
+        label: Role for people who join
+        order: 6
+        options:
+          - value: Viewer
+            label: "Viewer: sees dashboards"
+          - value: Editor
+            label: "Editor: also makes and changes them"
+          - value: Admin
+            label: "Admin: also manages people and data sources"
     plugins:
       default: ''
       ui:
         label: Extra plugins
         order: 3
+        prominence: SECONDARY
     # The superuser's, disclosed for backups and direct access.
     dbPassword:
       generator:
