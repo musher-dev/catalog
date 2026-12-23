@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: n8n-queue
-  revision: 1
+  revision: 2
   description: >-
     n8n in queue mode behind the platform's sign-in: a main instance, two
     workers each with its own task runners, PostgreSQL and Redis, owned by
@@ -292,10 +292,37 @@ spec:
       ui:
         label: Timezone
         order: 1
-        examples:
-          - UTC
-          - Europe/London
-          - America/New_York
+        # The common ones to pick from; any other IANA name can be typed.
+        options:
+          - value: UTC
+            label: UTC
+          - value: America/New_York
+            label: New York
+          - value: America/Chicago
+            label: Chicago
+          - value: America/Denver
+            label: Denver
+          - value: America/Los_Angeles
+            label: Los Angeles
+          - value: America/Sao_Paulo
+            label: São Paulo
+          - value: Europe/London
+            label: London
+          - value: Europe/Paris
+            label: Paris
+          - value: Europe/Berlin
+            label: Berlin
+          - value: Asia/Dubai
+            label: Dubai
+          - value: Asia/Kolkata
+            label: Kolkata
+          - value: Asia/Singapore
+            label: Singapore
+          - value: Asia/Tokyo
+            label: Tokyo
+          - value: Australia/Sydney
+            label: Sydney
+        editable: true
     # One key for main and every worker (Enable queue mode, "Set encryption
     # key"). Disclosed because every saved credential is encrypted with it:
     # keep a copy with any database backup.

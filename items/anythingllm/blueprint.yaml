@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: anythingllm
-  revision: 1
+  revision: 2
   description: >-
     AnythingLLM behind the platform's sign-in, chatting with documents through
     its built-in embedder and LanceDB, on the language model the deployer
@@ -86,6 +86,7 @@ spec:
       ui:
         label: Model context window (tokens)
         order: 2
+        prominence: SECONDARY
     # 32 random bytes, hex: the length upstream asks for ("at least 32 chars",
     # docker/.env.example, v1.19.0), with no characters dumpENV would strip.
     sigKey:

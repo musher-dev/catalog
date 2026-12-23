@@ -49,7 +49,7 @@ spec:
     ## Access and security
     Postiz is behind the platform's sign-in, and then Postiz's own accounts.
     Anyone you let into the deployment can create a Postiz account, unless you
-    set **Refuse new sign-ups** to true when you deploy. Postiz then accepts
+    set **Refuse new sign-ups** to Yes when you deploy. Postiz then accepts
     the first account and refuses every later one, an invited teammate's
     included. Two routes skip the platform's sign-in:
 
@@ -103,7 +103,7 @@ spec:
         to X with OAuth 1.0a, which X no longer gives new apps.
     - question: How do I stop strangers creating Postiz accounts?
       answer: >-
-        Set **Refuse new sign-ups** to true when you deploy. Postiz then accepts the first
+        Set **Refuse new sign-ups** to Yes when you deploy. Postiz then accepts the first
         account and refuses every later one, an invited teammate's included. Either way, only
         people allowed into the deployment reach the sign-up page.
     - question: Why does Postiz run a Temporal server?

@@ -35,7 +35,8 @@ spec:
     ## Signing in
     Opening the deployment's URL asks you to sign in to Musher. On Grafana's
     own page, choose **Sign in with Musher**: Grafana creates your account at
-    the first sign-in, with the Viewer role.
+    the first sign-in, with the role you chose for people who join: Viewer,
+    unless you change it.
 
     At first Musher admits only the people who can change the deployment. To
     let the rest of your organization in, set **Allowed viewers** of its
@@ -107,7 +108,7 @@ spec:
     - question: How do I sign in to Grafana on Musher?
       answer: >-
         Sign in to Musher, then choose **Sign in with Musher** on Grafana's page. New accounts start
-        as Viewer. The first admin signs in once as `admin` with the **Admin password** from the
+        with the **Role for people who join** you chose, Viewer by default. The first admin signs in once as `admin` with the **Admin password** from the
         Deployment tab and promotes their own account.
     - question: Where does Grafana keep its dashboards and alert rules?
       answer: >-

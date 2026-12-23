@@ -49,7 +49,9 @@ spec:
     allowed into this deployment reach it. It also has MLflow's own login.
     The admin account is `admin`, with the generated password on the
     deployment's Deployment tab, and an admin can add MLflow users from
-    the UI. The browser asks for those credentials after you sign in.
+    the UI. The browser asks for those credentials after you sign in. An
+    MLflow user can see every experiment and change only their own, unless
+    you choose otherwise when you deploy.
 
     The tracking API (`/api`, artifact downloads, and OTLP traces at
     `/v1/traces`) stays reachable without the platform's sign-in, so the
