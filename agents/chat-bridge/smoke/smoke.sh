@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chat bridge smoke test: the pinned OpenClaw and Hermes images, booted with this catalog's own component
+# Chat bridge smoke test: the hosted agents' OpenClaw and Hermes images, booted with their own component
 # commands with the bridge inlined, a stub model (no spend) and a stub relay over HTTPS. drive.ts then runs
 # the scenario against both and checks every event against the contract.
 #
@@ -49,8 +49,8 @@ chmod a+rwx "$WORK/model-logs"
 
 OC_KEY="smoke-key-openclaw-$(openssl rand -hex 8)"
 HE_KEY="smoke-key-hermes-$(openssl rand -hex 8)"
-node "$HERE/component.ts" "$REPO/items/openclaw/components/openclaw.yaml" "$WORK/openclaw"
-node "$HERE/component.ts" "$REPO/items/hermes-agent/components/hermes-agent.yaml" "$WORK/hermes"
+node "$HERE/component.ts" "$REPO/musher-agents/musher-agent-openclaw/components/openclaw.yaml" "$WORK/openclaw"
+node "$HERE/component.ts" "$REPO/musher-agents/musher-agent-hermes/components/hermes-agent.yaml" "$WORK/hermes"
 OC_IMG="$(cat "$WORK/openclaw/image")"
 HE_IMG="$(cat "$WORK/hermes/image")"
 
@@ -66,13 +66,15 @@ docker run -d --name "$RUN-relay" --network "$RUN" --network-alias relay -p 127.
 common=(-e LLM_BASE_URL=http://model:9000/v1 -e LLM_API_KEY=stub-not-a-key -e LLM_MODEL=stub/model
   -e MUSHER_CHEAP_MODEL= -e MUSHER_CHAT_RELAY_URL=https://relay:9443/hosted-agent-bridge/v1 -e NODE_EXTRA_CA_CERTS=/tls/ca.pem
   -v "$WORK/tls/ca.pem:/tls/ca.pem:ro")
+# The memory hosted agents get: both items ask for general.standard.small, 4 GB. The standalone OpenClaw app
+# asks for 2 GB, where OpenClaw 2026.11.2 was killed for memory in this test (#193).
 mapfile -d '' OC_ARGV < "$WORK/openclaw/argv"
-docker run -d --name "$RUN-openclaw" --network "$RUN" --memory 2g --env-file "$WORK/openclaw/env" "${common[@]}" \
+docker run -d --name "$RUN-openclaw" --network "$RUN" --memory 4g --memory-swap 4g --env-file "$WORK/openclaw/env" "${common[@]}" \
   -e MUSHER_CHAT_KEY="$OC_KEY" -e OPENCLAW_GATEWAY_PASSWORD="$(openssl rand -hex 16)" \
   -e OPENCLAW_PUBLIC_ORIGIN=https://openclaw.smoke.invalid -e 'OPENCLAW_TRUSTED_PROXIES=["10.255.255.1/32"]' \
   -e OPENCLAW_IDENTITY_HEADER=x-musher-viewer "$OC_IMG" "${OC_ARGV[@]}" >/dev/null
 mapfile -d '' HE_ARGV < "$WORK/hermes/argv"
-docker run -d --name "$RUN-hermes" --network "$RUN" --memory 2g --env-file "$WORK/hermes/env" "${common[@]}" \
+docker run -d --name "$RUN-hermes" --network "$RUN" --memory 4g --memory-swap 4g --env-file "$WORK/hermes/env" "${common[@]}" \
   -e MUSHER_CHAT_KEY="$HE_KEY" -e HERMES_DASHBOARD=0 "$HE_IMG" "${HE_ARGV[@]}" >/dev/null
 
 RELAY_TEST="http://$(docker port "$RUN-relay" 9100/tcp | head -n 1)"

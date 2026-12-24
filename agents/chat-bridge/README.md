@@ -100,6 +100,9 @@ The bridge connects to the gateway with no pairing step:
   `v3|deviceId|gateway-client|backend|operator|scopes|signedAt||nonce|linux|`.
 - **What the gateway does:** it admits the bridge with exactly those scopes. It writes no pairing record
   and issues no device token.
+- **Startup refusals:** from 2026.12.19 the gateway admits the bridge a few seconds before it serves chats, and
+  refuses a method until then without running it (`details.reason` `startup-…`). The bridge sends such a request
+  again for up to 20 s, less than the 30 s the relay waits for a command.
 - **Cold boot:** the gateway answers `UNAVAILABLE` ("gateway starting") for about 90 s, and the bridge
   retries.
 
@@ -138,6 +141,7 @@ The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes 
 | Follow the turn | `GET /v1/runs/{id}/events` (SSE) |
 | Answer an approval | `POST /v1/runs/{id}/approval`, with `{ request_id, execution_generation, choice }` |
 | Read history | `GET /api/sessions/{id}/messages`, without its `session_meta` row |
+| Continue after a restart | `GET /v1/runs/{id}`, `POST /v1/runs/{id}/stop` and `POST /v1/runs/{id}/resolve-unknown` |
 
 - **Usage:** input and output come from `run.completed`. Cache counts and calls are the change in the
   session row across the run.
@@ -145,6 +149,13 @@ The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes 
   - It offers `once`, `deny`, `session` and `always`. The bridge drops `session`, which has no counterpart
     in the contract.
   - Before asking a person, Hermes asks its own "smart approval" reviewer, one more utility model call.
+- **A turn cut off by a restart:** Hermes marks it `unknown` and blocks its thread until a client discards it
+  ([#191](https://github.com/musher-dev/catalog/issues/191)). It does this by itself for messaging platforms,
+  not for API runs.
+  - The bridge keeps the ids of its unfinished runs in `$HERMES_HOME/musher-chat-bridge/hermes-runs.json`.
+  - Before it sends a message, it cancels the thread's queued runs, then discards its lost one. The order
+    matters: a queued message was already reported as failed, and would run once the block clears.
+  - Nothing is run again. The member asks again if they still want it.
 - **Markdown:** the API-server platform hint tells the agent to write plain text. The template should set
   `platform_hints.api_server.replace` so replies use Markdown, which the console renders.
 
@@ -156,7 +167,8 @@ npm run bridge:build          # after changing src/bridge.ts; npm test fails unt
 task bridge:smoke             # Docker; in the dev container: heavy --light -- agents/chat-bridge/smoke/smoke.sh
 ```
 
-The smoke test boots both pinned images with their real component commands, with the current bridge
+The smoke test boots the two hosted items (`musher-agents/`) with their real component commands and memory (4
+GB), with the current bridge
 inlined. It uses a stub model, so nothing is paid for, and a stub relay over HTTPS with a throwaway CA.
 For each harness it checks:
 
@@ -164,6 +176,8 @@ For each harness it checks:
 - a text turn, a tool turn, and a turn whose command needs approval (answered `once`);
 - read the history;
 - kill the bridge, and continue the thread once the restart loop has brought it back;
+- for Hermes, restart the container in the middle of a turn: the same thread answers the next message, and a
+  message queued before the restart never reaches the model;
 - every batch the relay received matches the contract;
 - the model's request prefix stayed byte-stable from turn to turn.
 

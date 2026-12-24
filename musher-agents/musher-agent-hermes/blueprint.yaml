@@ -1,6 +1,6 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # plain Hermes Agent template, `hermes-agent-plain`, follows. It is
-# items/hermes-agent at its revision 16 less Hindsight: the `memory`,
+# items/hermes-agent at its revision 17 less Hindsight: the `memory`,
 # `memory-db` and `memory-ui` nodes, the agent's two Hindsight bindings, and
 # the `memoryAPIKey` and `memoryDBPassword` parameters. A Blueprint has no
 # optional node, so memory is dropped here rather than switched off (#690,
@@ -17,11 +17,15 @@
 # Revision 6 caps Hermes's compression point at 90,000 tokens while the agent
 # runs on Claude Haiku 5.5, below that model's 100k price step (catalog#172,
 # components/hermes-agent.yaml).
+#
+# Revision 9 follows revision 7, and hermes-agent.yaml's revision 8 its
+# revision 6: staging imported catalog#162's draft at Blueprint revision 8 and
+# component revision 7, and a published revision only goes up.
 specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-hermes
-  revision: 8
+  revision: 10
   description: >-
     The Blueprint behind Musher's hosted Hermes Agent: the Hermes gateway and
     dashboard on the agent's model connection, signed in through the

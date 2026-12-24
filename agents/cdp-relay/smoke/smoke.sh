@@ -3,7 +3,7 @@
 # drives OpenClaw's own browser tool through the CDP relay. Needs Docker and about 9 GB of images; not part of
 # `task check`. Run it under `heavy --light` in the dev container whenever the relay or either pin changes:
 #
-#   agents/cdp-relay/smoke/smoke.sh
+#   task cdp-relay:smoke
 #
 # It checks: /json/version through the relay is rewritten to loopback; `openclaw browser open` and `snapshot`
 # work (a WebSocket session and a navigation); no Chromium runs in the web container, which is held to
