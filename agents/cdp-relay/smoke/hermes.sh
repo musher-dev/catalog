@@ -3,7 +3,7 @@
 # calls Hermes's own browser_exec tool through the CDP relay. Needs Docker; not part of `task check`. Run it under
 # `heavy --light` whenever the relay or either pin changes:
 #
-#   agents/cdp-relay/smoke/hermes.sh
+#   task cdp-relay:smoke:hermes
 #
 # It checks: the boot points browser.cdp_url at the relay; browser_exec opens a page in the computer and reads its
 # title; no browser process runs in the web container; the sandbox's key is not in the web log; and after a restart
