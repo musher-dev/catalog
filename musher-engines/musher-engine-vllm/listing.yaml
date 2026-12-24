@@ -13,8 +13,7 @@ spec:
     This is what Musher runs when someone chooses **Run a model** and leaves the
     engine as it is. vLLM loads one open model onto one GPU and answers many
     requests at once. It is the default because it supports the widest range of
-    models of the three engines, and because it is the only one that has served a
-    model on Musher's GPUs so far.
+    models of the three engines.
 
     Musher does not offer it in the catalog, and nobody deploys it by hand.
 
@@ -54,8 +53,7 @@ spec:
         needs.
     - question: Why is vLLM the default engine?
       answer: >-
-        It supports the widest range of models, and it is the only engine that has served one on
-        a Musher GPU so far.
+        It supports the widest range of models of the three.
     - question: How is this different from the Open WebUI + vLLM app?
       answer: >-
         That app is one chat interface with a model of its own beside it. This runs a model by

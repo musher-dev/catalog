@@ -30,6 +30,7 @@ models:
         toolCallParser: hermes
     testedOn:
       - vllm
+      - sglang
   - id: gpt-oss-20b
     name: gpt-oss 20B
     author: OpenAI
@@ -49,4 +50,6 @@ models:
         modelRevision: 6cee5e81ee83917806bbde320786a8fb61efebee
         toolCallParser: gpt-oss
         reasoningParser: gpt-oss
+    # It has answered through items/open-webui-vllm, on the same image and commit,
+    # but not on an engine here, whose reasoning parser that item does not set.
     testedOn: []

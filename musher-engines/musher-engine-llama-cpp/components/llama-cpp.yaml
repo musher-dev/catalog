@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     llama.cpp's llama-server on one NVIDIA GPU, serving one GGUF model for
     Musher's model gateway to call through an OpenAI-compatible API behind a key.
@@ -9,9 +9,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. NOT YET RUN on this platform's GPU hosts. The CUDA build of the
-      # commit items/llama-cpp pins for CPU, which records how upstream tags
-      # its images. Its ENTRYPOINT is /app/llama-server
+      # PINNED. Served Qwen3 1.7B on a staging RTX 6000 Ada on 2026-12-23. The
+      # CUDA build of the commit items/llama-cpp pins for CPU, which records how
+      # upstream tags its images. Its ENTRYPOINT is /app/llama-server
       # (.devops/cuda.Dockerfile). Move the two together.
       image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12110
     # No `command`. Every option used here has an environment variable of its
@@ -31,7 +31,7 @@ spec:
     health:
       # llama-server downloads the model before it opens its port, then answers
       # 503 until the weights are loaded. The startup probe carries both: about 45
-      # minutes, the same as the vLLM engine's until this one has been timed.
+      # minutes, the same as the vLLM engine's. Qwen3 1.7B needed one.
       startup:
         http:
           endpoint: primary

@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-engine-sglang
-  revision: 2
+  revision: 3
   description: >-
     SGLang on one NVIDIA GPU, the Blueprint behind a model an organization
     runs for itself, called through Musher's model gateway.

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     vLLM serving one Hugging Face model on one NVIDIA GPU, for Musher's model
     gateway to call through an OpenAI-compatible API behind a key.
@@ -9,9 +9,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED to the build items/open-webui-vllm runs, the only one that has
-      # served a model on this platform's GPU hosts. That item records why it
-      # is the bare CUDA 13 tag. Move them together.
+      # PINNED to the build items/open-webui-vllm runs. Both have served a model
+      # on this platform's GPU hosts. That item records why it is the bare CUDA 13
+      # tag. Move them together.
       image: vllm/vllm-openai:v0.31.0
     # The image's ENTRYPOINT is `vllm serve` (docker/Dockerfile at v0.31.0),
     # which takes the model as an argument and nothing about it from the
