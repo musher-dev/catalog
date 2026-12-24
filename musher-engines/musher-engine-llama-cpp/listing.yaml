@@ -29,8 +29,9 @@ spec:
     parser to set. It handles fewer requests at once than vLLM or SGLang.
 
     ## Starting
-    Not timed on a GPU yet. Compressed weights are smaller, so the download should
-    be the shortest of the three. The catalog's own `llama-cpp` item runs the same
+    On an RTX 6000 Ada that was already running, the image took 1 min 18 s to pull
+    and Qwen3 1.7B took 1 min 2 s to download and load. A larger model takes longer.
+    The catalog's own `llama-cpp` item runs the same
     release on a CPU.
 
     ## Access

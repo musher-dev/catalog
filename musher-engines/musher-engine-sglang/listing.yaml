@@ -30,9 +30,9 @@ spec:
     not hold, so the list always states one.
 
     ## Starting
-    No start has been timed on Musher yet. The image is built for CUDA 13 and needs
-    NVIDIA driver 580, which the GPU hosts have. Test it on staging before a
-    template offers it.
+    On an RTX 6000 Ada that was already running, the image took 4 min 17 s to pull
+    and Qwen3 4B took 2 min 56 s to download and load. The image is built for CUDA 13
+    and needs NVIDIA driver 580, which the GPU hosts have.
 
     ## Access
     The model gateway calls SGLang at the deployment's public address with a
@@ -51,7 +51,8 @@ spec:
         instructions. SGLang keeps that part in GPU memory and does not work through it again.
     - question: Has SGLang run on Musher yet?
       answer: >-
-        No. It needs a test on staging with each model before a person can choose it.
+        Yes, on staging. It answered with Qwen3 4B and made a tool call. Every other model
+        needs its own test before a person can choose it.
     - question: Do tool calls work with SGLang?
       answer: >-
         Yes, for a model whose parser is set. The names differ from those vLLM uses, so the

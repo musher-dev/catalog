@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     SGLang serving one Hugging Face model on one NVIDIA GPU, for Musher's model
     gateway to call through an OpenAI-compatible API behind a key.
@@ -9,9 +9,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. NOT YET RUN on this platform's GPU hosts. It is a CUDA 13.0
-      # build (docker/Dockerfile at v0.5.23), so it needs NVIDIA driver 580,
-      # as the pinned vLLM does.
+      # PINNED. Served Qwen3 4B on a staging RTX 6000 Ada on 2026-12-23, with a
+      # tool call. It is a CUDA 13.0 build (docker/Dockerfile at v0.5.23), so it
+      # needs NVIDIA driver 580, as the pinned vLLM does.
       image: lmsysorg/sglang:v0.5.23
     # The image's ENTRYPOINT is the NVIDIA base image's banner script, which
     # this replaces. SGLang takes its settings as options and none from the
@@ -53,8 +53,8 @@ spec:
     health:
       # /health answers 503 while the server starts (srt/entrypoints/
       # http_server.py). The startup probe carries the download, the load and the
-      # warm-up: about 45 minutes, the same as the vLLM engine's until this one
-      # has been timed.
+      # warm-up: about 45 minutes, the same as the vLLM engine's. Qwen3 4B
+      # needed three.
       startup:
         http:
           endpoint: primary
