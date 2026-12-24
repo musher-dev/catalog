@@ -1,12 +1,14 @@
-# items/hermes-agent/components/hermes-agent.yaml at its revision 13, with one
-# change: `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
+# items/hermes-agent/components/hermes-agent.yaml at its revision 15, with two
+# changes. `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
 # Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
-# command leaves memory alone and Hermes uses its built-in memory. A document
-# of its own, so its revisions count from 1 (catalog#155).
+# command leaves memory alone and Hermes uses its built-in memory. And on
+# Claude Haiku 5.5 the boot caps Hermes's compression point below Haiku
+# 5.5's 100k price step (catalog#172, "COMPRESSION BELOW THE PRICE STEP").
+# A document of its own, so its revisions count from 1 (catalog#155).
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 6
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -210,6 +212,61 @@ spec:
     #     those depend on /models publishing cache prices, which the gateway
     #     does not do today (agent/prompt_cache_lifecycle/warmer.py).
     #
+    # MODEL FACTS THE GATEWAY DOES NOT PUBLISH. Checked against v0.23.3's own
+    # source. Both are written for the agent's model and, when it is on, the
+    # cheap model; nothing else in `model_overrides` or `providers` is touched.
+    #
+    #   - Context window. The gateway's /models gives no `context_length`, so
+    #     Hermes asks the endpoint as if it were Ollama (POST <base>/api/show,
+    #     agent/model_metadata.py), gets a 404 from the gateway's
+    #     /inference/v1/unsupported, and does not cache the failure: two
+    #     wasted calls a message on staging. It then takes the window from its
+    #     own table. The boot writes that same window as
+    #     `providers.musher.models.<model>.context_length`, which Hermes reads
+    #     before any probe (`get_custom_provider_context_length`, matched by
+    #     base URL), so the probe stops and nothing else changes: 1,000,000
+    #     for the Claude models the gateway's Anthropic codec gives a long
+    #     context (platform-api `_MODEL_TRAITS`), 200,000 for any other
+    #     `claude-` model. The gateway names them `anthropic/claude-…`, and the
+    #     key is that whole name, since Hermes looks it up before stripping the
+    #     prefix; the window is matched on the part after the last `/`. Any
+    #     other model name is left to Hermes as before.
+    #     This key, and not `model.context_length`, because it is per model:
+    #     it covers the cheap model, and stays right when the model changes.
+    #   - No `reasoning_effort`. The custom profile sends `medium` when the
+    #     effort is unset (plugins/model-providers/custom), and the gateway
+    #     refuses the field with a 400 until platform-api#2680's change ships:
+    #     a new session's first reply and its title were each sent twice.
+    #     `model_overrides.custom.<model>.supports_reasoning: false` keeps it
+    #     off the wire (`unset_reasoning_default`, agent/reasoning_params.py);
+    #     `agent.reasoning_effort: none` would not, since that is sent as
+    #     "none". The runtime provider of a `custom:` entry is `custom`. The
+    #     names written are recorded in musher-model-overrides, and an entry
+    #     left exactly as written is removed once its model is no longer used.
+    #   - The approval classifier's `temperature=0` is hard-coded
+    #     (tools/approval_smart.py) with no setting to drop it. On a model that
+    #     takes no sampling (Haiku 5.5) the gateway refuses it before calling
+    #     the model; Hermes retries without it and remembers that per route
+    #     for the life of the process (`remember_temperature_rejection`): one
+    #     refused call per restart, nothing spent upstream.
+    #
+    # COMPRESSION BELOW THE PRICE STEP (catalog#172). Checked against v0.23.3's
+    # own source. Hermes compresses a session once its prompt reaches
+    # `compression.threshold` (0.50) of the model's window, and Haiku 5.5's
+    # window is 1,000,000, so it would compress at about 500k tokens. But Haiku
+    # 5.5 costs 5x for every token of a request whose prompt passes 100,000
+    # tokens. So while the agent's model is Haiku 5.5, the boot writes
+    # `compression.threshold_tokens: 90000`, the cap Hermes takes over the
+    # ratio when it is lower (agent/context_compressor.py,
+    # `_apply_threshold_tokens_cap`). Hermes checks it before each request
+    # against an estimate of the prompt, and again after each response, so
+    # the margin keeps the request that crosses it under the step. A session
+    # then keeps a summary of what is older than its recent tail in place of
+    # the verbatim turns. Other models keep Hermes's own threshold. Only a
+    # value the boot wrote is ever changed: it is recorded in
+    # musher-compression-threshold, an owner's own value is left alone, and
+    # the cap is cleared once the model is no longer Haiku 5.5.
+    #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
     # (pelorus decision 0186). Each entry becomes `mcp_servers.<name>` with
@@ -253,12 +310,33 @@ spec:
     # never set it boots exactly as before. A running gateway also watches
     # config.yaml and connects or drops a changed server by itself (mcp.md,
     # "Reloading").
+    #
+    # BROWSER (the computer's Chromium, not one in this container). Hermes's
+    # browser tool launches its own headless Chromium in this container
+    # unless a CDP endpoint is configured (website/docs/user-guide/features/
+    # browser.md, "Local Chromium (default)"). With the wired server named
+    # `computer` (an AIO Sandbox), the boot sets `browser.cdp_url` to
+    # http://127.0.0.1:18780, which takes precedence over a cloud provider
+    # and the local engine, and removes it again once no computer is wired.
+    #
+    # 127.0.0.1:18780 is the CDP relay (agents/cdp-relay/relay.mjs), inlined
+    # above the chat bridge's launcher and run by Node in a restart loop for
+    # the container's life. The sandbox asks every request for its key, and
+    # Hermes takes a CDP endpoint only as a URL (BROWSER_CDP_URL or
+    # browser.cdp_url), so the key would sit in config.yaml. The relay holds
+    # it instead, in its own environment only (PATH, HOME and its two
+    # settings), adds it as a header, rewrites the sandbox's advertised
+    # WebSocket URLs to itself, passes only /json and /devtools, logs host
+    # and status only, and answers 502 "the browser is not reachable" when
+    # the sandbox does not answer in 10 s. It goes away when Hermes lets a
+    # CDP endpoint carry a header.
     command:
       - python
       - -c
       - |
         import json
         import os
+        import re
         import subprocess
         import urllib.request
         from hermes_cli.config import (
@@ -327,6 +405,51 @@ spec:
         prompt_caching.setdefault("cache_ttl", "auto")
         cfg["prompt_caching"] = prompt_caching
 
+        def context_window(name):
+            bare = name.rsplit("/", 1)[-1]
+            if re.match(r"claude-(?:opus-5-5|sonnet-5-5|fable-5-1|haiku-5-5|fable-5|opus-5"
+                        r"|opus-4-[678]|sonnet-5|sonnet-4-6)(?![0-9])", bare):
+                return 1000000
+            return 200000 if bare.startswith("claude-") else None
+
+        served = [name for name in dict.fromkeys([model_id, cheap if cheap_on else ""]) if name]
+        windows = {name: context_window(name) for name in served if context_window(name)}
+        if windows:
+            providers["musher"]["models"] = {
+                name: {"context_length": window} for name, window in windows.items()}
+
+        overrides = cfg.get("model_overrides") if isinstance(cfg.get("model_overrides"), dict) else {}
+        custom = overrides.get("custom") if isinstance(overrides.get("custom"), dict) else {}
+        overrides_record = path.parent / "musher-model-overrides"
+        try:
+            overrides_wrote = json.loads(overrides_record.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            overrides_wrote = []
+        for name in overrides_wrote if isinstance(overrides_wrote, list) else []:
+            if name not in served and custom.get(name) == {"supports_reasoning": False}:
+                del custom[name]
+        for name in served:
+            entry = custom.get(name) if isinstance(custom.get(name), dict) else {}
+            entry["supports_reasoning"] = False
+            custom[name] = entry
+        overrides["custom"] = custom
+        cfg["model_overrides"] = overrides
+
+        compression = cfg.get("compression") if isinstance(cfg.get("compression"), dict) else {}
+        threshold_record = path.parent / "musher-compression-threshold"
+        try:
+            threshold_wrote = int(threshold_record.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            threshold_wrote = None
+        threshold = 90000 if model_id.rsplit("/", 1)[-1] == "claude-haiku-5-5" else None
+        threshold_now = compression.get("threshold_tokens")
+        threshold_ours = threshold_now is None or threshold_now == threshold_wrote
+        if threshold_ours and threshold:
+            compression["threshold_tokens"] = threshold
+        elif threshold_ours and threshold_now is not None:
+            compression["threshold_tokens"] = None
+        cfg["compression"] = compression
+
         terminal = cfg.get("terminal")
         if isinstance(terminal, dict) and terminal.get("backend") in ("docker", "singularity"):
             terminal["backend"] = "local"
@@ -382,7 +505,25 @@ spec:
                 mcp_written.append(name)
             cfg["mcp_servers"] = servers
 
+        # The computer's Chromium for the browser tool (BROWSER above).
+        cdp_relay_url = "http://127.0.0.1:18780"
+        mcp_url = os.environ.get("MUSHER_MCP_SERVER_URL", "").strip()
+        cdp_relay_on = ((os.environ.get("MUSHER_MCP_SERVER_NAME", "").strip() or "computer") == "computer"
+                        and mcp_url.startswith("http") and mcp_url.endswith("/mcp") and "$" not in mcp_url
+                        and bool(os.environ.get("HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY", "").strip()))
+        browser = cfg.get("browser") if isinstance(cfg.get("browser"), dict) else {}
+        if cdp_relay_on:
+            cfg["browser"] = {**browser, "cdp_url": cdp_relay_url}
+            print("Browser: the computer's Chromium, through the CDP relay on " + cdp_relay_url, flush=True)
+        elif browser.get("cdp_url") == cdp_relay_url:
+            cfg["browser"] = {k: v for k, v in browser.items() if k != "cdp_url"}
+
         atomic_config_replace(path, cfg)
+        overrides_record.write_text(json.dumps(served), encoding="utf-8")
+        if threshold_ours and threshold:
+            threshold_record.write_text(str(threshold), encoding="utf-8")
+        elif threshold_ours:
+            threshold_record.unlink(missing_ok=True)
 
         if cheap_on:
             cheap_record.write_text(cheap, encoding="utf-8")
@@ -405,6 +546,16 @@ spec:
             except (OSError, subprocess.SubprocessError) as exc:
                 print(f"Hindsight plugin not ready, continuing without it: {exc}", flush=True)
 
+        # >>> musher-cdp-relay bcc97ff1c99c (generated by agents/cdp-relay/generate.ts; do not edit)
+        if cdp_relay_on:
+            try:
+                subprocess.Popen(["sh", "-c", "while :; do node --input-type=module -e \"const g=await import('node:zlib');const r=await import('data:text/javascript;base64,'+g.gunzipSync(Buffer.from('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','base64')).toString('base64'));await r.main()\"; s=$?; if [ \"$s\" -eq 78 ]; then break; fi; echo \"cdp-relay: exited $s; restarting\" >&2; sleep 2; done"], stdin=subprocess.DEVNULL, env={
+                    "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/"),
+                    "CDP_RELAY_UPSTREAM": os.environ["MUSHER_MCP_SERVER_URL"].strip()[:-len("/mcp")] + "/cdp",
+                    "CDP_RELAY_KEY": os.environ["HERMES_CUSTOM_MUSHER_MCP_SERVER_API_KEY"].strip()})
+            except OSError as exc:
+                print(f"cdp-relay: not started: {exc}", flush=True)
+        # <<< musher-cdp-relay
         # >>> musher-chat-bridge 95e5ed031300 (generated by agents/chat-bridge/generate.ts; do not edit)
         if os.environ.get("MUSHER_CHAT_RELAY_URL", "").strip() and os.environ.get("MUSHER_CHAT_KEY", "").strip():
             try:

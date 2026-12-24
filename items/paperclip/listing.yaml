@@ -53,7 +53,7 @@ spec:
 
     Session, agent-token and approval-signing keys are generated for you, and
     so is the database password, which you can reveal on the deployment's
-    Installation tab. A 20 GiB volume at `/paperclip` keeps agent workspaces,
+    Deployment tab. A 20 GiB volume at `/paperclip` keeps agent workspaces,
     uploads and the master key for encrypted secrets. Back that key up along
     with the database, because secrets can't be decrypted without it. A 10 GiB
     volume holds the database.

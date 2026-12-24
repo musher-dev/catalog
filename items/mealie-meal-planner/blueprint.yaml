@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: mealie-meal-planner
-  revision: 4
+  revision: 5
   description: >-
     Mealie behind the platform's sign-in with the deployer as its admin, a
     private Mealie MCP server, and the Hermes meal-planner agent Basil on the
@@ -141,10 +141,37 @@ spec:
       ui:
         label: Timezone
         order: 3
-        examples:
-          - UTC
-          - Europe/London
-          - America/New_York
+        # The common ones to pick from; any other IANA name can be typed.
+        options:
+          - value: UTC
+            label: UTC
+          - value: America/New_York
+            label: New York
+          - value: America/Chicago
+            label: Chicago
+          - value: America/Denver
+            label: Denver
+          - value: America/Los_Angeles
+            label: Los Angeles
+          - value: America/Sao_Paulo
+            label: São Paulo
+          - value: Europe/London
+            label: London
+          - value: Europe/Paris
+            label: Paris
+          - value: Europe/Berlin
+            label: Berlin
+          - value: Asia/Dubai
+            label: Dubai
+          - value: Asia/Kolkata
+            label: Kolkata
+          - value: Asia/Singapore
+            label: Singapore
+          - value: Asia/Tokyo
+            label: Tokyo
+          - value: Australia/Sydney
+            label: Sydney
+        editable: true
     # Mealie's seeded admin keeps a password for its own sign-in screen.
     # Everyday sign-in goes through the platform, so this is disclosed to
     # whoever manages the deployment rather than typed in.

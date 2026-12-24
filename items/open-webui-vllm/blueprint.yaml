@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: open-webui-vllm
-  revision: 3
+  revision: 4
   description: >-
     Open WebUI behind the platform's sign-in, chatting with an open model that
     vLLM serves on a GPU node of the same deployment, over its private network.
@@ -17,8 +17,9 @@ metadata:
 # The two nodes need not share a host or a region. `web` runs on CPU compute
 # and `llm` on GPU compute, and `web` reaches `llm` by its private name.
 #
-# The deploy form is two generated secrets and nothing to type: Open WebUI's
-# session signing key, and the API key `web` presents to vLLM.
+# The deploy form asks one thing, already answered: which model to run. The two
+# secrets are generated: Open WebUI's session signing key, and the API key `web`
+# presents to vLLM.
 spec:
   nodes:
     llm:
@@ -40,6 +41,8 @@ spec:
       bindings:
         apiKey:
           parameter: llmAPIKey
+        model:
+          parameter: model
     web:
       componentRef: ./components/open-webui.yaml
       # Open WebUI loads PyTorch and the all-MiniLM-L6-v2 embedding model into
@@ -97,13 +100,23 @@ spec:
           node: llm
           output: model
   parameters:
+    # Each label says what the model is for. The first is the one the 2026-10-23
+    # pilot ran.
+    model:
+      default: Qwen/Qwen3-4B-Instruct-2507
+      ui:
+        label: Which model should it run?
+        order: 1
+        enumLabels:
+          Qwen/Qwen3-4B-Instruct-2507: "Qwen3 4B: everyday chat, summaries and tools"
+          openai/gpt-oss-20b: "gpt-oss 20B: a larger model from OpenAI, slower to start"
     webuiSecretKey:
       generator:
         byteLength: 32
         encoding: HEX
       ui:
         label: WebUI secret key
-        order: 1
+        order: 2
     # The key vLLM requires, bound to the `llm` node alone. It reaches `web` as
     # that node's apiKey output, so one generated value fills both ends.
     llmAPIKey:
@@ -112,4 +125,4 @@ spec:
         encoding: HEX
       ui:
         label: vLLM API key
-        order: 2
+        order: 3

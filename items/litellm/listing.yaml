@@ -26,13 +26,18 @@ spec:
       with fallbacks, load balancing and per-team budgets, deploy **LiteLLM
       Stack**: this item has no way to register a model.
 
+    ## What you get
+    - The LiteLLM proxy, at its own web address
+    - A master key, which we create
+    - One small container, to try it before LiteLLM Stack
+
     ## Defaults
     A single container of `ghcr.io/berriai/litellm:v1.108.3` on 1 vCPU and
     1 GiB, with the proxy on port 4000 behind the platform's HTTPS edge. It
     has no persistent volume. The platform's sign-in does not sit in front
     of it: LiteLLM's own master key is the sign-in. The key is generated at
     deploy and required for admin endpoints. Reveal it on the deployment's
-    Installation tab and present it exactly as shown, as a bearer token to
+    Deployment tab and present it exactly as shown, as a bearer token to
     the API.
 
     ## Limitations
@@ -48,7 +53,7 @@ spec:
     This deployment **serves no models** and has no usable dashboard, so there
     is little to do with it beyond confirming that it runs:
 
-    1. Reveal the **Master key** on the deployment's Installation tab.
+    1. Reveal the **Master key** on the deployment's Deployment tab.
     2. Present it exactly as shown, as a bearer token, to the deployment's URL.
 
     To put models behind the proxy, deploy **LiteLLM Stack** instead.
@@ -67,7 +72,7 @@ spec:
     - question: How do I authenticate to LiteLLM on Musher?
       answer: >-
         With LiteLLM's own master key, not Musher's sign-in, which does not sit in front of it.
-        Reveal the **Master key** on the deployment's Installation tab and send it exactly as shown
+        Reveal the **Master key** on the deployment's Deployment tab and send it exactly as shown
         as a bearer token.
     - question: Can I use the LiteLLM admin dashboard in this deployment?
       answer: >-

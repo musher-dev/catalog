@@ -33,6 +33,11 @@ spec:
     - You want to see every step a workflow took, with its inputs and
       outputs, in a browser.
 
+    ## What you get
+    - A Temporal server, private to this deployment
+    - The Temporal Web UI, behind your Musher sign-in
+    - 10 GiB of storage for workflow history
+
     ## Before you start
     Temporal runs your code in **workers** that you write and run yourself;
     the server only orchestrates them. In this deployment the server's gRPC
@@ -53,7 +58,7 @@ spec:
     - **Database**: a private PostgreSQL 17 server on 1 vCPU and 1 GiB,
       holding the `temporal` and `temporal_visibility` databases on a 10 GiB
       volume. Workflow histories live here. The database password is
-      generated, and you can reveal it on the Installation tab.
+      generated, and you can reveal it on the Deployment tab.
     - **Web UI**: `temporalio/ui:2.58.1` on 1 vCPU and 1 GiB, served on port
       8080 behind the platform's HTTPS edge and sign-in. It has no sign-in of
       its own: every member who can open the deployment can see and act on

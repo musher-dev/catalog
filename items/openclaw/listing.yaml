@@ -108,7 +108,7 @@ spec:
     browser stays paired after its user loses access, so revoke devices you
     no longer trust from the Control UI.
 
-    The Installation tab also shows a generated gateway password. Browsers
+    The Deployment tab also shows a generated gateway password. Browsers
     never need it. It is for the OpenClaw CLI inside the container.
 
     ## Messaging channels and other limits

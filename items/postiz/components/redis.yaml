@@ -5,7 +5,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 8
+  revision: 9
   description: >-
     Redis in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -68,7 +68,7 @@ spec:
           envVar: REDIS_PASSWORD
         description: >-
           Password a client must present (AUTH) before Redis serves it; copy it
-          from the deployment's Installation tab. At least 16 letters, digits or
+          from the deployment's Deployment tab. At least 16 letters, digits or
           `._~+/=-`, with no spaces or quotes.
     outputs:
       address:

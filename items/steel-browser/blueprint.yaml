@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: steel-browser
-  revision: 1
+  revision: 2
   description: >-
     Steel Browser's API and headless Chromium as one private service, exported
     so the deployer's agents in other deployments can open browser sessions
@@ -57,3 +57,6 @@ spec:
         label: Commands API
         order: 1
         prominence: SECONDARY
+        enumLabels:
+          'true': 'On'
+          'false': 'Off'

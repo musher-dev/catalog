@@ -55,5 +55,5 @@ core release, which its release notes and its archive's `specification.json`
    and `bundleSha256` (the release ledger,
    [`published.json`](https://specifications.musher.dev/published.json)).
 3. Point the editor at the same releases: `yaml.schemas` in
-   [`.devcontainer/devcontainer.json`](../../.devcontainer/devcontainer.json).
+   [`.vscode/settings.json`](../../.vscode/settings.json).
 4. Run `npm test`, and migrate every item it rejects in the same pull request.

@@ -28,6 +28,11 @@ spec:
     - You need transcription or dubbing in languages hosted services don't
       cover.
 
+    ## What you get
+    - A web UI, an audio API and an MCP server
+    - An API key, which we create
+    - 30 GiB of storage for models and voices
+
     ## Defaults
     Single-container deployment of `ghcr.io/debpalash/voicestudio:0.5.7`.
     The web UI, REST and OpenAI-compatible API, and the MCP server at `/mcp/`
@@ -47,7 +52,7 @@ spec:
     the web UI before pointing clients at the deployment.
 
     An API key is generated for you, and you can reveal it on the
-    deployment's Installation tab. The web UI asks for it once after the
+    deployment's Deployment tab. The web UI asks for it once after the
     platform signs you in. API and MCP clients send it as
     `Authorization: Bearer <key>`, and those requests reach VoiceStudio
     without a platform sign-in. The key is VoiceStudio's root credential and
@@ -63,7 +68,7 @@ spec:
     1. Open the deployment's URL and sign in to Musher. Startup after an install
        can take a few minutes, because the image is about 6 GB.
     2. When the web UI asks for it, enter the **API key** from the deployment's
-       Installation tab.
+       Deployment tab.
     3. Run a first text-to-speech job, accepting the model's licence when the
        web UI asks. The first use of an engine downloads its weights, and the
        default model is about 2.4 GB, so allow several minutes.
@@ -86,7 +91,7 @@ spec:
         that use them return a licence error.
     - question: How do I connect an app or AI agent to VoiceStudio?
       answer: >-
-        Send the **API key** from the Installation tab as `Authorization: Bearer <key>`, to the
+        Send the **API key** from the Deployment tab as `Authorization: Bearer <key>`, to the
         OpenAI-compatible `/v1/audio/speech` or `/v1/audio/transcriptions`, or to the MCP server at
         `/mcp/`. Those requests skip Musher's sign-in. The key is VoiceStudio's root credential and
         also opens its settings.

@@ -61,7 +61,7 @@ spec:
     Getting in takes two sign-ins. First the platform signs you in and admits
     only people its access policy allows for this deployment. Then your
     browser shows its own sign-in dialog for OpenCode's password. The user
-    name is `opencode`, and the password is on the deployment's Installation
+    name is `opencode`, and the password is on the deployment's Deployment
     tab. Your browser usually remembers it until you close it.
 
     The OpenCode password stays on even behind the platform's sign-in.
@@ -81,7 +81,7 @@ spec:
     1. Open the deployment's URL and sign in to Musher.
     2. When your browser shows its own sign-in dialog, enter the user name
        `opencode` and the **OpenCode password (user name opencode)** from the
-       deployment's Installation tab.
+       deployment's Deployment tab.
     3. Clone or create a project under `/workspace`, where the project picker
        opens. The image has no git, so ask the agent to run `apk add git` first
        if you need it.
@@ -92,7 +92,7 @@ spec:
         OpenCode's own password stays on behind the platform's sign-in, because without it anyone
         who reached the server would have the agent's full access. When your browser shows its
         dialog, enter the user name `opencode` and the **OpenCode password (user name opencode)**
-        from the Installation tab.
+        from the Deployment tab.
     - question: Does the OpenCode image include git, Node.js or Python?
       answer: >-
         No. The image is minimal: OpenCode, ripgrep and a basic `sh` on Alpine Linux. The agent can

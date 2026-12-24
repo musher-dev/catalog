@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openclaw
-  revision: 20
+  revision: 21
   description: >-
     OpenClaw agent gateway on the deployer's language-model connection, reached
     through the platform's sign-in with the viewer's identity forwarded, and
@@ -121,7 +121,7 @@ spec:
       ui:
         label: Language model
         order: 1
-    # Local gateway password: auto-minted at deploy and shown on the Installation
+    # Local gateway password: auto-minted at deploy and shown on the Deployment
     # tab. Browsers never need it; the platform edge signs them in. It is for the
     # OpenClaw CLI inside the container, which authenticates to the gateway over
     # loopback. 32 bytes of hex == 64 characters, matching the project's

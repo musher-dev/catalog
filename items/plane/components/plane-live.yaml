@@ -1,0 +1,80 @@
+# Plane's live server: `makeplane/plane-live`, the `live` service of
+# upstream's deployments/cli/community/docker-compose.yml at v1.5.2. A
+# Hocuspocus server under Express on port 3000, mounted at /live, that
+# carries real-time co-editing of pages and work item descriptions over
+# websockets and saves documents through the API (apps/live/src/server.ts and
+# apps/live/src/env.ts, v1.5.2). It reads Valkey to share document state.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane's live server for real-time co-editing of pages, a websocket server
+    on port 3000 under /live that saves through the API.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.5.2, the API's release; index digest
+      # sha256:a16309812284233a4cd200d0a68ae693427369ec8207fda9fe58be5dc064cd54.
+      # Runs as root, the image's default user. No `command`: the image's
+      # docker-entrypoint.sh runs the CMD, `node apps/live`.
+      image: makeplane/plane-live:v1.5.2
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # HealthController, GET /live/health (apps/live/src/controllers/
+      # health.controller.ts, v1.5.2). Routes are registered only after
+      # Valkey connects, so a 200 means the server can take documents.
+      readiness:
+        http:
+          endpoint: primary
+          path: /live/health
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      port:
+        schema:
+          type: string
+        default: "3000"
+        target:
+          envVar: PORT
+        description: Port the server listens on; the endpoint routes to 3000.
+      apiBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: API_BASE_URL
+        description: Mesh-internal URL of the Plane API, which stores every document.
+      liveServerSecretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: LIVE_SERVER_SECRET_KEY
+        description: Key the server presents to the API; the API must hold the same one.
+      redisURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_URL
+        description: Valkey connection URL, password included.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the live server, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress

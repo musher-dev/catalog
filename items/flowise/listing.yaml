@@ -25,6 +25,11 @@ spec:
     - You're iterating on prompt and retrieval chains with non-engineers who
       work better on a canvas than in code.
 
+    ## What you get
+    - The flow builder, behind your Musher sign-in
+    - An admin account you create on the first screen
+    - 5 GiB of storage for chatflows and credentials
+
     ## Defaults
     A single container runs `flowiseai/flowise:3.1.4` with the web UI on
     port 3000, behind the platform's HTTPS edge and sign-in, on 1 vCPU and
@@ -48,8 +53,8 @@ spec:
     checks a chatflow's API key where you assign one. Share links
     (`/chatbot/…`) open only for signed-in people.
   gettingStarted: |
-    1. Open the deployment's URL and create the Flowise admin account on the
-       sign-up screen. Do this right away: the first signed-in person to reach
+    1. Open the deployment's URL and sign in to Musher, then create the
+       Flowise admin account on the sign-up screen. Do this right away: the first signed-in person to reach
        that screen becomes the admin.
     2. Add your model provider as a credential inside Flowise.
     3. Build a chatflow on the canvas, wiring together a model and any

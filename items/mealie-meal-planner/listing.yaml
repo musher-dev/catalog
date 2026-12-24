@@ -73,7 +73,7 @@ spec:
     To add household members, create their Mealie accounts with their Musher
     sign-in emails from Mealie's admin settings. The admin password Mealie's
     own sign-in screen accepts is generated for you; reveal it on the
-    deployment's **Installation** tab.
+    deployment's **Deployment** tab.
 
     Everyone admitted to the agent's dashboard has full control of the agent,
     including keys and channel tokens saved there and shell commands it runs
@@ -106,7 +106,7 @@ spec:
       answer: >-
         Open Mealie's address and sign in to Musher. Musher passes your email to Mealie, which
         signs you in as its admin, with no second password. The **Mealie admin password** on the
-        Installation tab is for Mealie's own sign-in screen.
+        Deployment tab is for Mealie's own sign-in screen.
     - question: How do I add household members to Mealie?
       answer: >-
         Create their Mealie accounts with their Musher sign-in emails from Mealie's admin

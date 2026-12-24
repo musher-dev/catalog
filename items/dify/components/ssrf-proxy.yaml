@@ -1,0 +1,164 @@
+# The SSRF proxy: Squid as a forward proxy for every request Dify makes on a
+# user's behalf, the `ssrf_proxy` service of upstream's
+# docker/docker-compose.yaml at Dify 1.21.0. The API and the worker send
+# HTTP request nodes, tool calls and remote file fetches through it
+# (SSRF_PROXY_HTTP_URL), and the sandbox sends Code nodes' requests through it
+# (HTTP_PROXY). It refuses every private, loopback and link-local destination,
+# so a workflow cannot reach this deployment's database, Redis, object store or
+# any other private address.
+#
+# The configuration file is upstream's squid.conf.template and
+# squid-common.conf.template (docker/ssrf_proxy/, 1.21.0) with their
+# placeholders filled in: HTTP_PORT 3128 and COREDUMP_DIR /var/spool/squid,
+# the defaults of envs/infrastructure/ssrf-proxy.defaults. Left out: the
+# optional allowlists of private targets (empty by default) and the
+# middleware-only sandbox bridge (off by default), which upstream's own
+# entrypoint writes into two included files, the four refresh patterns for
+# Debian package indexes, and the comments. One change: `cache_mem` is
+# 64 MB instead of 256 MB, so the node fits its small compute profile; this
+# proxy caches nothing Dify depends on.
+#
+# Upstream mounts the template and its own entrypoint script into the image;
+# here the platform places the finished file (component v2 §5.8) where the
+# image's default command reads it, and the image's own entrypoint runs
+# Squid: it creates the cache directories (`squid -Nz`), forwards the log
+# files to stdout and starts `squid -f /etc/squid/squid.conf -NYC`.
+#
+# Squid starts as root, the image's user, and drops to the `proxy` user for
+# its workers (cache_effective_user's default), which no-new-privileges does
+# not prevent.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Squid forward proxy that lets Dify's outbound requests reach the internet
+    but refuses every private, loopback and link-local address.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED by digest. Upstream's compose runs `ubuntu/squid:latest`, and
+      # Canonical publishes no versioned tag for the image `latest` names
+      # (Squid 6.13 on Ubuntu 25.04, built 2025-11-24); the digest is the one
+      # `latest` resolved to on 2026-12-11.
+      image: ubuntu/squid:latest@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029
+    files:
+      squid-conf:
+        path: /etc/squid/squid.conf
+        mode: "0444"
+        content:
+          value: |
+            # From Dify 1.21.0 docker/ssrf_proxy/squid-common.conf.template
+            acl client_localnet src 0.0.0.1-0.255.255.255
+            acl client_localnet src 10.0.0.0/8
+            acl client_localnet src 100.64.0.0/10
+            acl client_localnet src 169.254.0.0/16
+            acl client_localnet src 172.16.0.0/12
+            acl client_localnet src 192.168.0.0/16
+            acl client_localnet src fc00::/7
+            acl client_localnet src fe80::/10
+
+            acl to_private_networks dst 0.0.0.0/8
+            acl to_private_networks dst 10.0.0.0/8
+            acl to_private_networks dst 100.64.0.0/10
+            acl to_private_networks dst 127.0.0.0/8
+            acl to_private_networks dst 169.254.0.0/16
+            acl to_private_networks dst 172.16.0.0/12
+            acl to_private_networks dst 192.168.0.0/16
+            acl to_private_networks dst 224.0.0.0/4
+            acl to_private_networks dst 240.0.0.0/4
+            acl to_private_networks dst ::/128
+            acl to_private_networks dst ::1/128
+            acl to_private_networks dst ::ffff:0:0/96
+            acl to_private_networks dst ::/96
+            acl to_private_networks dst fc00::/7
+            acl to_private_networks dst fe80::/10
+
+            acl SSL_ports port 443
+            acl Safe_ports port 80
+            acl Safe_ports port 21
+            acl Safe_ports port 443
+            acl Safe_ports port 70
+            acl Safe_ports port 210
+            acl Safe_ports port 1025-65535
+            acl Safe_ports port 280
+            acl Safe_ports port 488
+            acl Safe_ports port 591
+            acl Safe_ports port 777
+            acl CONNECT method CONNECT
+
+            tcp_outgoing_address 0.0.0.0
+
+            coredump_dir /var/spool/squid
+            refresh_pattern ^ftp: 1440 20% 10080
+            refresh_pattern ^gopher: 1440 0% 1440
+            refresh_pattern -i (/cgi-bin/|\?) 0 0% 0
+            refresh_pattern . 0 20% 4320
+
+            client_request_buffer_max_size 100 MB
+            max_filedescriptors 65536
+            connect_timeout 30 seconds
+            request_timeout 2 minutes
+            read_timeout 2 minutes
+            client_lifetime 5 minutes
+            shutdown_lifetime 30 seconds
+            server_persistent_connections on
+            client_persistent_connections on
+            persistent_request_timeout 30 seconds
+            pconn_timeout 1 minute
+            client_db on
+            server_idle_pconn_timeout 2 minutes
+            client_idle_pconn_timeout 2 minutes
+            quick_abort_min 16 KB
+            quick_abort_max 16 MB
+            quick_abort_pct 95
+            memory_cache_mode disk
+            cache_mem 64 MB
+            maximum_object_size_in_memory 512 KB
+            dns_timeout 30 seconds
+            dns_retransmit_interval 5 seconds
+
+            logformat dify_log %ts.%03tu %6tr %>a %Ss/%03>Hs %<st %rm %ru %[un %Sh/%<a %mt
+            access_log daemon:/var/log/squid/access.log dify_log
+            logfile_rotate 10
+
+            # From Dify 1.21.0 docker/ssrf_proxy/squid.conf.template
+            acl allowed_domains dstdomain .marketplace.dify.ai
+            http_port 3128
+            http_access deny !Safe_ports
+            http_access deny CONNECT !SSL_ports
+            http_access allow localhost manager
+            http_access deny manager
+            http_access deny to_private_networks
+            http_access allow allowed_domains
+            http_access allow client_localnet
+            http_access allow localhost
+            http_access deny all
+    endpoints:
+      # A forward proxy, not an origin server: a plain GET to it is answered
+      # with an error page, so it is probed as TCP.
+      primary:
+        targetPort: 3128
+        protocol: TCP
+    health:
+      readiness:
+        tcp:
+          endpoint: primary
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs: {}
+    outputs:
+      proxyURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Mesh-internal URL of the proxy, for HTTP_PROXY-style settings of the
+          API, the worker and the sandbox.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"

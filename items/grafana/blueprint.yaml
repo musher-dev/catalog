@@ -1,0 +1,174 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: grafana
+  revision: 2
+  description: >-
+    Grafana behind the platform's sign-in, on its own PostgreSQL, with an empty
+    `data` database already connected as a data source and offered to other
+    deployments, so a program that collects numbers can fill it.
+spec:
+  # Another deployment reaches a PRIVATE endpoint only through an export the
+  # organization grants it. The export name is `<deployment-name>-data`. The
+  # consumer connects to the database `data` as `data_writer`, with the
+  # password below.
+  exports:
+    data:
+      node: db
+      endpoint: primary
+  nodes:
+    db:
+      componentRef: ./components/postgres.yaml
+      # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
+      # the machine, and Grafana opens at most 30 connections, so 1 GiB is
+      # enough to start with.
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      bindings:
+        postgresPassword:
+          parameter: dbPassword
+        grafanaPassword:
+          parameter: grafanaDBPassword
+        dataWriterPassword:
+          parameter: dataWriterPassword
+        dataReaderPassword:
+          parameter: dataReaderPassword
+    web:
+      componentRef: ./components/grafana.yaml
+      # Upstream's floor is 512 MB of memory and one core (grafana.com/docs/
+      # grafana, "Install Grafana", hardware recommendations). Measured in a
+      # local run on PostgreSQL: about 260 MB at rest.
+      compute:
+        profile: general.economy.nano
+      startAfter:
+        - node: db
+          condition: READY
+      # The platform signs viewers in, and Grafana signs them in again as an
+      # OpenID Connect client of the platform, with no second password. Grafana
+      # refuses a sign-in without an email and shows the name, so the node
+      # releases both claims. A request carrying a bearer token passes for
+      # Grafana to judge (components/grafana.yaml).
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: OIDC
+          viewerClaims:
+            - EMAIL
+            - NAME
+          accessExemptions:
+            - BEARER
+      bindings:
+        autoAssignOrgRole:
+          parameter: memberRole
+        # This node's own allocated address and OIDC client. A node reading its
+        # own endpoint outputs is a discovery dependency and not a value cycle
+        # (BP-BIND-002): both exist before anything runs.
+        rootURL:
+          node: web
+          output: publicURL
+        oauthClientID:
+          node: web
+          output: oauthClientID
+        oauthClientSecret:
+          node: web
+          output: oauthClientSecret
+        oauthAuthURL:
+          node: web
+          output: oauthAuthURL
+        oauthTokenURL:
+          node: web
+          output: oauthTokenURL
+        oauthAPIURL:
+          node: web
+          output: oauthAPIURL
+        oauthJWKSetURL:
+          node: web
+          output: oauthJWKSetURL
+        dbHost:
+          node: db
+          output: address
+        dbPassword:
+          parameter: grafanaDBPassword
+        dataDBAddress:
+          node: db
+          output: address
+        dataReaderPassword:
+          parameter: dataReaderPassword
+        adminPassword:
+          parameter: adminPassword
+        secretKey:
+          parameter: secretKey
+        secretsManagerKey:
+          parameter: secretKey
+        plugins:
+          parameter: plugins
+  parameters:
+    # Disclosed to whoever manages the deployment, who signs in with it once as
+    # `admin` to make themselves an admin (the listing's Signing in). 24 bytes
+    # in BASE64URL is 32 characters.
+    adminPassword:
+      generator:
+        byteLength: 24
+        encoding: BASE64URL
+      ui:
+        label: Admin password (user name admin)
+        order: 1
+    # What a program that fills the `data` database connects with. HEX, so it
+    # needs no escaping in a connection URL.
+    dataWriterPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Data writer password
+        order: 2
+    # What a person gets at their first sign-in. An admin gives roles in Grafana
+    # from then on, and signing in again never changes one.
+    memberRole:
+      default: Viewer
+      ui:
+        label: Role for people who join
+        order: 6
+        options:
+          - value: Viewer
+            label: "Viewer: sees dashboards"
+          - value: Editor
+            label: "Editor: also makes and changes them"
+          - value: Admin
+            label: "Admin: also manages people and data sources"
+    plugins:
+      default: ''
+      ui:
+        label: Extra plugins
+        order: 3
+        prominence: SECONDARY
+    # The superuser's, disclosed for backups and direct access.
+    dbPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 4
+    # Disclosed because a database backup is unreadable without it: data source
+    # passwords in it are encrypted with this key.
+    secretKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Encryption key
+        order: 5
+    # Never shown: only Grafana uses them.
+    grafanaDBPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+    dataReaderPassword:
+      generator:
+        byteLength: 24
+        encoding: HEX

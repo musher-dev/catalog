@@ -24,7 +24,7 @@ spec:
     - You are reading which Blueprint revision an agent template pins, from
       Backstage or from an agent's page.
 
-    It is `hermes-agent` at Blueprint revision 12 without Hindsight. A
+    It is `hermes-agent` at Blueprint revision 14 without Hindsight. A
     Blueprint has no optional node, so memory is left out here instead of
     being switched off, and nothing runs or bills for it.
 
@@ -35,6 +35,22 @@ spec:
     and Hermes's built-in memories across restarts. The viewer signs in
     through Musher, and Hermes signs the same viewer in to its dashboard.
     There is no memory database, memory API or memory UI.
+
+    On Claude Haiku 5.5, Hermes compresses a long conversation once its
+    prompt nears 90,000 tokens, instead of at half the model's
+    1,000,000-token window. Haiku 5.5 costs five times as much for a request
+    whose prompt passes 100,000 tokens, so a long session stays on the lower
+    price. Turns older than the recent ones are kept as a summary rather than
+    word for word. Other models keep Hermes's own threshold.
+
+    A second node is the agent's computer: an AIO Sandbox with a browser, a
+    shell and file APIs, on its own small compute with 10 GiB for the browser
+    profile and files. The agent drives it through MCP as `computer`, over
+    the deployment's private network, with a key generated for each agent.
+    When Hermes browses with `browser_exec`, the page opens in that
+    computer's Chromium too: a loopback relay passes the CDP session on with
+    the key. Whoever manages the agent can watch it after signing in to
+    Musher.
 
     Musher fills four things a person never types when it commissions the
     agent:

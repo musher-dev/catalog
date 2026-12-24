@@ -1,0 +1,175 @@
+# Dify's frontend: `langgenius/dify-web`, the Next.js server for the console
+# and for published web apps, the `web` service of upstream's
+# docker/docker-compose.yaml at 1.21.0. It is the "frontend" of Dify's licence:
+# the image runs unmodified, so the logo and copyright notices it shows stay as
+# upstream ships them.
+#
+# The browser reaches it, and the API, through one origin: the gateway node
+# routes the API's paths to the API and everything else here, as upstream's
+# nginx does. The web server's own server-side calls go to the API's private
+# address (SERVER_CONSOLE_API_URL).
+#
+# The numeric settings below are upstream's compose values (web.defaults,
+# 1.21.0). The image's entrypoint copies each into a NEXT_PUBLIC_ variable,
+# and leaves it empty when unset, so they are stated rather than left out.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Dify web frontend: the Next.js server for the console and published web
+    apps on port 3000.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. The same release as the API; index digest
+      # sha256:43a5d1243e7aa8e15b0e4dab0b7d4ad8fafb12b0da604bd1e306371de52aa8d0,
+      # amd64 and arm64, running as `dify`. NEXT_TELEMETRY_DISABLED=1 is set
+      # in the image.
+      image: langgenius/dify-web:1.21.0
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # Upstream's compose declares no healthcheck for web. /favicon.ico is a
+      # static file the Next.js server answers 200 for once it serves, with no
+      # redirect and no call to the API, so it says only that this server is
+      # up.
+      readiness:
+        http:
+          endpoint: primary
+          path: /favicon.ico
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 6
+  contract:
+    inputs:
+      consoleAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_API_URL
+        description: Public base URL the browser calls the console API at.
+      appAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_API_URL
+        description: Public base URL the browser calls the web-app API at.
+      consoleWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_WEB_URL
+        description: Public base URL of the console.
+      appWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_WEB_URL
+        description: Public base URL published web apps are shared at.
+      serverConsoleAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SERVER_CONSOLE_API_URL
+        description: Private URL of the API, for the web server's own server-side calls.
+      # Dify Agent V2 needs the agent backend, its local sandbox and their own
+      # SSRF proxy, which this deployment does not run. The image's entrypoint
+      # already defaults it off; upstream's compose turns it on.
+      agentV2Enabled:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: NEXT_PUBLIC_ENABLE_AGENT_V2
+        description: >-
+          Whether the console offers Dify Agent V2; off, because its agent
+          backend is not part of this deployment.
+      allowEmbed:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: ALLOW_EMBED
+        description: >-
+          Whether the console may be framed by other sites, as the literal
+          string the frontend parses.
+      textGenerationTimeoutMs:
+        schema:
+          type: string
+        default: '60000'
+        target:
+          envVar: TEXT_GENERATION_TIMEOUT_MS
+        description: Milliseconds a text-generation web app waits for a reply.
+      loopNodeMaxCount:
+        schema:
+          type: string
+        default: '100'
+        target:
+          envVar: LOOP_NODE_MAX_COUNT
+        description: Most iterations the editor lets a Loop node set.
+      maxToolsNum:
+        schema:
+          type: string
+        default: '10'
+        target:
+          envVar: MAX_TOOLS_NUM
+        description: Most tools the editor lets one agent use.
+      maxParallelLimit:
+        schema:
+          type: string
+        default: '10'
+        target:
+          envVar: MAX_PARALLEL_LIMIT
+        description: Most parallel branches the editor allows.
+      maxIterationsNum:
+        schema:
+          type: string
+        default: '99'
+        target:
+          envVar: MAX_ITERATIONS_NUM
+        description: Most iterations the editor lets an agent run.
+      maxTreeDepth:
+        schema:
+          type: string
+        default: '50'
+        target:
+          envVar: MAX_TREE_DEPTH
+        description: Deepest nesting the editor allows in a workflow.
+      indexingMaxSegmentationTokens:
+        schema:
+          type: string
+        default: '4000'
+        target:
+          envVar: INDEXING_MAX_SEGMENTATION_TOKENS_LENGTH
+        description: Largest chunk, in tokens, the knowledge-base settings allow.
+      topKMaxValue:
+        schema:
+          type: string
+        default: '10'
+        target:
+          envVar: TOP_K_MAX_VALUE
+        description: Largest top-k the retrieval settings allow.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the web server, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress

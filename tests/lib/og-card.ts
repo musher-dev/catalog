@@ -7,7 +7,7 @@
  * card differs from what its listing draws now.
  *
  * The output must be the same bytes on every machine, or that test would fail
- * on CI for a card built in the dev container. So nothing here reads the
+ * on CI for a card built on a developer's machine. So nothing here reads the
  * system: the rasteriser is resvg (pure Rust, `@resvg/resvg-js`) with system
  * fonts off, and the one typeface is Inter, read from the TTF files of the
  * `@expo-google-fonts/inter` dev dependency. Text is wrapped by the advance

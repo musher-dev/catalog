@@ -1,17 +1,28 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # `openclaw` agent template follows. Copied from items/openclaw at its
-# revision 20; its components are that item's, byte for byte, at the revisions
-# they carry there. It is not a declared copy (tests/copies.test.ts): the two
-# are released apart, so the app and the Start page change apart.
+# revision 21; its components are that item's, byte for byte, at the revisions
+# they carry there, bar openclaw.yaml's revision line (below). It is not a
+# declared copy (tests/copies.test.ts): the two are released apart, so the app
+# and the Start page change apart.
+#
+# Revision 2 adds the agent's computer: the `computer` node, its
+# `aio-sandbox.yaml` and the `computerAPIKey` parameter, wired to the harness
+# exactly as items/openclaw-computer wires them (the hosted agent is the
+# harness and its computer, platform-console#690).
+#
+# Revision 3 is revision 2's Blueprint, and openclaw.yaml's revision 23 is its
+# revision 21: staging imported catalog#161's draft at Blueprint revision 2 and
+# component revision 22 to prove it, and a published revision only goes up.
 specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 2
+  revision: 6
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
-    on the agent's language-model connection, behind the platform's sign-in,
-    with the chat bridge and the Musher MCP server wired in by the platform.
+    on the agent's model connection, behind the platform's sign-in, with an
+    AIO Sandbox computer it drives over MCP, and the chat bridge and Musher
+    MCP server wired in by the platform.
 spec:
   nodes:
     llm:
@@ -22,14 +33,48 @@ spec:
       bindings:
         llm:
           parameter: llm
+    computer:
+      componentRef: ./components/aio-sandbox.yaml
+      # The teammate's computer for phase 0 (catalog#101): a browser, a shell
+      # and file APIs, driven by the agent through MCP, and its Chromium by
+      # OpenClaw's browser tool over CDP (the web node's cdp-relay, see
+      # components/openclaw.yaml, BROWSER). Sized as agent-zero
+      # sizes the same component. JupyterLab and code-server are off.
+      compute:
+        profile: general.standard.nano
+      # The browser profile, downloads and the shell's files.
+      volumes:
+        home:
+          sizeGiB: 10
+      # Watched by the people the deployment's access policy admits, which by
+      # default is its managers, after signing in at the platform edge. No
+      # accessExemptions, and in particular no BEARER: the component offers a
+      # bearer exemption, and selecting it would let anyone holding the key
+      # past the edge. The agent reaches the sandbox on the private network
+      # through `mcpURL`, never through this endpoint.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+      bindings:
+        apiKey:
+          parameter: computerAPIKey
+        disableJupyter:
+          value: 'true'
+        disableCodeServer:
+          value: 'true'
     web:
       componentRef: ./components/openclaw.yaml
       # Upstream: "Recommended: 1-2 vCPU, 2 GB+ RAM" (docs/help/faq-first-run/
       # providers-and-hosting.md, v2026.11.2). The component caps the heap at
       # 1536 MiB, as upstream's fly.md does; the 990 s startup budget covers a
-      # slower boot on one vCPU.
+      # slower boot on one vCPU. small (2 vCPU, 4 GiB), not nano: with no
+      # browser in it, the gateway still fills 1.8 GiB to all of nano's 1.9
+      # on boot (agents/cdp-relay/smoke/smoke.sh), and sat at 1.52 to 1.57
+      # GiB after three chat turns on staging.
       compute:
-        profile: general.standard.nano
+        profile: general.standard.small
       volumes:
         config:
           sizeGiB: 10
@@ -104,6 +149,16 @@ spec:
           parameter: mcpCredential3
         mcpCredential4:
           parameter: mcpCredential4
+        # The computer beside it: its private MCP URL and the key generated
+        # for this deployment, sent as a bearer header over the private
+        # network and never in a URL. The agent knows it as `computer`.
+        mcpServerURL:
+          node: computer
+          output: mcpURL
+        mcpServerCredential:
+          parameter: computerAPIKey
+        mcpServerName:
+          value: computer
         # The chat bridge's relay and key (components: chatRelayURL, chatKey).
         # Musher fills both when it makes a hosted agent from this item; a
         # plain deploy leaves them unset and the bridge does not start.
@@ -126,7 +181,7 @@ spec:
       ui:
         label: Language model
         order: 1
-    # Local gateway password: auto-minted at deploy and shown on the Installation
+    # Local gateway password: auto-minted at deploy and shown on the Deployment
     # tab. Browsers never need it; the platform edge signs them in. It is for the
     # OpenClaw CLI inside the container, which authenticates to the gateway over
     # loopback. 32 bytes of hex == 64 characters, matching the project's
@@ -159,8 +214,8 @@ spec:
     # run as a node beside the harness (catalog#101) is wired instead through
     # the component's `mcpServerURL` and `mcpServerCredential`, from the
     # node's output and a generated parameter: a binding passes an output only
-    # as a string, never into this list (BP-BIND-010). This blueprint leaves
-    # those unbound. If #252 makes the computer a document of its own family,
+    # as a string, never into this list (BP-BIND-010), as the `computer` node
+    # is wired above. If #252 makes the computer a document of its own family,
     # the platform would bind the same string inputs, and nothing here moves.
     mcpServers:
       ui:
@@ -189,6 +244,18 @@ spec:
         label: MCP credential 4
         order: 8
         prominence: SECONDARY
+    # The computer's key: generated per deployment and used for nothing else.
+    # The sandbox checks it on every route, and the harness sends it on every
+    # MCP request. Disclosed to whoever manages the deployment, for watching
+    # (see the listing); replaced when the deployment is torn down.
+    computerAPIKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Computer API key
+        order: 9
+        prominence: SECONDARY
     # Cost settings. The cheap model takes compaction, titles and recaps, and
     # subagents when the agent runs on a dearer one and the connection lists
     # it. Cache retention is one hour by default: members leave minutes
@@ -198,13 +265,13 @@ spec:
       default: anthropic/claude-haiku-5-5
       ui:
         label: Cheap model (compaction, titles, subagents)
-        order: 9
+        order: 10
         prominence: SECONDARY
     cacheRetention:
       default: long
       ui:
         label: Prompt cache retention
-        order: 10
+        order: 11
         prominence: SECONDARY
     # Filled by the platform when it makes a hosted agent from this item: the
     # relay's base URL, and the agent-chat key it issues for this agent. No

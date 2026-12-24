@@ -45,6 +45,17 @@ const OVERVIEW_MIN_WORDS = 150;
 /** The two sections every storefront page reads as "what" and "why". */
 const REQUIRED_SECTIONS = ['## What it is', '## When to use'];
 
+/** The Configure page shows each "What you get" bullet on one line of a phone, near enough. */
+const GET_MAX = 60;
+
+/** Whether an item's blueprint asks the person deploying it for nothing: no parameter they answer. */
+function asksNothing(root: string): boolean {
+  const { spec } = YAML.parse(fs.readFileSync(path.join(root, 'blueprint.yaml'), 'utf8')) as {
+    spec: { parameters?: Record<string, { ui?: unknown; generator?: unknown }> };
+  };
+  return !Object.values(spec.parameters ?? {}).some(({ ui, generator }) => ui && !generator);
+}
+
 /** Above this share of 5-word shingles, two overviews read as one page twice. */
 const OVERLAP_MAX = 0.5;
 
@@ -59,6 +70,10 @@ const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 
 /** `slug: field` pairs missing today: none. Kept for the ratchet, so it can only stay empty. */
 const MISSING_COPY_FIELD_ALLOWLIST = new Set<string>([]);
+
+/** One or two bold names said to be on the Deployment tab: "the **Owner password** from the deployment's Deployment tab". */
+const BOLD_ON_DEPLOYMENT_TAB =
+  /\*\*([^*]+)\*\*(?: and \*\*([^*]+)\*\*)? (?:from|on) the (?:deployment's )?Deployment tab/g;
 
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
@@ -253,6 +268,23 @@ describe('storefront quality', () => {
     assert.deepEqual(missing, []);
   });
 
+  it('says what you get where the form asks for nothing, in lines the Configure page can show', () => {
+    const wrong = storefront.flatMap(({ slug, root, spec }) => {
+      const section = /^## What you get\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(spec.overview ?? '')?.[1];
+      if (section === undefined) return asksNothing(root) ? [`${slug}: no "## What you get"`] : [];
+      const lines = section.trim().split('\n');
+      if (lines.some((line) => !line.startsWith('- '))) return [`${slug}: only one-line bullets`];
+      return [
+        ...(lines.length < 2 || lines.length > 4 ? [`${slug}: ${lines.length} bullets, not 2 to 4`] : []),
+        ...lines
+          .map((line) => line.slice(2))
+          .filter((line) => line.length > GET_MAX || /[`*_[\]]/.test(line))
+          .map((line) => `${slug}: "${line}" is long or holds Markdown`),
+      ];
+    });
+    assert.deepEqual(wrong, []);
+  });
+
   it('gives every overview enough to be a page', () => {
     const thin = storefront
       .filter(({ spec }) => words(spec.overview ?? '').length < OVERVIEW_MIN_WORDS)
@@ -314,6 +346,25 @@ describe('storefront quality', () => {
 
     it('removes an allowlisted gap once it is filled', () => {
       assert.deepEqual(stale, [], `now present; drop from MISSING_COPY_FIELD_ALLOWLIST: ${stale.join(', ')}`);
+    });
+
+    // The console's sign-in banner finds a password by the bold label in these
+    // steps, so a label that is close but not exact names nothing.
+    it('names a password by its exact deploy-form label', () => {
+      const misnamed = discoverItems().flatMap(({ slug, listingPath, blueprintPath }) => {
+        if (!listingPath || !blueprintPath) return [];
+        const steps = String(YAML.parse(fs.readFileSync(listingPath, 'utf8')).spec.gettingStarted ?? '');
+        const parameters: Record<string, { generator?: unknown; ui?: { label?: string } }> =
+          YAML.parse(fs.readFileSync(blueprintPath, 'utf8')).spec.parameters ?? {};
+        const labels = Object.values(parameters).flatMap(({ generator, ui }) =>
+          generator && ui?.label ? [ui.label] : [],
+        );
+        return [...steps.replace(/\s+/g, ' ').matchAll(BOLD_ON_DEPLOYMENT_TAB)]
+          .flatMap(([, first, second]) => [first, second])
+          .filter((name) => name !== undefined && !labels.includes(name))
+          .map((name) => `${slug}: ${name}`);
+      });
+      assert.deepEqual(misnamed, []);
     });
   });
 
