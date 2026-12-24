@@ -2,8 +2,8 @@
 
 Real frames from `ghcr.io/openclaw/openclaw:2026.11.2` and `nousresearch/hermes-agent:v0.23.3`. They were
 booted with this catalog's own boot commands, with a stub model and a stub relay, during spikes T-0072
-and T-0074. No model was paid for. Each file holds one turn as JSON lines, in the order the bridge
-received them.
+and T-0074. No model was paid for, except in the one recorded on staging (below). Each file holds
+one turn as JSON lines, in the order the bridge received them.
 
 | File | Lines |
 | --- | --- |
@@ -38,3 +38,9 @@ item cannot fail those tests. They are not declared copies in `tests/copies.test
 their items. Refresh them when a boot command changes shape (its final `exec` or `os.execvp`, or its
 scalar style), and update the line counts the tests assert in the same change. Only `check()` reads
 `items/**`.
+
+**Recorded on staging.** `openclaw/history-restart-recovery.jsonl` is one `chat.history` answer from a hosted
+OpenClaw 2026.11.2 agent on Musher's staging, with a real model, that was restarted while it ran a command
+(catalog#164): the member's message and the interrupted tool call, then the turn OpenClaw writes itself after a
+restart (`provenance.kind: "internal_system"`, `sourceTool: "main_session_restart_recovery"`), then the finished
+reply. Only `sessionKey` and `messages` are kept; the session's settings and usage are left out.

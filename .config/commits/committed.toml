@@ -13,11 +13,11 @@ allowed_types = ["feat", "fix", "docs", "chore", "refactor", "test", "ci", "buil
 allowed_scopes = [
   "items",         # items/ -- the curated catalog items
   "musher-agents", # musher-agents/ -- the listings kept for agent templates
+  "musher-engines", # musher-engines/ -- the engines behind a model someone runs
   "agents",        # agents/ -- the agent bundles
   "tests",         # tests/ -- the corpus suite
   "vendor",        # vendor/ -- the vendored specifications
   "docs",          # docs/ and the READMEs
-  "devcontainer",  # .devcontainer/ -- this repository's dev container
   "config",        # .config/ -- tool configuration
   "repo",          # Taskfile.yml and repository machinery
   "ci",            # .github/ -- workflows and CODEOWNERS

@@ -13,6 +13,8 @@
     "bridge:build": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts build",
     "bridge:check": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts check",
     "bridge:inline": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts inline",
+    "cdp-relay:check": "node --disable-warning=ExperimentalWarning agents/cdp-relay/generate.ts check",
+    "cdp-relay:inline": "node --disable-warning=ExperimentalWarning agents/cdp-relay/generate.ts inline",
     "og:build": "node --disable-warning=ExperimentalWarning tests/og-cards.ts"
   },
   "devDependencies": {

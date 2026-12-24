@@ -31,7 +31,7 @@ spec:
     deployment's endpoints. It sits behind the same Musher sign-in as the
     agent, and the sandbox checks its key on every API request as well. Nothing
     lets the key alone through the sign-in. To watch the browser, reveal the
-    **Computer API key** on the Installation tab. Then create a short-lived
+    **Computer API key** on the Deployment tab. Then create a short-lived
     ticket with the key in a header, for example
     `curl -X POST -H "Authorization: Bearer <key>" <computer address>/tickets`,
     and open `<computer address>/vnc/index.html?autoconnect=true&ticket=<ticket>`
@@ -116,7 +116,7 @@ spec:
     each. A browser stays paired after its user loses access, so revoke the
     devices you no longer trust from the Control UI.
 
-    The Installation tab also shows a generated gateway password, for the
+    The Deployment tab also shows a generated gateway password, for the
     OpenClaw CLI inside the container. Browsers never need it.
 
     Messaging channels that connect out, such as Telegram long polling and
@@ -147,7 +147,7 @@ spec:
         screenshots and run commands.
     - question: How do I watch what OpenClaw does on its computer?
       answer: >-
-        Reveal the **Computer API key** on the Installation tab, create a short-lived ticket with a
+        Reveal the **Computer API key** on the Deployment tab, create a short-lived ticket with a
         `POST` to the computer's `/tickets` with the key in an `Authorization` header, then open
         its `/vnc/index.html` with that ticket within 30 seconds. Watching also takes control of the
         mouse and keyboard.

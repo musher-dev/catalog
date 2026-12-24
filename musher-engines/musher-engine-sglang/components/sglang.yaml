@@ -1,0 +1,186 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 4
+  description: >-
+    SGLang serving one Hugging Face model on one NVIDIA GPU, for Musher's model
+    gateway to call through an OpenAI-compatible API behind a key.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. Served Qwen3 4B on a staging RTX 6000 Ada on 2026-12-23, with a
+      # tool call. It is a CUDA 13.0 build (docker/Dockerfile at v0.5.23), so it
+      # needs NVIDIA driver 580, as the pinned vLLM does.
+      image: lmsysorg/sglang:v0.5.23
+    # The image's ENTRYPOINT is the NVIDIA base image's banner script, which
+    # this replaces. SGLang takes its settings as options and none from the
+    # environment (srt/server_args.py), so the shell turns each input that was
+    # given into its option, then becomes the server. It listens on 127.0.0.1
+    # unless told otherwise.
+    #
+    # The key is an option too, because SGLang reads no variable for it. It is
+    # visible in the process list inside this container and nowhere else.
+    #
+    # Without --context-length SGLang takes the model's own limit, whether or
+    # not that much context fits the card. Code a model repository ships is
+    # never run: --trust-remote-code is off.
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -- --model-path "$SERVED_MODEL" --api-key "$ENGINE_API_KEY"
+        [ -z "$CONTEXT_LENGTH" ] || set -- "$@" --context-length "$CONTEXT_LENGTH"
+        [ -z "$MODEL_REVISION" ] || set -- "$@" --revision "$MODEL_REVISION"
+        [ -z "$REASONING_PARSER" ] || set -- "$@" --reasoning-parser "$REASONING_PARSER"
+        [ -z "$TOOL_CALL_PARSER" ] || set -- "$@" --tool-call-parser "$TOOL_CALL_PARSER"
+        exec sglang serve "$@" --host 0.0.0.0 --port 30000
+    endpoints:
+      primary:
+        targetPort: 30000
+        protocol: HTTP
+        # With a key set, SGLang checks it on every HTTP path but /health, /ready
+        # and /metrics, and on no websocket (srt/utils/auth.py at v0.5.23).
+        # /v1/realtime is a websocket that transcribes speech, so with a speech
+        # model, all of /v1 past the sign-in would open the GPU to the internet.
+        # Only the three paths Musher's gateway calls may pass it.
+        exemptibleRequests:
+          paths:
+            - /v1/chat/completions
+            - /v1/embeddings
+            - /v1/models
+    health:
+      # /health answers 503 while the server starts (srt/entrypoints/
+      # http_server.py). The startup probe carries the download, the load and the
+      # warm-up: about 45 minutes, the same as the vLLM engine's. Qwen3 4B
+      # needed three.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 60
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 264
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # The name the engine serves the model under, too. The pattern takes a
+      # Hugging Face `owner/name` and refuses a leading dash, which the engine
+      # would read as an option.
+      model:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+        default: Qwen/Qwen3-4B-Instruct-2507
+        target:
+          envVar: SERVED_MODEL
+        description: >-
+          Hugging Face model to serve, as owner/name. It has to be one SGLang
+          supports, and to fit the GPU.
+      modelRevision:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+        required: false
+        target:
+          envVar: MODEL_REVISION
+        description: >-
+          Commit, tag or branch of the model's repository. Without one, its
+          current default branch.
+      contextLength:
+        schema:
+          type: integer
+          minimum: 1024
+        required: false
+        target:
+          envVar: CONTEXT_LENGTH
+        description: >-
+          Longest context to serve, in tokens. Without one, SGLang takes the
+          model's own limit.
+      # The names are the engine's own, so a model list keeps one per engine.
+      # The pattern keeps an option or a shell word out of the command line.
+      toolCallParser:
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_.-]*$
+        required: false
+        target:
+          envVar: TOOL_CALL_PARSER
+        description: >-
+          SGLang's parser for the model's tool calls. Without one, the model
+          answers without tools.
+      reasoningParser:
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_.-]*$
+        required: false
+        target:
+          envVar: REASONING_PARSER
+        description: >-
+          SGLang's parser that keeps a model's reasoning apart from its answer,
+          for a model that writes both.
+      hfToken:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: HF_TOKEN
+        description: >-
+          Hugging Face access token, needed only for a gated or private model.
+      # Without a key SGLang serves every path to anyone, so the schema refuses
+      # a short one.
+      apiKey:
+        schema:
+          type: string
+          minLength: 16
+        sensitive: true
+        required: true
+        target:
+          envVar: ENGINE_API_KEY
+        description: >-
+          Key the model gateway sends on every /v1 request, as `Authorization:
+          Bearer <key>`.
+      # huggingface_hub reads this to turn its telemetry off.
+      doNotTrack:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: DO_NOT_TRACK
+        description: >-
+          Whether usage statistics are off, as the literal string the library
+          parses.
+    outputs:
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of the engine's OpenAI-compatible API on the deployment's
+          private network, resolvable only by workloads in the same deployment.
+        from:
+          template: "http://${{ self.endpoints.primary.privateHostname }}:${{ self.endpoints.primary.privatePort }}/v1"
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer token for the API above.
+        from:
+          input: apiKey
+      model:
+        schema:
+          type: string
+        description: Model the API above serves.
+        from:
+          input: model

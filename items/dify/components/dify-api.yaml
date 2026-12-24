@@ -1,0 +1,487 @@
+# Dify's API server: `langgenius/dify-api` in MODE=api, the `api` service of
+# upstream's docker/docker-compose.yaml at 1.21.0. It serves the console API
+# (/console/api), the web-app API (/api), the service API (/v1), the account
+# API (/openapi), files, MCP and triggers, all on port 5001, and the inner API
+# the plugin daemon calls back on.
+#
+# The environment follows upstream's env files at 1.21.0
+# (docker/envs/core-services/api-worker.defaults, api.defaults,
+# urls.defaults, databases/*.defaults, vectorstores/pgvector.defaults), with
+# three changes for this platform:
+#
+# - Uploads and each workspace's private key go to S3 (SeaweedFS), not a
+#   local directory. Upstream shares one host directory between api and the
+#   worker; a node's volume here mounts into one workload, and the worker must
+#   read the same files and keys (KEY_PROVIDER_TYPE=local keeps the per-tenant
+#   RSA private key "in the STORAGE_TYPE backend", configs/middleware).
+# - PostgreSQL is also the vector store (VECTOR_STORE=pgvector), so there is
+#   no Weaviate.
+# - Collaboration mode is off, because the websocket service that serves it
+#   (`api_websocket`, compose profile `collaboration`) is not deployed.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Dify API server: console, web-app, service and file APIs on port 5001,
+    keeping its data in PostgreSQL with pgvector, Redis and S3 storage.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. 1.21.0 is the latest Dify release (2026-12-11), the tag
+      # upstream's compose runs; index digest
+      # sha256:9b695216a19781423c88a1498d9e8350139d510e7ec47e74ffc234d242c6300a,
+      # amd64 and arm64. The image runs as `dify` (uid 1001). The worker
+      # component pins the same tag: both run one codebase and one schema.
+      image: langgenius/dify-api:1.21.0
+    # No `command`: the image's /entrypoint.sh runs `flask upgrade-db` when
+    # MIGRATION_ENABLED is true, then gunicorn on 0.0.0.0:5001 for MODE=api
+    # (api/docker/entrypoint.sh, 1.21.0).
+    endpoints:
+      primary:
+        targetPort: 5001
+        protocol: HTTP
+    health:
+      # The entrypoint migrates before gunicorn starts, so /health
+      # (extensions/ext_app_metrics.py) answers only once the schema is
+      # current. A first boot creates every table; an upgrade can take
+      # longer. 30 + 60 x 10 = 630 s.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 60
+      # Upstream's compose healthcheck: curl /health every 30 s, 5 s timeout.
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, the constants included. Those with a default need no binding.
+      mode:
+        schema:
+          type: string
+        default: api
+        target:
+          envVar: MODE
+        description: Which Dify process the image starts; `api` is the HTTP server.
+      migrationEnabled:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: MIGRATION_ENABLED
+        description: >-
+          Whether the API applies database migrations before it starts, as the
+          literal string the entrypoint compares. Only this node migrates.
+      # Upstream's compose values (api-worker.defaults, 1.21.0). The image's
+      # own default worker class is the websocket one, which serves the
+      # collaboration socket this deployment leaves off.
+      serverWorkerClass:
+        schema:
+          type: string
+        default: gevent
+        target:
+          envVar: SERVER_WORKER_CLASS
+        description: Gunicorn worker class the API runs with.
+      gunicornTimeout:
+        schema:
+          type: string
+        default: '360'
+        target:
+          envVar: GUNICORN_TIMEOUT
+        description: >-
+          Seconds gunicorn lets a request run, as the literal string the
+          entrypoint passes on; long enough for streamed model responses.
+      # ProxyFix trusts one hop of X-Forwarded-*, the gateway's.
+      respectForwardedHeaders:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: RESPECT_XFORWARD_HEADERS_ENABLED
+        description: >-
+          Whether the API reads the client's scheme and host from the
+          gateway's X-Forwarded-* headers.
+      collaborationMode:
+        schema:
+          type: string
+        default: 'false'
+        target:
+          envVar: ENABLE_COLLABORATION_MODE
+        description: >-
+          Whether workflow co-editing is offered; off, because its websocket
+          service is not part of this deployment.
+      # Dify's anonymous community telemetry (CommunityTelemetryConfig,
+      # configs/feature, 1.21.0) stays off, as the catalog's other items turn
+      # theirs off.
+      disableTelemetry:
+        schema:
+          type: string
+        default: 'true'
+        target:
+          envVar: DISABLE_TELEMETRY
+        description: Whether Dify's anonymous usage telemetry is turned off.
+      secretKey:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: SECRET_KEY
+        description: >-
+          Key Dify signs session cookies, file URLs and personal access tokens
+          with; the worker holds the same one.
+      # The /install page asks for this before it lets anyone create the
+      # admin account (controllers/console/init_validate.py takes at most 30
+      # characters).
+      initPassword:
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 30
+        sensitive: true
+        required: true
+        target:
+          envVar: INIT_PASSWORD
+        description: >-
+          Password the first-run setup page asks for before the admin account
+          can be created; at most 30 characters.
+      # The public URLs (urls.defaults). One origin serves them all, the
+      # gateway's, as upstream's nginx does.
+      consoleAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_API_URL
+        description: Public base URL of the console API, used in OAuth callbacks.
+      consoleWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CONSOLE_WEB_URL
+        description: Public base URL of the console, used in emails and redirects.
+      serviceAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SERVICE_API_URL
+        description: Public base URL the console shows for each app's service API.
+      appAPIURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_API_URL
+        description: Public base URL of the web-app API.
+      appWebURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: APP_WEB_URL
+        description: Public base URL published web apps are shared at.
+      filesURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: FILES_URL
+        description: Public base URL of signed file previews and downloads.
+      triggerURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: TRIGGER_URL
+        description: Public base URL webhook triggers are given.
+      endpointURLTemplate:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: ENDPOINT_URL_TEMPLATE
+        description: >-
+          Public URL template of plugin endpoints, ending in
+          `/e/{hook_id}`, which the gateway routes to the plugin daemon.
+      internalFilesURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: INTERNAL_FILES_URL
+        description: >-
+          This API's private URL, for file links the plugin daemon and the
+          sandbox fetch inside the deployment.
+      databaseType:
+        schema:
+          type: string
+        default: postgresql
+        target:
+          envVar: DB_TYPE
+        description: Database Dify keeps its data in.
+      databaseHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: DB_HOST
+        description: Hostname of the PostgreSQL server.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DB_PORT
+        description: Port of the PostgreSQL server.
+      databaseUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_USERNAME
+        description: Role Dify connects to PostgreSQL as.
+      databasePassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DB_PASSWORD
+        description: Password of that role.
+      databaseName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: DB_DATABASE
+        description: PostgreSQL database Dify keeps its data in.
+      vectorStore:
+        schema:
+          type: string
+        default: pgvector
+        target:
+          envVar: VECTOR_STORE
+        description: Vector store knowledge bases are indexed in.
+      pgvectorHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: PGVECTOR_HOST
+        description: Hostname of the PostgreSQL server holding the vector tables.
+      pgvectorPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: PGVECTOR_PORT
+        description: Port of that server.
+      pgvectorUser:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PGVECTOR_USER
+        description: Role the vector store connects as.
+      pgvectorPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: PGVECTOR_PASSWORD
+        description: Password of that role.
+      pgvectorDatabase:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: PGVECTOR_DATABASE
+        description: Database the vector tables live in.
+      redisHost:
+        schema:
+          type: string
+        presentationHint: HOSTNAME
+        required: true
+        target:
+          envVar: REDIS_HOST
+        description: Hostname of the Redis server Dify caches in.
+      redisPort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: REDIS_PORT
+        description: Port of that Redis server.
+      redisPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_PASSWORD
+        description: Password Dify presents to Redis (AUTH).
+      # Upstream composes it from the Redis password and host, database 1
+      # (api.defaults, 1.21.0); here the blueprint composes it.
+      celeryBrokerURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: CELERY_BROKER_URL
+        description: >-
+          Redis URL, password included, of the Celery queue the API hands
+          background work to.
+      storageType:
+        schema:
+          type: string
+        default: s3
+        target:
+          envVar: STORAGE_TYPE
+        description: Where Dify keeps uploaded files and workspace keys.
+      s3Endpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: S3_ENDPOINT
+        description: URL of the S3 service.
+      s3Region:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_REGION
+        description: Region requests to the S3 service are signed for.
+      s3Bucket:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_BUCKET_NAME
+        description: Bucket Dify stores its files in.
+      s3AccessKey:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: S3_ACCESS_KEY
+        description: S3 access key ID.
+      s3SecretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: S3_SECRET_KEY
+        description: S3 secret access key.
+      # The mesh hostname cannot carry a bucket label.
+      s3AddressStyle:
+        schema:
+          type: string
+        default: path
+        target:
+          envVar: S3_ADDRESS_STYLE
+        description: How the bucket is addressed; path style, in the URL path.
+      codeExecutionEndpoint:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: CODE_EXECUTION_ENDPOINT
+        description: Private URL of the sandbox that runs Code nodes.
+      codeExecutionAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: CODE_EXECUTION_API_KEY
+        description: Key the sandbox requires; the sandbox holds the same one.
+      pluginDaemonURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: PLUGIN_DAEMON_URL
+        description: Private URL of the plugin daemon.
+      pluginDaemonKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: PLUGIN_DAEMON_KEY
+        description: Key the API presents to the plugin daemon.
+      pluginInnerAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: INNER_API_KEY_FOR_PLUGIN
+        description: Key the plugin daemon presents when it calls back into the API.
+      # Outbound requests a workflow, a tool or a file fetch makes go through
+      # Squid, which refuses private addresses (ssrf-proxy.yaml).
+      ssrfProxyHTTPURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SSRF_PROXY_HTTP_URL
+        description: Forward proxy for outbound HTTP requests.
+      ssrfProxyHTTPSURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: SSRF_PROXY_HTTPS_URL
+        description: Forward proxy for outbound HTTPS requests.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the API, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress
+      internalURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Mesh-internal URL of the API, for the web server's server-side calls,
+          the plugin daemon's callbacks and internal file links.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"

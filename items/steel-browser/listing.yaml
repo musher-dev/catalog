@@ -35,7 +35,7 @@ spec:
     ## What you'll be asked for
     Nothing is required. **Commands API** turns on Steel's experimental
     `/v1/sessions/{id}/commands` route, which snapshots a page and acts on
-    elements by reference; it is off unless you set it to `true`.
+    elements by reference; it is off unless you turn it on.
 
     ## Defaults
     One container runs `ghcr.io/steel-dev/steel-browser-api`, pinned by

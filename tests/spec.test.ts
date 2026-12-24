@@ -102,13 +102,13 @@ describe('musher-dev/specifications', () => {
 });
 
 /**
- * The editor's schemas are the suite's. The dev container points the YAML
+ * The editor's schemas are the suite's. `.vscode/settings.json` points the YAML
  * extension at a schema for each family, and it has to be the release pinned
  * above: an alias or an older pin lets the editor accept, or flag, a document
  * that `npm test` judges the other way. This is what makes adopting a release
  * update both places, in the same pull request.
  */
-describe('dev container', () => {
+describe('editor settings', () => {
   const GLOBS: Record<string, string> = {
     listing: 'items/*/listing.yaml',
     blueprint: 'items/*/blueprint.yaml',
@@ -118,11 +118,11 @@ describe('dev container', () => {
   it('points the editor at the pinned release of every family', () => {
     // JSON with comments, which JSON.parse refuses. TypeScript's tsconfig
     // reader is the JSONC parser already in this repository's toolchain.
-    const file = path.join(REPO_ROOT, '.devcontainer', 'devcontainer.json');
+    const file = path.join(REPO_ROOT, '.vscode', 'settings.json');
     const { config, error } = ts.parseConfigFileTextToJson(file, fs.readFileSync(file, 'utf8'));
-    assert.equal(error, undefined, 'devcontainer.json does not parse');
+    assert.equal(error, undefined, '.vscode/settings.json does not parse');
 
-    const schemas = config?.customizations?.vscode?.settings?.['yaml.schemas'];
+    const schemas = config?.['yaml.schemas'];
     assert.deepEqual(schemas, Object.fromEntries(FAMILIES.map((family) => [schemaUrl(family), GLOBS[family]])));
   });
 });

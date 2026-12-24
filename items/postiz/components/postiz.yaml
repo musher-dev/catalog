@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Postiz social media scheduler (web UI, API and Temporal workers in one
     container behind nginx), on an external PostgreSQL, Redis and Temporal
@@ -197,8 +197,7 @@ spec:
           envVar: IS_GENERAL
       disableRegistration:
         description: >-
-          Whether new sign-ups are refused after the first account, as the
-          literal string Postiz parses.
+          Whether new sign-ups are refused after the first account.
         schema:
           type: string
           enum:

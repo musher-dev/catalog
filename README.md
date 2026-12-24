@@ -58,6 +58,29 @@ platform-api ships that flag
 ([platform-api#2469](https://github.com/musher-dev/platform-api/issues/2469)),
 nobody imports these items, because the storefront would show them.
 
+### Listings kept for running a model
+
+`musher-engines/<slug>/` holds the engines behind **Run a model** on the
+Console's Models page: vLLM, the default, SGLang and llama.cpp. They are kept as
+the agents' listings are: same layout, same contracts, and never offered in the
+catalog. `tests/musher-engines.test.ts` holds what is particular to them:
+
+- the slug is `musher-engine-<engine>`, a prefix nothing outside the folder takes;
+- the listing is a `BLUEPRINT` with no `agentParts`, and no listing names it as an
+  alternative;
+- the Blueprint has one node, `engine`, on one NVIDIA GPU, and declares `model`,
+  `contextLength`, `hfToken` and a generated `apiKey`, each bound to the input of
+  the same name;
+- only `/v1` passes the platform's sign-in, or for SGLang the three paths under it
+  the gateway calls, and the key is required and at least 16 characters.
+
+`engine-models.yaml` lists the models offered by name, with what each
+engine needs to serve them and which engines have served them on a Musher GPU.
+
+platform-api hides a kept listing by its slug's prefix and knows only
+`musher-agent-` today, so **nobody imports these items until it knows
+`musher-engine-`**: the storefront would show them.
+
 ## Item contracts
 
 These are hard requirements. A violation is rejected when the platform syncs
@@ -391,6 +414,28 @@ cannot carry a blueprint and a
 component documents carry their own. A blueprint that needs one of these
 building blocks carries its own copy under `components/`, because an item-local
 reference cannot leave its item directory.
+
+## Development
+
+You need git and [mise](https://mise.jdx.dev). At the repository root, in a
+shell where
+[mise is activated](https://mise.jdx.dev/getting-started.html#activate-mise):
+
+```sh
+mise trust
+mise install   # every tool, at the version .config/mise/config.toml pins
+task setup     # npm dependencies and git hooks
+task check     # the checks CI runs
+```
+
+This repository has no dev container of its own. Musher's own developers work
+in the organization's shared one, which reads the same pins, so nothing in it is
+needed to contribute here.
+
+VS Code reads [`.vscode/settings.json`](.vscode/settings.json), which points the
+[YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+at the schemas `npm test` uses. Open this repository as its own folder for it
+to apply.
 
 ## Validation
 

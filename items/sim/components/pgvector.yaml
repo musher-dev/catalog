@@ -13,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     PostgreSQL 17 with the pgvector extension enabled, a single persistent data
     volume and an HTTP readiness check.
@@ -209,7 +209,7 @@ spec:
           envVar: POSTGRES_PASSWORD
         description: >-
           Password the database superuser is created with on first boot; copy
-          it from the deployment's Installation tab.
+          it from the deployment's Deployment tab.
       postgresUser:
         schema:
           type: string

@@ -71,7 +71,7 @@ spec:
       as [upstream's licence](https://github.com/unclecode/crawl4ai/blob/main/LICENSE)
       words it.
   gettingStarted: |
-    1. Reveal the **API token** on the deployment's Installation tab if you
+    1. Reveal the **API token** on the deployment's Deployment tab if you
        need it again.
     2. From another workload, send a crawl to the private address on port
        11235, with the token as `Authorization: Bearer <token>`: `POST /md`

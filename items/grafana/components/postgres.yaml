@@ -1,0 +1,143 @@
+# The PostgreSQL server behind Grafana. It holds two databases that never see
+# each other: `grafana`, where Grafana keeps its own state (people, dashboards,
+# alert rules, encrypted data source credentials), and `data`, an empty one for
+# the numbers the dashboards show.
+#
+# Adapted from the `postgres` item's component (items/postgres/components/
+# postgres.yaml, revision 9), which cannot be referenced across item
+# directories. It keeps the canonical image and data directory, and adds the
+# databases and roles below and a readiness probe, so it is not a declared copy
+# (tests/copies.test.ts). Move the image with the canonical item.
+#
+# Grafana supports PostgreSQL 12 and later (grafana.com/docs/grafana, "Install
+# Grafana", supported databases); this pins 17, the canonical item's major.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    PostgreSQL holding Grafana's own database and an empty `data` database for
+    the numbers dashboards show, with one role that writes there and one that
+    can only read.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      image: postgres:17.12-alpine
+    files:
+      # Run once, by the image's docker-entrypoint.sh, as the superuser, while
+      # it initialises an empty data directory. ON_ERROR_STOP is on there, so a
+      # failing line fails the first start instead of leaving half of this.
+      #
+      # Three roles, because Grafana sends whatever SQL a panel or a signed-in
+      # person hands it to a data source ("Database user permissions" in the
+      # PostgreSQL data source's documentation):
+      # - `grafana` owns Grafana's own database, and nothing else.
+      # - `data_writer` owns `data`. A program that collects numbers connects
+      #   as this role, creates its tables there and fills them.
+      # - `data_reader` reads whatever `data_writer` creates in `data`, now or
+      #   later, and changes nothing. Grafana's data source connects as it.
+      # Every role may connect to every database unless that is revoked from
+      # PUBLIC, so it is: neither data role can open Grafana's database, where
+      # the sessions and the encrypted credentials are.
+      #
+      # `\getenv` (psql 15 and later) reads the passwords from the inputs
+      # below, so none is in this file or in a process list.
+      roles:
+        path: /docker-entrypoint-initdb.d/10-databases.sql
+        mode: "0444"
+        content:
+          value: |
+            \getenv grafana_password GRAFANA_DB_PASSWORD
+            \getenv writer_password DATA_WRITER_PASSWORD
+            \getenv reader_password DATA_READER_PASSWORD
+            CREATE ROLE grafana LOGIN PASSWORD :'grafana_password';
+            CREATE ROLE data_writer LOGIN PASSWORD :'writer_password';
+            CREATE ROLE data_reader LOGIN PASSWORD :'reader_password';
+            CREATE DATABASE grafana OWNER grafana;
+            CREATE DATABASE data OWNER data_writer;
+            REVOKE ALL ON DATABASE postgres, template1, grafana, data FROM PUBLIC;
+            GRANT CONNECT ON DATABASE data TO data_reader;
+            \connect data
+            ALTER DEFAULT PRIVILEGES FOR ROLE data_writer GRANT USAGE ON SCHEMAS TO data_reader;
+            ALTER DEFAULT PRIVILEGES FOR ROLE data_writer GRANT SELECT ON TABLES TO data_reader;
+    endpoints:
+      primary:
+        targetPort: 5432
+        protocol: TCP
+    health:
+      # Over TCP: while the image initialises, its temporary server listens on
+      # the Unix socket alone, so this first passes once the databases above
+      # exist and the real server is up.
+      readiness:
+        exec:
+          command: [pg_isready, -h, 127.0.0.1, -U, postgres, -d, grafana]
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
+    volumes:
+      data:
+        minSizeGiB: 10
+        mountPath: /var/lib/postgresql/data
+  contract:
+    inputs:
+      # Read on every boot. A subdirectory of the mount, not the mount itself,
+      # because initdb refuses a directory it does not own and the volume root
+      # may carry lost+found.
+      pgdata:
+        schema:
+          type: string
+        default: /var/lib/postgresql/data/pgdata
+        target:
+          envVar: PGDATA
+        description: Directory PostgreSQL keeps its data files in.
+      # The four passwords are read only while an EMPTY data directory is
+      # initialised. Changing one later does not change the database: use
+      # ALTER ROLE instead.
+      postgresPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: POSTGRES_PASSWORD
+        description: Password of the `postgres` superuser, for backups and maintenance.
+      grafanaPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: GRAFANA_DB_PASSWORD
+        description: Password of the `grafana` role, which owns Grafana's own database.
+      dataWriterPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATA_WRITER_PASSWORD
+        description: >-
+          Password of the `data_writer` role, which a program that collects
+          numbers uses to create and fill tables in the `data` database.
+      dataReaderPassword:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATA_READER_PASSWORD
+        description: >-
+          Password of the `data_reader` role, which Grafana's data source reads
+          the `data` database with.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: >-
+          Mesh-internal `host:port` of the database endpoint, resolvable by
+          workloads in the same deployment and by deployments granted its export.
+        from:
+          endpoint: primary
+          property: privateAddress

@@ -1,0 +1,57 @@
+# Plane's web app: `makeplane/plane-frontend`, the `web` service of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2. A static
+# single-page build served by Caddy on port 3000 (apps/web/Dockerfile.web and
+# apps/web/caddy/Caddyfile, v1.5.2). It was built with every VITE_*_BASE_URL
+# empty, so the browser calls the API, the admin app, Spaces and the live
+# server on the page's own origin, at /api, /god-mode, /spaces and /live:
+# exactly the routes the gateway serves.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane's web app, the workspace, projects, work items, cycles and pages, as
+    a static build served by Caddy on port 3000.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.5.2, the API's release; index digest
+      # sha256:8ac1953b7a4d8d3d0ab0081677a4a12aaac8aa8297ca29faaba443ef0cea8b1e.
+      # Caddy runs as root, the image's default user. No `command`: the CMD
+      # is `caddy run --config /etc/caddy/Caddyfile`.
+      image: makeplane/plane-frontend:v1.5.2
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # Upstream's HEALTHCHECK: curl http://127.0.0.1:3000/.
+      readiness:
+        http:
+          endpoint: primary
+          path: /
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # Upstream's default. A cold page load fetches several hundred files,
+      # and Caddy limits each client address to this many a minute.
+      assetRateLimit:
+        schema:
+          type: integer
+        default: 3000
+        target:
+          envVar: WEB_ASSET_RATE_LIMIT
+        description: Static files one client address may fetch a minute.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the web app, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress

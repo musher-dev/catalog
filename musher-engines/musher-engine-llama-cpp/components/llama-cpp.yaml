@@ -1,0 +1,136 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 2
+  description: >-
+    llama.cpp's llama-server on one NVIDIA GPU, serving one GGUF model for
+    Musher's model gateway to call through an OpenAI-compatible API behind a key.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. Served Qwen3 1.7B on a staging RTX 6000 Ada on 2026-12-23. The
+      # CUDA build of the commit items/llama-cpp pins for CPU, which records how
+      # upstream tags its images. Its ENTRYPOINT is /app/llama-server
+      # (.devops/cuda.Dockerfile). Move the two together.
+      image: ghcr.io/ggml-org/llama.cpp:server-cuda-b12110
+    # No `command`. Every option used here has an environment variable of its
+    # own (common/arg.cpp at b12110). With no layer count set, llama-server
+    # puts as much of the model on the GPU as fits.
+    endpoints:
+      primary:
+        targetPort: 8080
+        protocol: HTTP
+        # With a key set, llama-server checks it on every API path but /health and
+        # /v1/health, which say only whether it is up (tools/server/
+        # server-http.cpp at b12110). Its web page loads without the key, so it
+        # stays behind the platform's sign-in with everything outside /v1.
+        exemptibleRequests:
+          paths:
+            - /v1
+    health:
+      # llama-server downloads the model before it opens its port, then answers
+      # 503 until the weights are loaded. The startup probe carries both: about 45
+      # minutes, the same as the vLLM engine's. Qwen3 1.7B needed one.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 60
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 264
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # A single-model llama-server answers to any model name a request gives.
+      # The default is the model items/llama-cpp serves on CPU. The pattern
+      # refuses a leading dash, which the engine would read as an option.
+      model:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/:-]*$
+        default: ggml-org/Qwen3-1.7B-GGUF:Q4_K_M
+        target:
+          envVar: LLAMA_ARG_HF_REPO
+        description: >-
+          Hugging Face repository of a GGUF model, as owner/name or
+          owner/name:quant. Without a quant, Q4_K_M is used when the repository
+          has it.
+      contextLength:
+        schema:
+          type: integer
+          minimum: 1024
+        required: false
+        target:
+          envVar: LLAMA_ARG_CTX_SIZE
+        description: >-
+          Longest context to serve, in tokens, shared by the requests running at
+          once. Without one, llama-server takes what fits the GPU.
+      hfToken:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: HF_TOKEN
+        description: >-
+          Hugging Face access token, needed only for a gated or private model.
+      # Without a key llama-server serves every path to anyone, so the schema
+      # refuses a short one.
+      apiKey:
+        schema:
+          type: string
+          minLength: 16
+        sensitive: true
+        required: true
+        target:
+          envVar: LLAMA_API_KEY
+        description: >-
+          Key the model gateway sends on every /v1 request, as `Authorization:
+          Bearer <key>`.
+      host:
+        schema:
+          type: string
+        default: 0.0.0.0
+        target:
+          envVar: LLAMA_ARG_HOST
+        description: Address llama-server listens on inside the container.
+      port:
+        schema:
+          type: string
+        default: '8080'
+        target:
+          envVar: LLAMA_ARG_PORT
+        description: Port llama-server listens on, the `primary` endpoint's target port.
+    outputs:
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of the engine's OpenAI-compatible API on the deployment's
+          private network, resolvable only by workloads in the same deployment.
+        from:
+          template: "http://${{ self.endpoints.primary.privateHostname }}:${{ self.endpoints.primary.privatePort }}/v1"
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer token for the API above.
+        from:
+          input: apiKey
+      model:
+        schema:
+          type: string
+        description: Model the API above serves.
+        from:
+          input: model

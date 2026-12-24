@@ -11,7 +11,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Valkey in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -83,7 +83,7 @@ spec:
           envVar: VALKEY_PASSWORD
         description: >-
           Password a client must present (AUTH) before Valkey serves it; copy it
-          from the deployment's Installation tab. At least 16 letters, digits or
+          from the deployment's Deployment tab. At least 16 letters, digits or
           `._~+/=-`, with no spaces or quotes.
     # The same outputs, with the same names, as the `redis` item's component,
     # so a blueprint can move a consumer from one to the other by changing the

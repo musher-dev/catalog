@@ -56,7 +56,7 @@ spec:
 
     Only LibreChat is reachable from outside. The database, FerretDB and
     Meilisearch are private to the deployment. The database password is
-    generated, and you can reveal it on the Installation tab. LibreChat's
+    generated, and you can reveal it on the Deployment tab. LibreChat's
     session, refresh-token and encryption secrets and the Meilisearch key are
     generated and never shown.
 

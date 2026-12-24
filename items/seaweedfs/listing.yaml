@@ -58,7 +58,7 @@ spec:
     - There is no web console. Manage objects with any S3 client.
     - Presigned URLs that a browser opens need the endpoint to be public.
   gettingStarted: |
-    1. Reveal the secret access key on the deployment's Installation tab if
+    1. Reveal the secret access key on the deployment's Deployment tab if
        you need it again.
     2. Point an S3 client in another of your workloads at the deployment's
        private address on port 8333, for example

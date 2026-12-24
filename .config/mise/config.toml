@@ -1,33 +1,27 @@
-# Developer tools with no devcontainer Feature.
-#
-# Everything that has a Feature is pinned in devcontainer.json and baked into
-# the image. Everything else is pinned here, whatever it is distributed as —
-# mise resolves each tool for the container's own CPU architecture, which is
-# what a hand-placed release binary does not do. Claude Code is the exception:
-# it self-updates through its own installer (scripts/lib/base-setup.sh).
+# Every tool this repository's tasks run, pinned once. `mise install` at the
+# repository root brings them all; mise finds this file by itself.
 #
 # yamllint must stay in step with .github/workflows/validate.yml, which installs
-# it itself, and so must actionlint if a workflow ever does. Two environments,
-# one version — CI is not a mise host and does not read this file.
+# it itself, and so must every tool below whose comment says so: that workflow
+# does not read this file. Only the pull request title check installs from it.
 #
 # Pinned exactly rather than to a range. A range resolves the newest match
 # through the GitHub API on every run, so a degraded API takes the whole setup
 # down before it reaches a single check.
 #
-# This file is .config/mise/config.toml, not .devcontainer/mise.toml, so the
-# organization's shared dev container (musher-dev/development-container), whose
-# mise reads a repository's .config/mise/config.toml and nothing under
-# .devcontainer/, installs the same pins as this repository's own container,
-# which points MISE_GLOBAL_CONFIG_FILE here (devcontainer.json).
-#
-# Change a version here, then rebuild the container or run `mise install`.
+# Change a version here, then run `mise install`.
 # Docs: https://mise.jdx.dev
 
 [tools]
+# The test suite is TypeScript run directly by Node's type stripping, which no
+# version below 23.6 can do. The validate workflow installs Node 24 itself.
+"node" = "24.18.0"
+"aqua:go-task/task" = "3.52.0"
+"aqua:koalaman/shellcheck" = "0.11.0"
 "actionlint"   = "1.7.11"
 "npm:lefthook" = "2.1.10"
 # yamllint is a Python tool installed through uv, which also fetches the
-# interpreter it runs on: the container has no system Python to lean on.
+# interpreter it runs on, so no system Python is needed.
 "aqua:astral-sh/uv" = "0.12.18"
 "pipx:yamllint"     = "1.38.0"
 # The secrets scan and the workflow security audit (`task check:secrets`,
@@ -38,14 +32,9 @@
 # validate workflow pins the same two.
 "aqua:errata-ai/vale" = "3.22.0"
 "aqua:crate-ci/typos" = "1.50.2"
-# Codex, the coding agent the container offers beside Claude Code; its login
-# lives on the codex-config volume. npm's package, because Node is already here
-# as a Feature.
-"npm:@openai/codex" = "0.143.0"
 # crane reads an image's tags, digest and config (user, exposed ports,
 # entrypoint, env) straight from the registry, with no Docker daemon. Authoring
-# an item pins an exact tag and cites the image's own defaults, and this
-# container has no Docker to pull with.
+# an item pins an exact tag and cites the image's own defaults.
 "github:google/go-containerregistry" = "0.22.1"
 # The pull request title check (.github/workflows/validate-pull-request.yml)
 # installs these two through jdx/mise-action, and the commit rules live in

@@ -35,7 +35,7 @@ spec:
     Only a timezone, which defaults to UTC. The owner account is the person
     who deploys, and every secret is generated: the owner password, the
     encryption key, the task runner token, and the database and queue
-    passwords. Each is shown on the deployment's Installation tab.
+    passwords. Each is shown on the deployment's Deployment tab.
 
     ## Defaults
     `main` runs `n8nio/n8n:2.46.7` on port 5678 behind the platform's HTTPS
@@ -86,14 +86,14 @@ spec:
       nodes installed from the editor have not been tested here yet.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
-    2. Sign in to n8n with your verified email and the **Owner password** from
-       the deployment's Installation tab. There is no setup screen.
+    2. Sign in to n8n with your Musher email and the **Owner password** from
+       the deployment's Deployment tab. There is no setup screen.
     3. Build a workflow and run it from the editor. The run happens on a
        worker, and its result appears in the editor as usual.
     4. Activate the workflow. Its webhook URLs already use the deployment's
        own address, and each trigger hands its executions to the workers.
-    5. Copy the **Encryption key** from the Installation tab and keep it with
-       your database backups. Without it, saved credentials can't be
+    5. Copy the encryption key from the Deployment tab and keep it with your
+       database backups. Without it, saved credentials can't be
        decrypted.
 
     Keep using the generated owner password. n8n manages the owner from the
