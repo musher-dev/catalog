@@ -22,8 +22,8 @@ spec:
     Beside the agent runs an AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`)
     with a Chromium browser, a shell and file APIs, on 1 vCPU and 2 GiB of
     memory. JupyterLab and code-server are turned off. The agent reaches it
-    as the MCP server named `computer`, over the deployment's private
-    network, sending the computer's key as a bearer header. It can browse,
+    as the MCP server named `computer`, not through the computer's public
+    address, sending the computer's key as a bearer header. It can browse,
     click, type, take screenshots and run commands there. A 10 GiB volume
     keeps the browser profile, downloads and the shell's files across
     restarts.
@@ -32,7 +32,7 @@ spec:
     deployment's endpoints. It sits behind the same Musher sign-in as the
     agent, and the sandbox checks its key on every API request as well. Nothing
     lets the key alone through the sign-in. To watch the browser, reveal the
-    **Computer API key** on the Installation tab. Then create a short-lived
+    **Computer API key** on the Deployment tab. Then create a short-lived
     ticket with the key in a header, for example
     `curl -X POST -H "Authorization: Bearer <key>" <computer address>/tickets`,
     and open `<computer address>/vnc/index.html?autoconnect=true&ticket=<ticket>`
@@ -97,7 +97,7 @@ spec:
     Hindsight (`ghcr.io/vectorize-io/hindsight-api:1.2.0`) stores what the
     agent learns as a knowledge graph, in a PostgreSQL 17 server with
     pgvector on its own 10 GiB volume, whose password you can reveal on the
-    Installation tab. Its Control Plane
+    Deployment tab. Its Control Plane
     (`ghcr.io/vectorize-io/hindsight-control-plane:1.2.0`) is a web UI at a
     separate address, behind the same Musher sign-in. Whoever it admits can
     edit and delete memories and banks.
@@ -133,8 +133,8 @@ spec:
     control who can talk to the agent.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. Hermes signs you in
-       through the platform too, and the agent is already on the language model
-       you chose.
+       through Musher too, and the agent is already on the language model you
+       chose.
     2. Chat with the agent from the dashboard to confirm it answers.
     3. To reach it from a messaging app, add Telegram, Discord, Slack or another
        outbound channel on the **Channels** page, then restart the gateway from
@@ -151,11 +151,11 @@ spec:
       answer: >-
         An AIO Sandbox (`ghcr.io/agent-infra/sandbox:1.11.0`) with a Chromium browser, a shell and
         file APIs, on `general.standard.nano` with a 10 GiB volume. The agent drives it as the MCP
-        server named `computer` over the deployment's private network, so it can browse, click,
+        server named `computer`, not through the computer's public address, so it can browse, click,
         type, take screenshots and run commands there.
     - question: How do I watch the browser of Hermes's computer?
       answer: >-
-        Reveal the **Computer API key** on the Installation tab, `POST` to the computer's `/tickets`
+        Reveal the **Computer API key** on the Deployment tab, `POST` to the computer's `/tickets`
         with the key in an `Authorization` header, and open its `/vnc/index.html` with that ticket
         within 30 seconds. The view takes your mouse and keyboard as well as the agent's; there is no
         read-only watching yet.

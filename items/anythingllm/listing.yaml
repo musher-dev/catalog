@@ -85,8 +85,8 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. AnythingLLM may open
        a short welcome wizard. Your language model is already selected, so
-       keep it and choose **Just me** with no password: the platform's
-       sign-in already protects the workspace.
+       keep it and choose **Just me** with no password: Musher's sign-in
+       already protects the workspace.
     2. Create a workspace, upload a few documents or paste a web address,
        and move them into the workspace to embed them. The first upload also
        downloads the embedding model, so it takes a little longer.

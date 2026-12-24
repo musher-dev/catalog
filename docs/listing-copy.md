@@ -59,6 +59,13 @@ tells and retired positioning vocabulary.
   tool**: "n8n is a workflow automation tool for technical teams." `## When to
   use` follows. Check: `storefront.test.ts` (both headings, at least 150
   words, no two overviews more than half alike).
+- **`## What you get` on every listing whose form asks for nothing**: two to four
+  one-line bullets, plain text, each at most 60 characters. The console's
+  Configure page shows them, with a tick, where the questions would be
+  ([platform-console#800](https://github.com/musher-dev/platform-console/issues/800)),
+  so each is something the person has afterwards, never something missing. Name
+  the way in, what we create for them and what is kept. Check:
+  `storefront.test.ts`.
 - **`##` and deeper headings only, never `#`.** The page renders the display
   name as its one `h1`. Headings are sentence case. Check: Vale
   (`Catalog.HeadingCase`).
@@ -75,8 +82,17 @@ tells and retired positioning vocabulary.
   account to create, what to open first. Source: listing v2 §4. Check:
   `storefront.test.ts` requires it on every `BLUEPRINT` listing.
 - **Holds no credential.** Name a deploy-form field by its label ("the
-  **Owner password** from the Installation tab"), never its value. Source:
+  **Owner password** from the Deployment tab"), never its value. Source:
   listing v2 §4 ("SHOULD NOT hold a parameter's value or any credential").
+- **Bold a password's label only when these steps need it, and write the label
+  exactly.** The console's sign-in banner is to name the labels in bold here
+  ([platform-console#791](https://github.com/musher-dev/platform-console/issues/791)),
+  so a bold database password sends a new person looking for something they
+  never type. Say the rest in plain words ("keep the encryption key with your
+  backups"). Check: `storefront.test.ts` (a bold name said to be on the
+  Deployment tab is a deploy-form label, word for word).
+- **Start with "sign in to Musher"** when the deployment's URL asks for it, then
+  the tool's own sign-in, if it has one, with "your Musher email".
 
 ## `tags` and `category`
 

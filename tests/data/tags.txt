@@ -54,6 +54,8 @@ indexing
 inference
 integration
 issue-tracking
+jira-alternative
+kanban
 kasmvnc
 knowledge-graph
 labeling
@@ -90,6 +92,7 @@ pgvector
 playwright
 postgres
 privacy
+project-management
 prompt-management
 proxy
 rag

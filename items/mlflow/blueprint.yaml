@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: mlflow
-  revision: 13
+  revision: 14
   description: >-
     MLflow tracking server behind the platform's sign-in and its own login, on
     local SQLite and volume-backed artifacts, both overridable at deploy.
@@ -35,6 +35,8 @@ spec:
           parameter: backendStoreURI
         artifactsDestination:
           parameter: artifactsDestination
+        authDefaultPermission:
+          parameter: defaultPermission
         # This node's own allocated origin, from the output the component derives
         # from its `primary` endpoint, so the UI's writes pass MLflow's
         # cross-origin check. A node reading its own endpoint output is a
@@ -56,6 +58,7 @@ spec:
       ui:
         label: Backend store URI
         order: 1
+        prominence: SECONDARY
         # The Postgres example spells the password `password` rather than
         # looking like a real one, and the description says the field is not
         # concealed, so nobody learns that from a log.
@@ -67,9 +70,22 @@ spec:
       ui:
         label: Artifact storage destination
         order: 2
+        prominence: SECONDARY
         examples:
           - s3://my-bucket/mlflow
           - gs://my-bucket/mlflow
+    # Upstream's own default. Only the owner of a resource or an admin can
+    # change it unless this says otherwise.
+    defaultPermission:
+      default: READ
+      ui:
+        label: What people can do with each other's experiments
+        order: 5
+        enumLabels:
+          READ: See them
+          EDIT: See and edit them
+          MANAGE: See, edit, delete and share them
+          NO_PERMISSIONS: Nothing, until an admin allows it
     authAdminPassword:
       generator:
         byteLength: 24

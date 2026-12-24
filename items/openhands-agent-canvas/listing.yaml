@@ -85,7 +85,7 @@ spec:
     Limit who can open the deployment accordingly, and give the agent only
     credentials you're willing to expose to everyone who can.
 
-    The Installation tab shows two generated values. Browsers don't need
+    The Deployment tab shows two generated values. Browsers don't need
     either one. The **session API key** guards the agent server's API, and the
     UI is given it automatically. The **settings encryption key** encrypts
     stored credentials. Changing it makes them unreadable.

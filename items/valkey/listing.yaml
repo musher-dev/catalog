@@ -39,7 +39,7 @@ spec:
 
     ## Access and security
     Valkey requires a **password**. You set it when you deploy, and you can
-    reveal it on the deployment's Installation tab later. Every client
+    reveal it on the deployment's Deployment tab later. Every client
     authenticates with it before Valkey answers, for example with the URL
     `redis://:<password>@<host>:6379`. Use at least 16 letters, digits or
     `._~+/=-`: Valkey reads the password as one word of its configuration,
@@ -52,7 +52,7 @@ spec:
     This is the plain Valkey server. The JSON, Bloom and Search modules ship
     in the separate `valkey-bundle` image and are not loaded here.
   gettingStarted: |
-    1. Reveal the password on the deployment's Installation tab.
+    1. Reveal the password on the deployment's Deployment tab.
     2. Connect from another of your workloads on port 6379 with any Redis
        client, for example with the URL `redis://:<password>@<host>:6379`. The
        endpoint is private, so the public internet can't reach it.

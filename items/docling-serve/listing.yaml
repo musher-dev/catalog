@@ -67,7 +67,7 @@ spec:
     - Converting a document doesn't store it. Pair the output with a vector
       database for search.
   gettingStarted: |
-    1. Reveal the **API key** on the deployment's Installation tab if you need
+    1. Reveal the **API key** on the deployment's Deployment tab if you need
        it again.
     2. From another of your workloads, send `POST /v1/convert/source` to the
        deployment's private address on port 5001 with the header

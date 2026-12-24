@@ -1,0 +1,76 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: musher-engine-vllm
+spec:
+  itemType: BLUEPRINT
+  displayName: vLLM engine
+  summary: >-
+    The Blueprint behind a model you run on Musher with vLLM, the default engine.
+    Kept for the model gateway: start one from the Models page.
+  overview: |
+    ## What it is
+    This is what Musher runs when someone chooses **Run a model** and leaves the
+    engine as it is. vLLM loads one open model onto one GPU and answers many
+    requests at once. It is the default because it supports the widest range of
+    models of the three engines.
+
+    Musher does not offer it in the catalog, and nobody deploys it by hand.
+
+    ## When to use
+    - You curate the engines and want to change what a new model runs: the
+      vLLM version, the card it starts on or its defaults.
+    - You are reading which Blueprint revision a running model pins, from
+      Backstage or from the model's page.
+
+    ## How it differs from the other engines
+    The model, its commit, its context and its tool-call and reasoning parsers are
+    all inputs, so one Blueprint serves every model on the list. A model with no
+    tool-call parser answers without tools. With no context length, vLLM takes the
+    longest one that fits the card.
+
+    ## Starting
+    The host pulls a 9 GB image, then vLLM downloads the weights, loads them and
+    compiles the model for the card. Qwen3 4B took about 20 minutes the one time
+    it was measured from a cold start. The weights are not kept on a volume, so a
+    move to another host downloads them again.
+
+    ## Access
+    The model gateway calls vLLM at the deployment's public address with a
+    generated key. Only paths under `/v1` pass Musher's sign-in, and vLLM
+    refuses them without the key. People and apps never hold that key: they call
+    the gateway with their own.
+  gettingStarted: |
+    1. Open Models in the Musher Console and choose **Run a model**.
+    2. Pick the model. The engine is already vLLM.
+    3. Wait for the model's page to say it is running, then pick it in any app
+       that uses the model gateway.
+  faqs:
+    - question: Which models can the vLLM engine run?
+      answer: >-
+        Any Hugging Face model vLLM supports that fits the GPU. Those offered by name are in
+        `engine-models.yaml` in the catalog repository, with the parsers and context each one
+        needs.
+    - question: Why is vLLM the default engine?
+      answer: >-
+        It supports the widest range of models of the three.
+    - question: How is this different from the Open WebUI + vLLM app?
+      answer: >-
+        That app is one chat interface with a model of its own beside it. This runs a model by
+        itself, and any app that uses the model gateway can call it.
+  alternatives:
+    - listingRef: open-webui-vllm
+    - listingRef: llama-cpp
+  category: MODELS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - llm
+    - inference
+    - gpu
+    - vllm
+  homepageURL: https://vllm.ai
+  sourceRepositoryURL: https://github.com/vllm-project/vllm
+  supportURL: https://docs.vllm.ai
+  license: Apache-2.0
+  icon: media/icon.png
+  ogImage: media/og.png

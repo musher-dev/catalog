@@ -27,7 +27,7 @@ spec:
     the standard port 5432 as a private TCP endpoint, reachable by your
     other workloads and not by the public internet. The superuser
     password is set when you deploy, and you can reveal it on the
-    deployment's Installation tab later. The user defaults to `postgres`
+    deployment's Deployment tab later. The user defaults to `postgres`
     and the database name to `app`. All three are applied only on first
     boot, when the data directory is empty. Changing them afterwards does
     not change the database, so use `ALTER ROLE` or `CREATE DATABASE`
@@ -35,7 +35,7 @@ spec:
     `/var/lib/postgresql/data` keeps the data directory across restarts. The component sets no compute
     size: the blueprint or deployment that runs it chooses one.
   gettingStarted: |
-    1. Reveal the password on the deployment's Installation tab.
+    1. Reveal the password on the deployment's Deployment tab.
     2. Connect from another of your workloads on port 5432, with the user and
        database name you deployed with. The endpoint is private, so the public
        internet can't reach it.

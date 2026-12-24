@@ -1,0 +1,75 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: musher-engine-sglang
+spec:
+  itemType: BLUEPRINT
+  displayName: SGLang engine
+  summary: >-
+    The Blueprint behind a model you run on Musher with SGLang, an engine that
+    reuses shared prompt text. Kept for the model gateway.
+  overview: |
+    ## What it is
+    SGLang is one of the other engines offered under **Run a model**. It
+    keeps the start of earlier prompts in GPU memory, so requests that share a long
+    opening, such as an agent's instructions or one document asked about many
+    times, skip that part of the work.
+
+    Musher does not offer it in the catalog, and nobody deploys it by hand.
+
+    ## When to use
+    - You curate the engines and want to change what a new model runs: the
+      SGLang version, the card it starts on or its defaults.
+    - You are reading which Blueprint revision a running model pins, from
+      Backstage or from the model's page.
+
+    ## How it differs from the other engines
+    SGLang has its own names for parsers: gpt-oss is `gpt-oss` here and `openai` in
+    vLLM. The model list keeps one set per engine for that reason. Leave the context
+    length out and SGLang reserves the model's full limit, which a small card may
+    not hold, so the list always states one.
+
+    ## Starting
+    On an RTX 6000 Ada that was already running, the image took 4 min 17 s to pull
+    and Qwen3 4B took 2 min 56 s to download and load. The image is built for CUDA 13
+    and needs NVIDIA driver 580, which the GPU hosts have.
+
+    ## Access
+    The model gateway calls SGLang at the deployment's public address with a
+    generated key. Only paths under `/v1` pass Musher's sign-in, and SGLang
+    refuses them without the key. People and apps never hold that key: they call
+    the gateway with their own.
+  gettingStarted: |
+    1. Open Models in the Musher Console and choose **Run a model**.
+    2. Pick the model. The engine is under Advanced: choose SGLang.
+    3. Wait for the model's page to say it is running, then pick it in any app
+       that uses the model gateway.
+  faqs:
+    - question: When is SGLang the better choice than vLLM?
+      answer: >-
+        When many requests open with the same long text, such as an agent with fixed
+        instructions. SGLang keeps that part in GPU memory and does not work through it again.
+    - question: Has SGLang run on Musher yet?
+      answer: >-
+        Yes, on staging. It answered with Qwen3 4B and made a tool call. Every other model
+        needs its own test before a person can choose it.
+    - question: Do tool calls work with SGLang?
+      answer: >-
+        Yes, for a model whose parser is set. The names differ from those vLLM uses, so the
+        model list keeps them apart.
+  alternatives:
+    - listingRef: open-webui-vllm
+    - listingRef: llama-cpp
+  category: MODELS
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - llm
+    - inference
+    - gpu
+    - openai-compatible
+  homepageURL: https://www.sglang.io
+  sourceRepositoryURL: https://github.com/sgl-project/sglang
+  supportURL: https://docs.sglang.io
+  license: Apache-2.0
+  icon: media/icon.png
+  ogImage: media/og.png

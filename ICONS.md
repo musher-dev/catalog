@@ -60,9 +60,10 @@ Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `openclaw`
 and `langflow` ship screenshots captured from a deployment of the listing on
 Musher (2026-12-10), and `musher-agent-openclaw` ships the same two `openclaw`
-files. Twenty more items ship screenshots reproduced from their
-upstream project's own repository, under that repository's licence; each is
-recorded in [Screenshots](#screenshots) below. The rest ship none yet.
+files. `grafana` ships screenshots captured on Musher (2026-12-22). Twenty more
+items ship screenshots reproduced from their upstream project's own repository,
+under that repository's licence; each is recorded in
+[Screenshots](#screenshots) below. The rest ship none yet.
 
 | Item | Source | Method | License note |
 | --- | --- | --- | --- |
@@ -81,6 +82,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `firecrawl` | <https://raw.githubusercontent.com/firecrawl/firecrawl/v2.11.0/img/firecrawl_logo.png> | in-repo asset | Firecrawl flame mark from the firecrawl/firecrawl repository (AGPL-3.0-licensed project), 512 px square, used as is; nominative use. |
 | `flowise` | <https://github.com/FlowiseAI.png?size=512> | GitHub org avatar | Flowise mark via the FlowiseAI GitHub org avatar; nominative use. |
 | `gitea` | <https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/public/assets/img/logo.png> | in-repo asset (512 px, used as is) | Gitea teacup mark from the go-gitea/gitea repository (MIT-licensed project); nominative use. |
+| `grafana` | <https://github.com/grafana.png?size=512> | GitHub org avatar (served at its native 460 px) | Grafana mark via the grafana GitHub org avatar (AGPL-3.0-licensed open-source edition); the mark belongs to Raintank, Inc. (Grafana Labs); nominative use. Avatar served as JPEG; converted losslessly to PNG. |
 | `graphiti` | <https://github.com/getzep.png?size=512> | GitHub org avatar (served at its native 460 px) | Zep mark via the getzep GitHub org avatar (Graphiti is an Apache-2.0 project by Zep Software, Inc., which owns the mark); nominative use. |
 | `hermes-agent` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar | Hermes Agent maintainer (Nous Research) GitHub org avatar (MIT-licensed project); nominative use. |
 | `hindsight` | <https://raw.githubusercontent.com/vectorize-io/hindsight/v1.2.0/hindsight-control-plane/public/icon-512.png> | in-repo asset | Hindsight mark from the vectorize-io/hindsight repository (MIT-licensed project); nominative use. |
@@ -99,6 +101,9 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `mlflow` | <https://github.com/mlflow.png?size=512> | GitHub org avatar | MLflow mark via the mlflow GitHub org avatar; nominative use. |
 | `musher-agent-hermes` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar (the same file as `hermes-agent`) | The same Hermes Agent mark as `hermes-agent`, on the listing kept for the hosted Hermes Agent's template; nominative use. |
 | `musher-agent-openclaw` | <https://github.com/openclaw.png?size=512> | GitHub org avatar (the same file as `openclaw`) | The same OpenClaw mark as `openclaw`, on the listing kept for the hosted OpenClaw agent's template; nominative use. |
+| `musher-engine-llama-cpp` | <https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/media/llama1-icon.png> | in-repo asset (the same file as `llama-cpp`) | The same llama.cpp mark as `llama-cpp`; nominative use. |
+| `musher-engine-sglang` | <https://raw.githubusercontent.com/sgl-project/sglang/v0.5.23/assets/logo.png> | in-repo asset, the mark cropped from the 2392 x 728 wordmark and centred at 512 px on white | SGLang mark from the sgl-project/sglang repository (Apache-2.0-licensed project); nominative use. |
+| `musher-engine-vllm` | <https://github.com/vllm-project.png?size=512> | GitHub org avatar (served at its native 460 px, used as is) | vLLM mark via the vllm-project GitHub org avatar (Apache-2.0-licensed project; neither the licence nor this use grants trademark rights); nominative use. |
 | `n8n` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar | n8n mark via the n8n-io GitHub org avatar; nominative use. |
 | `n8n-queue` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar (the same file as `n8n`) | The same n8n mark as `n8n`; nominative use. |
 | `ollama` | <https://github.com/ollama.png?size=512> | GitHub org avatar, resampled from its native 460 px to 512 px | Ollama llama mark via the ollama GitHub org avatar (MIT-licensed project); nominative use. |
@@ -110,6 +115,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `opencode` | <https://raw.githubusercontent.com/anomalyco/opencode/v1.18.34/packages/ui/src/assets/favicon/web-app-manifest-512x512.png> | in-repo asset | OpenCode web-app icon from the anomalyco/opencode repository (MIT-licensed project); nominative use. |
 | `openhands-agent-canvas` | <https://raw.githubusercontent.com/OpenHands/OpenHands/v1.24.0/public/android-chrome-512x512.png> | in-repo asset | OpenHands mark (raised-hands icon) from the OpenHands/OpenHands repository (MIT-licensed repo); nominative use. |
 | `paperclip` | <https://github.com/paperclipai.png?size=512> | GitHub org avatar | Paperclip mark via the paperclipai GitHub org avatar (MIT-licensed project); nominative use. |
+| `plane` | <https://github.com/makeplane.png?size=512> | GitHub org avatar (served at its native 460 px), unmodified | Plane mark via the makeplane GitHub org avatar (AGPL-3.0-licensed project); the mark belongs to Plane Software, Inc.; nominative use. |
 | `pgvector` | <https://github.com/postgres.png?size=512> | GitHub org avatar (the same file as `postgres`) | The PostgreSQL elephant (Slonik) mark belongs to the PostgreSQL Global Development Group / PostgreSQL Community Association; nominative use. pgvector publishes no logo of its own (its pgvector GitHub org avatar is a plain blue square), and the item deploys a PostgreSQL server, so it carries the PostgreSQL mark. |
 | `playwright-mcp` | <https://raw.githubusercontent.com/microsoft/playwright/v1.65.0/browser_patches/webkit/embedder/Playwright/Images.xcassets/AppIcon.appiconset/logo-512.png> | in-repo asset | Playwright masks mark from the microsoft/playwright repository (Apache-2.0 project); nominative use. |
 | `postgres` | <https://github.com/postgres.png?size=512> | GitHub org avatar | The PostgreSQL elephant (Slonik) mark belongs to the PostgreSQL Global Development Group / PostgreSQL Community Association; nominative use. |
@@ -139,9 +145,9 @@ GNU Affero General Public License v3.0 only. Every file is re-encoded (WebP at
 quality 85 where the PNG exceeded 400 KB, and for `mealie-meal-planner`'s WebP
 original) and scaled so its longest side is at most 2400 px; `paperclip`'s
 `01-task-detail.png` also has the upstream development build's "WORKTREE" strip
-cropped from its top edge. Nothing else in them is changed. The `openclaw`,
-`musher-agent-openclaw` and `langflow` screenshots were captured on Musher and
-are not listed here.
+cropped from its top edge. Nothing else in them is changed. The `grafana`,
+`openclaw`, `musher-agent-openclaw` and `langflow` screenshots were captured on
+Musher and are not listed here.
 
 | Item | File | Source | Upstream licence (SPDX) |
 | --- | --- | --- | --- |

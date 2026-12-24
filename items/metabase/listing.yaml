@@ -31,10 +31,15 @@ spec:
     - You want AI agents to answer questions from your data through Metabase's
       semantic layer instead of raw database access.
 
+    ## What you get
+    - The Metabase app, behind your Musher sign-in
+    - An admin account in your email, with a password we create
+    - 10 GiB of storage for questions and dashboards
+
     ## Signing in
     An **admin** account is created for you when the deployment first starts.
     Its email is the one you deploy with, and its password is generated. Copy
-    the password from the deployment's Installation tab. Opening the
+    the password from the deployment's Deployment tab. Opening the
     deployment's URL asks you to sign in to Musher first, and then Metabase
     asks for its own email and password. Invite everyone else from Metabase's
     **Admin > People**. They also need to be able to sign in to Musher.
@@ -52,7 +57,7 @@ spec:
     key, signs sessions with a generated session key, and requires passwords
     of at least 15 characters. Anonymous usage tracking is turned off. The
     database password and the encryption key are generated, and you can
-    reveal both on the Installation tab. Keep the encryption key with any
+    reveal both on the Deployment tab. Keep the encryption key with any
     database backup, because saved connections can't be read without it.
 
     ## Access and security
@@ -79,9 +84,9 @@ spec:
     - Metabot, Metabase's built-in AI assistant, needs an AI provider. Add one
       with your own key in **Admin > AI**.
   gettingStarted: |
-    1. Copy the **Admin password** from the deployment's Installation tab.
+    1. Copy the **Admin password** from the deployment's Deployment tab.
     2. Open the deployment's URL, sign in to Musher, then sign in to Metabase
-       with the email you deployed with and that password.
+       with your Musher email and that password.
     3. Add a database in **Admin > Databases**. Use a read-only database user
        that can see only the schemas you want to explore. Another deployment's
        database works if it can be reached from the internet.
@@ -92,7 +97,7 @@ spec:
     - question: How do I sign in to Metabase on Musher?
       answer: >-
         Sign in to Musher, then to Metabase with the email you deployed with and the **Admin
-        password** from the Installation tab. Invite everyone else from **Admin > People**; they
+        password** from the Deployment tab. Invite everyone else from **Admin > People**; they
         also need to be able to sign in to Musher.
     - question: Can AI agents use Metabase's MCP server on Musher?
       answer: >-

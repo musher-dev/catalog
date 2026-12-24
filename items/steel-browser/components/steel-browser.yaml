@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Steel Browser's API server with a headless Chromium, serving browser
     sessions, CDP connections for Puppeteer and Playwright, and quick scrape,
@@ -157,8 +157,7 @@ spec:
           envVar: ENABLE_COMMANDS_API
         description: >-
           Whether the experimental Commands API at
-          /v1/sessions/{id}/commands is on, as the literal string the image
-          parses (`true` or `false`).
+          /v1/sessions/{id}/commands is on.
       # No PROXY_URL input. env.ts parses PROXY_URL, but nothing reads it at
       # d9b1f0a: the default proxy is a plugin option index.ts never sets
       # (setDefaultProxyUrl, api/src/plugins/browser.ts). A proxy is chosen

@@ -38,7 +38,7 @@ spec:
     8888 as a private endpoint, reachable by your other workloads and not by
     the public internet. The component sets no compute size: the blueprint or
     deployment that runs it chooses one. The API key is set when you deploy, and you can reveal
-    it on the deployment's Installation tab later.
+    it on the deployment's Deployment tab later.
 
     Embeddings and reranking run on CPU, with models built into the image,
     and use none of your model quota. Hindsight does contact Hugging Face at
@@ -54,7 +54,7 @@ spec:
     The Control Plane, Hindsight's web UI for browsing memory banks, is not
     part of this component.
   gettingStarted: |
-    1. Reveal the API key on the deployment's Installation tab if you need it
+    1. Reveal the API key on the deployment's Deployment tab if you need it
        again.
     2. Point another of your workloads at the deployment's private address on
        port 8888, sending the key as `Authorization: Bearer <key>`. The public

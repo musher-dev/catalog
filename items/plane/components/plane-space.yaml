@@ -1,0 +1,56 @@
+# Plane Spaces, the pages of projects published to the web:
+# `makeplane/plane-space`, the `space` service of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2. A React Router
+# server (`react-router-serve`) on port 3000, under /spaces
+# (apps/space/Dockerfile.space, v1.5.2). Like the web app it was built with
+# empty base URLs, so it calls the API on the page's own origin.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane Spaces, the read-only pages of projects published from Plane, served
+    by a React Router server on port 3000 under /spaces.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.5.2, the API's release; index digest
+      # sha256:f801ae34a5d79a750fe11ad326385ba5a878912c98b5f5e99f6f67ac0a308b68.
+      # Runs as root, the image's default user. No `command`: the image's
+      # docker-entrypoint.sh runs the CMD,
+      # `./node_modules/.bin/react-router-serve ./build/server/index.js`.
+      image: makeplane/plane-space:v1.5.2
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+    health:
+      # Upstream's HEALTHCHECK: curl http://127.0.0.1:3000/spaces/.
+      readiness:
+        http:
+          endpoint: primary
+          path: /spaces/
+        initialDelaySeconds: 10
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # react-router-serve listens on PORT, 3000 when unset.
+      port:
+        schema:
+          type: integer
+        default: 3000
+        target:
+          envVar: PORT
+        description: Port the server listens on; the endpoint routes to 3000.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of Spaces, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress

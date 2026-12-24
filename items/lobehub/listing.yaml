@@ -65,7 +65,7 @@ spec:
       20 GiB volume through its S3 API on port 8333, with 1 vCPU and 2 GiB.
 
     The database password and the object store's access key are generated,
-    and you can reveal them on the Installation tab. The Redis password and
+    and you can reveal them on the Deployment tab. The Redis password and
     LobeHub's session and encryption secrets are generated and never shown.
     LobeHub's usage telemetry is off.
 

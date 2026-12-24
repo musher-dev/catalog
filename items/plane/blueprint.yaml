@@ -1,0 +1,398 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: plane
+  revision: 2
+  description: >-
+    Plane v1.5.2 community edition: API, Celery worker and beat, web, admin,
+    Spaces and live servers on PostgreSQL, Valkey, RabbitMQ and SeaweedFS,
+    behind one public gateway.
+# Thirteen nodes, the shape of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2, adapted to this
+# platform:
+#
+#   db           PostgreSQL 17, Plane's data (upstream: postgres:15.7)
+#   cache        Valkey, the cache and the live server's shared state
+#   queue        RabbitMQ, the Celery broker
+#   blob         SeaweedFS, the S3 store for attachments (upstream: MinIO)
+#   migrator     one-shot job that applies the Django migrations
+#   api          the Django API under gunicorn
+#   worker, beat the Celery worker and scheduler
+#   web          the web app, a static build
+#   admin        the instance admin app, /god-mode
+#   space        Spaces, published projects, /spaces
+#   live         real-time co-editing of pages, /live
+#   gateway      the one public origin, upstream's proxy routes in Caddy
+#
+# Licence. Plane is under the GNU Affero General Public License v3.0 only
+# (LICENSE.txt and the SPDX headers at v1.5.2). Every node runs upstream's
+# unmodified images, so the corresponding source is upstream's repository at
+# the pinned tag, which the listing links.
+#
+# Start order. The API, the worker and beat each wait for the migrator job
+# inside their entrypoints (`manage.py wait_for_migrations`), so they start
+# with the stores and need no ordering against the job. The job retries
+# until PostgreSQL accepts connections (components/plane-migrator.yaml). The
+# gateway waits for every node it routes to, so the paths exempt from
+# sign-in open only once they are ready (BP-ACCESS-012).
+#
+# Producers first: map order is graph order.
+spec:
+  nodes:
+    db:
+      # A byte-for-byte copy of the `postgres` item's component, declared in
+      # tests/copies.test.ts. Upstream runs postgres:15.7-alpine with
+      # max_connections=1000; the defaults stand here, as 100 connections
+      # cover one gunicorn worker, the Celery worker's pool, beat and the
+      # migrator.
+      componentRef: ./components/postgres.yaml
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 20
+      # No exposure: PRIVATE, reachable only inside this deployment.
+      bindings:
+        postgresPassword:
+          parameter: databasePassword
+        postgresUser:
+          value: plane
+        postgresDb:
+          value: plane
+    cache:
+      # A byte-for-byte copy of the `valkey` item's component, declared in
+      # tests/copies.test.ts. Upstream runs valkey/valkey:7.2.11-alpine; this
+      # is Valkey 9, the catalog's version, which speaks the same protocol to
+      # django-redis and ioredis.
+      componentRef: ./components/valkey.yaml
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 5
+      # No exposure: PRIVATE, and behind a password as well.
+      bindings:
+        valkeyPassword:
+          parameter: cachePassword
+    queue:
+      componentRef: ./components/rabbitmq.yaml
+      # An idle broker is about 150 MiB of Erlang VM, and it blocks
+      # publishers at 60% of the memory it detects rather than growing past
+      # it (vm_memory_high_watermark, RabbitMQ 4.x default).
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 2
+      # No exposure: PRIVATE, and behind a password as well.
+      bindings:
+        defaultPassword:
+          parameter: queuePassword
+    blob:
+      # A byte-for-byte copy of the `seaweedfs` item's component, declared in
+      # tests/copies.test.ts. The API signs upload and download URLs for the
+      # gateway's /uploads route, so the browser reaches the bucket only
+      # through the gateway, and the worker reads the same bucket for exports.
+      componentRef: ./components/seaweedfs.yaml
+      compute:
+        profile: general.standard.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      # No exposure: PRIVATE. The gateway routes /uploads to it.
+      bindings:
+        accessKeyID:
+          parameter: blobAccessKeyID
+        secretAccessKey:
+          parameter: blobSecretAccessKey
+        # Upstream's bucket name, which the gateway's exempt path repeats.
+        bucket:
+          value: uploads
+    migrator:
+      componentRef: ./components/plane-migrator.yaml
+      startAfter:
+        - node: db
+          condition: READY
+      compute:
+        profile: general.standard.nano
+      bindings:
+        databaseURL:
+          template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+    api:
+      componentRef: ./components/plane-api.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
+        - node: queue
+          condition: READY
+        - node: blob
+          condition: READY
+      # One gunicorn worker with uvicorn, as upstream's compose runs it
+      # (GUNICORN_WORKERS=1). Plane documents 2 vCPU and 4 GiB for the whole
+      # stack; spread over these nodes, the API fits in this one.
+      compute:
+        profile: general.standard.nano
+      # No exposure: PRIVATE. The browser and API clients reach it through
+      # the gateway.
+      bindings:
+        webURL:
+          node: gateway
+          output: publicURL
+        secretKey:
+          parameter: secretKey
+        liveServerSecretKey:
+          parameter: liveServerSecretKey
+        databaseURL:
+          template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
+          format: URL
+        amqpURL:
+          template: "amqp://plane:${{ parameters.queuePassword }}@${{ nodes.queue.outputs.address }}/plane"
+          format: URL
+        s3EndpointURL:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKeyID:
+          node: blob
+          output: accessKeyID
+        s3SecretAccessKey:
+          node: blob
+          output: secretAccessKey
+    worker:
+      componentRef: ./components/plane-worker.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
+        - node: queue
+          condition: READY
+        - node: blob
+          condition: READY
+      # Issue activity, notifications, emails, webhooks, imports and exports
+      # run here, with Celery's default pool of one process per CPU.
+      compute:
+        profile: general.standard.nano
+      # No exposure: a WORKER is never exposed.
+      bindings:
+        process:
+          value: worker
+        webURL:
+          node: gateway
+          output: publicURL
+        secretKey:
+          parameter: secretKey
+        liveServerSecretKey:
+          parameter: liveServerSecretKey
+        databaseURL:
+          template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
+          format: URL
+        amqpURL:
+          template: "amqp://plane:${{ parameters.queuePassword }}@${{ nodes.queue.outputs.address }}/plane"
+          format: URL
+        s3EndpointURL:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKeyID:
+          node: blob
+          output: accessKeyID
+        s3SecretAccessKey:
+          node: blob
+          output: secretAccessKey
+    beat:
+      componentRef: ./components/plane-worker.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
+      # Celery beat only puts periodic tasks on the queue.
+      compute:
+        profile: general.economy.nano
+      bindings:
+        process:
+          value: beat
+        webURL:
+          node: gateway
+          output: publicURL
+        secretKey:
+          parameter: secretKey
+        liveServerSecretKey:
+          parameter: liveServerSecretKey
+        databaseURL:
+          template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
+          format: URL
+        amqpURL:
+          template: "amqp://plane:${{ parameters.queuePassword }}@${{ nodes.queue.outputs.address }}/plane"
+          format: URL
+        s3EndpointURL:
+          node: blob
+          output: endpointURL
+        s3Region:
+          node: blob
+          output: region
+        s3Bucket:
+          node: blob
+          output: bucket
+        s3AccessKeyID:
+          node: blob
+          output: accessKeyID
+        s3SecretAccessKey:
+          node: blob
+          output: secretAccessKey
+    web:
+      componentRef: ./components/plane-web.yaml
+      # Caddy serving static files. No exposure: PRIVATE. The gateway
+      # serves it.
+      compute:
+        profile: general.economy.nano
+    admin:
+      componentRef: ./components/plane-admin.yaml
+      # No exposure: PRIVATE. The gateway serves it under /god-mode.
+      compute:
+        profile: general.economy.nano
+    space:
+      componentRef: ./components/plane-space.yaml
+      # One Node.js server rendering published pages. No exposure: PRIVATE.
+      # The gateway serves it under /spaces.
+      compute:
+        profile: general.economy.nano
+    live:
+      componentRef: ./components/plane-live.yaml
+      startAfter:
+        - node: cache
+          condition: READY
+      # Holds every open page's document in memory while people edit it.
+      compute:
+        profile: general.standard.nano
+      # No exposure: PRIVATE. The gateway serves it under /live.
+      bindings:
+        apiBaseURL:
+          node: api
+          output: internalURL
+        liveServerSecretKey:
+          parameter: liveServerSecretKey
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
+          format: URL
+    gateway:
+      componentRef: ./components/gateway.yaml
+      startAfter:
+        - node: api
+          condition: READY
+        - node: web
+          condition: READY
+        - node: admin
+          condition: READY
+        - node: space
+          condition: READY
+        - node: live
+          condition: READY
+        - node: blob
+          condition: READY
+      # Caddy proxying six upstreams idles in a few tens of MiB.
+      compute:
+        profile: general.economy.nano
+      # The only public endpoint. The platform signs viewers in before every
+      # page, which also limits the instance admin's first sign-up at
+      # /god-mode to people allowed into the deployment. Plane then signs
+      # people in with its own accounts. Two paths are exempt
+      # (components/gateway.yaml): the REST API at /api/v1, which checks an
+      # API key on every request, and the bucket path, where every request
+      # carries the API's S3 signature. No viewer identity is passed on:
+      # Plane's community edition reads none.
+      #
+      # Spaces stay behind the sign-in. Publishing a project to anonymous
+      # viewers would also need /spaces, /api/public, Spaces' sign-in under
+      # /auth and the instance document exempt, and that set has not been
+      # checked against a running deployment.
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          accessExemptions:
+            - PATHS
+      bindings:
+        apiUpstream:
+          node: api
+          output: address
+        webUpstream:
+          node: web
+          output: address
+        adminUpstream:
+          node: admin
+          output: address
+        spaceUpstream:
+          node: space
+          output: address
+        liveUpstream:
+          node: live
+          output: address
+        storeUpstream:
+          node: blob
+          output: address
+  # No language model. Plane's community edition reads no model address or
+  # key from its environment for any feature this item enables.
+  parameters:
+    # HEX for every secret that ends up inside a URL (postgresql://,
+    # redis://, amqp://), which needs no percent-encoding there.
+    databasePassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 1
+    cachePassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Valkey password
+        order: 2
+    queuePassword:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: RabbitMQ password
+        order: 3
+    blobAccessKeyID:
+      generator:
+        byteLength: 16
+        encoding: HEX
+    blobSecretAccessKey:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    secretKey:
+      generator:
+        byteLength: 48
+        encoding: HEX
+    liveServerSecretKey:
+      generator:
+        byteLength: 32
+        encoding: HEX

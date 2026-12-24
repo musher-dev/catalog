@@ -24,7 +24,7 @@ pre-commit:
       run: task typecheck
 
     - name: shell
-      glob: ['.devcontainer/**/*.sh', '.config/prose/*.sh']
+      glob: '.config/prose/*.sh'
       run: task check:shell
 
     - name: workflow
@@ -59,14 +59,18 @@ pre-commit:
     - name: prose
       # A style or the view changes what every listing is held to, so the
       # whole corpus is linted, not only the staged files.
-      glob: ['items/*/listing.yaml', 'musher-agents/*/listing.yaml', '.config/prose/**']
+      glob:
+        - 'items/*/listing.yaml'
+        - 'musher-agents/*/listing.yaml'
+        - 'musher-engines/*/listing.yaml'
+        - '.config/prose/**'
       run: task lint:prose
       fail_text: >-
         Vale found an error in listing prose. The rules are in
         docs/listing-copy.md; 'task lint:prose:all' prints every finding.
 
     - name: spelling
-      glob: ['items/*/listing.yaml', 'musher-agents/*/listing.yaml']
+      glob: ['items/*/listing.yaml', 'musher-agents/*/listing.yaml', 'musher-engines/*/listing.yaml']
       run: typos --config .config/spelling/typos.toml {staged_files}
       fail_text: >-
         typos found a misspelling in a listing. Fix it, or allow a product
@@ -94,7 +98,7 @@ commit-msg:
           printf "  Got:      %s\n" "$first_line" >&2
           printf "%s\n" "" >&2
           printf "%s\n" "  Types:  feat, fix, chore, docs, style, refactor, perf, test, ci, build, revert" >&2
-          printf "%s\n" "  Scopes: items, tests, devcontainer, ci, docs, repo, deps" >&2
+          printf "%s\n" "  Scopes: items, tests, ci, docs, repo, deps" >&2
           exit 1
         fi
         ' -- {1}

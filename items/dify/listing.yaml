@@ -32,11 +32,16 @@ spec:
     For a single canvas in one container, the `flowise` and `langflow` items
     are lighter. Dify runs eleven nodes.
 
+    ## What you get
+    - The Dify console, behind your Musher sign-in
+    - A setup password we create, for your admin account
+    - 45 GiB of storage for apps, documents and plugins
+
     ## What you'll be asked for
     Nothing. Every secret is generated: the setup password the first-run page
     asks for, the database password, and the internal keys between Dify's
     services. The setup password and the database password are shown on the
-    deployment's Installation tab.
+    deployment's Deployment tab.
 
     You choose a language model after the deployment runs, inside Dify, not
     on the deploy form. Dify configures model providers in its own settings,
@@ -98,7 +103,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Dify opens its setup page. Enter the **Setup password** from the
-       deployment's Installation tab, then create the admin account with your
+       deployment's Deployment tab, then create the admin account with your
        email and a password of your own.
     3. Add a language model. In Dify, open **Settings**, then **Model
        Provider**, and install the **OpenAI-API-compatible** provider from the
@@ -116,7 +121,7 @@ spec:
     - question: How do I sign in to Dify on Musher?
       answer: >-
         Open the deployment's URL and sign in to Musher. On first visit Dify asks for the **Setup
-        password** from the deployment's Installation tab, then you create its admin account with
+        password** from the deployment's Deployment tab, then you create its admin account with
         your email and a password of your own.
     - question: How do I connect a language model to Dify?
       answer: >-
