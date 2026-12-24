@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 6
+  revision: 7
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
@@ -130,7 +130,7 @@ spec:
         llmModel:
           node: llm
           output: model
-        # The cheap tier for compaction, titles and subagents, and how long the
+        # The cheap tier for titles and subagents, and how long the
         # provider keeps the cached prompt (components/openclaw.yaml).
         cheapModel:
           parameter: cheapModel
@@ -256,7 +256,7 @@ spec:
         label: Computer API key
         order: 9
         prominence: SECONDARY
-    # Cost settings. The cheap model takes compaction, titles and recaps, and
+    # Cost settings. The cheap model takes titles and recaps, and
     # subagents when the agent runs on a dearer one and the connection lists
     # it. Cache retention is one hour by default: members leave minutes
     # between turns, and a one-hour write pays back after one hit past the
@@ -264,7 +264,7 @@ spec:
     cheapModel:
       default: anthropic/claude-haiku-5-5
       ui:
-        label: Cheap model (compaction, titles, subagents)
+        label: Cheap model (titles, subagents)
         order: 10
         prominence: SECONDARY
     cacheRetention:

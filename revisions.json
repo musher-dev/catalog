@@ -900,8 +900,8 @@
     "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
   },
   "musher-agents/musher-agent-openclaw/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "1e412350f8c96fde9b903b44b6f72f9824047f36dd8b0523cabffb60c2d0b242"
+    "revision": 7,
+    "sha256": "132bfc6843933010974c4bb6171215bb8f56003d4109a7f004b9f2a91d15309e"
   },
   "musher-agents/musher-agent-openclaw/components/aio-sandbox.yaml": {
     "revision": 3,
@@ -912,8 +912,8 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "musher-agents/musher-agent-openclaw/components/openclaw.yaml": {
-    "revision": 26,
-    "sha256": "fd14fbd11eeb74d9c743efe4ed82de2603e9ab80396dab1182da8cb4ea51224d"
+    "revision": 27,
+    "sha256": "e3936480e0460b77dd1a10138743517b0cb2757f99a4efc769726d0d88c9b60d"
   },
   "musher-engines/musher-engine-llama-cpp/blueprint.yaml": {
     "revision": 2,

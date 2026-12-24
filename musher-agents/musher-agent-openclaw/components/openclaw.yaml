@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 26
+  revision: 27
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -9,40 +9,45 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 2026.11.2 is the latest stable release (2026-11-08). The tag on
+      # PINNED. 2026.12.19 is the latest stable release (2026-12-23). The tag on
       # ghcr carries no `v` prefix.
       #
-      # Known upstream issue at this tag: the Control UI does not load in iOS 18
-      # Safari, as of 2026.10.10 (openclaw/openclaw#193540).
+      # Known upstream issue, reported at 2026.10.10: the Control UI does not
+      # load in iOS 18 Safari (openclaw/openclaw#193540). No release note from
+      # 2026.11.3 to 2026.12.19 names it fixed.
       #
       # When bumping, re-read:
       #
-      #   - docker-entrypoint.mjs, for which commands it passes through, and
-      #     src/commands/doctor-original-capture.ts, for the activation marker
-      #     the boot command sets. The marker is upstream's internal name, not a
-      #     documented setting. If it is renamed, nothing fails: every boot just
-      #     goes back to taking a full copy of the state.
+      #   - docker-entrypoint.mjs, for which commands it passes through (since
+      #     2026.12.1 it runs no Doctor and passes every command through), and
+      #     docs/install/docker.md "Upgrading container images", for whether a
+      #     routine boot still needs no Doctor pass.
+      #   - src/commands/doctor-original-capture.ts and
+      #     src/infra/doctor-capture-reuse.ts, for when Doctor copies the state
+      #     and when it reuses an earlier copy, and its capture timeout, which
+      #     sizes the startup probe below.
       #   - src/gateway/server-http-request.ts and server-http-probes.ts, for
       #     which peers reach the probe routes. The Control UI answers unknown
       #     paths with a catch-all 200, so a probe route that disappeared would
       #     still read as healthy.
       #   - src/gateway/server/ws-connection/connect-pairing-approval-plan.ts,
       #     for the trusted-proxy auto-approve lane.
-      image: ghcr.io/openclaw/openclaw:2026.11.2
-    # BOOT ORDER: Doctor, then `config set`, then the gateway.
+      image: ghcr.io/openclaw/openclaw:2026.12.19
+    # BOOT ORDER: Doctor when the config does not validate, then `config set`,
+    # then the gateway.
     #
     # `command` replaces the image's CMD and keeps its ENTRYPOINT, `tini -s --
     # node /app/docker-entrypoint.mjs`. That adapter runs Doctor itself only when
     # its argv is a foreground gateway run (`node openclaw.mjs gateway` and the
-    # like), and it treats a failed Doctor as fatal. Any other command, `sh -c`
-    # here, it hands straight to process.execve unchanged, so tini still
-    # supervises it. The adapter cannot run anything between its Doctor and the
-    # gateway, and `config set` has to run there, so this script runs Doctor
-    # itself. Its final `exec node openclaw.mjs gateway` does not go back through
-    # the adapter, so Doctor runs once per boot.
+    # like), and it treats a failed Doctor as fatal. Since 2026.12.1 it runs no
+    # Doctor at all: it hands every command, `sh -c` here, straight to
+    # process.execve, so tini still supervises it. Upstream's container guide
+    # now says a routine boot migrates supported state in place and takes no
+    # Doctor pass and no full pre-repair capture (docs/install/docker.md,
+    # "Upgrading container images").
     #
-    # DOCTOR. `config set` refuses to write over an invalid existing config and
-    # points at `doctor --fix`, and some conversions (older conversations,
+    # DOCTOR, ONLY WHEN NEEDED. `config set` refuses to write over an invalid
+    # existing config and points at `doctor --fix`, and some conversions (older conversations,
     # pairing records, file-based queues) wait for an explicit Doctor run rather
     # than happening on restart. A volume carried over from an earlier release
     # needs both, and this is also what removes retired keys it may carry, such
@@ -58,21 +63,26 @@ spec:
     # admitted by trusted-proxy auth), no embedding key is found
     # (components/llm.yaml), and the gateway is bound to `lan`.
     #
-    # THE ACTIVATION MARKER. Before repairing, `doctor --fix` copies the local
-    # state to /home/node/.openclaw.update-captures/ and keeps the copy for 30
-    # days (src/commands/doctor-original-capture.ts). Without the marker it does
-    # that on every run, even with nothing to repair. The adapter has set
-    # OPENCLAW_IMAGE_ACTIVATION_CAPTURE_MARKER on its own Doctor since 2026.10.6,
-    # but `sh -c` skips the adapter, so this script sets it the same way, on that
-    # one command. The marker records the copy this container already made, so
-    # a restart still runs the repair pass and skips the full copy. /tmp survives
-    # a restart and not a replacement, so a new image takes a new copy.
+    # So this script asks `config validate` first and runs `doctor --fix` only
+    # when the config does not validate: a volume carried over from an older
+    # release, or a retired key. A healthy boot runs no Doctor.
+    #
+    # WHY NOT DOCTOR ON EVERY BOOT. Before repairing, `doctor --fix` copies the
+    # local state to /home/node/.openclaw.update-captures/
+    # (src/commands/doctor-original-capture.ts). Up to 2026.11.13 the
+    # OPENCLAW_IMAGE_ACTIVATION_CAPTURE_MARKER told it that this container had
+    # already made that copy. 2026.12.1 removed the marker. Doctor now reuses
+    # its newest copy only when the state is byte for byte what it copied
+    # (src/infra/doctor-capture-reuse.ts), which an agent that has run since
+    # rarely is. Run on every boot, it would take a full copy of the state on
+    # almost every restart.
     #
     # That copy is on no volume. It sits in the container's writable layer, goes
     # away with the container, and holds whatever the state holds, including
-    # connected-channel OAuth tokens in plaintext. It is capped at 10 minutes, and
-    # if it fails or times out Doctor logs that and carries on with the repair.
-    # It is not a backup: the volumes are what to back up.
+    # connected-channel OAuth tokens in plaintext. Doctor keeps only the newest
+    # copy, caps the copy at 20 minutes, and if it fails or times out logs that
+    # and carries on with the repair. It is not a backup: the volumes are what
+    # to back up.
     #
     # CONFIG. `config set` (not a hand-written openclaw.json) is what upstream's
     # own container guide uses (docs/install/docker.md), and it is the only form
@@ -242,18 +252,24 @@ spec:
     #     block, the last tool and the latest turns, with `ttl: 1h` for long.
     #     That move waits for the gateway: OpenClaw sends an `anthropic-beta`
     #     header on that wire, and the gateway's /anthropic answers 400 to any.
-    #   - `agents.defaults.compaction.model`, `utilityModel` and
-    #     `subagents.model` are `llm/<cheapModel>` when the connection lists
+    #   - `utilityModel` and `subagents.model` are `llm/<cheapModel>` when
+    #     the connection lists
     #     that model and the primary is another; otherwise the primary itself,
     #     written explicitly so a cheap model from an earlier boot never
     #     lingers. Unset, the utility model stays empty for a custom provider
     #     (src/agents/utility-model.ts).
-    #   - `agents.defaults.heartbeat.every: 0m` and `memory.search.provider:
-    #     none`, but only while unset, so a value someone set in the Control UI
-    #     survives a restart. Each heartbeat is a full billed agent turn every
-    #     30 minutes by default. Memory search defaults to the `openai`
-    #     embedding provider; `none` is keyword-only search with no embedding
-    #     calls (src/agents/memory-search.ts).
+    #   - Compaction has no model of its own at 2026.12.19: it runs on the
+    #     session's model (docs/gateway/config-agents/
+    #     heartbeat-compaction-and-streaming.md), so the boot no longer writes
+    #     `agents.defaults.compaction.model`, which 2026.12.19 refuses.
+    #   - No heartbeat setting. Upstream retired `agents.defaults.heartbeat` on
+    #     2026-11-29: periodic checks are ordinary automation jobs, a new state
+    #     has none, and Doctor converts an old monitor into a job
+    #     (docs/gateway/heartbeat.md). 2026.12.19 refuses the old key.
+    #   - `memory.search.provider: none`, but only while unset, so a value
+    #     someone set in the Control UI survives a restart. Memory search
+    #     defaults to the `openai` embedding provider; `none` is keyword-only
+    #     search with no embedding calls (src/agents/memory-search.ts).
     #
     # MCP SERVERS (catalog#99). The `mcpServers` input lists remote MCP
     # servers the agent takes tools from, such as a teammate's computer
@@ -327,13 +343,12 @@ spec:
       - -c
       - >-
         set -e;
-        OPENCLAW_IMAGE_ACTIVATION_CAPTURE_MARKER=/tmp/openclaw-image-activation-capture
-        node /app/dist/index.js doctor --fix --non-interactive
+        node /app/dist/index.js config validate >/dev/null 2>&1
+        || node /app/dist/index.js doctor --fix --non-interactive
         || echo "openclaw: doctor --fix reported an incomplete repair; continuing" >&2;
         LLM_PICK="$(node /app/dist/index.js config get agents.defaults.model.primary 2>/dev/null || true)";
-        HEARTBEAT_SET="$(node /app/dist/index.js config get agents.defaults.heartbeat.every 2>/dev/null || true)";
         MEMORY_SEARCH_SET="$(node /app/dist/index.js config get memory.search.provider 2>/dev/null || true)";
-        LLM_CONFIG="$(LLM_PICK="$LLM_PICK" HEARTBEAT_SET="$HEARTBEAT_SET"
+        LLM_CONFIG="$(LLM_PICK="$LLM_PICK"
         MEMORY_SEARCH_SET="$MEMORY_SEARCH_SET" node -e '
         const env = process.env;
         const base = env.LLM_BASE_URL.replace(/\/+$/, "");
@@ -380,7 +395,7 @@ spec:
             const cheapListed = cheap !== "" && listed.some((m) => m.id === cheap);
             if (cheap !== "" && !cheapListed && "llm/" + cheap !== primary) {
               console.error("openclaw: the cheap model " + cheap + " is not listed by the connection;"
-                + " compaction, utility and subagents stay on the primary");
+                + " utility and subagents stay on the primary");
             }
             const small = cheapListed ? "llm/" + cheap : primary;
             const retention = env.MUSHER_CACHE_RETENTION === "short" ? "short" : "long";
@@ -391,11 +406,9 @@ spec:
                 models: models.map(entry) } },
               { path: "agents.defaults.model", value: { primary: primary } },
               { path: "agents.defaults.params.cacheRetention", value: retention },
-              { path: "agents.defaults.compaction.model", value: small },
               { path: "agents.defaults.utilityModel", value: small },
               { path: "agents.defaults.subagents.model", value: small },
             ];
-            if (!(env.HEARTBEAT_SET || "").trim()) sets.push({ path: "agents.defaults.heartbeat.every", value: "0m" });
             if (!(env.MEMORY_SEARCH_SET || "").trim()) sets.push({ path: "memory.search.provider", value: "none" });
             console.log(JSON.stringify(sets).slice(1, -1));
           });
@@ -498,17 +511,19 @@ spec:
         #
         # Nothing listens until the boot command's Doctor and `config set` finish,
         # and running out of attempts restarts the container in the middle of
-        # whatever it was doing. So the budget is sized from upstream's own
-        # numbers for a new container on slow hardware: the state copy's 600 s cap
-        # (docs/install/updating.md) plus 258 s of Doctor (the comment beside that
-        # cap in src/commands/doctor-original-capture.ts). 30 + 96 x 10 = 990 s.
+        # whatever it was doing. A healthy boot runs no Doctor, but a boot that
+        # repairs does, so the budget is sized for that on slow hardware: the
+        # state copy's 1200 s cap (ORIGINAL_CAPTURE_TIMEOUT_MS in
+        # src/commands/doctor-original-capture.ts, 600 s before 2026.12.1) plus
+        # 258 s of Doctor (measured upstream on slow hardware, as that file said
+        # through 2026.11.13). 30 + 147 x 10 = 1500 s.
         http:
           endpoint: primary
           path: /startupz
         initialDelaySeconds: 30
         periodSeconds: 10
         timeoutSeconds: 5
-        failureThreshold: 96
+        failureThreshold: 147
       readiness:
         # /startupz and not /readyz, as upstream advises for traffic admission
         # (docs/install/docker.md). /readyz also fails on a hard channel failure,
@@ -708,7 +723,7 @@ spec:
         target:
           envVar: MUSHER_CHEAP_MODEL
         description: >-
-          Model for compaction, titles and recaps, and subagents, when the
+          Model for titles and recaps, and subagents, when the
           connection lists it and the agent's primary model is a different one.
       cacheRetention:
         schema:
