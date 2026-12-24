@@ -1,6 +1,6 @@
 # Kept for agent templates (pelorus ADR 0215, catalog#155): the Blueprint the
 # `openclaw` agent template follows. Copied from items/openclaw at its
-# revision 19; its components are that item's, byte for byte, at the revisions
+# revision 21; its components are that item's, byte for byte, at the revisions
 # they carry there, bar openclaw.yaml's revision line (below). It is not a
 # declared copy (tests/copies.test.ts): the two are released apart, so the app
 # and the Start page change apart.
@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 5
+  revision: 6
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
@@ -181,7 +181,7 @@ spec:
       ui:
         label: Language model
         order: 1
-    # Local gateway password: auto-minted at deploy and shown on the Installation
+    # Local gateway password: auto-minted at deploy and shown on the Deployment
     # tab. Browsers never need it; the platform edge signs them in. It is for the
     # OpenClaw CLI inside the container, which authenticates to the gateway over
     # loopback. 32 bytes of hex == 64 characters, matching the project's
