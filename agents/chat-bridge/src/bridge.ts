@@ -941,7 +941,12 @@ export class HermesAdapter implements Adapter {
   /** Hermes sends a keepalive comment every 10 s on a run's events; this long with no byte means it is gone. */
   static FOLLOW_IDLE_MS = 60_000;
   ready = false;
+  /** Unfinished runs kept at most; the oldest go first (threads nobody returned to). */
+  static MAX_OPEN_RUNS = 200;
   private approvals = new Map<string, { turnId: string; generation: unknown }>();
+  /** Run id to thread id, for runs this bridge started and has not seen end. On disk, so a restart keeps it. */
+  private open: Map<string, string>;
+  private openFile: string;
 
   private cfg: Config;
   private emit: Emit;
@@ -951,6 +956,63 @@ export class HermesAdapter implements Adapter {
     this.cfg = cfg;
     this.emit = emit;
     this.fetcher = fetcher;
+    fs.mkdirSync(cfg.stateDir, { recursive: true, mode: 0o700 });
+    this.openFile = path.join(cfg.stateDir, "hermes-runs.json");
+    try {
+      this.open = new Map(JSON.parse(fs.readFileSync(this.openFile, "utf8")));
+    } catch {
+      this.open = new Map(); // no file yet, or one cut short
+    }
+  }
+
+  private saveOpen(): void {
+    for (const id of this.open.keys()) {
+      if (this.open.size <= HermesAdapter.MAX_OPEN_RUNS) break;
+      this.open.delete(id);
+    }
+    const tmp = `${this.openFile}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify([...this.open]), { mode: 0o600 });
+    fs.renameSync(tmp, this.openFile);
+  }
+
+  private forget(turnId: string): void {
+    if (this.open.delete(turnId)) this.saveOpen();
+  }
+
+  /**
+   * Hermes marks a run it lost in a restart `unknown` and blocks the thread until a client discards it. A
+   * message sent meanwhile is queued, and would run once the block clears, long after the member was told
+   * it failed. So before a new message is sent, the thread's queued runs are cancelled and only then its lost
+   * ones discarded. Nothing old runs: the member decides whether to ask again.
+   */
+  private async discardLostRuns(threadId: string): Promise<void> {
+    const queued: string[] = [];
+    const lost: Obj[] = [];
+    for (const [turnId, thread] of [...this.open]) {
+      if (thread !== threadId) continue;
+      let run: Obj;
+      try {
+        run = await this.call("GET", `/v1/runs/${encodeURIComponent(turnId)}`);
+      } catch (e) {
+        if (!(e instanceof CommandError && e.code === "not-found")) throw e;
+        this.forget(turnId);
+        continue;
+      }
+      if (run.status === "unknown") lost.push({ ...run, turnId });
+      else if (run.status === "queued") queued.push(turnId);
+      else if (["completed", "failed", "cancelled", "interrupted"].includes(run.status)) this.forget(turnId);
+    }
+    if (lost.length === 0) return; // a run queued behind a live one is an ordinary wait
+    for (const turnId of queued) {
+      await this.call("POST", `/v1/runs/${encodeURIComponent(turnId)}/stop`, {});
+      this.forget(turnId);
+    }
+    for (const run of lost) {
+      await this.call("POST", `/v1/runs/${encodeURIComponent(run.turnId)}/resolve-unknown`,
+        { admission_id: run.admission_id, execution_generation: run.execution_generation });
+      this.forget(run.turnId);
+    }
+    log(`discarded ${lost.length} run(s) Hermes lost in a restart and ${queued.length} queued behind them`);
   }
 
   private key(): string {
@@ -1026,9 +1088,12 @@ export class HermesAdapter implements Adapter {
 
   async send(threadId: string, text: string, commandId: string) {
     const before = await this.own(threadId);
+    await this.discardLostRuns(threadId);
     const r = await this.call("POST", "/v1/runs", { input: text, session_id: threadId }, { "Idempotency-Key": commandId });
     const turnId = str(r.run_id);
     if (!turnId) throw new CommandError("harness-error", "POST /v1/runs returned no run id");
+    this.open.set(turnId, threadId);
+    this.saveOpen();
     this.emit({ type: "turn.started", threadId, turnId, commandId });
     void this.follow({ threadId, turnId }, before);
     return { turnId };
@@ -1080,6 +1145,7 @@ export class HermesAdapter implements Adapter {
             this.emit(hermesCompleted(ev, run, before, await this.sessionRow(run.threadId)));
           }
           if (out.terminal) {
+            this.forget(run.turnId);
             await reader.cancel().catch(() => {});
             return;
           }
