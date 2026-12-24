@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: plane
-  revision: 1
+  revision: 2
   description: >-
     Plane v1.5.2 community edition: API, Celery worker and beat, web, admin,
     Spaces and live servers on PostgreSQL, Valkey, RabbitMQ and SeaweedFS,

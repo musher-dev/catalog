@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     IBM ContextForge MCP gateway and registry: federates MCP servers, wraps
     REST APIs as MCP tools and serves them behind one authenticated endpoint,
@@ -249,7 +249,7 @@ spec:
           envVar: PLATFORM_ADMIN_PASSWORD
         description: >-
           Password of that administrator, set on first boot; copy it from the
-          deployment's Installation tab.
+          deployment's Deployment tab.
       # ContextForge refuses to start without a strong value here while email
       # sign-in is on (mcpgateway/config.py, v1.1.1). A user created with
       # exactly this password must change it at first sign-in.

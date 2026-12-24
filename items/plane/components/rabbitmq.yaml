@@ -9,7 +9,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     RabbitMQ message broker with one password-protected user and vhost,
     carrying Plane's Celery task queue, with its data on one volume.
@@ -82,7 +82,7 @@ spec:
           envVar: RABBITMQ_DEFAULT_PASS
         description: >-
           Password of that user, set on first boot; copy it from the
-          deployment's Installation tab. At least 16 letters, digits or
+          deployment's Deployment tab. At least 16 letters, digits or
           `._~-`.
       defaultVhost:
         schema:

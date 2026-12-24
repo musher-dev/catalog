@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     SeaweedFS object store answering the S3 API behind one access key, with
     its bucket created at startup and its data on one volume.
@@ -105,7 +105,7 @@ spec:
           envVar: AWS_SECRET_ACCESS_KEY
         description: >-
           Secret access key paired with the key ID above; copy it from the
-          deployment's Installation tab. At least 16 letters, digits or
+          deployment's Deployment tab. At least 16 letters, digits or
           `._~+/=-`.
       # S3_BUCKET takes a comma-separated list. This input takes one name, so
       # the `bucket` output always names a single bucket.
