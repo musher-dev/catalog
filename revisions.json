@@ -261,7 +261,7 @@
   },
   "items/hermes-agent-computer/components/hermes-agent.yaml": {
     "revision": 16,
-    "sha256": "823f0d685fb84e74c75533b289564dc13adc971085ca0f36a1d4035b613f665b"
+    "sha256": "eb070750c5290a034239cb18f9e38ceb82b5aaf31da9305eaafa112c1fc8caaa"
   },
   "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -285,7 +285,7 @@
   },
   "items/hermes-agent/components/hermes-agent.yaml": {
     "revision": 16,
-    "sha256": "823f0d685fb84e74c75533b289564dc13adc971085ca0f36a1d4035b613f665b"
+    "sha256": "eb070750c5290a034239cb18f9e38ceb82b5aaf31da9305eaafa112c1fc8caaa"
   },
   "items/hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -613,7 +613,7 @@
   },
   "items/openclaw-computer/components/openclaw.yaml": {
     "revision": 23,
-    "sha256": "aa0e4ae8037b583190d43a4ed3942a4885ed2d54e76268f05e1a75af086a1b38"
+    "sha256": "39eae2d7334e7b744a318d0c10475fb8388a68fb24d2cb8957ef56cbd2a55238"
   },
   "items/openclaw/blueprint.yaml": {
     "revision": 22,
@@ -625,7 +625,7 @@
   },
   "items/openclaw/components/openclaw.yaml": {
     "revision": 23,
-    "sha256": "aa0e4ae8037b583190d43a4ed3942a4885ed2d54e76268f05e1a75af086a1b38"
+    "sha256": "39eae2d7334e7b744a318d0c10475fb8388a68fb24d2cb8957ef56cbd2a55238"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,
@@ -893,7 +893,7 @@
   },
   "musher-agents/musher-agent-hermes/components/hermes-agent.yaml": {
     "revision": 8,
-    "sha256": "9be71a332189e6ad50f85558b4b420895928be57f7808573dcc77781be2ab7e2"
+    "sha256": "691c6bfa61c40256244000c642941dfda069cfabc98d0ceedf90c8d56a05a336"
   },
   "musher-agents/musher-agent-hermes/components/llm.yaml": {
     "revision": 4,
@@ -913,7 +913,7 @@
   },
   "musher-agents/musher-agent-openclaw/components/openclaw.yaml": {
     "revision": 28,
-    "sha256": "ff18831fa01c1fa23d3bb20f8c0722eec68f4926f026cda8645456b18f49aa32"
+    "sha256": "6fa2b20349c0da7dda694123a8d1668729cbe1bfccea230dd4e6256ef5218ade"
   },
   "musher-engines/musher-engine-llama-cpp/blueprint.yaml": {
     "revision": 2,

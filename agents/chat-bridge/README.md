@@ -100,6 +100,9 @@ The bridge connects to the gateway with no pairing step:
   `v3|deviceId|gateway-client|backend|operator|scopes|signedAt||nonce|linux|`.
 - **What the gateway does:** it admits the bridge with exactly those scopes. It writes no pairing record
   and issues no device token.
+- **Startup refusals:** from 2026.12.19 the gateway admits the bridge a few seconds before it serves chats, and
+  refuses a method until then without running it (`details.reason` `startup-…`). The bridge sends such a request
+  again for up to 20 s, less than the 30 s the relay waits for a command.
 - **Cold boot:** the gateway answers `UNAVAILABLE` ("gateway starting") for about 90 s, and the bridge
   retries.
 
@@ -164,7 +167,8 @@ npm run bridge:build          # after changing src/bridge.ts; npm test fails unt
 task bridge:smoke             # Docker; in the dev container: heavy --light -- agents/chat-bridge/smoke/smoke.sh
 ```
 
-The smoke test boots both pinned images with their real component commands, with the current bridge
+The smoke test boots the two hosted items (`musher-agents/`) with their real component commands and memory (4
+GB), with the current bridge
 inlined. It uses a stub model, so nothing is paid for, and a stub relay over HTTPS with a throwaway CA.
 For each harness it checks:
 

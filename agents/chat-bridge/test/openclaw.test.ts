@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  CommandError, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages, openClawThread,
+  CommandError, GatewayStarting, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages, openClawRefusal, openClawThread,
   openClawSignaturePayload, openClawUsage, type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
@@ -225,6 +225,47 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
         (e: unknown) => e instanceof CommandError && e.code === 'not-found', id);
     }
     assert.ok(requests.every(([m]) => m !== 'approval.resolve'), 'nothing was resolved');
+  });
+
+  it('tells the refusal of a starting gateway, where nothing ran, from every other one', () => {
+    const starting = { code: 'UNAVAILABLE', message: 'sessions.create unavailable during gateway startup', retryable: true,
+      retryAfterMs: 500, details: { reason: 'startup-sidecars', method: 'sessions.create' } };
+    assert.ok(openClawRefusal(starting) instanceof GatewayStarting);
+    for (const other of [{ ...starting, details: undefined }, { ...starting, retryable: false }, { ...starting, code: 'INTERNAL' }, {}]) {
+      assert.ok(!(openClawRefusal(other) instanceof GatewayStarting));
+    }
+  });
+
+  it('sends a request again while the gateway starts, gives up as not ready, and repeats no other refusal', async () => {
+    const wait = OpenClawAdapter.STARTUP_WAIT_MS;
+    const every = OpenClawAdapter.STARTUP_RETRY_MS;
+    OpenClawAdapter.STARTUP_RETRY_MS = 1;
+    try {
+      const cfg: Config = { harness: 'openclaw', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', gatewayPassword: 'p',
+        stateDir: fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-openclaw-')), hermesEnvFile: '' };
+      const adapter = new OpenClawAdapter(cfg, () => {}) as any;
+      const answers: (Error | object)[] = [new GatewayStarting('starting'), new GatewayStarting('starting'), { key: 'k1' }];
+      let calls = 0;
+      adapter.once = async () => {
+        const a = answers[Math.min(calls++, answers.length - 1)]!;
+        if (a instanceof Error) throw a;
+        return a;
+      };
+      assert.deepEqual(await adapter.createThread(), { thread: { id: 'k1' } });
+      assert.equal(calls, 3);
+
+      OpenClawAdapter.STARTUP_WAIT_MS = 0;
+      answers.splice(0, answers.length, new GatewayStarting('starting'));
+      await assert.rejects(adapter.createThread(), (e: CommandError) => e.code === 'harness-unavailable');
+
+      calls = 0;
+      answers.splice(0, answers.length, new Error('INTERNAL boom'));
+      await assert.rejects(adapter.createThread(), /boom/);
+      assert.equal(calls, 1);
+    } finally {
+      OpenClawAdapter.STARTUP_WAIT_MS = wait;
+      OpenClawAdapter.STARTUP_RETRY_MS = every;
+    }
   });
 
   it('gives up on a gateway that never sends connect.challenge, and closes the socket', async () => {

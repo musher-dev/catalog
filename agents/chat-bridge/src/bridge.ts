@@ -702,7 +702,24 @@ export interface Adapter {
 
 type Pending = { ok: (v: Obj) => void; no: (e: Error) => void; timer: NodeJS.Timeout };
 
+/** A method OpenClaw refused, without running it, because its gateway is still starting. */
+export class GatewayStarting extends Error {}
+
+/** The error of a refused request. Only the startup refusal is safe to send again: nothing ran. */
+export function openClawRefusal(error: Obj): Error {
+  const text = clip(`${error.code ?? ""} ${error.message ?? ""}`);
+  const starting = error.code === "UNAVAILABLE" && error.retryable === true
+    && String(error.details?.reason ?? "").startsWith("startup-");
+  return starting ? new GatewayStarting(text) : new Error(text);
+}
+
 export class OpenClawAdapter implements Adapter {
+  /**
+   * How long a request waits for a gateway that is still starting. It must end well before the relay stops
+   * waiting for the command (30 s), or a message the member was told had failed would still be sent.
+   */
+  static STARTUP_WAIT_MS = 20_000;
+  static STARTUP_RETRY_MS = 500;
   /** How long a new socket may wait for the gateway's connect.challenge before it is dropped and retried. */
   static HANDSHAKE_TIMEOUT_MS = 30_000;
   ready = false;
@@ -792,7 +809,7 @@ export class OpenClawAdapter implements Adapter {
           const payload = openClawSignaturePayload({ deviceId: dev.deviceId, clientId: client.id, mode: client.mode,
             role: "operator", scopes: OPENCLAW_SCOPES, signedAt, nonce, platform: client.platform });
           const signature = crypto.sign(null, Buffer.from(payload, "utf8"), dev.privateKeyPem).toString("base64url");
-          this.request("connect", {
+          this.once("connect", {
             minProtocol: 4, maxProtocol: 4, client, role: "operator", scopes: OPENCLAW_SCOPES, caps: OPENCLAW_CAPS,
             commands: [], permissions: {}, auth: { password: this.cfg.gatewayPassword },
             userAgent: `musher-chat-bridge/${BRIDGE_VERSION}`,
@@ -817,7 +834,7 @@ export class OpenClawAdapter implements Adapter {
             this.pending.delete(f.id);
             clearTimeout(p.timer);
             if (f.ok) p.ok(f.payload ?? {});
-            else p.no(new Error(clip(String(f.error?.code ?? "") + " " + String(f.error?.message ?? ""))));
+            else p.no(openClawRefusal(f.error ?? {}));
           }
           return;
         }
@@ -847,7 +864,25 @@ export class OpenClawAdapter implements Adapter {
     });
   }
 
-  private request(method: string, params: Obj, ws: WebSocket | null = this.ws): Promise<Obj> {
+  /**
+   * One request on the admitted socket. OpenClaw admits the bridge a little before it serves chats, and until
+   * then refuses a method without running it. Those refusals are waited out here, so a member who writes
+   * right after a restart gets a late answer rather than an error.
+   */
+  private async request(method: string, params: Obj): Promise<Obj> {
+    const deadline = Date.now() + OpenClawAdapter.STARTUP_WAIT_MS;
+    for (;;) {
+      try {
+        return await this.once(method, params);
+      } catch (e) {
+        if (!(e instanceof GatewayStarting)) throw e;
+        if (Date.now() >= deadline) throw new CommandError("harness-unavailable", e.message);
+        await sleep(OpenClawAdapter.STARTUP_RETRY_MS);
+      }
+    }
+  }
+
+  private once(method: string, params: Obj, ws: WebSocket | null = this.ws): Promise<Obj> {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       return Promise.reject(new CommandError("harness-unavailable", "the OpenClaw gateway is not connected"));
     }
