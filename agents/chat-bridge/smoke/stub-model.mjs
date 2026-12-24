@@ -4,7 +4,7 @@
 // Every request body is written to $LOG_DIR/<n>-<tag>.json, so request prefixes can be compared.
 // Script, from the user messages since the last assistant message (OpenClaw adds a runtime-context
 // message after the member's): after a tool result, answer in text; "APPROVE" calls a command tool with
-// a command that needs a person; "TOOL" calls a file-reading tool; anything else gets an echo.
+// a command that needs a person; "HANG" is never answered the first time (a restart cuts it off); "TOOL" calls a file-reading tool; anything else gets an echo.
 import http from "node:http";
 import fs from "node:fs";
 
@@ -12,6 +12,7 @@ const LOG_DIR = process.env.LOG_DIR || "/logs";
 const PORT = Number(process.env.PORT || 9000);
 fs.mkdirSync(LOG_DIR, { recursive: true });
 let n = 0;
+let hung = false;
 
 const READ_TOOLS = ["read", "read_file", "file_read"];
 
@@ -36,6 +37,10 @@ function decide(body) {
   const lastAsst = msgs.map((m) => m.role).lastIndexOf("assistant");
   const turnUsers = msgs.slice(lastAsst + 1).filter((m) => m.role === "user");
   const said = turnUsers.map((m) => textOf(m.content)).join(" ").replace(/^\[[^\]]*\]\s*/, "");
+  if (said.includes("HANG") && !hung) {
+    hung = true;
+    return { hang: true, text: "" };
+  }
   if (said.includes("APPROVE")) {
     const names = (body.tools || []).map((t) => t?.function?.name);
     // A command that needs a human: OpenClaw exec with a per-call ask, Hermes' recursive-delete guard.
@@ -76,9 +81,10 @@ const server = http.createServer((req, res) => {
     try { body = JSON.parse(raw); } catch { res.writeHead(400); return res.end("bad json"); }
     n += 1;
     const d = decide(body);
-    const tag = d.tool ? "tool-" + d.tool : "text";
+    const tag = d.tool ? "tool-" + d.tool : d.hang ? "hang" : "text";
     fs.writeFileSync(`${LOG_DIR}/${String(n).padStart(3, "0")}-${tag}.json`, JSON.stringify({
       at: new Date().toISOString(), url: req.url, headers: req.headers, body }, null, 2));
+    if (d.hang) return; // the socket stays open until the harness goes away
     const id = "chatcmpl-stub-" + n;
     const model = body.model || "stub/model";
     const created = Math.floor(Date.now() / 1000);

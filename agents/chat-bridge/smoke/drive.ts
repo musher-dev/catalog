@@ -1,7 +1,7 @@
 // Drives the smoke test's two bridges through the stub relay's test API (see smoke.sh). For each harness:
 // wait for the bridge, create a thread, list it, run a text turn, a tool turn and a turn whose command
 // needs a person, read the history, kill the bridge and continue the thread after the restart loop brings
-// it back. Then: every batch the relay received matches the contract, and the model's request prefix
+// it back; for Hermes, also restart the container in the middle of a turn and continue. Then: every batch the relay received matches the contract, and the model's request prefix
 // stayed byte-stable from turn to turn.
 
 import assert from 'node:assert/strict';
@@ -91,6 +91,29 @@ function checkPrefix(agent: Agent, marker: string) {
   say(agent, `prefix stable across ${group.length} main requests (${group.length - 1} pairs)`);
 }
 
+/** Restarts the whole container while the model is still answering; the same thread must take the next message. */
+async function restartMidTurn(agent: Agent, threadId: string, instance: string) {
+  const since = (await events(agent)).length;
+  const { turnId } = await command(agent, { type: 'message.send', threadId, text: 'Please HANG.' });
+  const deadline = Date.now() + 60_000;
+  while (!fs.readdirSync(MODEL_LOGS).some((f) => f.endsWith('-hang.json'))) {
+    assert.ok(Date.now() < deadline, `${agent}: the model was never asked`);
+    await sleep(500);
+  }
+  // Sent behind the turn that is about to be lost: it must never reach the model afterwards.
+  await command(agent, { type: 'message.send', threadId, text: 'Say STALE.' });
+  await sleep(2000);
+  execFileSync('docker', ['restart', '-t', '10', `${RUN}-${agent}`], { stdio: 'ignore' });
+  await ready(agent, since, instance);
+  const next = await turn(agent, threadId, 'Are you back?');
+  assert.ok(next.end.text?.includes('Are you back?'), `${agent}: ${next.end.text}`);
+  assert.notEqual(next.turnId, turnId);
+  await sleep(3000);
+  const asked = fs.readdirSync(MODEL_LOGS).filter((f) => fs.readFileSync(path.join(MODEL_LOGS, f), 'utf8').includes('Say STALE.'));
+  assert.deepEqual(asked, [], `${agent}: a message queued before the restart ran after it`);
+  say(agent, 'restarted in the middle of a turn; the same thread answered the next message');
+}
+
 async function scenario(agent: Agent) {
   const instance = await ready(agent);
   say(agent, 'bridge connected to the harness and the relay');
@@ -152,6 +175,8 @@ async function scenario(agent: Agent) {
   const again = await turn(agent, thread.id, 'Still there after the restart?');
   assert.ok(again.end.text);
   say(agent, 'bridge killed; the restart loop brought it back and the thread continued');
+
+  if (agent === 'hermes') await restartMidTurn(agent, thread.id, next);
 
   const { batches } = (await (await fetch(`${RELAY}/test/${agent}/batches`)).json()) as Ev;
   for (const b of batches) assertValid('batch', b);

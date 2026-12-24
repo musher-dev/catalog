@@ -46,7 +46,75 @@ async function follow(chunks: string[]): Promise<Draft[]> {
   return emitted;
 }
 
+/** A Hermes API whose runs have the given states; records every call that changes something. */
+function hermes(home: string, runs: Record<string, any>) {
+  const calls: string[] = [];
+  let n = 0;
+  const cfg: Config = { harness: 'hermes', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k',
+    stateDir: path.join(home, 'musher-chat-bridge'), gatewayPassword: '', hermesEnvFile: path.join(home, '.env') };
+  const fetcher = (async (url: URL, init: RequestInit) => {
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+    const [, id, action] = /^\/v1\/runs\/([^/]+)(?:\/(.+))?$/.exec(url.pathname) ?? [];
+    if (url.pathname.startsWith('/api/sessions/')) {
+      return json({ session: { id: url.pathname.split('/').at(-1), source: 'api_server' } });
+    }
+    if (url.pathname === '/v1/runs') {
+      calls.push('send');
+      return json({ run_id: `new-${++n}` });
+    }
+    if (action === 'events') return new Response(null, { status: 503 }); // the stream dies: the run stays open
+    if (init.method === 'GET') return runs[id!] ? json(runs[id!]) : json({}, 404);
+    calls.push(`${action} ${id} ${init.body}`);
+    return json({});
+  }) as typeof fetch;
+  return { calls, runs, adapter: new HermesAdapter(cfg, () => {}, fetcher) };
+}
+
+function hermesHome(): string {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-hermes-'));
+  fs.writeFileSync(path.join(home, '.env'), 'API_SERVER_KEY=test-key\n');
+  return home;
+}
+
 describe('agents/chat-bridge Hermes adapter', () => {
+  it('after a restart, cancels queued runs, then discards the lost one, then sends', async () => {
+    const home = hermesHome();
+    const first = hermes(home, { 'new-1': { status: 'running' } }).adapter;
+    await first.send('t', 'a', 'c1');
+    await first.send('t', 'b', 'c2');
+    // A new bridge: only the file on the volume knows the runs.
+    const after = hermes(home, {
+      'new-1': { status: 'unknown', admission_id: 'adm', execution_generation: 2 }, 'new-2': { status: 'queued' } });
+    await after.adapter.send('t', 'c', 'c3');
+    assert.deepEqual(after.calls,
+      ['stop new-2 {}', 'resolve-unknown new-1 {"admission_id":"adm","execution_generation":2}', 'send']);
+  });
+
+  it('leaves a run queued behind a live one alone, and another thread alone', async () => {
+    const home = hermesHome();
+    const h = hermes(home, {});
+    await h.adapter.send('t', 'a', 'c1');
+    await h.adapter.send('t', 'b', 'c2');
+    await h.adapter.send('other', 'x', 'c3');
+    Object.assign(h.runs, { 'new-1': { status: 'running' }, 'new-2': { status: 'queued' },
+      'new-3': { status: 'unknown', admission_id: 'adm', execution_generation: 1 } });
+    h.calls.length = 0;
+    await h.adapter.send('t', 'c', 'c4');
+    assert.deepEqual(h.calls, ['send']);
+  });
+
+  it('forgets runs that ended or that Hermes no longer has, and starts from a damaged file', async () => {
+    const home = hermesHome();
+    const file = path.join(home, 'musher-chat-bridge', 'hermes-runs.json');
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, '[["gone","t"],["do');
+    await hermes(home, {}).adapter.send('t', 'a', 'c1');
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), [['new-1', 't']]);
+    fs.writeFileSync(file, '[["gone","t"],["done","t"]]');
+    await hermes(home, { done: { status: 'completed' } }).adapter.send('t', 'b', 'c2');
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), [['new-1', 't']]);
+  });
+
   it('fails a turn whose event stream goes silent, keepalives aside', async () => {
     const before = HermesAdapter.FOLLOW_IDLE_MS;
     HermesAdapter.FOLLOW_IDLE_MS = 30;
