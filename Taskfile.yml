@@ -11,14 +11,11 @@
 #
 # The tasks wrap npm scripts rather than replacing them. `npm test` stays the
 # thing CI runs and the thing that works in a bare checkout with no Task
-# installed; `task` is the ergonomics layer the dev container advertises.
+# installed; `task` is the ergonomics layer over them.
 
 version: '3'
 
 vars:
-  SHELL_SOURCES: .devcontainer/scripts
-  ENV_FILE: .devcontainer/.env
-  ENV_EXAMPLE: .devcontainer/.env.example
   YAML_CONFIG: .config/yaml/yamllint.yaml
   MD_CONFIG: .config/markdown/markdownlint.jsonc
   MARKDOWNLINT: node_modules/.bin/markdownlint-cli2
@@ -82,7 +79,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(items|musher-agents)/{{.CLI_ARGS}}$'
+        --test-name-pattern='^(items|musher-agents|musher-engines)/{{.CLI_ARGS}}$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -130,28 +127,20 @@ tasks:
   # ===========================================================================
   # Linting
   #
-  # actionlint and yamllint are pinned in .config/mise/config.toml, and
-  # shellcheck as a devcontainer Feature, so a container has them and a bare
-  # checkout may not. Each of those skips with a note rather than failing the
-  # run. markdownlint-cli2 is an npm devDependency, so `npm ci` brings it
-  # everywhere the suite runs. Both new linters read their config by explicit
-  # path from .config/, never by discovery.
+  # actionlint, yamllint and shellcheck are pinned in .config/mise/config.toml,
+  # so `mise install` brings them and a bare checkout may not have them. Each
+  # of those skips with a note rather than failing the run. markdownlint-cli2
+  # is an npm devDependency, so `npm ci` brings it everywhere the suite runs.
+  # Both new linters read their config by explicit path from .config/, never by
+  # discovery.
   # ===========================================================================
 
   check:shell:
-    desc: Lint the dev container scripts and the prose lint's copy check
+    desc: Lint the prose lint's copy check with shellcheck
     status:
       - '! command -v shellcheck'
     cmds:
-      # -P makes shellcheck resolve `# shellcheck source=` directives from the
-      # script directories rather than from wherever it was invoked, which is
-      # the whole difference between following a sourced library and reporting
-      # SC1091 against every one of them.
-      - >-
-        shellcheck -x -S style
-        -P {{.SHELL_SOURCES}}:{{.SHELL_SOURCES}}/lib
-        {{.SHELL_SOURCES}}/*.sh {{.SHELL_SOURCES}}/lib/*.sh
-        .config/prose/check-copies.sh
+      - shellcheck -x -S style .config/prose/check-copies.sh
 
   check:workflow:
     desc: Lint the GitHub Actions workflows
@@ -207,19 +196,19 @@ tasks:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
     cmds:
       - task: lint:prose:vendor:check
-      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
+      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   lint:prose:all:
     desc: Print every Vale finding in listing prose, warnings and suggestions included (never fails)
     cmds:
       - >-
         vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit
-        items/*/listing.yaml musher-agents/*/listing.yaml
+        items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   lint:spelling:
     desc: Spell-check listing prose with typos (.config/spelling/typos.toml)
     cmds:
-      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml
+      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
 
   # ===========================================================================
   # Setup internals
@@ -238,19 +227,3 @@ tasks:
       - '! command -v lefthook'
     cmds:
       - lefthook install
-
-  # ===========================================================================
-  # Dev container environment
-  # ===========================================================================
-
-  env:check:
-    desc: Report keys in .env.example missing from your .env
-    cmds:
-      - bash {{.SHELL_SOURCES}}/env-check.sh
-
-  env:reset:
-    desc: Recreate .devcontainer/.env from the template
-    prompt: This overwrites {{.ENV_FILE}}. Continue?
-    cmds:
-      - cp {{.ENV_EXAMPLE}} {{.ENV_FILE}}
-      - 'echo "env: {{.ENV_FILE}} recreated from {{.ENV_EXAMPLE}}"'

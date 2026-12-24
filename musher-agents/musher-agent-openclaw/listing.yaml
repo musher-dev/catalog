@@ -30,9 +30,18 @@ spec:
 
     ## What a hosted agent gets
     One node runs `ghcr.io/openclaw/openclaw:2026.11.2` with the Control UI on
-    port 18789, on 1 vCPU and 2 GiB of memory, with 10 GiB at
+    port 18789, on 2 vCPU and 4 GiB of memory, with 10 GiB at
     `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`. The
     viewer signs in through Musher and lands in the Control UI already paired.
+
+    A second node is the agent's computer: an AIO Sandbox with a browser, a
+    shell and file APIs, on its own small compute with 10 GiB for the browser
+    profile and files. The agent drives it through MCP as `computer`, over
+    the deployment's private network, with a key generated for each agent.
+    OpenClaw's own browser tool drives the same Chromium over CDP, through a
+    relay on the web node's loopback that holds the key, so no browser runs
+    on the web node. Whoever manages the agent can watch it after signing in
+    to Musher.
 
     Musher fills four things a person never types when it commissions the
     agent:

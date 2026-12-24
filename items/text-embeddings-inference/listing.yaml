@@ -64,7 +64,7 @@ spec:
     - The image is built for x86-64 CPUs only. Embedding is CPU-bound, so
       large backfills are much slower than on a GPU.
   gettingStarted: |
-    1. Reveal the **API key** on the deployment's Installation tab if you need
+    1. Reveal the **API key** on the deployment's Deployment tab if you need
        it again.
     2. From another of your workloads, send a request to the deployment's
        private address on port 8080, for example `POST /v1/embeddings` with

@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langfuse
-  revision: 2
+  revision: 4
   description: >-
     Langfuse web and worker on their own PostgreSQL, ClickHouse, Valkey and
     SeaweedFS, with an owner account and project API key created for the
@@ -128,6 +128,8 @@ spec:
         # This node's own allocated address and OIDC client. A node reading its
         # own endpoint outputs is a discovery dependency and not a value cycle
         # (BP-BIND-002).
+        defaultOrgRole:
+          parameter: memberRole
         publicURL:
           node: web
           output: publicURL
@@ -279,6 +281,22 @@ spec:
       ui:
         label: Language model
         order: 1
+    # What a person who signs in after the owner becomes. Owner is left to the
+    # person who deploys, and an admin can change anyone's role later.
+    memberRole:
+      default: MEMBER
+      ui:
+        label: Role for people who join
+        order: 2
+        options:
+          - value: MEMBER
+            label: Member
+          - value: VIEWER
+            label: Viewer
+          - value: ADMIN
+            label: Admin
+          - value: NONE
+            label: No access until an admin gives it
     # The deployment's creator owns the Langfuse organization: their verified
     # email, captured once when the deployment is created (BP-PARAM-011).
     ownerEmail:

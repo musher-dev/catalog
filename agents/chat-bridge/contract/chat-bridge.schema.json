@@ -95,7 +95,16 @@
         "createdAt": { "$ref": "#/$defs/HarnessTime" },
         "role": { "enum": ["user", "assistant", "tool"] },
         "text": { "type": "string" },
-        "toolName": { "type": ["string", "null"] }
+        "toolName": { "type": ["string", "null"] },
+        "origin": {
+          "description": "User rows only: who wrote it. member is the member's own message; harness is a turn the harness wrote itself, such as OpenClaw's restart-recovery turn. Absent means member, as from an older bridge.",
+          "enum": ["member", "harness"]
+        },
+        "note": {
+          "description": "User rows only: what kind of harness row it is, restart_recovery for OpenClaw's restart-recovery turn, otherwise the harness's own name for it; null on the member's rows.",
+          "type": ["string", "null"],
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     },

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     One-shot job that creates Uptime Kuma's admin account over the private
     network and, by default, turns Uptime Kuma's own login off so the
@@ -18,7 +18,7 @@ spec:
   # Behind the platform's sign-in only members of the organization can reach
   # that form, so it is not open to the internet. This job still fills it in
   # for the deployer, over the private network, so the dashboard opens ready to
-  # use, with the password on the Installation tab.
+  # use, with the password on the Deployment tab.
   #
   # It then turns on Uptime Kuma's "Trust Proxy", since every request comes
   # through the platform's edge (Reverse-Proxy wiki page), and, unless

@@ -6,11 +6,11 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
-    vLLM serving Qwen3-4B-Instruct-2507 on one NVIDIA GPU through an
-    OpenAI-compatible API with streaming and tool calls, publishing its private
-    base URL, its API key and the model's name.
+    vLLM serving a chosen open model, Qwen3 4B or gpt-oss 20B, on one NVIDIA
+    GPU through an OpenAI-compatible API with streaming and tool calls,
+    publishing its private base URL, its API key and the model's name.
 spec:
   type: SERVICE
   workload:
@@ -30,18 +30,28 @@ spec:
       # pilot's host pulled it in 97 s, well inside the host agent's 10-minute
       # pull timeout.
       image: vllm/vllm-openai:v0.31.0
-    # `command` replaces the image's CMD and keeps its ENTRYPOINT, `vllm serve`
-    # (docker/Dockerfile at v0.31.0), so the list below is serve's arguments.
+    # The image's own ENTRYPOINT is `vllm serve` (docker/Dockerfile at v0.31.0),
+    # which takes the model as an argument and nothing from the environment. A
+    # model brings two arguments of its own, its pinned commit and the parser for
+    # its tool calls, so choosing one is more than passing its name on. The
+    # shell below looks both up, then becomes `vllm serve`. A model with no entry
+    # stops the start with its name, and the input's enum refuses it before that.
+    #
     # The image runs as root, so the Hugging Face cache and vLLM's compile cache
     # live under /root/.cache, in the container's own writable layer.
     #
-    # The model is Qwen/Qwen3-4B-Instruct-2507 (Apache-2.0, not gated), pinned
-    # to a Hugging Face commit; the tokenizer follows the same revision
-    # (vllm/config/model.py). It is Qwen3's non-thinking instruct model, so a
-    # reply is plain content with no reasoning block to separate out. Its chat
-    # template asks for each tool call as a JSON object of `name` and
-    # `arguments` between <tool_call> tags, which the `hermes` parser reads,
-    # streaming included (vllm/tool_parsers/hermes_tool_parser.py).
+    # Both models are Apache-2.0 and not gated, pinned to a Hugging Face commit;
+    # the tokenizer follows the same revision (vllm/config/model.py).
+    #
+    # - Qwen/Qwen3-4B-Instruct-2507 is Qwen3's non-thinking instruct model, so a
+    #   reply is plain content with no reasoning block to separate out. Its chat
+    #   template asks for each tool call as a JSON object of `name` and
+    #   `arguments` between <tool_call> tags, which the `hermes` parser reads,
+    #   streaming included (vllm/tool_parsers/hermes_tool_parser.py).
+    # - openai/gpt-oss-20b writes OpenAI's harmony format, with its reasoning in a
+    #   channel of its own. vLLM reads that from the model's type
+    #   (entrypoints/openai/chat_completion/serving.py), and its tool calls with
+    #   the `openai` parser (docs/features/tool_calling.md).
     #
     # --enable-auto-tool-choice is what makes vLLM parse a tool call out of a
     # request whose tool_choice is "auto", which is what any request carrying
@@ -51,14 +61,17 @@ spec:
     # legacy (the open-webui item's components/llm.yaml), so without the flag a
     # tool call would reach it as raw markup in the reply.
     #
-    # --max-model-len 32768, of the model's 262144, is sized for the smallest
-    # card the node accepts, 24 GB (blueprint.yaml). The weights are 8.04 GB
-    # (7.5 GiB) in bfloat16. A token of KV cache is 144 KiB (36 layers, 8 KV
-    # heads of 128, key and value, 2 bytes each), so one full-length sequence
-    # needs 4.5 GiB. An L4 or an A10 gives CUDA about 22 GiB, and 0.90 of it
-    # leaves about 10 GiB of KV cache once the weights and about 2 GiB of
-    # activations and CUDA graphs are in: room for two full-length sequences
-    # at once, or many ordinary chats. 65536 would leave room for one.
+    # --max-model-len 32768 is sized for the smallest card the node accepts,
+    # 24 GB (blueprint.yaml). An L4 or an A10 gives CUDA about 22 GiB, and 0.90
+    # of it is about 19.8 GiB. Activations and CUDA graphs take about 2 GiB.
+    #
+    # - Qwen3 4B, of its 262144: the weights are 8.04 GB (7.5 GiB) in bfloat16. A
+    #   token of KV cache is 144 KiB (36 layers, 8 KV heads of 128, key and
+    #   value, 2 bytes each), so one full-length sequence needs 4.5 GiB. About
+    #   10 GiB is left: room for two at once, or many ordinary chats.
+    # - gpt-oss 20B, of its 131072: the weights are about 13.8 GB (12.8 GiB) in
+    #   MXFP4. A token is at most 48 KiB (24 layers, 8 KV heads of 64), so one
+    #   full-length sequence needs 1.5 GiB. About 5 GiB is left: room for three.
     #
     # --gpu-memory-utilization 0.90, below v0.31.0's default of 0.92
     # (vllm/config/cache.py). The card is this node's alone: the host agent
@@ -71,19 +84,27 @@ spec:
     #
     # --disable-access-log-for-endpoints keeps the probes below, a request every
     # ten to thirty seconds, out of the access log.
+    entrypoint:
+      - /bin/sh
+      - -c
     command:
-      - Qwen/Qwen3-4B-Instruct-2507
-      - --revision
-      - cdbee75f17c01a7cc42f958dc650907174af0554
-      - --max-model-len
-      - '32768'
-      - --gpu-memory-utilization
-      - '0.90'
-      - --enable-auto-tool-choice
-      - --tool-call-parser
-      - hermes
-      - --disable-access-log-for-endpoints
-      - /health
+      - |
+        case "$SERVED_MODEL" in
+          Qwen/Qwen3-4B-Instruct-2507)
+            revision=cdbee75f17c01a7cc42f958dc650907174af0554 parser=hermes ;;
+          openai/gpt-oss-20b)
+            revision=6cee5e81ee83917806bbde320786a8fb61efebee parser=openai ;;
+          *)
+            echo "No settings for the model '$SERVED_MODEL'." >&2
+            exit 64 ;;
+        esac
+        exec vllm serve "$SERVED_MODEL" \
+          --revision "$revision" \
+          --max-model-len 32768 \
+          --gpu-memory-utilization 0.90 \
+          --enable-auto-tool-choice \
+          --tool-call-parser "$parser" \
+          --disable-access-log-for-endpoints /health
     endpoints:
       # vLLM's default --port. With --host unset it binds every IPv4 interface
       # (vllm/entrypoints/launchers/launcher.py). The blueprint leaves it
@@ -107,8 +128,9 @@ spec:
       # attempts, about 45 minutes in all. On the 2026-10-23 pilot's GPU host
       # a first start passed it after 19 min 42 s: 17 minutes downloading the
       # weights from Hugging Face, without a token, at about 8 MB/s, and two
-      # and a half minutes for everything else. 45 minutes
-      # leaves room for a download at under half that speed. A start that
+      # and a half minutes for everything else. That was Qwen3 4B. At the same
+      # speed gpt-oss 20B's 13.8 GB takes about 29 minutes. 45 minutes leaves
+      # room for a slower download, of the smaller model above all. A start that
       # exhausts it is restarted in place, which keeps the container's writable
       # layer, so the next attempt resumes the download rather than starting it
       # again. Readiness and liveness begin once startup has passed. A later
@@ -143,6 +165,21 @@ spec:
         failureThreshold: 3
   contract:
     inputs:
+      # The Hugging Face id, which is also the name vLLM serves the model under
+      # and the one this node publishes. Each member has an entry in `command`,
+      # and each fits the smallest card the node accepts.
+      model:
+        schema:
+          type: string
+          enum:
+            - Qwen/Qwen3-4B-Instruct-2507
+            - openai/gpt-oss-20b
+        default: Qwen/Qwen3-4B-Instruct-2507
+        target:
+          envVar: SERVED_MODEL
+        description: >-
+          It runs on this deployment's own GPU, so there is no charge by the
+          token. Both fit the same machine, at the same price.
       # ADR 0033: every value that reaches this workload enters through an
       # input, including the two constants after the key. They carry defaults,
       # so no blueprint has to wire them and no deploy form gains a field.
@@ -221,10 +258,10 @@ spec:
           input: apiKey
       # vLLM serves the model under its Hugging Face id, since the command sets
       # no --served-model-name. That id is what GET /v1/models lists and what a
-      # request names, so it stays equal to the command's first argument.
+      # request names, and it is the input's own value.
       model:
         schema:
           type: string
         description: Model the API above serves, as /v1/models lists it.
         from:
-          value: Qwen/Qwen3-4B-Instruct-2507
+          input: model

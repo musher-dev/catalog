@@ -69,12 +69,13 @@ spec:
     recalls what is relevant. The agent also gets tools to retain, recall and
     reflect on memories. Hermes's built-in memory keeps working alongside it.
 
-    Two more containers run for this, and only this deployment can reach
-    them. One runs `ghcr.io/vectorize-io/hindsight-api:1.2.0` on 2 vCPU and
-    4 GiB, with its embedding and reranking models built in. The other is a
-    PostgreSQL 17 server with pgvector (`pgvector/pgvector:0.8.7-pg17`) on
-    its own 10 GiB volume. Its password is generated
-    for you, and you can reveal it on the deployment's Installation tab.
+    Two more containers run for this: memory and its database. Neither gets
+    a public address. One runs `ghcr.io/vectorize-io/hindsight-api:1.2.0` on
+    2 vCPU and 4 GiB, with its embedding and reranking models built in. The
+    other is a PostgreSQL 17 server with pgvector
+    (`pgvector/pgvector:0.8.7-pg17`) on its own 10 GiB volume. Its password
+    is generated for you, and you can reveal it on the deployment's
+    Deployment tab.
 
     ## Memory UI
     A fourth container runs Hindsight's Control Plane
@@ -83,7 +84,7 @@ spec:
     endpoints, behind the same Musher sign-in as the dashboard. There you can
     browse memory banks, documents, entities and the knowledge graph, and try
     recall and reflect against a bank. The UI calls the memory API from its
-    own server, so the API itself stays private.
+    own server, and the API itself has no public address.
 
     The memory UI has full control of the agent's memory. Whoever it admits
     can edit and delete memories and banks, and recall, reflect and retain
@@ -149,8 +150,8 @@ spec:
     dashboard's **Pairing** page to control who that is.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. Hermes signs you in
-       through the platform too, and the agent is already on the language model
-       you chose.
+       through Musher too, and the agent is already on the language model you
+       chose.
     2. Chat with the agent from the dashboard to confirm it answers.
     3. To reach it from a messaging app, add Telegram, Discord, Slack or another
        outbound channel on the **Channels** page, then restart the gateway from

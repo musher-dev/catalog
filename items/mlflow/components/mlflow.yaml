@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 13
+  revision: 14
   description: >-
     MLflow tracking server with its own login, its metadata store, user store
     and proxied artifacts on one volume.
@@ -222,7 +222,7 @@ spec:
         description: >-
           Password the admin account is created with on first start; MLflow
           requires more than 12 characters. Copy it from the deployment's
-          Installation tab.
+          Deployment tab.
       # The auth app refuses to start without it: it signs the CSRF token of
       # the user-creation form (server/auth/__init__.py, v3.18.0).
       flaskSecretKey:

@@ -68,7 +68,7 @@ spec:
     - Small models follow instructions and call tools less reliably than
       large hosted ones. Test your app against the model you choose.
   gettingStarted: |
-    1. Reveal the **API key** on the deployment's Installation tab if you need
+    1. Reveal the **API key** on the deployment's Deployment tab if you need
        it again.
     2. From another of your workloads, send a request to the deployment's
        private address on port 8080, for example `POST /v1/chat/completions`

@@ -1,0 +1,209 @@
+# Plane's API server: `makeplane/plane-backend` running
+# ./bin/docker-entrypoint-api.sh, the `api` service of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2. One Django
+# application under gunicorn serves the workspace API (/api), the public
+# API that API keys use (/api/v1), the published-project API (/api/public),
+# the instance API (/api/instances), sign-in (/auth) and Django's static
+# files (/static), all on port 8000 (apps/api/plane/urls.py, v1.5.2).
+#
+# The environment follows upstream's compose anchors at v1.5.2 (x-app-env,
+# x-db-env, x-redis-env, x-aws-s3-env, x-proxy-env), with every connection
+# given as one URL and the object store being SeaweedFS in MinIO's place:
+#
+# - USE_MINIO=1 makes Plane sign upload and download URLs for the host the
+#   browser asked on, so the browser reaches the bucket through the gateway's
+#   /uploads route rather than the store's private address
+#   (apps/api/plane/settings/storage.py, S3Storage.__init__, v1.5.2).
+# - MINIO_ENDPOINT_SSL=1 signs those URLs for https. Behind the platform's
+#   edge the request Django sees would otherwise be http, and a page served
+#   over https could not post to an http URL.
+#
+# The entrypoint does not migrate. It waits for the `migrator` job to apply
+# every migration (`manage.py wait_for_migrations`), registers the instance
+# in its own database, creates the bucket if it is missing, collects static
+# files and execs gunicorn on 0.0.0.0:${PORT:-8000}
+# (apps/api/bin/docker-entrypoint-api.sh, v1.5.2).
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Plane API server: workspace, public and instance APIs and sign-in on port
+    8000, keeping its data in PostgreSQL, Valkey and S3 storage and queueing
+    work on RabbitMQ.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v1.5.2 is the latest Plane release (2026-12-15); index digest
+      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
+      # The image declares no USER, so it runs as root, as upstream's compose
+      # runs it. The worker and migrator components pin the same tag: they
+      # run one codebase against one schema.
+      image: makeplane/plane-backend:v1.5.2
+    # No `command`: the image's CMD is ./bin/docker-entrypoint-api.sh.
+    endpoints:
+      primary:
+        targetPort: 8000
+        protocol: HTTP
+    health:
+      # GET / is plane.web.views.health_check (apps/api/plane/web/urls.py,
+      # v1.5.2). gunicorn starts only once the migrations are applied, so a
+      # first boot waits for the migrator job: 30 + 90 x 10 = 930 s.
+      startup:
+        http:
+          endpoint: primary
+          path: /
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 90
+      readiness:
+        http:
+          endpoint: primary
+          path: /
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input, the constants included. Those with a default need no binding.
+      webURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: WEB_URL
+        description: >-
+          Public base URL of Plane. Plane builds every link it sends from it,
+          allows it as the one CORS origin, and marks cookies Secure when it
+          is https.
+      secretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: SECRET_KEY
+        description: Django secret key, which signs sessions and tokens.
+      liveServerSecretKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: LIVE_SERVER_SECRET_KEY
+        description: Key the live collaboration server presents when it calls the API.
+      databaseURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATABASE_URL
+        description: PostgreSQL connection URL, password included.
+      redisURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_URL
+        description: Valkey connection URL for the cache, password included.
+      amqpURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AMQP_URL
+        description: RabbitMQ URL of the Celery broker, password and vhost included.
+      useMinio:
+        schema:
+          type: string
+        default: "1"
+        target:
+          envVar: USE_MINIO
+        description: >-
+          `1` signs object URLs for the host the browser used, so files are
+          reached through the gateway's bucket route.
+      minioEndpointSSL:
+        schema:
+          type: string
+        default: "1"
+        target:
+          envVar: MINIO_ENDPOINT_SSL
+        description: '`1` signs object URLs for https, the scheme of the public address.'
+      s3EndpointURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: AWS_S3_ENDPOINT_URL
+        description: Mesh-internal URL of the S3 store, used when no browser request is involved.
+      s3Region:
+        schema:
+          type: string
+        default: us-east-1
+        target:
+          envVar: AWS_REGION
+        description: Region name S3 requests are signed with.
+      s3Bucket:
+        schema:
+          type: string
+        default: uploads
+        target:
+          envVar: AWS_S3_BUCKET_NAME
+        description: >-
+          Bucket for attachments, images and exports. The gateway routes the
+          path of the same name to the store.
+      s3AccessKeyID:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: AWS_ACCESS_KEY_ID
+        description: Access key ID for the S3 store.
+      s3SecretAccessKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: AWS_SECRET_ACCESS_KEY
+        description: Secret access key for the S3 store.
+      # Upstream's default, 5 MiB; the gateway limits request bodies to the
+      # same size, as upstream's proxy does.
+      fileSizeLimit:
+        schema:
+          type: integer
+        default: 5242880
+        target:
+          envVar: FILE_SIZE_LIMIT
+        description: Largest file a person may upload, in bytes.
+      gunicornWorkers:
+        schema:
+          type: integer
+        default: 1
+        target:
+          envVar: GUNICORN_WORKERS
+        description: Number of gunicorn worker processes, upstream's default of one.
+    outputs:
+      address:
+        schema:
+          type: string
+        description: Mesh-internal `host:port` of the API, for the gateway.
+        from:
+          endpoint: primary
+          property: privateAddress
+      internalURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Mesh-internal URL of the API, for the live collaboration server.
+        from:
+          template: "http://${{ self.endpoints.primary.privateAddress }}"

@@ -78,7 +78,7 @@ spec:
       through Cognee, not by redeploying.
     - One replica: the embedded databases are files on one volume.
   gettingStarted: |
-    1. Reveal the **Cognee password** on the deployment's Installation tab.
+    1. Reveal the **Cognee password** on the deployment's Deployment tab.
        The account's email is the address you deployed with.
     2. From another of your workloads, sign in at the deployment's private
        address on port 8000: `POST /api/v1/auth/login` with the form fields

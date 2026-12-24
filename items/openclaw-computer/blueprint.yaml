@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openclaw-computer
-  revision: 4
+  revision: 6
   description: >-
     OpenClaw agent gateway with a computer of its own: an AIO Sandbox browser
     and shell beside it, which the agent drives through MCP over the
@@ -149,7 +149,7 @@ spec:
       ui:
         label: Language model
         order: 1
-    # Local gateway password: auto-minted at deploy and shown on the Installation
+    # Local gateway password: auto-minted at deploy and shown on the Deployment
     # tab. Browsers never need it; the platform edge signs them in. It is for the
     # OpenClaw CLI inside the container, which authenticates to the gateway over
     # loopback. 32 bytes of hex == 64 characters, matching the project's

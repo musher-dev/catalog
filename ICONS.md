@@ -60,9 +60,10 @@ Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `openclaw`
 and `langflow` ship screenshots captured from a deployment of the listing on
 Musher (2026-12-10), and `musher-agent-openclaw` ships the same two `openclaw`
-files. Twenty more items ship screenshots reproduced from their
-upstream project's own repository, under that repository's licence; each is
-recorded in [Screenshots](#screenshots) below. The rest ship none yet.
+files. `grafana` ships screenshots captured on Musher (2026-12-22). Twenty more
+items ship screenshots reproduced from their upstream project's own repository,
+under that repository's licence; each is recorded in
+[Screenshots](#screenshots) below. The rest ship none yet.
 
 | Item | Source | Method | License note |
 | --- | --- | --- | --- |
@@ -75,11 +76,13 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `cognee` | <https://github.com/topoteretes.png?size=512> | GitHub org avatar (served at its native 460 px) | Cognee mark via the topoteretes GitHub org avatar, the same mark as `cognee-frontend/public/visuals/logos/cognee.svg` in the repository (Apache-2.0-licensed project by Topoteretes); nominative use. |
 | `contextforge` | <https://raw.githubusercontent.com/IBM/mcp-context-forge/v1.1.1/mcpgateway/static/contextforge-logo_horizontal_color.svg> | in-repo asset: the icon part of the colour logo (its red spark and light anvil, the logo's two icon paths), rendered at 420 px and centred on a 512 px #161616 square, the dark ground the colour logo is drawn for | ContextForge mark from the IBM/mcp-context-forge repository (Apache-2.0-licensed project); nominative use. |
 | `crawl4ai` | <https://raw.githubusercontent.com/unclecode/crawl4ai/v0.9.5/deploy/docker/static/assets/logo.png> | in-repo asset, the mark cropped from the 746 x 130 wordmark and centred at 512 px on black, as upstream's own square `crawl4ai-logo.jpg` presents it | Crawl4AI mark from the unclecode/crawl4ai repository (Apache-2.0-licensed project); nominative use. |
+| `dify` | <https://github.com/langgenius.png?size=512> | GitHub org avatar (served at its native 460 px), unmodified | Dify wordmark via the langgenius GitHub org avatar, the same mark as `web/public/logo/logo.svg` in the repository. Dify is licensed under a modified Apache 2.0 that forbids removing or modifying the logo in Dify's own interface; it grants no right to the mark, which belongs to LangGenius, Inc. and is used here unaltered to identify the software; nominative use. |
 | `docling-serve` | <https://raw.githubusercontent.com/docling-project/docling/v2.150.0/docs/assets/logo.png> | in-repo asset (1024 px, cropped to the mark and padded square, resized to 512 px) | Docling duck mark from the docling-project/docling repository (MIT-licensed LF AI & Data project); nominative use. |
 | `doom` | <https://github.com/chocolate-doom.png?size=512> | GitHub org avatar, resampled from its native 221 px to 256 px, the listing v2 minimum | Chocolate Doom mark via the chocolate-doom GitHub org avatar (GPL-2.0-licensed project); nominative use. |
 | `firecrawl` | <https://raw.githubusercontent.com/firecrawl/firecrawl/v2.11.0/img/firecrawl_logo.png> | in-repo asset | Firecrawl flame mark from the firecrawl/firecrawl repository (AGPL-3.0-licensed project), 512 px square, used as is; nominative use. |
 | `flowise` | <https://github.com/FlowiseAI.png?size=512> | GitHub org avatar | Flowise mark via the FlowiseAI GitHub org avatar; nominative use. |
 | `gitea` | <https://raw.githubusercontent.com/go-gitea/gitea/v28.3.0/public/assets/img/logo.png> | in-repo asset (512 px, used as is) | Gitea teacup mark from the go-gitea/gitea repository (MIT-licensed project); nominative use. |
+| `grafana` | <https://github.com/grafana.png?size=512> | GitHub org avatar (served at its native 460 px) | Grafana mark via the grafana GitHub org avatar (AGPL-3.0-licensed open-source edition); the mark belongs to Raintank, Inc. (Grafana Labs); nominative use. Avatar served as JPEG; converted losslessly to PNG. |
 | `graphiti` | <https://github.com/getzep.png?size=512> | GitHub org avatar (served at its native 460 px) | Zep mark via the getzep GitHub org avatar (Graphiti is an Apache-2.0 project by Zep Software, Inc., which owns the mark); nominative use. |
 | `hermes-agent` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar | Hermes Agent maintainer (Nous Research) GitHub org avatar (MIT-licensed project); nominative use. |
 | `hindsight` | <https://raw.githubusercontent.com/vectorize-io/hindsight/v1.2.0/hindsight-control-plane/public/icon-512.png> | in-repo asset | Hindsight mark from the vectorize-io/hindsight repository (MIT-licensed project); nominative use. |
@@ -89,6 +92,7 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `librechat` | <https://raw.githubusercontent.com/LibreChat-AI/LibreChat/v0.8.8/client/public/assets/maskable-icon.png> | in-repo asset | LibreChat feather-and-orb mark (the app's PWA maskable icon) from the LibreChat-AI/LibreChat repository (MIT-licensed project), 512 px square, used unmodified; nominative use. |
 | `litellm` | <https://github.com/BerriAI.png?size=512> | GitHub org avatar | LiteLLM maintainer (BerriAI) GitHub org avatar; nominative use. |
 | `litellm-stack` | <https://github.com/BerriAI.png?size=512> | GitHub org avatar | The same LiteLLM mark as `litellm`; nominative use. |
+| `lobehub` | <https://raw.githubusercontent.com/lobehub/lobehub/v2.3.9/public/app-icons/icon-512x512.png> | in-repo asset (512 px, used as is) | LobeHub mark (the app's PWA icon) from the lobehub/lobehub repository (LobeHub Community License, Apache-2.0 with added conditions; neither grants trademark rights, Apache-2.0 §6); nominative use. |
 | `llama-cpp` | <https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/media/llama1-icon.png> | in-repo asset | llama.cpp mark from the ggml-org/llama.cpp repository at v0.9.0 (MIT-licensed project); nominative use. |
 | `matomo` | <https://raw.githubusercontent.com/matomo-org/matomo/6.0.0/plugins/Morpheus/images/logo.svg> | in-repo asset: the mark part of the logo, centred on white and rendered at 512 px | Matomo mark from the matomo-org/matomo repository (GPL-3.0-or-later project); nominative use. |
 | `mealie-meal-planner` | <https://raw.githubusercontent.com/mealie-recipes/mealie/v3.30.0/frontend/public/icons/android-chrome-512x512.png> | in-repo asset (512 px, used as is) | Mealie mark from the mealie-recipes/mealie repository (AGPL-3.0-only project); nominative use. |
@@ -97,16 +101,21 @@ recorded in [Screenshots](#screenshots) below. The rest ship none yet.
 | `mlflow` | <https://github.com/mlflow.png?size=512> | GitHub org avatar | MLflow mark via the mlflow GitHub org avatar; nominative use. |
 | `musher-agent-hermes` | <https://github.com/NousResearch.png?size=512> | GitHub org avatar (the same file as `hermes-agent`) | The same Hermes Agent mark as `hermes-agent`, on the listing kept for the hosted Hermes Agent's template; nominative use. |
 | `musher-agent-openclaw` | <https://github.com/openclaw.png?size=512> | GitHub org avatar (the same file as `openclaw`) | The same OpenClaw mark as `openclaw`, on the listing kept for the hosted OpenClaw agent's template; nominative use. |
+| `musher-engine-llama-cpp` | <https://raw.githubusercontent.com/ggml-org/llama.cpp/cd959bae99ff4bed22bef2604f45241c09bbb8c8/media/llama1-icon.png> | in-repo asset (the same file as `llama-cpp`) | The same llama.cpp mark as `llama-cpp`; nominative use. |
+| `musher-engine-sglang` | <https://raw.githubusercontent.com/sgl-project/sglang/v0.5.23/assets/logo.png> | in-repo asset, the mark cropped from the 2392 x 728 wordmark and centred at 512 px on white | SGLang mark from the sgl-project/sglang repository (Apache-2.0-licensed project); nominative use. |
+| `musher-engine-vllm` | <https://github.com/vllm-project.png?size=512> | GitHub org avatar (served at its native 460 px, used as is) | vLLM mark via the vllm-project GitHub org avatar (Apache-2.0-licensed project; neither the licence nor this use grants trademark rights); nominative use. |
 | `n8n` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar | n8n mark via the n8n-io GitHub org avatar; nominative use. |
 | `n8n-queue` | <https://github.com/n8n-io.png?size=512> | GitHub org avatar (the same file as `n8n`) | The same n8n mark as `n8n`; nominative use. |
 | `ollama` | <https://github.com/ollama.png?size=512> | GitHub org avatar, resampled from its native 460 px to 512 px | Ollama llama mark via the ollama GitHub org avatar (MIT-licensed project); nominative use. |
 | `open-webui` | <https://github.com/open-webui.png?size=512> | GitHub org avatar | Open WebUI mark via the open-webui GitHub org avatar; nominative use. |
 | `open-webui-stack` | <https://github.com/open-webui.png?size=512> | GitHub org avatar, served at its native 460 px (the same file as `open-webui`) | Open WebUI mark via the open-webui GitHub org avatar; nominative use. The Open WebUI License's branding clause (clause 4) asks that the Open WebUI name and logo stay intact, which this item does. |
 | `open-webui-vllm` | <https://github.com/open-webui.png?size=512> | GitHub org avatar | The same Open WebUI mark as `open-webui`; nominative use. |
+| `openbot` | <https://raw.githubusercontent.com/CopilotKit/OpenBot/v1.2.18/app/public/icon-512.png> | in-repo asset (512 px, used unmodified) | OpenBot orb mark (the web app's 512 px icon) from the CopilotKit/OpenBot repository (MIT-licensed application template; the mark is CopilotKit's and not covered by that licence). Used unmodified to identify OpenBot, under the trademark policy at <https://open.bot/legal/trademarks>; nominative use, no endorsement implied. |
 | `openclaw` | <https://github.com/openclaw.png?size=512> | GitHub org avatar | OpenClaw (formerly Clawdbot/Moltbot) mark via the openclaw GitHub org avatar (MIT-licensed project); nominative use. Avatar served as JPEG; converted losslessly to PNG. |
 | `opencode` | <https://raw.githubusercontent.com/anomalyco/opencode/v1.18.34/packages/ui/src/assets/favicon/web-app-manifest-512x512.png> | in-repo asset | OpenCode web-app icon from the anomalyco/opencode repository (MIT-licensed project); nominative use. |
 | `openhands-agent-canvas` | <https://raw.githubusercontent.com/OpenHands/OpenHands/v1.24.0/public/android-chrome-512x512.png> | in-repo asset | OpenHands mark (raised-hands icon) from the OpenHands/OpenHands repository (MIT-licensed repo); nominative use. |
 | `paperclip` | <https://github.com/paperclipai.png?size=512> | GitHub org avatar | Paperclip mark via the paperclipai GitHub org avatar (MIT-licensed project); nominative use. |
+| `plane` | <https://github.com/makeplane.png?size=512> | GitHub org avatar (served at its native 460 px), unmodified | Plane mark via the makeplane GitHub org avatar (AGPL-3.0-licensed project); the mark belongs to Plane Software, Inc.; nominative use. |
 | `pgvector` | <https://github.com/postgres.png?size=512> | GitHub org avatar (the same file as `postgres`) | The PostgreSQL elephant (Slonik) mark belongs to the PostgreSQL Global Development Group / PostgreSQL Community Association; nominative use. pgvector publishes no logo of its own (its pgvector GitHub org avatar is a plain blue square), and the item deploys a PostgreSQL server, so it carries the PostgreSQL mark. |
 | `playwright-mcp` | <https://raw.githubusercontent.com/microsoft/playwright/v1.65.0/browser_patches/webkit/embedder/Playwright/Images.xcassets/AppIcon.appiconset/logo-512.png> | in-repo asset | Playwright masks mark from the microsoft/playwright repository (Apache-2.0 project); nominative use. |
 | `postgres` | <https://github.com/postgres.png?size=512> | GitHub org avatar | The PostgreSQL elephant (Slonik) mark belongs to the PostgreSQL Global Development Group / PostgreSQL Community Association; nominative use. |
@@ -136,9 +145,9 @@ GNU Affero General Public License v3.0 only. Every file is re-encoded (WebP at
 quality 85 where the PNG exceeded 400 KB, and for `mealie-meal-planner`'s WebP
 original) and scaled so its longest side is at most 2400 px; `paperclip`'s
 `01-task-detail.png` also has the upstream development build's "WORKTREE" strip
-cropped from its top edge. Nothing else in them is changed. The `openclaw`,
-`musher-agent-openclaw` and `langflow` screenshots were captured on Musher and
-are not listed here.
+cropped from its top edge. Nothing else in them is changed. The `grafana`,
+`openclaw`, `musher-agent-openclaw` and `langflow` screenshots were captured on
+Musher and are not listed here.
 
 | Item | File | Source | Upstream licence (SPDX) |
 | --- | --- | --- | --- |

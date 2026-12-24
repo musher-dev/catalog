@@ -1,0 +1,198 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 2
+  description: >-
+    vLLM serving one Hugging Face model on one NVIDIA GPU, for Musher's model
+    gateway to call through an OpenAI-compatible API behind a key.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED to the build items/open-webui-vllm runs. Both have served a model
+      # on this platform's GPU hosts. That item records why it is the bare CUDA 13
+      # tag. Move them together.
+      image: vllm/vllm-openai:v0.31.0
+    # The image's ENTRYPOINT is `vllm serve` (docker/Dockerfile at v0.31.0),
+    # which takes the model as an argument and nothing about it from the
+    # environment. The shell turns each input that was given into its option,
+    # then becomes `vllm serve`.
+    #
+    # `auto` gives a model the longest context that fits the card, up to its
+    # own limit (vllm/config/model.py). --enable-auto-tool-choice is only
+    # accepted beside a parser. Code a model repository ships is never run:
+    # --trust-remote-code is off.
+    #
+    # --gpu-memory-utilization 0.90, below v0.31.0's default of 0.92, leaves
+    # about 0.45 GiB of a 24 GB card for memory vLLM's profile does not see.
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - |
+        set -- "$SERVED_MODEL" --max-model-len "${CONTEXT_LENGTH:-auto}"
+        [ -z "$MODEL_REVISION" ] || set -- "$@" --revision "$MODEL_REVISION"
+        [ -z "$REASONING_PARSER" ] || set -- "$@" --reasoning-parser "$REASONING_PARSER"
+        [ -z "$TOOL_CALL_PARSER" ] || set -- "$@" --enable-auto-tool-choice --tool-call-parser "$TOOL_CALL_PARSER"
+        exec vllm serve "$@" \
+          --gpu-memory-utilization 0.90 \
+          --disable-access-log-for-endpoints /health
+    endpoints:
+      primary:
+        targetPort: 8000
+        protocol: HTTP
+        # vLLM checks the key on every path under /v1 and answers 401 without it
+        # (vllm/entrypoints/serve/middleware/authenticate.py). Not `bearerToken`:
+        # /invocations serves the same model with no check, so any made-up token
+        # would open the GPU to the internet.
+        exemptibleRequests:
+          paths:
+            - /v1
+    health:
+      # vLLM listens only once it has downloaded, loaded and compiled the model,
+      # so the startup probe carries the whole wait: about 45 minutes. A first
+      # start of Qwen3 4B took 19 min 42 s on a pilot host. A larger model on a
+      # slow link can need longer. A start that exhausts the probe is restarted
+      # in place and resumes the download.
+      startup:
+        http:
+          endpoint: primary
+          path: /health
+        initialDelaySeconds: 60
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 264
+      readiness:
+        http:
+          endpoint: primary
+          path: /health
+        periodSeconds: 10
+        timeoutSeconds: 5
+        successThreshold: 1
+        failureThreshold: 3
+  contract:
+    inputs:
+      # The name the engine serves the model under, too. The pattern takes a
+      # Hugging Face `owner/name` and refuses a leading dash, which the engine
+      # would read as an option.
+      model:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+        default: Qwen/Qwen3-4B-Instruct-2507
+        target:
+          envVar: SERVED_MODEL
+        description: >-
+          Hugging Face model to serve, as owner/name. It has to be one vLLM
+          supports, and to fit the GPU.
+      modelRevision:
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+        required: false
+        target:
+          envVar: MODEL_REVISION
+        description: >-
+          Commit, tag or branch of the model's repository. Without one, its
+          current default branch.
+      contextLength:
+        schema:
+          type: integer
+          minimum: 1024
+        required: false
+        target:
+          envVar: CONTEXT_LENGTH
+        description: >-
+          Longest context to serve, in tokens. Without one, vLLM takes the
+          longest that fits the GPU.
+      # The names are the engine's own, so a model list keeps one per engine.
+      # The pattern keeps an option or a shell word out of the command line.
+      toolCallParser:
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_.-]*$
+        required: false
+        target:
+          envVar: TOOL_CALL_PARSER
+        description: >-
+          vLLM's parser for the model's tool calls. Without one, the model
+          answers without tools.
+      reasoningParser:
+        schema:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9_.-]*$
+        required: false
+        target:
+          envVar: REASONING_PARSER
+        description: >-
+          vLLM's parser that keeps a model's reasoning apart from its answer,
+          for a model that writes both.
+      hfToken:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: HF_TOKEN
+        description: >-
+          Hugging Face access token, needed only for a gated or private model.
+      # vLLM reads VLLM_API_KEY when no --api-key is given, so the key never
+      # sits in argv. It reads an empty one as no key at all and then serves
+      # /v1 to anyone, so the schema refuses a short one.
+      apiKey:
+        schema:
+          type: string
+          minLength: 16
+        sensitive: true
+        required: true
+        target:
+          envVar: VLLM_API_KEY
+        description: >-
+          Key the model gateway sends on every /v1 request, as `Authorization:
+          Bearer <key>`.
+      # vLLM's API server waits this long for the engine, the download
+      # included, then exits. Past the startup probe, so the probe decides.
+      engineReadyTimeoutSeconds:
+        schema:
+          type: integer
+          minimum: 1
+        default: 3600
+        target:
+          envVar: VLLM_ENGINE_READY_TIMEOUT_S
+        description: >-
+          Seconds vLLM waits on a start for its engine to download, load and
+          compile the model before it gives up.
+      # huggingface_hub reads this to turn its telemetry off.
+      doNotTrack:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: DO_NOT_TRACK
+        description: >-
+          Whether usage statistics are off, as the literal string the library
+          parses.
+    outputs:
+      baseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: >-
+          Base URL of the engine's OpenAI-compatible API on the deployment's
+          private network, resolvable only by workloads in the same deployment.
+        from:
+          template: "http://${{ self.endpoints.primary.privateHostname }}:${{ self.endpoints.primary.privatePort }}/v1"
+      apiKey:
+        schema:
+          type: string
+        sensitive: true
+        description: Bearer token for the API above.
+        from:
+          input: apiKey
+      model:
+        schema:
+          type: string
+        description: Model the API above serves.
+        from:
+          input: model

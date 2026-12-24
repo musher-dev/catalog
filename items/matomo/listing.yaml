@@ -22,6 +22,11 @@ spec:
     - You want to see which posts, emails and ads bring visits and sign-ups.
     - You measure several sites and want them in one place.
 
+    ## What you get
+    - The Matomo dashboard, behind your Musher sign-in
+    - A database, already connected when setup asks for one
+    - 15 GiB of storage for visits and reports
+
     ## Signing in
     Matomo is behind Musher's sign-in, so only people your organization allows
     can reach it. Matomo then asks for its own account, which you create in its
@@ -51,7 +56,7 @@ spec:
     1. Open the deployment's URL and sign in to Musher. Matomo's setup opens.
     2. On **Database Setup**, the server, user and database are filled in. If
        the password is empty, copy the **Database password** from the
-       deployment's Installation tab.
+       deployment's Deployment tab.
     3. Create your Matomo account, then add the first website to measure.
     4. Copy the tracking code Matomo gives you into your site's pages.
   faqs:
@@ -64,7 +69,7 @@ spec:
       answer: >-
         MariaDB 11.8 (`mariadb:11.8.10`) with your analytics on a 10 GiB volume, reachable only
         from Matomo's own container. On **Database Setup**, use the **Database password** from
-        the Installation tab if the field is empty.
+        the Deployment tab if the field is empty.
     - question: Does the Matomo reporting API or mobile app work from outside?
       answer: >-
         No. Both need an address that skips Musher's sign-in, which this deployment doesn't give

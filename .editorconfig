@@ -1,10 +1,8 @@
 # Editor behaviour, for every editor.
 #
-# This is the single source for whitespace, line endings and encoding. The
-# devcontainer deliberately does NOT restate these in
-# customizations.vscode.settings: two statements of the same rule drift, and
-# these two already had — VS Code trimmed trailing whitespace from Markdown
-# while the rule below preserves it.
+# This is the single source for whitespace, line endings and encoding.
+# .vscode/settings.json deliberately does NOT restate them: two statements of
+# the same rule drift.
 #
 # It stays at the repo root because EditorConfig walks up from the file being
 # edited and accepts no config-path flag.

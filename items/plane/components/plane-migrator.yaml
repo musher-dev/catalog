@@ -1,0 +1,69 @@
+# Plane's schema migrations: `makeplane/plane-backend` running Django's
+# `manage.py migrate`, the `migrator` service of upstream's
+# deployments/cli/community/docker-compose.yml at v1.5.2, which upstream runs
+# once with `restart_policy: on-failure`.
+#
+# A JOB without a schedule runs once per rollout: at deployment, on every
+# update and on every redeploy (COMP-JOB-001). `migrate` applies only the
+# migrations not yet recorded, so a repeat run is safe, and an update to a
+# newer image migrates the schema. The API, the worker and beat wait for this
+# job: each runs `manage.py wait_for_migrations` before it starts.
+#
+# WHY THE LOOP. Upstream's ./bin/docker-entrypoint-migrator.sh calls
+# `manage.py wait_for_db` first, but that command only looks the connection up
+# and never opens it (apps/api/plane/db/management/commands/wait_for_db.py,
+# v1.5.2), and the `db` node has no readiness probe. A job that ran before
+# PostgreSQL accepted connections would fail and not run again until the next
+# rollout, leaving the API waiting. So the command retries `migrate` until it
+# succeeds, for at most READY_TIMEOUT_SECONDS, which upstream's on-failure
+# restart does in its own way.
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    One-shot job that applies Plane's Django migrations to PostgreSQL,
+    retrying until the database accepts connections.
+spec:
+  type: JOB
+  workload:
+    source:
+      # PINNED. The same tag and digest as components/plane-api.yaml:
+      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
+      # The migrations baked into this image are the schema that API expects.
+      image: makeplane/plane-backend:v1.5.2
+    # The image has no ENTRYPOINT, so this is the whole argv. The database URL
+    # stays in the environment, never in argv.
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        set -eu;
+        deadline=$(( $(date +%s) + READY_TIMEOUT_SECONDS ));
+        until python manage.py migrate --noinput; do
+        if [ "$(date +%s)" -ge "$deadline" ]; then
+        echo "migrator: migrations did not apply within ${READY_TIMEOUT_SECONDS}s" >&2;
+        exit 1;
+        fi;
+        sleep 5;
+        done;
+        echo "migrator: the schema is current"
+  contract:
+    inputs:
+      databaseURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATABASE_URL
+        description: PostgreSQL connection URL, password included.
+      # Covers an image pull and PostgreSQL's first boot.
+      readyTimeoutSeconds:
+        schema:
+          type: integer
+        default: 900
+        target:
+          envVar: READY_TIMEOUT_SECONDS
+        description: How long the job retries the migrations before it fails.
+    outputs: {}

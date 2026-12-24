@@ -14,5 +14,6 @@ description = "catalog allowlist"
 paths = [
   # Lockfile integrity hashes.
   '''(^|/)package-lock\.json''',
+  # Gone from the tree, and still in the history `task check:secrets` scans.
   '''(^|/)devcontainer-lock\.json''',
 ]

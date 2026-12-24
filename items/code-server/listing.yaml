@@ -24,6 +24,11 @@ spec:
     - You need a disposable, always-on workspace for a project or course
       that outlives any single machine.
 
+    ## What you get
+    - VS Code in the browser, behind your Musher sign-in
+    - A terminal in the same workspace
+    - 8 GiB of storage for projects, extensions and settings
+
     ## Defaults
     Single-container deployment of `codercom/code-server:4.145.2` with the
     web UI published on port 8080 behind the platform's HTTPS edge, on
