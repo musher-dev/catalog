@@ -44,7 +44,7 @@ spec:
     Models are kept.
 
     ## Defaults
-    A single container runs `ghcr.io/openclaw/openclaw:2026.11.2` with the
+    A single container runs `ghcr.io/openclaw/openclaw:2026.12.20` with the
     Control UI on port 18789, behind the platform's HTTPS edge, on 1 vCPU and
     2 GiB of memory.
     Open the deployment's URL and you land in the Control UI, already
@@ -151,7 +151,7 @@ spec:
         across restarts.
     - question: How is OpenClaw updated on Musher?
       answer: >-
-        The version moves with this catalog item, currently `ghcr.io/openclaw/openclaw:2026.11.2`.
+        The version moves with this catalog item, currently `ghcr.io/openclaw/openclaw:2026.12.20`.
         OpenClaw does not update itself inside a container, so ignore any update notice in the
         Control UI. The first start on a new version can take several minutes while it migrates its
         state.

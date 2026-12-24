@@ -600,8 +600,8 @@
     "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
   },
   "items/openclaw-computer/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "c088a04ef01b4e5ce873071ecb8f9f7fe8ecfeccab8281d391c6799a2df07d2a"
+    "revision": 8,
+    "sha256": "0b22035ab73a8bf4b57a102e2e74956dd9878d3f07e4a0a60606df48ed961138"
   },
   "items/openclaw-computer/components/aio-sandbox.yaml": {
     "revision": 3,
@@ -612,20 +612,20 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw-computer/components/openclaw.yaml": {
-    "revision": 23,
-    "sha256": "39eae2d7334e7b744a318d0c10475fb8388a68fb24d2cb8957ef56cbd2a55238"
+    "revision": 24,
+    "sha256": "16a5f4f3d02d22a794161fd7c2993d300d3dc9bd1a567138c0f46cd1e53df15f"
   },
   "items/openclaw/blueprint.yaml": {
-    "revision": 22,
-    "sha256": "79de2e667044d085eb39d8a9e8810bd36df72055c2fd7524fb38d3730338bbfd"
+    "revision": 23,
+    "sha256": "2594d9cde8c637b613436e577f3479af7a55198bb20895bc4e315e37aea796d7"
   },
   "items/openclaw/components/llm.yaml": {
     "revision": 4,
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "items/openclaw/components/openclaw.yaml": {
-    "revision": 23,
-    "sha256": "39eae2d7334e7b744a318d0c10475fb8388a68fb24d2cb8957ef56cbd2a55238"
+    "revision": 24,
+    "sha256": "16a5f4f3d02d22a794161fd7c2993d300d3dc9bd1a567138c0f46cd1e53df15f"
   },
   "items/opencode/blueprint.yaml": {
     "revision": 5,
