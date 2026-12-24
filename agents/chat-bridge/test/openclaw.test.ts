@@ -146,6 +146,9 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
       ['user', 'member', null],
       ['user', 'harness', 'restart_recovery'],
       ['assistant', undefined, undefined],
+      ['tool', undefined, undefined],
+      ['tool', undefined, undefined],
+      ['assistant', undefined, undefined],
     ]);
     assert.match(messages[1]!.text, /^\[System\] Your previous turn was interrupted/);
     asSent([{ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { messages } }]);
