@@ -25,7 +25,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-hermes
-  revision: 9
+  revision: 10
   description: >-
     The Blueprint behind Musher's hosted Hermes Agent: the Hermes gateway and
     dashboard on the agent's model connection, signed in through the

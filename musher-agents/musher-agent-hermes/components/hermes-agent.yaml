@@ -1,14 +1,16 @@
-# items/hermes-agent/components/hermes-agent.yaml at its revision 16, with two
-# changes. `hindsightAPIURL` and `hindsightAPIKey` are optional, so this item's
-# Blueprint can run Hermes with no Hindsight beside it. Left unset, the boot
-# command leaves memory alone and Hermes uses its built-in memory. And on
-# Claude Haiku 5.5 the boot caps Hermes's compression point below Haiku
-# 5.5's 100k price step (catalog#172, "COMPRESSION BELOW THE PRICE STEP").
+# items/hermes-agent/components/hermes-agent.yaml at its revision 16, on
+# Hermes v1.1.0 instead of v0.23.3, with these changes. `hindsightAPIURL` and
+# `hindsightAPIKey` are optional, so this item's Blueprint can run Hermes with
+# no Hindsight beside it. Left unset, the boot command leaves memory alone and
+# Hermes uses its built-in memory. On Claude Haiku 5.5 the boot caps Hermes's
+# compression point below Haiku 5.5's 100k price step (catalog#172,
+# "COMPRESSION BELOW THE PRICE STEP"). It also states `dashboard.sessions` and
+# keeps four of v1.1.0's new defaults off ("DEFAULTS KEPT OFF").
 # A document of its own, so its revisions count from 1 (catalog#155).
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 8
+  revision: 9
   description: >-
     Hermes Agent's messaging gateway and web dashboard in one container, signing
     viewers in through the platform's OpenID Connect provider, with agent state
@@ -17,15 +19,20 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.23.3 is the latest stable release (2026-11-19); the item was
-      # written against v0.23.0. Between the two, the config writer the boot
-      # calls (atomic_config_replace, require_readable_config_before_write,
-      # get_config_path), the keyed-provider route (_match_new_style_provider,
-      # custom_provider_slug, _shadowed_by_builtin), the dashboard's s6 run
-      # script, main-wrapper.sh, the self-hosted OIDC plugin, /api/health,
-      # _redirect_uri and plugin-catalog/hindsight.yaml are unchanged.
-      # stage2-hook.sh only seeds .env and auth.json owner-only. Upstream
-      # moved from CalVer tags to SemVer after v2026.9.24 (which was v0.21.5).
+      # PINNED. v1.1.0 is the latest stable release (2026-12-23); revision 6
+      # pinned v0.23.3. Between the two, re-read at both tags: the config
+      # writer the boot calls (atomic_config_replace,
+      # require_readable_config_before_write, get_config_path), the
+      # keyed-provider route (_match_new_style_provider, custom_provider_slug,
+      # _shadowed_by_builtin) and /api/health are all still there. The
+      # self-hosted OIDC plugin now refuses a token revocation address that is
+      # neither https nor loopback, and is otherwise the same. main-wrapper.sh and stage2-hook.sh
+      # now run as root from system directories only and give commands run
+      # as `hermes` the inherited PATH back, with /opt/data/.local/bin after
+      # the venv; API_SERVER_KEY handling is unchanged. The dashboard's s6 run
+      # script now passes --external-supervisor (see PROCESS MODEL). v1.0.0
+      # made `dashboard.sessions` default to `gateway` (see the boot list).
+      # Upstream moved from CalVer tags to SemVer after v2026.9.24 (which was v0.21.5).
       # Docker Hub tags carry the `v` prefix and are multi-arch (amd64, arm64).
       # The `-desktop` variants add an Xfce desktop (built with
       # HERMES_BOT_DESKTOP=1) that this item does not need, `rc.N-*` tags are
@@ -38,7 +45,7 @@ spec:
       # calls), hermes_cli/runtime_provider_custom.py (the model route the
       # boot command writes) and plugin-catalog/hindsight.yaml (the memory
       # provider the boot command installs).
-      image: nousresearch/hermes-agent:v0.23.3
+      image: nousresearch/hermes-agent:v1.1.0
     # PROCESS MODEL. One container runs both the messaging gateway and the
     # dashboard, which is the layout upstream documents for its image
     # (website/docs/user-guide/docker.md, "Running the dashboard": `-e
@@ -55,7 +62,13 @@ spec:
     # is one of those s6 services (docker/s6-rc.d/dashboard/run): it runs only
     # when HERMES_DASHBOARD is truthy, binds HERMES_DASHBOARD_HOST (default
     # 0.0.0.0) on HERMES_DASHBOARD_PORT (default 9119), and s6 restarts it if
-    # it exits.
+    # it exits. Since v1.0 it runs with --external-supervisor: the dashboard
+    # may retire itself between sessions once a dependency rebuild leaves it
+    # on a stale install generation, and s6 starts it again. While it is
+    # down, /api/health on 9119 does not answer. Measured locally on v1.0.4,
+    # a dashboard stopped with SIGTERM answered again after about 26 s. The
+    # probes below tolerate that: readiness takes 18 misses 10 s apart
+    # (180 s) before routing stops, liveness 3 misses 30 s apart (90 s).
     #
     # `command` replaces the image's empty CMD and keeps its ENTRYPOINT. The
     # main program is the Python below. It converges config.yaml, then execs
@@ -201,6 +214,20 @@ spec:
     #     set in the dashboard is left alone. `background_review` is not
     #     touched: on `auto` it replays the conversation on the main model and
     #     reuses its warm cache.
+    #   - DEFAULTS KEPT OFF (owner's decision, catalog#162). v1.1.0 turned on
+    #     four things that spend money or change the agent unasked. The boot
+    #     writes each only while it is unset, so someone who turns one on
+    #     keeps it: `goals.max_turns: 20` (250 since v1.1.0; 20 was the limit
+    #     before), `plugins.auto_apply: false` (daily plugin updates applied
+    #     unattended; the check itself still runs),
+    #     `display.prompt_suggestions: false` (one extra model request for
+    #     each suggested next prompt) and `cron.proactive: false` (Hermes
+    #     proposing scheduled jobs unasked).
+    #   - `dashboard.sessions: gateway`, written only while unset. Since v1.0
+    #     dashboard chats run in the profile's gateway by default, the one s6
+    #     already supervises here; `legacy`, the old in-process mode, prints a
+    #     deprecation notice. Stating it keeps the choice from moving with
+    #     upstream's default.
     #   - `prompt_caching.cache_ttl: auto`, written only while unset. It is
     #     already Hermes's default; stating it keeps the choice visible. On
     #     this chat_completions route Hermes sends no cache markers to a
@@ -404,6 +431,17 @@ spec:
         prompt_caching = cfg.get("prompt_caching") if isinstance(cfg.get("prompt_caching"), dict) else {}
         prompt_caching.setdefault("cache_ttl", "auto")
         cfg["prompt_caching"] = prompt_caching
+
+        dashboard = cfg.get("dashboard") if isinstance(cfg.get("dashboard"), dict) else {}
+        dashboard.setdefault("sessions", "gateway")
+        cfg["dashboard"] = dashboard
+
+        for section, key, value in (("goals", "max_turns", 20), ("plugins", "auto_apply", False),
+                                    ("display", "prompt_suggestions", False), ("cron", "proactive", False)):
+            block = cfg.get(section) if isinstance(cfg.get(section), dict) else {}
+            if block.get(key) is None:
+                block[key] = value
+            cfg[section] = block
 
         def context_window(name):
             bare = name.rsplit("/", 1)[-1]
