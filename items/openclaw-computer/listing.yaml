@@ -90,7 +90,7 @@ spec:
       deleted together in this phase.
 
     ## The gateway
-    `ghcr.io/openclaw/openclaw:2026.11.2` serves the Control UI on port
+    `ghcr.io/openclaw/openclaw:2026.12.20` serves the Control UI on port
     18789, on 1 vCPU and 2 GiB of memory. Two volumes, 10 GiB at
     `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`, keep
     configuration, session history, paired browsers and channel credentials.
