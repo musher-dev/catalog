@@ -1,0 +1,40 @@
+# Keeps the workflows' actions and the test suite's npm packages current.
+#
+# Monthly, a week after a release, one grouped pull request per ecosystem
+# (engineering-conventions DEPS-17). Security updates ignore the schedule and
+# come in a group of their own. The images items pin are not covered: moving one
+# is an item change, with a new revision and a check of the image itself.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ['/']
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-all:
+        patterns: ['*']
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+      include: scope  # -> ci(deps): bump ...
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-all:
+        patterns: ['*']
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope  # -> build(deps-dev): bump ...

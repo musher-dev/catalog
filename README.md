@@ -3,6 +3,8 @@
 The platform-curated catalog for [Musher](https://musher.dev) — the one-click
 deployable items that appear in the storefront.
 
+Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/catalog/tree/badges)
+
 Each item is a **self-contained directory** under `items/` holding the three
 authoring surfaces a catalog entry spans: its **components** (the building
 blocks), its **blueprint** (the composition graph), and its **listing** (the
