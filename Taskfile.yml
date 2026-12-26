@@ -65,7 +65,7 @@ tasks:
   conventions:
     desc: Check the repository against the pinned engineering-conventions release
     cmds:
-      - conventions check --fail-on warning --repository musher-dev/catalog
+      - conventions check --fail-on warning --repository musher-dev/catalog-content
 
   tools:lock:
     desc: Re-lock the pinned tools after changing .config/mise/config.toml

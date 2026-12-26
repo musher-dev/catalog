@@ -150,7 +150,7 @@ The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes 
     in the contract.
   - Before asking a person, Hermes asks its own "smart approval" reviewer, one more utility model call.
 - **A turn cut off by a restart:** Hermes marks it `unknown` and blocks its thread until a client discards it
-  ([#191](https://github.com/musher-dev/catalog/issues/191)). It does this by itself for messaging platforms,
+  ([#191](https://github.com/musher-dev/catalog-content/issues/191)). It does this by itself for messaging platforms,
   not for API runs.
   - The bridge keeps the ids of its unfinished runs in `$HERMES_HOME/musher-chat-bridge/hermes-runs.json`.
   - Before it sends a message, it cancels the thread's queued runs, then discards its lost one. The order

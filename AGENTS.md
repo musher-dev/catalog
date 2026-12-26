@@ -1,4 +1,4 @@
-# Musher catalog: agent-facing notes
+# Musher catalog content: agent-facing notes
 
 @README.md
 

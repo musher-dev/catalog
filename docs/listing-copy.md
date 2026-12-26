@@ -174,7 +174,7 @@ Source: listing v2 §4.3, §4.4 and §5 in `musher-dev/specifications`.
   the catalog, never its own).
 - **`agentParts`: only the parts a person can choose the tool as**
   (`HARNESS`, `COMPUTER`, `MEMORY`, `TOOLS`, as listing v2 §4.3 and
-  [#108](https://github.com/musher-dev/catalog/issues/108) define them): a
+  [#108](https://github.com/musher-dev/catalog-content/issues/108) define them): a
   harness such as OpenClaw or Hermes Agent is `HARNESS`; a sandbox or browser
   an agent drives is `COMPUTER`; a memory or vector store positioned for
   agents is `MEMORY`; an MCP server or tool service is `TOOLS`. A harness lists
