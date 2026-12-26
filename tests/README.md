@@ -133,7 +133,7 @@ a value validator — a sensitive input carrying a `default`, a sensitive output
 publishing a literal, a node binding one, a parameter default behind one. Grouping it with its neighbours
 skipped the corpus case that would have caught an authored secret in `mlflow`,
 which a downstream consumer found instead
-([#39](https://github.com/musher-dev/catalog/issues/39)). It is implemented in
+([#39](https://github.com/musher-dev/catalog-content/issues/39)). It is implemented in
 [`lib/semantic.ts`](lib/semantic.ts) and no longer skipped. The lesson is worth
 more than the rule: a code in `OUT_OF_SCOPE` is a rule nothing here enforces, so
 each one earns its place by what it would take to decide, not by which sentence

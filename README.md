@@ -1,9 +1,9 @@
-# Musher catalog
+# Musher catalog content
 
-The platform-curated catalog for [Musher](https://musher.dev) — the one-click
-deployable items that appear in the storefront.
+The curated content [Musher](https://musher.dev) publishes: catalog listings,
+hosted-agent templates and inference engine templates.
 
-Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/catalog/tree/badges)
+Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-content/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/catalog-content/tree/badges)
 
 Each item is a **self-contained directory** under `items/` holding the three
 authoring surfaces a catalog entry spans: its **components** (the building
@@ -40,7 +40,7 @@ The directory name **is** the slug, so slug uniqueness is structural.
 
 `musher-agents/<slug>/` holds the Blueprints behind Musher's hosted agents
 ([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
-[#155](https://github.com/musher-dev/catalog/issues/155)). An item there has the
+[#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets every contract below, and `npm test`, Vale and typos read
 it as they read `items/`. On top of that, `tests/musher-agents.test.ts` holds
 what is particular to it:
