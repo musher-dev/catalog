@@ -52,11 +52,9 @@ what is particular to it:
 - no listing names it as an alternative.
 
 An agent template follows such a listing by slug, so releasing it moves what
-new hosted agents run. The platform marks it *kept for agent templates*: it is
-published but offered nowhere a customer browses or deploys a tool from. Until
-platform-api ships that flag
-([platform-api#2469](https://github.com/musher-dev/platform-api/issues/2469)),
-nobody imports these items, because the storefront would show them.
+new hosted agents run. The platform marks it *kept for agent templates*, by its
+slug's prefix: it is published but offered nowhere a customer browses or deploys
+a tool from.
 
 ### Listings kept for running a model
 
@@ -77,9 +75,16 @@ catalog. `tests/musher-engines.test.ts` holds what is particular to them:
 `engine-models.yaml` lists the models offered by name, with what each
 engine needs to serve them and which engines have served them on a Musher GPU.
 
-platform-api hides a kept listing by its slug's prefix and knows only
-`musher-agent-` today, so **nobody imports these items until it knows
-`musher-engine-`**: the storefront would show them.
+platform-api hides a kept listing by its slug's prefix, `musher-engine-` as well
+as `musher-agent-`, so the storefront never shows these.
+
+### Scripts inlined into components
+
+`agents/` holds the source of two scripts that components carry inside their
+boot command: the [chat bridge](agents/chat-bridge/README.md), which lets a
+member chat with a hosted agent, and the CDP relay, through which a harness
+drives its computer's browser. `npm test` fails when a component's copy differs
+from its source.
 
 ## Item contracts
 
