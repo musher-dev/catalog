@@ -12,7 +12,7 @@
  * A pair is listed here only when the copy is meant to be identical. A copy
  * that deliberately differs from its origin, such as `hermes-agent`'s
  * `pgvector.yaml`, adapted from the `postgres` item's component, is not a pair
- * with that origin (though `hermes-agent-computer`'s identical copy of it is).
+ * with that origin.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,19 +25,6 @@ export type CopyPair = { copy: string; of: string };
 
 /** `copy` must equal `of`, byte for byte. Paths are relative to the repository root. */
 export const COPIES: readonly CopyPair[] = [
-  { copy: 'items/openclaw-computer/components/openclaw.yaml', of: 'items/openclaw/components/openclaw.yaml' },
-  {
-    copy: 'items/hermes-agent-computer/components/hermes-agent.yaml',
-    of: 'items/hermes-agent/components/hermes-agent.yaml',
-  },
-  { copy: 'items/hermes-agent-computer/components/hindsight.yaml', of: 'items/hermes-agent/components/hindsight.yaml' },
-  { copy: 'items/openclaw-computer/components/llm.yaml', of: 'items/openclaw/components/llm.yaml' },
-  { copy: 'items/hermes-agent-computer/components/llm.yaml', of: 'items/hermes-agent/components/llm.yaml' },
-  {
-    copy: 'items/hermes-agent-computer/components/hindsight-control-plane.yaml',
-    of: 'items/hermes-agent/components/hindsight-control-plane.yaml',
-  },
-  { copy: 'items/hermes-agent-computer/components/pgvector.yaml', of: 'items/hermes-agent/components/pgvector.yaml' },
   { copy: 'items/n8n-queue/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
   { copy: 'items/dify/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
   { copy: 'items/dify/components/redis.yaml', of: 'items/redis/components/redis.yaml' },

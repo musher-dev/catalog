@@ -44,7 +44,6 @@ const WINDOWS: readonly [string, number | null][] = [
 /** Hermes components whose boot command points Hermes at a Musher inference gateway. */
 const GATEWAY_HERMES: readonly string[] = [
   'items/hermes-agent/components/hermes-agent.yaml',
-  'items/hermes-agent-computer/components/hermes-agent.yaml',
   'musher-agents/musher-agent-hermes/components/hermes-agent.yaml',
 ];
 

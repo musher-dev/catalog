@@ -188,7 +188,6 @@ spec:
         in **MCP servers**. A server's credential goes in one of the **MCP credential** fields and stays
         in the deployment's environment, out of the agent's shell commands.
   alternatives:
-    - listingRef: hermes-agent-computer
     - listingRef: openclaw
     - listingRef: zeroclaw
     - listingRef: agent-zero
