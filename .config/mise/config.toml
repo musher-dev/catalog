@@ -11,7 +11,7 @@
 # Docs: https://mise.jdx.dev
 
 # In step with the `version` of jdx/mise-action in .github/workflows/.
-min_version = "2026.9.12"
+min_version = "2026.12.10"
 
 [tools]
 # The test suite is TypeScript run directly by Node's type stripping, which no
