@@ -75,7 +75,10 @@ jobs:
           types: ${{ steps.allowed.outputs.types }}
           scopes: ${{ steps.allowed.outputs.scopes }}
           requireScope: true
-          subjectPattern: ^[a-z].+[^.]$
+          # Dependabot capitalises "Bump" in some titles, and no setting stops it.
+          subjectPattern: >-
+            ${{ github.event.pull_request.user.login == 'dependabot[bot]'
+            && '^.+[^.]$' || '^[a-z].+[^.]$' }}
           subjectPatternError: |
             The subject "{subject}" must:
             - Start with a lowercase letter
