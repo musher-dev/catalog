@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { compare, currentDocuments, readLedger } from './lib/revisions.ts';
+import { compare, currentDocuments, documentKey, readLedger } from './lib/revisions.ts';
 
 const ledger = readLedger();
 const current = currentDocuments();
@@ -37,6 +37,14 @@ describe('revision ledger rules', () => {
   it('asks for a rewrite, not a bump, when the revision was raised', () => {
     const result = compare(held, { 'a.yaml': { revision: 3, sha256: 'y' } });
     assert.deepEqual([result.changed.length, result.stale.length], [0, 1]);
+  });
+  it('keys a document by its item, so a move to another folder changes no entry', () => {
+    const before = documentKey({ slug: 'demo', root: '/r/items/demo' }, '/r/items/demo/components/web.yaml');
+    const after = documentKey(
+      { slug: 'demo', root: '/r/catalog/listings/demo/.musher' },
+      '/r/catalog/listings/demo/.musher/components/web.yaml',
+    );
+    assert.deepEqual([before, after], ['demo/components/web.yaml', 'demo/components/web.yaml']);
   });
   it('accepts the recorded text', () => {
     assert.deepEqual(compare(held, { 'a.yaml': { revision: 2, sha256: 'x' } }), { changed: [], stale: [] });

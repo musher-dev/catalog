@@ -1,13 +1,15 @@
-# Chat bridge wire contract (proposed, version 1)
+# Chat bridge wire contract (version 1)
 
 This is what passes between the chat bridge, inside a hosted agent's container, and platform-api's relay.
 [`chat-bridge.schema.json`](chat-bridge.schema.json) is its machine-readable form, and the bridge's tests
 validate everything it emits against it.
 
 > [!IMPORTANT]
-> **This copy is the proposal, not the source.** Once platform-api's `contracts/` holds the contract, that
-> becomes the source, and this directory becomes a vendored copy of it, replaced by a pull request here
-> whenever it changes.
+> **The source is platform-api's
+> [`contracts/chat-bridge/`](https://github.com/musher-dev/platform-api/tree/main/platform-api/contracts/chat-bridge),
+> exported from the relay's own models.** Where the two differ, that one decides. This copy is kept by hand so
+> the bridge's tests need no network. It is not a declared dependency, because platform-api already depends on
+> this repository and the two would form a cycle.
 
 ## Shape
 

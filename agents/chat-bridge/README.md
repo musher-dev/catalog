@@ -10,9 +10,9 @@ console ⇄ platform-api relay  ◀── HTTPS, outbound only ──  bridge �
                                                                       └─ loopback ──▶ Hermes Runs API (http :8642)
 ```
 
-Two items run it: `openclaw` and `hermes-agent`, the items behind Musher's OpenClaw and Hermes Agent
-hosted-agent templates. Their `-computer` variants carry the same components, so the same launcher, but
-bind neither input, so it starts nothing there. platform-api fills the two inputs when it commissions a
+Two items run it: `musher-agent-openclaw` and `musher-agent-hermes`, the items behind Musher's OpenClaw
+and Hermes Agent hosted-agent templates. The `openclaw` and `hermes-agent` apps carry the same launcher,
+but nothing fills their two inputs, so it starts nothing there. platform-api fills the two inputs when it commissions a
 hosted agent (see [Applying it to an item](#applying-it-to-an-item)).
 
 ## Layout
@@ -22,7 +22,7 @@ hosted agent (see [Applying it to an item](#applying-it-to-an-item)).
 | [`src/bridge.ts`](src/bridge.ts) | The source: one file that imports nothing outside `node:`. It holds the OpenClaw and Hermes adapters. |
 | [`dist/bridge.mjs`](dist/bridge.mjs) | **Generated.** The source with its types erased by Node's own `stripTypeScriptTypes`, plus `await main()`. This is what ships. |
 | [`generate.ts`](generate.ts) | Builds `dist/`, inlines the bridge into a component's `command`, and checks that both are current |
-| [`contract/`](contract/README.md) | The proposed wire contract: relay routes, authentication, and the JSON Schema of commands and events |
+| [`contract/`](contract/README.md) | A local copy of the wire contract: relay routes, authentication, and the JSON Schema of commands and events |
 | [`test/`](test/) | Unit tests on frames recorded from the real images (`test/fixtures/`), run by `npm test` |
 | [`smoke/`](smoke/) | A Docker test against the pinned images, with a stub model and a stub relay: `task bridge:smoke` |
 

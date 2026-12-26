@@ -12,6 +12,12 @@
  * cannot see what an environment holds, so the ledger stands in for it: what
  * `main` once published under a revision stays that revision's text.
  *
+ * An entry is keyed by the item's slug and the document's path inside the item
+ * (`openclaw/components/llm.yaml`), not by where the item sits in the
+ * repository. Slugs are unique across every item folder, and the platform knows
+ * a document the same way. So moving an item to another folder changes no
+ * entry, and an edit made in the same change is still caught.
+ *
  * Listings carry no revision and are upserted on every import, so they are
  * not recorded.
  */
@@ -21,15 +27,19 @@ import path from 'node:path';
 
 import YAML from 'yaml';
 
-import { discoverItems, isRecord } from './catalog.ts';
-import { REPO_ROOT, rel } from './paths.ts';
+import { discoverItems, isRecord, type Item } from './catalog.ts';
+import { REPO_ROOT } from './paths.ts';
 
 export const LEDGER_FILE: string = path.join(REPO_ROOT, 'revisions.json');
 
 export type Entry = { revision: number; sha256: string };
 export type Ledger = Record<string, Entry>;
 
-/** Every component and blueprint document now in the tree, by repo-relative path. */
+/** The ledger key of one document: `<slug>/<path inside the item>`. */
+export const documentKey = (item: Pick<Item, 'slug' | 'root'>, absolute: string): string =>
+  path.posix.join(item.slug, path.relative(item.root, absolute).split(path.sep).join('/'));
+
+/** Every component and blueprint document now in the tree, by its ledger key. */
 export function currentDocuments(): Ledger {
   const found: Ledger = {};
   for (const item of discoverItems()) {
@@ -41,7 +51,10 @@ export function currentDocuments(): Ledger {
       const revision = isRecord(metadata) ? metadata.revision : undefined;
       // A document with no integer revision is the structural phase's to refuse.
       if (typeof revision !== 'number' || !Number.isInteger(revision)) continue;
-      found[rel(absolute)] = {
+      const key = documentKey(item, absolute);
+      // Two folders holding one slug would let one item's entry hide the other's.
+      if (key in found) throw new Error(`${key}: two items have the slug ${item.slug}`);
+      found[key] = {
         revision,
         sha256: createHash('sha256').update(text, 'utf8').digest('hex'),
       };
