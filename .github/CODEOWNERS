@@ -10,6 +10,15 @@
 #   /.github/      workflows and this file
 #   /Taskfile.yml  the tasks the checks and hooks run
 #   /.config/      the tool pins and the rules the checks apply
+#   /.repo/        how the repository adopts the engineering conventions
+#   /scripts/      what the checks run
+#   /tests/        the rules every item is held to, and their exceptions
+#   /vendor/       the specification releases those rules come from
+#   /agents/       the scripts that run inside every hosted agent
+#   /package.json  the test suite's packages and commands
+#
+# revisions.json is not owned: every component change rewrites it, so owning it
+# would make every item wait for a review.
 #
 # Never add a `*` catch-all (COMM-09), and every root-anchored path must exist
 # (COMM-10). The common paths are desired state in musher-dev/.github-private.
@@ -17,3 +26,9 @@
 /.github/      @musher-dev/engineering
 /Taskfile.yml  @musher-dev/engineering
 /.config/      @musher-dev/engineering
+/.repo/        @musher-dev/engineering
+/scripts/      @musher-dev/engineering
+/tests/        @musher-dev/engineering
+/vendor/       @musher-dev/engineering
+/agents/       @musher-dev/engineering
+/package.json  @musher-dev/engineering

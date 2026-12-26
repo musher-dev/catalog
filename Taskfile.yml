@@ -47,6 +47,12 @@ tasks:
     cmds:
       - task: check:types
       - task: check:catalog
+      - task: lint
+      - task: conventions
+
+  lint:
+    desc: Run every linter
+    cmds:
       - task: check:shell
       - task: check:workflow
       - task: check:workflow:security
@@ -55,6 +61,16 @@ tasks:
       - task: check:md
       - task: lint:prose
       - task: lint:spelling
+
+  conventions:
+    desc: Check the repository against the pinned engineering-conventions release
+    cmds:
+      - conventions check --fail-on warning --repository musher-dev/catalog
+
+  tools:lock:
+    desc: Re-lock the pinned tools after changing .config/mise/config.toml
+    cmds:
+      - mise lock
 
   # ===========================================================================
   # Validation
@@ -151,25 +167,18 @@ tasks:
   # ===========================================================================
   # Linting
   #
-  # actionlint, yamllint and shellcheck are pinned in .config/mise/config.toml,
-  # so `mise install` brings them and a bare checkout may not have them. Each
-  # of those skips with a note rather than failing the run. markdownlint-cli2
-  # is an npm devDependency, so `npm ci` brings it everywhere the suite runs.
-  # Both new linters read their config by explicit path from .config/, never by
-  # discovery.
+  # CI runs these same tasks, so none skips when its tool is missing:
+  # `mise install` brings them all, and markdownlint-cli2 is an npm
+  # devDependency. Each reads its config by explicit path from .config/.
   # ===========================================================================
 
   check:shell:
     desc: Lint the prose lint's copy check with shellcheck
-    status:
-      - '! command -v shellcheck'
     cmds:
-      - shellcheck -x -S style .config/prose/check-copies.sh
+      - shellcheck -x -S style scripts/check-prose-styles.sh
 
   check:workflow:
     desc: Lint the GitHub Actions workflows
-    status:
-      - '! command -v actionlint'
     cmds:
       - actionlint
 
@@ -187,8 +196,6 @@ tasks:
       - gitleaks git --pre-commit --staged --redact --no-banner --config .config/security/gitleaks.toml
   check:yaml:
     desc: Lint the YAML against .config/yaml/yamllint.yaml (warnings fail)
-    status:
-      - '! command -v yamllint'
     cmds:
       - git ls-files -z '*.yml' '*.yaml' | xargs -0 yamllint -c {{.YAML_CONFIG}} --strict
 
@@ -207,14 +214,13 @@ tasks:
   #
   # Vale and typos read only the listings, items/*/listing.yaml and
   # musher-agents/*/listing.yaml: the copy the storefront
-  # shows. Both are pinned in .config/mise/config.toml and in the validate
-  # workflow, which installs them itself.
+  # shows. Both are pinned in .config/mise/config.toml.
   # ===========================================================================
 
   lint:prose:vendor:check:
     desc: Check the copied Vale styles against .config/prose/vendor.lock and copied.lock (offline)
     cmds:
-      - .config/prose/check-copies.sh
+      - scripts/check-prose-styles.sh
 
   lint:prose:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
