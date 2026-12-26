@@ -5,6 +5,8 @@
 #
 # Keep min_version in step with .config/mise/config.toml.
 min_version: 2.1.10
+# A missing lefthook fails the hook instead of skipping it without a word.
+assert_lefthook_installed: true
 
 # Without doublestar, `**/*.md` matches only files in a subdirectory, so the
 # root README.md and ICONS.md would never reach the markdown job.
@@ -22,14 +24,17 @@ pre-commit:
     - name: types
       glob: 'tests/**/*.ts'
       run: task typecheck
+      fail_text: "The TypeScript does not typecheck. Run 'task typecheck'."
 
     - name: shell
-      glob: '.config/prose/*.sh'
+      glob: 'scripts/*.sh'
       run: task check:shell
+      fail_text: "ShellCheck found a problem. Run 'task check:shell'."
 
     - name: workflow
       glob: '.github/workflows/*.{yml,yaml}'
       run: task check:workflow
+      fail_text: "actionlint found a workflow problem. Run 'task check:workflow'."
     - name: workflow-security
       glob: '.github/**/*.{yml,yaml}'
       run: task check:workflow:security
@@ -80,25 +85,12 @@ pre-push:
   jobs:
     - name: validate
       run: task test
+      fail_text: "The corpus does not validate. Run 'task test', or 'task test:item -- <slug>' for one item."
 
 commit-msg:
   jobs:
     - name: conventional-commits
-      run: |
-        sh -ceu '
-        first_line=$(head -n 1 "$1")
-        case "$first_line" in
-          Merge*) exit 0 ;;
-        esac
-        pattern="^(feat|fix|chore|docs|style|refactor|perf|test|ci|build|revert)(\\(.+\\))?(!)?: .+"
-        if ! printf "%s\n" "$first_line" | grep -Eq "$pattern"; then
-          printf "%s\n" "ERROR: Commit message does not follow Conventional Commits format." >&2
-          printf "%s\n" "" >&2
-          printf "%s\n" "  Expected: <type>(<scope>): <description>" >&2
-          printf "  Got:      %s\n" "$first_line" >&2
-          printf "%s\n" "" >&2
-          printf "%s\n" "  Types:  feat, fix, chore, docs, style, refactor, perf, test, ci, build, revert" >&2
-          printf "%s\n" "  Scopes: items, tests, ci, docs, repo, deps" >&2
-          exit 1
-        fi
-        ' -- {1}
+      run: committed --config .config/commits/committed.toml --commit-file {1}
+      fail_text: >-
+        The commit message is not a Conventional Commit. The types and scopes
+        are in .config/commits/committed.toml.

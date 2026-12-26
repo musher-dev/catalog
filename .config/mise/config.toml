@@ -1,35 +1,36 @@
 # Every tool this repository's tasks run, pinned once. `mise install` at the
-# repository root brings them all; mise finds this file by itself.
+# repository root brings them all; mise finds this file by itself, and CI
+# installs from it too (jdx/mise-action).
 #
-# yamllint must stay in step with .github/workflows/validate.yml, which installs
-# it itself, and so must every tool below whose comment says so: that workflow
-# does not read this file. Only the pull request title check installs from it.
+# mise.lock beside this file records each tool's download URL and checksum.
+# Change a version here, then run `task tools:lock` and commit both files.
 #
 # Pinned exactly rather than to a range. A range resolves the newest match
 # through the GitHub API on every run, so a degraded API takes the whole setup
 # down before it reaches a single check.
-#
-# Change a version here, then run `mise install`.
 # Docs: https://mise.jdx.dev
+
+# In step with the `version` of jdx/mise-action in .github/workflows/.
+min_version = "2026.9.12"
 
 [tools]
 # The test suite is TypeScript run directly by Node's type stripping, which no
-# version below 23.6 can do. The validate workflow installs Node 24 itself.
+# version below 23.6 can do.
 "node" = "24.18.0"
 "aqua:go-task/task" = "3.52.0"
 "aqua:koalaman/shellcheck" = "0.11.0"
-"actionlint"   = "1.7.11"
-"npm:lefthook" = "2.1.10"
+"aqua:rhysd/actionlint" = "1.7.11"
+# In step with min_version in .config/lefthook.yml.
+"aqua:evilmartians/lefthook" = "2.1.10"
 # yamllint is a Python tool installed through uv, which also fetches the
 # interpreter it runs on, so no system Python is needed.
 "aqua:astral-sh/uv" = "0.12.18"
 "pipx:yamllint"     = "1.38.0"
 # The secrets scan and the workflow security audit (`task check:secrets`,
-# `task check:workflow:security`); the validate workflow pins the same two.
+# `task check:workflow:security`).
 "aqua:gitleaks/gitleaks"  = "8.30.1"
 "aqua:zizmorcore/zizmor"  = "1.30.1"
-# The listing copy lints (`task lint:prose`, `task lint:spelling`); the
-# validate workflow pins the same two.
+# The listing copy lints (`task lint:prose`, `task lint:spelling`).
 "aqua:errata-ai/vale" = "3.22.0"
 "aqua:crate-ci/typos" = "1.50.2"
 # crane reads an image's tags, digest and config (user, exposed ports,
@@ -41,6 +42,8 @@
 # .config/commits/committed.toml.
 "github:crate-ci/committed" = "1.1.11"
 "aqua:mikefarah/yq" = "4.53.6"
+# The conventions release this repository is checked against (`task conventions`).
+"github:musher-dev/engineering-conventions" = "0.11.0"
 
 [settings]
 # pipx tools install through uv rather than a system pipx.

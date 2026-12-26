@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the Vale styles copied from upstream against the two locks that record
 # them (.config/prose/README.md), offline. Run from the repository root, by
-# `task lint:prose` and the validate workflow, before Vale reads a style.
+# `task lint:prose`, before Vale reads a style.
 set -euo pipefail
 export LC_ALL=C
 
