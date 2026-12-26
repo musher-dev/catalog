@@ -35,4 +35,4 @@ jobs:
     permissions:
       contents: write  # push the badges branch
     # yamllint disable-line rule:line-length
-    uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependency-badges.yml@4e6495d79960e107b6213f9917b69889def1823c  # v0.10.0
+    uses: musher-dev/engineering-conventions/.github/workflows/reusable-maintain-dependency-badges.yml@66a4f6de606a6c0a205cfc5c889d3f52439c0501  # v0.10.1
