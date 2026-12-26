@@ -120,8 +120,8 @@ const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
 /** Kebab-case, the grammar LIST-TAG-001 also states. */
 const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Items with media but no row in ICONS.md and NOTICE today: openclaw-computer reuses its base item's mark. */
-const MEDIA_PROVENANCE_ALLOWLIST = new Set(['openclaw-computer']);
+/** Items with media but no row in ICONS.md and NOTICE today: none. */
+const MEDIA_PROVENANCE_ALLOWLIST = new Set<string>();
 
 /**
  * The listing 2.2 fields (docs/listing-copy.md, "Listing 2.2 fields"). Every
@@ -144,9 +144,7 @@ const FAQ_REPEAT_MAX = 8;
 const VALE_VIEW = path.join(REPO_ROOT, '.config', 'prose', 'styles', 'config', 'views', 'Listing.yml');
 
 /**
- * Pairs of overviews allowed to share more than OVERLAP_MAX: none. The two
- * -computer variants now say what differs from their base item in their own
- * words (#121).
+ * Pairs of overviews allowed to share more than OVERLAP_MAX: none.
  */
 const OVERLAP_ALLOWLIST = new Set<string>([]);
 

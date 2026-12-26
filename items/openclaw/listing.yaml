@@ -161,7 +161,6 @@ spec:
         Settings → Connections → Channels. A channel that needs an inbound webhook can't reach the
         deployment, because the platform requires a sign-in on every request.
   alternatives:
-    - listingRef: openclaw-computer
     - listingRef: zeroclaw
     - listingRef: hermes-agent
     - listingRef: agent-zero

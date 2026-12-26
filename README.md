@@ -485,9 +485,8 @@ add or remove a document, run `npm run revisions:lock`. It refuses to record
 changed text at a revision that is already recorded.
 
 Some items carry a copy of another item's component, because a repo-local
-`componentRef` cannot leave its item directory: `openclaw-computer` and
-`hermes-agent-computer` run the same harness components as `openclaw` and
-`hermes-agent`. Each such pair is declared in `COPIES` in
+`componentRef` cannot leave its item directory: `n8n-queue` runs the same Redis
+component as `redis`. Each such pair is declared in `COPIES` in
 [`tests/copies.test.ts`](tests/copies.test.ts), and the test fails when a copy
 and its source differ by a byte, naming the file to copy where. Add a pair when
 an item copies a component it means to keep identical.

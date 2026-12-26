@@ -251,34 +251,6 @@
     "revision": 1,
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
-  "items/hermes-agent-computer/blueprint.yaml": {
-    "revision": 10,
-    "sha256": "4c66f0fa053c8a6b6abeeb54f430c702ccf3640c05be915cb1585b5be13673be"
-  },
-  "items/hermes-agent-computer/components/aio-sandbox.yaml": {
-    "revision": 3,
-    "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
-  },
-  "items/hermes-agent-computer/components/hermes-agent.yaml": {
-    "revision": 16,
-    "sha256": "eb070750c5290a034239cb18f9e38ceb82b5aaf31da9305eaafa112c1fc8caaa"
-  },
-  "items/hermes-agent-computer/components/hindsight-control-plane.yaml": {
-    "revision": 1,
-    "sha256": "7518e91432ca33f0f879be20273f18f32877550e07c290f739fa662bf4b12027"
-  },
-  "items/hermes-agent-computer/components/hindsight.yaml": {
-    "revision": 3,
-    "sha256": "c3dd202b8bec3163cf76bb5049f2f0d2ebf875fda002c071556f04c9ec9dccac"
-  },
-  "items/hermes-agent-computer/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
-  },
-  "items/hermes-agent-computer/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "20b9e47bd7c60ec453391a1f1d2f721b2392fa9236a69865ecf9fedee335a221"
-  },
   "items/hermes-agent/blueprint.yaml": {
     "revision": 17,
     "sha256": "a04c2639441e32990dd4d5a0770eae9e4076d656eb75e580a060fecf0aeb0037"
@@ -598,22 +570,6 @@
   "items/openbot/components/openbot.yaml": {
     "revision": 1,
     "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
-  },
-  "items/openclaw-computer/blueprint.yaml": {
-    "revision": 8,
-    "sha256": "0b22035ab73a8bf4b57a102e2e74956dd9878d3f07e4a0a60606df48ed961138"
-  },
-  "items/openclaw-computer/components/aio-sandbox.yaml": {
-    "revision": 3,
-    "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
-  },
-  "items/openclaw-computer/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
-  },
-  "items/openclaw-computer/components/openclaw.yaml": {
-    "revision": 24,
-    "sha256": "16a5f4f3d02d22a794161fd7c2993d300d3dc9bd1a567138c0f46cd1e53df15f"
   },
   "items/openclaw/blueprint.yaml": {
     "revision": 23,

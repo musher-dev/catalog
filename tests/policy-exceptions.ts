@@ -33,7 +33,6 @@ const NO_READINESS = [
   'items/firecrawl/components/nuq-postgres.yaml#/spec/workload/health/readiness',
   'items/firecrawl/components/redis.yaml#/spec/workload/health/readiness',
   'items/gitea/components/postgres.yaml#/spec/workload/health/readiness',
-  'items/hermes-agent-computer/components/pgvector.yaml#/spec/workload/health/readiness',
   'items/hermes-agent/components/pgvector.yaml#/spec/workload/health/readiness',
   'items/langfuse/components/postgres.yaml#/spec/workload/health/readiness',
   'items/langfuse/components/valkey.yaml#/spec/workload/health/readiness',
@@ -92,7 +91,6 @@ const RUN_IDS = [
 /** Passwords a wrapper writes into a URL, each bound to a HEX generator in its blueprint. */
 const URL_SECRETS = [
   'items/firecrawl/components/firecrawl.yaml#/spec/contract/inputs/redisPassword/schema',
-  'items/hermes-agent-computer/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
   'items/hermes-agent/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
   'items/librechat/components/librechat.yaml#/spec/contract/inputs/mongoPassword/schema',
   'items/open-webui-stack/components/open-webui.yaml#/spec/contract/inputs/redisPassword/schema',
