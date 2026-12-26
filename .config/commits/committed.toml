@@ -22,4 +22,5 @@ allowed_scopes = [
   "repo",          # Taskfile.yml and repository machinery
   "ci",            # .github/ -- workflows and CODEOWNERS
   "deps",          # dependency updates
+  "deps-dev",      # development dependency updates, as Dependabot writes them
 ]
