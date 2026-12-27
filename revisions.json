@@ -288,12 +288,12 @@
     "sha256": "4aff10d8f4f25b345271c02d1bff317d3e8d4ec5327925bf94dcec41c9dfa827"
   },
   "langflow/blueprint.yaml": {
-    "revision": 12,
-    "sha256": "0e3d090fe1b4807ed157ad7e3ff371ab24addb7b1afbc24b416d8b7225fbfba2"
+    "revision": 13,
+    "sha256": "8ca39780d95d9425ac5ba37d4027ad14697eb1bc7bb9b6905078cd98346a9b4e"
   },
   "langflow/components/langflow.yaml": {
-    "revision": 10,
-    "sha256": "36f2ac685349f0a964ce6cfec0630b912da501b5a08314d487ead7298335289a"
+    "revision": 11,
+    "sha256": "bcfedaf40d7194765fc77e1fd24c16a689bb569515ffac271bcb646796375074"
   },
   "langfuse/blueprint.yaml": {
     "revision": 4,
