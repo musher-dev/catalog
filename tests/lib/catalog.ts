@@ -9,12 +9,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ITEM_DIRS, rel } from './paths.ts';
+import { ITEM_DIRS, PROJECT_DIR, rel } from './paths.ts';
 import { parseDocument, type ParserDiagnostic } from './yaml-profile.ts';
 
 /** Only two names in an item tree are fixed by the blueprint family. */
 export const LISTING_FILE = 'listing.yaml';
 export const BLUEPRINT_FILE = 'blueprint.yaml';
+/** What marks an item's directory as a Musher project and states its slug (project v2 §3). */
+export const CONFIG_FILE = 'config.yaml';
 /** `media/` is fixed too, but by the listing family (listing spec §5). */
 export const MEDIA_DIR = 'media';
 /** `components/` is a convention rather than a rule; a flat sibling is equally valid. */
@@ -27,7 +29,7 @@ const isYamlFile = (name: string): boolean => name.endsWith('.yaml') || name.end
 
 export type Item = {
   slug: string;
-  /** The item root, repo-relative: `items/<slug>` or `musher-agents/<slug>`. Names its suites. */
+  /** The item root, repo-relative: `catalog/listings/<slug>/.musher` or `hosted-agents/templates/<slug>/.musher`. Names its suites. */
   label: string;
   /** The item root — absolute. */
   root: string;
@@ -66,7 +68,7 @@ function walk(dir: string, onSymlink: (absolute: string) => void): string[] {
   return found;
 }
 
-/** Every item under the given folders, `items/` and `musher-agents/` by default, folder by folder. */
+/** Every item under the given folders, `catalog/listings/` and `hosted-agents/templates/` by default, folder by folder. */
 export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS): Item[] {
   return (typeof itemDirs === 'string' ? [itemDirs] : itemDirs).flatMap((itemsDir) =>
     fs.existsSync(itemsDir)
@@ -75,28 +77,35 @@ export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS):
           .filter((entry) => entry.isDirectory())
           .map((entry) => entry.name)
           .sort()
-          .map((slug) => readItem(path.join(itemsDir, slug)))
+          .map((slug) => readItem(path.join(itemsDir, slug, PROJECT_DIR)))
       : [],
   );
 }
 
-/** The item model for one directory, whether or not it lives under `items/`. */
+/**
+ * The item model for one item root: a project's `.musher/`, named by the directory
+ * holding it, or a directory named for its slug, as the conformance corpus has them.
+ * It need not live under `catalog/listings/`.
+ */
 export function readItem(root: string): Item {
   const symlinkPaths: string[] = [];
   const noteSymlink = (absolute: string) => symlinkPaths.push(absolute);
 
   const listingPath = path.join(root, LISTING_FILE);
   const blueprintPath = path.join(root, BLUEPRINT_FILE);
+  // Only a project's own config is no component: elsewhere the name is any other's.
+  const isProject = path.basename(root) === PROJECT_DIR;
+  const configPath = isProject ? path.join(root, CONFIG_FILE) : null;
   const mediaRoot = path.join(root, MEDIA_DIR);
 
   const componentPaths = walk(root, noteSymlink)
     .filter((absolute) => isYamlFile(absolute))
-    .filter((absolute) => absolute !== listingPath && absolute !== blueprintPath)
+    .filter((absolute) => absolute !== listingPath && absolute !== blueprintPath && absolute !== configPath)
     .filter((absolute) => !absolute.startsWith(mediaRoot + path.sep))
     .sort();
 
   return {
-    slug: path.basename(root),
+    slug: path.basename(isProject ? path.dirname(root) : root),
     label: rel(root),
     root,
     listingPath: fs.existsSync(listingPath) ? listingPath : null,

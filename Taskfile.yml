@@ -24,6 +24,11 @@ vars:
   MD_IGNORE: '"#node_modules" "#.config/prose/styles"'
   VALE_CONFIG: .config/prose/vale.ini
   TYPOS_CONFIG: .config/spelling/typos.toml
+  # Every listing, as the shell expands it.
+  LISTINGS: >-
+    catalog/listings/*/.musher/listing.yaml
+    hosted-agents/templates/*/.musher/listing.yaml
+    model-engines/templates/*/.musher/listing.yaml
 
 tasks:
   default:
@@ -87,15 +92,16 @@ tasks:
     summary: |
       Runs only the suites for a single item.
 
-      Every per-item suite is named `items/<slug>` or `musher-agents/<slug>`, so
-      the runner's name filter is anchored: an unanchored `redis` would also
-      pull in a future `redis-stack`.
+      Every per-item suite is named by the item's folder, such as
+      `catalog/listings/<slug>/.musher`, so the runner's name filter is
+      anchored: an unanchored `redis` would also pull in a future
+      `redis-stack`.
 
       Usage: task test:item -- <slug>
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(items|musher-agents|musher-engines)/{{.CLI_ARGS}}$'
+        --test-name-pattern='^(catalog/listings|hosted-agents/templates|model-engines/templates)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -119,7 +125,7 @@ tasks:
       - npm run bridge:build
 
   bridge:inline:
-    desc: Inline the chat bridge into components — task bridge:inline -- items/openclaw/components/openclaw.yaml
+    desc: Inline the chat bridge into components — task bridge:inline -- <component>.yaml
     cmds:
       - npm run bridge:inline -- {{.CLI_ARGS}}
 
@@ -160,7 +166,7 @@ tasks:
   # ===========================================================================
 
   og:build:
-    desc: Redraw every listing's social preview card, items/<slug>/media/og.png
+    desc: Redraw every listing's social preview card, catalog/listings/<slug>/.musher/media/og.png
     cmds:
       - npm run og:build
 
@@ -212,8 +218,7 @@ tasks:
   # ===========================================================================
   # Listing copy (docs/listing-copy.md)
   #
-  # Vale and typos read only the listings, items/*/listing.yaml and
-  # musher-agents/*/listing.yaml: the copy the storefront
+  # Vale and typos read only the listings (LISTINGS above): the copy the storefront
   # shows. Both are pinned in .config/mise/config.toml.
   # ===========================================================================
 
@@ -226,19 +231,19 @@ tasks:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
     cmds:
       - task: lint:prose:vendor:check
-      - vale --config {{.VALE_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
+      - vale --config {{.VALE_CONFIG}} {{.LISTINGS}}
 
   lint:prose:all:
     desc: Print every Vale finding in listing prose, warnings and suggestions included (never fails)
     cmds:
       - >-
         vale --config {{.VALE_CONFIG}} --minAlertLevel suggestion --no-exit
-        items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
+        {{.LISTINGS}}
 
   lint:spelling:
     desc: Spell-check listing prose with typos (.config/spelling/typos.toml)
     cmds:
-      - typos --config {{.TYPOS_CONFIG}} items/*/listing.yaml musher-agents/*/listing.yaml musher-engines/*/listing.yaml
+      - typos --config {{.TYPOS_CONFIG}} {{.LISTINGS}}
 
   # ===========================================================================
   # Setup internals

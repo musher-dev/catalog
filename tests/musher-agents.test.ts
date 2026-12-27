@@ -1,14 +1,14 @@
 /**
  * The listings kept for agent templates (pelorus ADR 0215, catalog#155).
  *
- * Each item under `musher-agents/` is the Blueprint behind one of Musher's
+ * Each item under `hosted-agents/templates/` is the Blueprint behind one of Musher's
  * hosted agents. An agent template follows it by slug, and the platform's
  * import marks it kept for agent templates because of the folder it came
  * from, so no customer browses or deploys it as an app. Every other suite
  * holds these items to what any item is held to; this one holds what is
  * particular to them:
  *
- * - the slug is `musher-agent-<harness>`, and nothing under `items/` takes
+ * - the slug is `musher-agent-<harness>`, and nothing under `catalog/listings/` takes
  *   that prefix, so the folder and the name never disagree;
  * - the listing is a BLUEPRINT whose `agentParts` are exactly `HARNESS`,
  *   which is what a template revision may pin (platform-api#2377);
@@ -48,9 +48,9 @@ const catalog = discoverItems(ITEMS_DIR);
 const keptSlugs = new Set(kept.map((item) => item.slug));
 
 describe('listings kept for agent templates', () => {
-  it(`leaves the ${PREFIX} prefix to musher-agents/`, () => {
+  it(`leaves the ${PREFIX} prefix to hosted-agents/templates/`, () => {
     const taken = catalog.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
-    assert.deepEqual(taken, [], `items/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under musher-agents/`);
+    assert.deepEqual(taken, [], `catalog/listings/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under hosted-agents/templates/`);
   });
 
   it('is never named as an alternative', () => {

@@ -84,7 +84,7 @@ jobs:
             - Start with a lowercase letter
             - Not end with a period
 
-            Example: "feat(items): add a listing for a new harness"
+            Example: "feat(listings): add a listing for a new harness"
           wip: true
 
       - name: Comment on the pull request with the error

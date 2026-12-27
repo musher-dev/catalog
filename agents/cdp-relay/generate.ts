@@ -19,8 +19,8 @@ export const SOURCE = path.join(DIR, 'relay.mjs');
 /** The components that carry the relay, relative to the repository, and the language of their boot command. */
 export type Lang = 'sh' | 'python';
 export const TARGETS: { path: string; lang: Lang }[] = [
-  { path: 'musher-agents/musher-agent-openclaw/components/openclaw.yaml', lang: 'sh' },
-  { path: 'musher-agents/musher-agent-hermes/components/hermes-agent.yaml', lang: 'python' },
+  { path: 'hosted-agents/templates/musher-agent-openclaw/.musher/components/openclaw.yaml', lang: 'sh' },
+  { path: 'hosted-agents/templates/musher-agent-hermes/.musher/components/hermes-agent.yaml', lang: 'python' },
 ];
 
 export const BEGIN = ': "musher-cdp-relay begin';

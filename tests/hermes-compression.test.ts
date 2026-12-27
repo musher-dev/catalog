@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 
 import { REPO_ROOT } from './lib/paths.ts';
 
-const FILE = 'musher-agents/musher-agent-hermes/components/hermes-agent.yaml';
+const FILE = 'hosted-agents/templates/musher-agent-hermes/.musher/components/hermes-agent.yaml';
 
 /** A slice of the boot command, from the line starting with `first` to the line holding `last`, dedented. */
 function slice(text: string, first: string, last: string): string {

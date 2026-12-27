@@ -206,7 +206,7 @@ export function inlineIntoComponentText(text: string, dist: string): string {
 export type Stale = { file: string; problem: string };
 
 /** The folders holding items: the catalog's, and the listings kept for agent templates (catalog#155). */
-const ITEM_DIRS = [path.join(REPO, 'items'), path.join(REPO, 'musher-agents')];
+const ITEM_DIRS = [path.join(REPO, 'catalog', 'listings'), path.join(REPO, 'hosted-agents', 'templates')];
 
 /** Every stale generated artefact: dist/bridge.mjs, and any component carrying an old bridge. */
 export function check(itemDirs: string | string[] = ITEM_DIRS): Stale[] {
@@ -245,7 +245,7 @@ export function check(itemDirs: string | string[] = ITEM_DIRS): Stale[] {
 function componentFiles(itemsDir: string): string[] {
   if (!fs.existsSync(itemsDir)) return [];
   return fs.readdirSync(itemsDir).flatMap((slug) => {
-    const dir = path.join(itemsDir, slug, 'components');
+    const dir = path.join(itemsDir, slug, '.musher', 'components');
     return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.yaml')).map((f) => path.join(dir, f)) : [];
   });
 }
