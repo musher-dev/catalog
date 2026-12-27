@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: open-webui-vllm
-  revision: 4
+  revision: 5
   description: >-
     Open WebUI behind the platform's sign-in, chatting with an open model that
     vLLM serves on a GPU node of the same deployment, over its private network.

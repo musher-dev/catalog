@@ -56,7 +56,7 @@ const NO_READINESS = [
   'catalog/listings/valkey/.musher/components/valkey.yaml#/spec/workload/health/readiness',
 ];
 
-/** Readiness delays that outlast the start they wait for. The first seven have a startup probe already; the last four need one. */
+/** Readiness delays that outlast the start they wait for. One with a startup probe already just drops it; the others need the probe first. */
 const READINESS_DELAY = [
   'catalog/listings/label-studio/.musher/components/label-studio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/langflow/.musher/components/langflow.yaml#/spec/workload/health/readiness/initialDelaySeconds',
@@ -64,7 +64,6 @@ const READINESS_DELAY = [
   'catalog/listings/mlflow/.musher/components/mlflow.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/ollama/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/open-webui-stack/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'catalog/listings/open-webui-vllm/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/flowise/.musher/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/n8n-queue/.musher/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'catalog/listings/n8n/.musher/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',
