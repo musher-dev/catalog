@@ -352,12 +352,12 @@
     "sha256": "dd759a09f81a8bd6ad03be8c8951101342f02491d4d28a3c744a280e9b2e31a2"
   },
   "litellm-stack/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "def1083a8b6bc1b38ca7ebdf236a5b81539792b952a592948500c94c42c06a8d"
+    "revision": 7,
+    "sha256": "82048f24091dca99eb5dc5ff5cd44965f234e738ea9871f00f09469ceee460fa"
   },
   "litellm-stack/components/litellm.yaml": {
-    "revision": 3,
-    "sha256": "cb28a75088bd8535dd832b30d7d8ba65c0fbecacd6d780ac38ecbc44c8e8f0d8"
+    "revision": 4,
+    "sha256": "3f0f7731e75d997869d592b71c3f963f747bdde826a7f504532148d7575ed3d5"
   },
   "litellm-stack/components/postgres.yaml": {
     "revision": 4,
