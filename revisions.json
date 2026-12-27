@@ -280,12 +280,12 @@
     "sha256": "9225a02a1b951e7e515311d3db55498b2cd0422f25c38b1ea531cbb876227691"
   },
   "label-studio/blueprint.yaml": {
-    "revision": 11,
-    "sha256": "9770848c89785b24c65a31d7aed1c5fb2ff2b39a1533ed8b26ae0843f8a007ed"
+    "revision": 12,
+    "sha256": "245e64f71624ea91b421a1ff844b120ebd83fcc7012521cab26023dd95aba297"
   },
   "label-studio/components/label-studio.yaml": {
-    "revision": 12,
-    "sha256": "4aff10d8f4f25b345271c02d1bff317d3e8d4ec5327925bf94dcec41c9dfa827"
+    "revision": 13,
+    "sha256": "460ea9067abde8fa8940e0e9aad1ec4b4078e816ab9b66d78f0579a6a396ed56"
   },
   "langflow/blueprint.yaml": {
     "revision": 12,
