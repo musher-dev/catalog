@@ -1,5 +1,5 @@
 /**
- * The engines behind "Run a model", under `musher-engines/`.
+ * The engines behind "Run a model", under `model-engines/templates/`.
  *
  * Each item is the Blueprint the platform runs, hidden, for a model an
  * organization runs for itself. The platform answers its parameters and calls it
@@ -41,7 +41,7 @@ const others = [...discoverItems(ITEMS_DIR), ...discoverItems(MUSHER_AGENTS_DIR)
 const engineSlugs = new Set(engines.map((item) => item.slug));
 
 describe('listings kept for running a model', () => {
-  it(`leaves the ${PREFIX} prefix to musher-engines/`, () => {
+  it(`leaves the ${PREFIX} prefix to model-engines/templates/`, () => {
     const taken = others.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
     assert.deepEqual(taken, []);
   });
@@ -104,8 +104,8 @@ for (const item of engines) {
   });
 }
 
-describe('engine-models.yaml', () => {
-  const models = get(read(path.join(REPO_ROOT, 'engine-models.yaml')), 'models') as unknown[];
+describe('model-engines/models.yaml', () => {
+  const models = get(read(path.join(REPO_ROOT, 'model-engines/models.yaml')), 'models') as unknown[];
   const inputsOf = (engine: string): unknown => {
     const item = engines.find((candidate) => candidate.slug === `${PREFIX}${engine}`);
     return item && get(read(item.blueprintPath), 'spec', 'parameters');

@@ -15,7 +15,7 @@ import {
 import { BRIDGE_DIR } from './helpers.ts';
 
 // Copies, not the live items: an unrelated edit to an item must not fail these tests (fixtures/README.md).
-// Only check() reads items/** and musher-agents/**, because proving every live copy of the bridge current is its job.
+// Only check() reads catalog/listings/** and hosted-agents/templates/**, because proving every live copy of the bridge current is its job.
 const COMPONENT_FIXTURES = path.join(BRIDGE_DIR, 'test', 'fixtures', 'components');
 const COMPONENTS = {
   openclaw: path.join(COMPONENT_FIXTURES, 'openclaw.yaml'),
@@ -59,13 +59,13 @@ describe('agents/chat-bridge generator', () => {
     const items = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-items-'));
     const older = buildDist(fs.readFileSync(SOURCE, 'utf8') + '\n// an older bridge\n');
     for (const [slug, harness, d] of [['old', 'openclaw', older], ['current', 'hermes', dist]] as const) {
-      fs.mkdirSync(path.join(items, slug, 'components'), { recursive: true });
-      fs.writeFileSync(path.join(items, slug, 'components', `${harness}.yaml`),
+      fs.mkdirSync(path.join(items, slug, '.musher', 'components'), { recursive: true });
+      fs.writeFileSync(path.join(items, slug, '.musher', 'components', `${harness}.yaml`),
         inlineIntoComponentText(fs.readFileSync(COMPONENTS[harness], 'utf8'), d));
     }
     const stale = check(items);
     assert.equal(stale.length, 1);
-    assert.match(stale[0]!.file, /old[/\\]components[/\\]openclaw\.yaml$/);
+    assert.match(stale[0]!.file, /old[/\\]\.musher[/\\]components[/\\]openclaw\.yaml$/);
     assert.match(stale[0]!.problem, /carries an older bridge/);
   });
 
@@ -147,8 +147,8 @@ describe('agents/chat-bridge generator', () => {
 
   it('check() accepts a payload another zlib compressed differently, and refuses one that inflates to other code', () => {
     const items = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-zlib-'));
-    fs.mkdirSync(path.join(items, 'x', 'components'), { recursive: true });
-    const file = path.join(items, 'x', 'components', 'openclaw.yaml');
+    fs.mkdirSync(path.join(items, 'x', '.musher', 'components'), { recursive: true });
+    const file = path.join(items, 'x', '.musher', 'components', 'openclaw.yaml');
     const base = fs.readFileSync(COMPONENTS.openclaw, 'utf8');
     const current = inlineIntoComponentText(base, dist);
     const other = zlibOther(dist);

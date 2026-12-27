@@ -11,7 +11,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
-ITEM="$REPO/musher-agents/musher-agent-hermes"
+ITEM="$REPO/hosted-agents/templates/musher-agent-hermes/.musher"
 RUN="cdp-relay-hermes-$$"
 WORK="$(mktemp -d)"
 
@@ -31,7 +31,7 @@ WEB_IMG="$(cat "$WORK/web/image")"
 COMPUTER_IMG="$(node -e "const y=require('yaml');console.log(y.parse(require('fs').readFileSync(process.argv[1],'utf8')).spec.workload.source.image)" \
   "$ITEM/components/aio-sandbox.yaml")"
 NODE_IMG="$(node -e "const y=require('yaml');console.log(y.parse(require('fs').readFileSync(process.argv[1],'utf8')).spec.workload.source.image)" \
-  "$REPO/musher-agents/musher-agent-openclaw/components/openclaw.yaml")"
+  "$REPO/hosted-agents/templates/musher-agent-openclaw/.musher/components/openclaw.yaml")"
 KEY="smoke-$(openssl rand -hex 16)"
 mapfile -d '' ARGV < "$WORK/web/argv"
 

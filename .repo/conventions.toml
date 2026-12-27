@@ -6,8 +6,8 @@
 # within 180 days.
 schema_version = 1
 
-# No product directory: what this repository publishes is data, in items/,
-# musher-agents/ and musher-engines/.
+# No product directory: what this repository publishes is data, in catalog/listings/,
+# hosted-agents/templates/ and model-engines/templates/.
 [layout]
 product = ""
 

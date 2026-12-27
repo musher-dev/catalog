@@ -25,15 +25,15 @@ export type CopyPair = { copy: string; of: string };
 
 /** `copy` must equal `of`, byte for byte. Paths are relative to the repository root. */
 export const COPIES: readonly CopyPair[] = [
-  { copy: 'items/n8n-queue/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
-  { copy: 'items/dify/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
-  { copy: 'items/dify/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
-  { copy: 'items/dify/components/seaweedfs.yaml', of: 'items/seaweedfs/components/seaweedfs.yaml' },
-  { copy: 'items/lobehub/components/pgvector.yaml', of: 'items/pgvector/components/pgvector.yaml' },
-  { copy: 'items/lobehub/components/redis.yaml', of: 'items/redis/components/redis.yaml' },
-  { copy: 'items/plane/components/postgres.yaml', of: 'items/postgres/components/postgres.yaml' },
-  { copy: 'items/plane/components/valkey.yaml', of: 'items/valkey/components/valkey.yaml' },
-  { copy: 'items/plane/components/seaweedfs.yaml', of: 'items/seaweedfs/components/seaweedfs.yaml' },
+  { copy: 'catalog/listings/n8n-queue/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/listings/dify/.musher/components/pgvector.yaml', of: 'catalog/listings/pgvector/.musher/components/pgvector.yaml' },
+  { copy: 'catalog/listings/dify/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/listings/dify/.musher/components/seaweedfs.yaml', of: 'catalog/listings/seaweedfs/.musher/components/seaweedfs.yaml' },
+  { copy: 'catalog/listings/lobehub/.musher/components/pgvector.yaml', of: 'catalog/listings/pgvector/.musher/components/pgvector.yaml' },
+  { copy: 'catalog/listings/lobehub/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/listings/plane/.musher/components/postgres.yaml', of: 'catalog/listings/postgres/.musher/components/postgres.yaml' },
+  { copy: 'catalog/listings/plane/.musher/components/valkey.yaml', of: 'catalog/listings/valkey/.musher/components/valkey.yaml' },
+  { copy: 'catalog/listings/plane/.musher/components/seaweedfs.yaml', of: 'catalog/listings/seaweedfs/.musher/components/seaweedfs.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */
