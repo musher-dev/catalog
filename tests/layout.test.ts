@@ -19,6 +19,7 @@ import { describe, it } from 'node:test';
 import {
   BLUEPRINT_FILE,
   COMPONENTS_DIR,
+  CONFIG_FILE,
   LISTING_FILE,
   MEDIA_DIR,
   SLUG_PATTERN,
@@ -30,7 +31,7 @@ import { ITEM_DIRS, ITEMS_DIR, rel } from './lib/paths.ts';
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 /** What a catalog item directory is allowed to hold at its top level. */
-const PERMITTED_ENTRIES = new Set([LISTING_FILE, BLUEPRINT_FILE, COMPONENTS_DIR, MEDIA_DIR]);
+const PERMITTED_ENTRIES = new Set([CONFIG_FILE, LISTING_FILE, BLUEPRINT_FILE, COMPONENTS_DIR, MEDIA_DIR]);
 
 const items = discoverItems();
 
@@ -51,7 +52,7 @@ describe('catalog layout', () => {
     });
   }
 
-  it('gives no two items one slug, across items/ and musher-agents/', () => {
+  it('gives no two items one slug, across catalog/listings/ and hosted-agents/templates/', () => {
     // Within one folder the directory name *is* the slug, so uniqueness is
     // structural. Across the two folders it is not: the platform keys a
     // listing by slug alone, so the same name in both would be one listing.
@@ -70,6 +71,18 @@ for (const item of items) {
   describe(item.label, () => {
     it('is named by a valid slug', () => {
       assert.match(item.slug, SLUG_PATTERN);
+    });
+
+    it(`is a project whose ${CONFIG_FILE} states its slug and nothing else`, () => {
+      // The platform's import names the item by this slug (project v2 §3). An
+      // item configures nothing, so the whole file is fixed, and comparing it
+      // needs no copy of the project schema.
+      const config = path.join(item.root, CONFIG_FILE);
+      assert.ok(fs.existsSync(config), `${rel(item.root)} holds no ${CONFIG_FILE}`);
+      assert.equal(
+        fs.readFileSync(config, 'utf8'),
+        `specVersion: v2\nkind: PROJECT\nmetadata:\n  slug: ${item.slug}\nspec: {}\n`,
+      );
     });
 
     it(`holds ${LISTING_FILE}`, () => {

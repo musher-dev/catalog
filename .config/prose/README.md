@@ -1,6 +1,6 @@
 # Listing prose lint
 
-[`vale.ini`](vale.ini) runs Vale over the prose of every `items/*/listing.yaml`
+[`vale.ini`](vale.ini) runs Vale over the prose of every item's `.musher/listing.yaml`
 (`task lint:prose`). The standard it enforces is
 [`docs/listing-copy.md`](../../docs/listing-copy.md). Spelling is not Vale's:
 `typos` owns it, with its allowlist in

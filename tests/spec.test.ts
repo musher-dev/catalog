@@ -110,9 +110,9 @@ describe('musher-dev/specifications', () => {
  */
 describe('editor settings', () => {
   const GLOBS: Record<string, string> = {
-    listing: 'items/*/listing.yaml',
-    blueprint: 'items/*/blueprint.yaml',
-    component: 'items/*/components/*.yaml',
+    listing: 'catalog/listings/*/.musher/listing.yaml',
+    blueprint: 'catalog/listings/*/.musher/blueprint.yaml',
+    component: 'catalog/listings/*/.musher/components/*.yaml',
   };
 
   it('points the editor at the pinned release of every family', () => {

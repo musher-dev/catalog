@@ -1,6 +1,6 @@
 # Listing copy standard
 
-Every `items/<slug>/listing.yaml` is public. A `BLUEPRINT` listing becomes a
+Every `catalog/listings/<slug>/.musher/listing.yaml` is public. A `BLUEPRINT` listing becomes a
 page titled "{displayName} hosting | Musher", with `summary` as its meta
 description and search snippet and `overview` as its body. These rules are the
 catalog's editorial bar for that copy. They are not specification rules: a
@@ -131,7 +131,7 @@ tells and retired positioning vocabulary.
 - **Third-party names are used nominatively** and imply no endorsement,
   affiliation or sponsorship: "Musher runs Gitea", never "Gitea's
   recommended host". Source: [`NOTICE`](../NOTICE), [`ICONS.md`](../ICONS.md).
-  Check: `storefront.test.ts` requires every file under `items/*/media/` to
+  Check: `storefront.test.ts` requires every file under `catalog/listings/*/.musher/media/` to
   have its item named in both.
 - **Spelling**: typos, with product names it would misread allowlisted in
   [`.config/spelling/typos.toml`](../.config/spelling/typos.toml).
@@ -174,7 +174,7 @@ Source: listing v2 §4.3, §4.4 and §5 in `musher-dev/specifications`.
   the catalog, never its own).
 - **`agentParts`: only the parts a person can choose the tool as**
   (`HARNESS`, `COMPUTER`, `MEMORY`, `TOOLS`, as listing v2 §4.3 and
-  [#108](https://github.com/musher-dev/catalog/issues/108) define them): a
+  [#108](https://github.com/musher-dev/catalog-content/issues/108) define them): a
   harness such as OpenClaw or Hermes Agent is `HARNESS`; a sandbox or browser
   an agent drives is `COMPUTER`; a memory or vector store positioned for
   agents is `MEMORY`; an MCP server or tool service is `TOOLS`. A harness lists

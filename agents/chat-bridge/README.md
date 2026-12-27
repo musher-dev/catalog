@@ -150,7 +150,7 @@ The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes 
     in the contract.
   - Before asking a person, Hermes asks its own "smart approval" reviewer, one more utility model call.
 - **A turn cut off by a restart:** Hermes marks it `unknown` and blocks its thread until a client discards it
-  ([#191](https://github.com/musher-dev/catalog/issues/191)). It does this by itself for messaging platforms,
+  ([#191](https://github.com/musher-dev/catalog-content/issues/191)). It does this by itself for messaging platforms,
   not for API runs.
   - The bridge keeps the ids of its unfinished runs in `$HERMES_HOME/musher-chat-bridge/hermes-runs.json`.
   - Before it sends a message, it cancels the thread's queued runs, then discards its lost one. The order
@@ -167,7 +167,7 @@ npm run bridge:build          # after changing src/bridge.ts; npm test fails unt
 task bridge:smoke             # Docker; in the dev container: heavy --light -- agents/chat-bridge/smoke/smoke.sh
 ```
 
-The smoke test boots the two hosted items (`musher-agents/`) with their real component commands and memory (4
+The smoke test boots the two hosted items (`hosted-agents/templates/`) with their real component commands and memory (4
 GB), with the current bridge
 inlined. It uses a stub model, so nothing is paid for, and a stub relay over HTTPS with a throwaway CA.
 For each harness it checks:
@@ -195,7 +195,7 @@ It takes about four minutes once the images are pulled. It is not in CI: the two
 
 For each harness component:
 
-1. Run `npm run bridge:inline -- items/<item>/components/<component>.yaml`.
+1. Run `npm run bridge:inline -- catalog/listings/<item>/.musher/components/<component>.yaml`.
 2. Add two optional inputs: `chatRelayURL` (to `MUSHER_CHAT_RELAY_URL`) and `chatKey` (sensitive, to
    `MUSHER_CHAT_KEY`).
 3. In the blueprint, bind both to parameters of the same names that carry no default and no `ui`.

@@ -1,4 +1,4 @@
-# Musher catalog: agent-facing notes
+# Musher catalog content: agent-facing notes
 
 @README.md
 
@@ -8,8 +8,9 @@ only what an agent gets wrong without being told.
 - **Never edit a released document without raising its `metadata.revision`**, a
   comment included. Then run `npm run revisions:lock`. The platform refuses
   different text at a revision it already holds.
-- **A listing under `musher-agents/` is live configuration.** Importing one
-  changes what new hosted agents run. Change it only when asked to.
+- **A listing under `hosted-agents/templates/` is live configuration.**
+  Importing one changes what new hosted agents run. Change it only when asked
+  to.
 - **Merging here changes nothing on Musher.** An operator imports items through
   Backstage's Catalog Sync. Never say a change is live because it merged.
 - **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts

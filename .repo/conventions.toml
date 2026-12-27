@@ -6,8 +6,8 @@
 # within 180 days.
 schema_version = 1
 
-# No product directory: what this repository publishes is data, in items/,
-# musher-agents/ and musher-engines/.
+# No product directory: what this repository publishes is data, in catalog/listings/,
+# hosted-agents/templates/ and model-engines/templates/.
 [layout]
 product = ""
 
@@ -21,5 +21,5 @@ product = ""
 requirement = "COPY-02"
 paths = [".config/prose/vale.ini"]
 reason = "The Vale styles are copies from platform-marketing, taken at MusherProse 0.9.5. Refreshing them brings new rules to every listing's copy, which is a change of its own."
-tracking = "https://github.com/musher-dev/catalog/issues/197"
+tracking = "https://github.com/musher-dev/catalog-content/issues/197"
 expires = "2027-03-31"

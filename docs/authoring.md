@@ -136,7 +136,7 @@ not square or is under 256 px a side, and a screenshot over 4096 px a side
 
 ## Files
 
-Text files under `items/` use LF only (`CATALOG_LINE_ENDINGS`), and
+Text files under `catalog/listings/` use LF only (`CATALOG_LINE_ENDINGS`), and
 `.gitattributes` normalizes what git stores. This repository is public, so
 comments cite issues, upstream files and releases, never an internal run id
 (`CATALOG_INTERNAL_REFERENCE`). Write "in a live deploy test" and cite the

@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 
 import { discoverItems, isRecord, loadItemDocuments } from './lib/catalog.ts';
 
-describe('items/doom', () => {
+describe('catalog/listings/doom/.musher', () => {
   it('offers the deployer no generated credential to sign in with', async () => {
-    const item = discoverItems().find(({ label }) => label === 'items/doom');
+    const item = discoverItems().find(({ label }) => label === 'catalog/listings/doom/.musher');
     assert.ok(item);
     const { blueprint } = await loadItemDocuments(item);
     const spec = isRecord(blueprint?.value) ? blueprint.value.spec : undefined;

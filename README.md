@@ -1,19 +1,26 @@
-# Musher catalog
+# Musher catalog content
 
-The platform-curated catalog for [Musher](https://musher.dev) — the one-click
-deployable items that appear in the storefront.
+The curated content [Musher](https://musher.dev) publishes: catalog listings,
+hosted-agent templates and inference engine templates.
 
-Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/catalog/tree/badges)
+Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-content/raw/badges/engineering-conventions.svg)](https://github.com/musher-dev/catalog-content/tree/badges)
 
-Each item is a **self-contained directory** under `items/` holding the three
-authoring surfaces a catalog entry spans: its **components** (the building
-blocks), its **blueprint** (the composition graph), and its **listing** (the
-storefront wrapper). All three use the Musher spec-document envelope, defined
+| Folder | What it holds |
+| --- | --- |
+| `catalog/listings/` | The items the storefront offers |
+| `hosted-agents/templates/` | The Blueprints behind Musher's hosted agents |
+| `model-engines/templates/` | The engines behind **Run a model**, with `model-engines/models.yaml` |
+| `agents/` | The source of the scripts some components carry |
+
+Each item is a **self-contained Musher project**, a directory whose `.musher/`
+holds the three authoring surfaces a catalog entry spans: its **components**
+(the building blocks), its **blueprint** (the composition graph), and its
+**listing** (the storefront wrapper). All three use the Musher spec-document envelope, defined
 normatively in
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications).
 
-> **Third-party marks.** The icons under `items/*/media/` are the official marks
-> of the upstream projects they identify. They remain the property of their
+> **Third-party marks.** The icons under each item's `.musher/media/` are the
+> official marks of the upstream projects they identify. They remain the property of their
 > respective owners, are included for nominative identification only, and are
 > **not** covered by this repository's `LICENSE`. See [`NOTICE`](./NOTICE) and
 > [`ICONS.md`](./ICONS.md).
@@ -21,32 +28,40 @@ normatively in
 ## Layout
 
 ```text
-items/
+catalog/listings/
 └── <slug>/                     # ONE self-contained item per directory
-    ├── listing.yaml            # catalog listing
-    ├── blueprint.yaml          # node graph; absent for a COMPONENT item
-    ├── components/
-    │   └── <name>.yaml         # ≥1; every file referenced by blueprint.yaml,
-    │                           # exactly 1 in a COMPONENT item
-    └── media/                  # optional assets
-        ├── icon.png
-        ├── og.png              # generated social preview card (task og:build)
-        └── screenshots/*.png
+    └── .musher/
+        ├── config.yaml         # marks the project and states its slug
+        ├── listing.yaml        # catalog listing
+        ├── blueprint.yaml      # node graph; absent for a COMPONENT item
+        ├── components/
+        │   └── <name>.yaml     # ≥1; every file referenced by blueprint.yaml,
+        │                       # exactly 1 in a COMPONENT item
+        └── media/              # optional assets
+            ├── icon.png
+            ├── og.png          # generated social preview card (task og:build)
+            └── screenshots/*.png
 ```
 
-The directory name **is** the slug, so slug uniqueness is structural.
+The other two folders have the same layout. The directory name **is** the slug,
+so slug uniqueness is structural, and `config.yaml` is the same five lines in
+every item, with that slug.
+
+A comment in a document may still name another item by its old path,
+`items/<slug>/`, `musher-agents/<slug>/` or `musher-engines/<slug>/`. Changing a
+comment needs a new revision, so each goes when its document next changes.
 
 ### Listings kept for agent templates
 
-`musher-agents/<slug>/` holds the Blueprints behind Musher's hosted agents
+`hosted-agents/templates/` holds the Blueprints behind Musher's hosted agents
 ([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
-[#155](https://github.com/musher-dev/catalog/issues/155)). An item there has the
+[#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets every contract below, and `npm test`, Vale and typos read
-it as they read `items/`. On top of that, `tests/musher-agents.test.ts` holds
-what is particular to it:
+it as they read `catalog/listings/`. On top of that,
+`tests/musher-agents.test.ts` holds what is particular to it:
 
-- its slug is `musher-agent-<harness>`, a prefix no item under `items/` takes,
-  and no slug appears in both folders;
+- its slug is `musher-agent-<harness>`, a prefix no item under
+  `catalog/listings/` takes, and no slug appears in both folders;
 - its listing is a `BLUEPRINT` whose `agentParts` are exactly `HARNESS`, and
   its summary says it is a hosted agent's;
 - its Blueprint declares `mcpServers` and `mcpCredential1`, the parameters an
@@ -60,7 +75,7 @@ a tool from.
 
 ### Listings kept for running a model
 
-`musher-engines/<slug>/` holds the engines behind **Run a model** on the
+`model-engines/templates/` holds the engines behind **Run a model** on the
 Console's Models page: vLLM, the default, SGLang and llama.cpp. They are kept as
 the agents' listings are: same layout, same contracts, and never offered in the
 catalog. `tests/musher-engines.test.ts` holds what is particular to them:
@@ -74,7 +89,7 @@ catalog. `tests/musher-engines.test.ts` holds what is particular to them:
 - only `/v1` passes the platform's sign-in, or for SGLang the three paths under it
   the gateway calls, and the key is required and at least 16 characters.
 
-`engine-models.yaml` lists the models offered by name, with what each
+`model-engines/models.yaml` lists the models offered by name, with what each
 engine needs to serve them and which engines have served them on a Musher GPU.
 
 platform-api hides a kept listing by its slug's prefix, `musher-engine-` as well
@@ -172,7 +187,7 @@ and `task lint:prose` (Vale) and `task lint:spelling` (typos) check the prose.
 
 ## Adding an item
 
-Create `items/<slug>/` with a component file per building block. The
+Create `catalog/listings/<slug>/.musher/` with a component file per building block. The
 [authoring guide](docs/authoring.md) says how to meet the contracts above, and
 what to check before changing an item that is already released.
 
@@ -525,5 +540,5 @@ rebrand, a clearer summary — are welcome as pull requests.
 ## License
 
 The YAML and prose in this repository are covered by [`LICENSE`](./LICENSE).
-The third-party marks under `items/*/media/` are **not** — see
+The third-party marks under `catalog/listings/*/.musher/media/` are **not** — see
 [`NOTICE`](./NOTICE).
