@@ -560,16 +560,16 @@
     "sha256": "e746f68aee0c02b2c9c96fa8f7725d3520490ab6e15bafc12d3df536758b31d3"
   },
   "ollama/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "99c5af45f22a4293916b6cf9ccb42013c2888eb26a900c46a0a8aa4156f232b0"
+    "revision": 3,
+    "sha256": "f5f19948bc6150e5088904b21d338e1376ed97d69d5b9324ee398828ef1e31d3"
   },
   "ollama/components/ollama.yaml": {
     "revision": 1,
     "sha256": "b21072511cec1e328bdb8490f4e96f71b143b60f598e88ca07776926339b5ffb"
   },
   "ollama/components/open-webui.yaml": {
-    "revision": 1,
-    "sha256": "d242f176c1a25fc78b34c322c2c59646ef2f8015477a2878db92604d4b945c61"
+    "revision": 2,
+    "sha256": "df780f5d096b9c40bdbc3d8ecf5c0fb4dbde7a4bbdcd7579aba08c940b27342a"
   },
   "open-webui-stack/blueprint.yaml": {
     "revision": 2,
