@@ -2,6 +2,9 @@
 node_modules/
 *.tsbuildinfo
 
+# The release bundle (`task contracts:bundle`).
+/dist/
+
 # Personal lefthook overrides, auto-merged beside .config/lefthook.yml.
 /.config/lefthook-local.yml
 

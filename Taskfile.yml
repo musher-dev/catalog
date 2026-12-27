@@ -20,8 +20,9 @@ vars:
   MD_CONFIG: .config/markdown/markdownlint.jsonc
   MARKDOWNLINT: node_modules/.bin/markdownlint-cli2
   # Vale styles copied verbatim from upstream: their bytes are pinned by a lock,
-  # so they keep upstream's formatting (.config/prose/README.md).
-  MD_IGNORE: '"#node_modules" "#.config/prose/styles"'
+  # so they keep upstream's formatting (.config/prose/README.md). release-please
+  # writes the changelog.
+  MD_IGNORE: '"#node_modules" "#.config/prose/styles" "#CHANGELOG.md"'
   VALE_CONFIG: .config/prose/vale.ini
   TYPOS_CONFIG: .config/spelling/typos.toml
   # Every listing, as the shell expands it.
@@ -51,7 +52,8 @@ tasks:
     desc: Run every check CI runs
     cmds:
       - task: check:types
-      - task: check:catalog
+      - task: contracts:check
+      - task: contracts:breaking
       - task: lint
       - task: conventions
 
@@ -86,6 +88,28 @@ tasks:
     aliases: [check:catalog]
     cmds:
       - npm test
+
+  # ===========================================================================
+  # Releases (README.md, "Releases")
+  #
+  # The names are engineering-conventions' (IFACE-11): every repository others
+  # build on answers to the same ones.
+  # ===========================================================================
+
+  contracts:check:
+    desc: Check every released item, and what is generated into it (the corpus suite)
+    cmds:
+      - task: test
+
+  contracts:breaking:
+    desc: Fail when an item the last release held is gone or went back, and no commit marks the break
+    cmds:
+      - node --disable-warning=ExperimentalWarning scripts/contracts.ts breaking
+
+  contracts:bundle:
+    desc: Build the release bundle of the committed content, and its SHA256SUMS, into dist/
+    cmds:
+      - node --disable-warning=ExperimentalWarning scripts/contracts.ts bundle
 
   test:item:
     desc: Validate one item — task test:item -- redis

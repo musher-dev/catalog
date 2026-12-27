@@ -22,7 +22,7 @@ pre-commit:
   parallel: true
   jobs:
     - name: types
-      glob: 'tests/**/*.ts'
+      glob: '{tests,agents,scripts}/**/*.ts'
       run: task typecheck
       fail_text: "The TypeScript does not typecheck. Run 'task typecheck'."
 
@@ -57,7 +57,7 @@ pre-commit:
     - name: markdown
       glob: '**/*.md'
       # Upstream's Vale styles, copied verbatim and pinned by a lock.
-      exclude: ['.config/prose/styles/**']
+      exclude: ['.config/prose/styles/**', 'CHANGELOG.md']
       run: node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc {staged_files}
       fail_text: "Markdown lint failed. Run 'task fmt:md' for what it can fix, then 'task check:md'."
 

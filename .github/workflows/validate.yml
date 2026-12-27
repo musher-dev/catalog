@@ -89,7 +89,17 @@ jobs:
         run: task conventions
 
       - name: Validate the corpus
-        run: task test
+        run: task contracts:check
+
+      # The title becomes the commit on main, so a break it marks passes. After
+      # editing only the title, re-run this workflow: it does not run on that.
+      - name: Compare the items with the last release
+        env:
+          PULL_REQUEST_TITLE: ${{ github.event.pull_request.title }}
+        run: task contracts:breaking
+
+      - name: Build the release bundle
+        run: task contracts:bundle
 
   # ===========================================================================
   # Validate / Required: the single merge-blocking context from this workflow.
