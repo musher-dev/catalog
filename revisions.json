@@ -464,12 +464,12 @@
     "sha256": "311c51a0d71b85d750c9844fe2bdefa2b1fa341d3bcc347347ed55f6a671fa44"
   },
   "mlflow/blueprint.yaml": {
-    "revision": 14,
-    "sha256": "33a6cd3346bb9e171072d27814b297db3cbaf7d99cdb3fca9a25178436b35594"
+    "revision": 15,
+    "sha256": "e9a58214d31f9ce1e3785ccd81ba173e99d43e668c3b0f9ca7e1f409f584fb1a"
   },
   "mlflow/components/mlflow.yaml": {
-    "revision": 14,
-    "sha256": "3c8b4cdcb7c622f286bebbbfaf832ef2628176b1587b875cdc484c35404304a2"
+    "revision": 15,
+    "sha256": "9f5b335592f2f3fbb772059c0b68dc33e9dbe041cf201e99be6cf5a6de354639"
   },
   "musher-agent-hermes/blueprint.yaml": {
     "revision": 10,
