@@ -572,16 +572,16 @@
     "sha256": "d242f176c1a25fc78b34c322c2c59646ef2f8015477a2878db92604d4b945c61"
   },
   "open-webui-stack/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "4bb3db2dcc00cce231df4e195af92bfb3b3b6f1e9e700651949224682b47c567"
+    "revision": 3,
+    "sha256": "12d639619370d50efe0523091fbc2731fc9181647e71b7018db9c1aae1da9cf2"
   },
   "open-webui-stack/components/llm.yaml": {
     "revision": 4,
     "sha256": "f63ade36cf78e5824638af2ccb68d1642e12b7086696420a17e33b36a191af97"
   },
   "open-webui-stack/components/open-webui.yaml": {
-    "revision": 1,
-    "sha256": "19cf44a24f370509dc3c7a317bd660127b1a9bf6c24b72c36e74d27c64a2586d"
+    "revision": 2,
+    "sha256": "aa209670b3cd4750bcd3b7b8f29675e57b37d433b9534550503c462c035a882d"
   },
   "open-webui-stack/components/pgvector.yaml": {
     "revision": 2,
