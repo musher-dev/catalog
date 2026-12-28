@@ -28,7 +28,7 @@ one surface, and these routes take only the `agent-chat` audience.
 ## Authentication
 
 - Every request carries `Authorization: Bearer <agent-chat key>`.
-  - The key is the `MUSHER_CHAT_KEY` input.
+  - The key is the component's `chatKey` input, which the bridge reads as `MUSHER_CHAT_KEY`.
   - Its audience is `agent-chat`, and it is bound to one deployment node.
   - A key from another audience is refused.
 - The relay derives the agent from the key alone. No request names a deployment, and the bridge can act

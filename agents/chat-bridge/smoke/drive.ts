@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { HERMES_KEY } from '../generate.ts';
 import { assertValid } from '../test/helpers.ts';
 
 const RELAY = process.env.SMOKE_RELAY!;
@@ -72,6 +73,24 @@ function bridgePids(agent: Agent): string[] {
   return execFileSync('docker', ['exec', `${RUN}-${agent}`, 'sh', '-c', script], { encoding: 'utf8' }).split(/\s+/).filter(Boolean);
 }
 
+/**
+ * Hermes' own terminal tool, given the environment its supervisor gives the gateway. Its shell must not hold the chat
+ * key under any name, so this looks for the value. The key is first read where it must be, or the check proves nothing.
+ */
+function checkHermesShell() {
+  const script = [
+    'import os',
+    'from tools.environments.local import LocalEnvironment',
+    `key = os.environ["${HERMES_KEY}"]`,
+    'out = LocalEnvironment(cwd="/tmp", timeout=30).execute("env")["output"]',
+    'print("answered" if "PATH=" in out else "silent", "held" if not key or key in out else "absent")',
+  ].join('\n');
+  const said = execFileSync('docker', ['exec', '-u', 'hermes', '-w', '/opt/hermes', `${RUN}-hermes`,
+    '/opt/hermes/.venv/bin/python', '-c', script], { encoding: 'utf8' }).trim().split('\n').at(-1);
+  assert.equal(said, 'answered absent', 'hermes: a tool shell must not hold the chat key');
+  say('hermes', 'a tool shell does not hold the chat key');
+}
+
 /** Main-agent requests (they offer tools) of one conversation, in order: they must only ever append. */
 function checkPrefix(agent: Agent, marker: string) {
   const requests = fs.readdirSync(MODEL_LOGS).sort()
@@ -117,6 +136,7 @@ async function restartMidTurn(agent: Agent, threadId: string, instance: string) 
 async function scenario(agent: Agent) {
   const instance = await ready(agent);
   say(agent, 'bridge connected to the harness and the relay');
+  if (agent === 'hermes') checkHermesShell();
 
   const { thread } = await command(agent, { type: 'thread.create' });
   const { threads } = await command(agent, { type: 'thread.list' });
