@@ -75,7 +75,7 @@ docker run -d --name "$RUN-openclaw" --network "$RUN" --memory 4g --memory-swap 
   -e OPENCLAW_IDENTITY_HEADER=x-musher-viewer "$OC_IMG" "${OC_ARGV[@]}" >/dev/null
 mapfile -d '' HE_ARGV < "$WORK/hermes/argv"
 docker run -d --name "$RUN-hermes" --network "$RUN" --memory 4g --memory-swap 4g --env-file "$WORK/hermes/env" "${common[@]}" \
-  -e MUSHER_CHAT_KEY="$HE_KEY" -e HERMES_DASHBOARD=0 "$HE_IMG" "${HE_ARGV[@]}" >/dev/null
+  -e HERMES_CUSTOM_MUSHER_CHAT_API_KEY="$HE_KEY" -e HERMES_DASHBOARD=0 "$HE_IMG" "${HE_ARGV[@]}" >/dev/null
 
 RELAY_TEST="http://$(docker port "$RUN-relay" 9100/tcp | head -n 1)"
 echo "smoke: containers up; driving through $RELAY_TEST"

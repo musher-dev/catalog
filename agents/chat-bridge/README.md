@@ -36,8 +36,8 @@ launcher into the component's own boot command, just above the final `exec` of t
   - If both `MUSHER_CHAT_RELAY_URL` and `MUSHER_CHAT_KEY` are set, it starts a background restart loop.
   - The loop runs `node --input-type=module -e "…gunzipSync(…'H4sI…')…" -- openclaw`, which inflates the
     bridge with Node's own zlib and imports it as a `data:` URL.
-- **Hermes (`python`):** seven lines that check the same two settings, then run the same loop with
-  `subprocess.Popen`.
+- **Hermes (`python`):** seven lines that check the same two settings, the key under its Hermes name (see
+  [Configuration](#configuration)), then run the same loop with `subprocess.Popen`.
 
 How it behaves:
 
@@ -60,7 +60,7 @@ The bridge reads only the environment. It never logs or echoes either Musher val
 | Variable | From | Meaning |
 | --- | --- | --- |
 | `MUSHER_CHAT_RELAY_URL` | a new optional input | The relay's base URL, `https://<api>/hosted-agent-bridge/v1`. It must be `https://` with a path and no credentials, query or fragment; the bridge appends `/commands` and `/events`. |
-| `MUSHER_CHAT_KEY` | a new optional, sensitive input | The `agent-chat` key the relay issued for this node |
+| `MUSHER_CHAT_KEY` | a new optional, sensitive input | The `agent-chat` key the relay issued for this node. In a Hermes component the input sets `HERMES_CUSTOM_MUSHER_CHAT_API_KEY`, and the launcher gives it to the bridge under this name |
 | `OPENCLAW_GATEWAY_PASSWORD`, `OPENCLAW_STATE_DIR` | the OpenClaw component's existing inputs | The loopback-only gateway password, and where the bridge keeps its device key |
 | `HERMES_HOME` | the Hermes component's existing input | Whose `.env` holds `API_SERVER_KEY`, Hermes' own loopback key, which the image generates |
 
@@ -74,6 +74,9 @@ The bridge reads only the environment. It never logs or echoes either Musher val
 - **The key stays with the bridge:** the launcher unsets `MUSHER_CHAT_KEY` and `MUSHER_CHAT_RELAY_URL` (sh) or pops
   them from `os.environ` (Python) after it starts the bridge and before it execs the harness. So the harness, and
   every tool shell its model runs, does not inherit them: `env` in a tool call does not show the key.
+  - **Hermes differs:** its image starts the gateway and the dashboard under a supervisor, with the container's
+    environment, so those two do hold the key. It has a name that Hermes strips from every child it spawns,
+    `HERMES_CUSTOM_*_API_KEY`, so their tool shells do not inherit it. The smoke test looks for the key's value in one.
   - **What is left:** the bridge's own process still holds the key, and it runs as the harness's uid. A process of
     that uid that goes looking can read it from `/proc/<bridge pid>/environ`. A prompt-injected agent that does
     so could open the command stream as this agent until the key expires (89 days; rotation is
@@ -197,7 +200,7 @@ For each harness component:
 
 1. Run `npm run bridge:inline -- catalog/listings/<item>/.musher/components/<component>.yaml`.
 2. Add two optional inputs: `chatRelayURL` (to `MUSHER_CHAT_RELAY_URL`) and `chatKey` (sensitive, to
-   `MUSHER_CHAT_KEY`).
+   `MUSHER_CHAT_KEY`, or to `HERMES_CUSTOM_MUSHER_CHAT_API_KEY` in a Hermes component).
 3. In the blueprint, bind both to parameters of the same names that carry no default and no `ui`.
    platform-api fills them at commission: `chatKey` with the agent-chat key it issues, and
    `chatRelayURL` with its own `/hosted-agent-bridge/v1` URL. The template revision names both

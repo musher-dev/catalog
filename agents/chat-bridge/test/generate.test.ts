@@ -6,10 +6,10 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, it } from 'node:test';
 
-import { parse } from 'yaml';
+import { parse, parseDocument } from 'yaml';
 
 import {
-  BEGIN, buildDist, carriesBridge, check, inlineIntoCommand, inlineIntoComponentText, LOADER_HEAD, LOADER_TAIL, pack,
+  BEGIN, buildDist, carriesBridge, check, HERMES_KEY, inlineIntoCommand, inlineIntoComponentText, LOADER_HEAD, LOADER_TAIL, pack,
   payloadOf, pyBlock, shBlock, SOURCE, unpack, withoutBridge,
 } from '../generate.ts';
 import { BRIDGE_DIR } from './helpers.ts';
@@ -106,7 +106,7 @@ describe('agents/chat-bridge generator', () => {
     const wait = `import time\nfor _ in range(100):\n    if os.path.exists(${JSON.stringify(record)}): break\n    time.sleep(0.05)\n`;
     const harness = 'os.execvp("sh", ["sh", "-c", "printf \'harness:%s\\\\n\' \\"${MUSHER_CHAT_KEY:-unset}\\""])\n';
     const r = spawnSync('python3', ['-c', `import os\nimport subprocess\n${pyBlock('hermes', dist)}${wait}${harness}`],
-      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }, encoding: 'utf8',
+      { env: { PATH: `${dir}:${process.env.PATH}`, MUSHER_CHAT_RELAY_URL: 'https://r', [HERMES_KEY]: 'k' }, encoding: 'utf8',
         timeout: 20_000 });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, 'harness:unset\n');
@@ -130,8 +130,21 @@ describe('agents/chat-bridge generator', () => {
       { env: { PATH: `${dir}:${process.env.PATH}`, ...env }, encoding: 'utf8', timeout: 20_000 });
     assert.equal(run({ MUSHER_CHAT_RELAY_URL: 'https://r' }).status, 0);
     assert.equal(fs.existsSync(record), false);
-    assert.equal(run({ MUSHER_CHAT_RELAY_URL: 'https://r', MUSHER_CHAT_KEY: 'k' }).status, 0);
+    assert.equal(run({ MUSHER_CHAT_RELAY_URL: 'https://r', [HERMES_KEY]: 'k' }).status, 0);
     assert.match(fs.readFileSync(record, 'utf8'), /^--input-type=module\n[\s\S]*\n--\nhermes\n$/);
+  });
+
+  it('check() refuses a Hermes component whose key has a name its tools inherit', () => {
+    const items = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-name-'));
+    fs.mkdirSync(path.join(items, 'x', '.musher', 'components'), { recursive: true });
+    const file = path.join(items, 'x', '.musher', 'components', 'hermes-agent.yaml');
+    const doc = parseDocument(inlineIntoComponentText(fs.readFileSync(COMPONENTS.hermes, 'utf8'), dist));
+    for (const [envVar, problems] of [[HERMES_KEY, 0], ['MUSHER_CHAT_KEY', 1]] as const) {
+      doc.setIn(['spec', 'contract', 'inputs', 'chatKey'], { schema: { type: 'string' }, sensitive: true, target: { envVar } });
+      fs.writeFileSync(file, doc.toString({ lineWidth: 0 }));
+      assert.equal(check(items).length, problems, envVar);
+    }
+    assert.match(HERMES_KEY, /^HERMES_CUSTOM_.+_API_KEY$/);
   });
 
   it('carries the bridge gzipped, and the loader really inflates and imports it with Node alone', () => {
