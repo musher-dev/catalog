@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     LiteLLM proxy with its database and cache, issuing virtual keys and
     recording spend in front of many model providers.
@@ -30,6 +30,9 @@ spec:
         periodSeconds: 10
         timeoutSeconds: 5
         failureThreshold: 60
+      # No initial delay: the startup probe above carries the wait, and a
+      # delay here holds an app that is already serving out of routing. It was
+      # 120 s from the container's start.
       readiness:
         # With a database configured, proxy_cli.run_server builds DATABASE_URL
         # and applies the Prisma migrations BEFORE uvicorn binds 4000
@@ -41,7 +44,6 @@ spec:
         http:
           endpoint: primary
           path: /health/readiness
-        initialDelaySeconds: 120
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 10

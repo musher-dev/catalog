@@ -280,20 +280,20 @@
     "sha256": "9225a02a1b951e7e515311d3db55498b2cd0422f25c38b1ea531cbb876227691"
   },
   "label-studio/blueprint.yaml": {
-    "revision": 11,
-    "sha256": "9770848c89785b24c65a31d7aed1c5fb2ff2b39a1533ed8b26ae0843f8a007ed"
+    "revision": 12,
+    "sha256": "245e64f71624ea91b421a1ff844b120ebd83fcc7012521cab26023dd95aba297"
   },
   "label-studio/components/label-studio.yaml": {
-    "revision": 12,
-    "sha256": "4aff10d8f4f25b345271c02d1bff317d3e8d4ec5327925bf94dcec41c9dfa827"
+    "revision": 13,
+    "sha256": "460ea9067abde8fa8940e0e9aad1ec4b4078e816ab9b66d78f0579a6a396ed56"
   },
   "langflow/blueprint.yaml": {
-    "revision": 12,
-    "sha256": "0e3d090fe1b4807ed157ad7e3ff371ab24addb7b1afbc24b416d8b7225fbfba2"
+    "revision": 13,
+    "sha256": "8ca39780d95d9425ac5ba37d4027ad14697eb1bc7bb9b6905078cd98346a9b4e"
   },
   "langflow/components/langflow.yaml": {
-    "revision": 10,
-    "sha256": "36f2ac685349f0a964ce6cfec0630b912da501b5a08314d487ead7298335289a"
+    "revision": 11,
+    "sha256": "bcfedaf40d7194765fc77e1fd24c16a689bb569515ffac271bcb646796375074"
   },
   "langfuse/blueprint.yaml": {
     "revision": 4,
@@ -352,12 +352,12 @@
     "sha256": "dd759a09f81a8bd6ad03be8c8951101342f02491d4d28a3c744a280e9b2e31a2"
   },
   "litellm-stack/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "def1083a8b6bc1b38ca7ebdf236a5b81539792b952a592948500c94c42c06a8d"
+    "revision": 7,
+    "sha256": "82048f24091dca99eb5dc5ff5cd44965f234e738ea9871f00f09469ceee460fa"
   },
   "litellm-stack/components/litellm.yaml": {
-    "revision": 3,
-    "sha256": "cb28a75088bd8535dd832b30d7d8ba65c0fbecacd6d780ac38ecbc44c8e8f0d8"
+    "revision": 4,
+    "sha256": "3f0f7731e75d997869d592b71c3f963f747bdde826a7f504532148d7575ed3d5"
   },
   "litellm-stack/components/postgres.yaml": {
     "revision": 4,
@@ -464,12 +464,12 @@
     "sha256": "311c51a0d71b85d750c9844fe2bdefa2b1fa341d3bcc347347ed55f6a671fa44"
   },
   "mlflow/blueprint.yaml": {
-    "revision": 14,
-    "sha256": "33a6cd3346bb9e171072d27814b297db3cbaf7d99cdb3fca9a25178436b35594"
+    "revision": 15,
+    "sha256": "e9a58214d31f9ce1e3785ccd81ba173e99d43e668c3b0f9ca7e1f409f584fb1a"
   },
   "mlflow/components/mlflow.yaml": {
-    "revision": 14,
-    "sha256": "3c8b4cdcb7c622f286bebbbfaf832ef2628176b1587b875cdc484c35404304a2"
+    "revision": 15,
+    "sha256": "9f5b335592f2f3fbb772059c0b68dc33e9dbe041cf201e99be6cf5a6de354639"
   },
   "musher-agent-hermes/blueprint.yaml": {
     "revision": 10,
@@ -560,28 +560,28 @@
     "sha256": "e746f68aee0c02b2c9c96fa8f7725d3520490ab6e15bafc12d3df536758b31d3"
   },
   "ollama/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "99c5af45f22a4293916b6cf9ccb42013c2888eb26a900c46a0a8aa4156f232b0"
+    "revision": 3,
+    "sha256": "f5f19948bc6150e5088904b21d338e1376ed97d69d5b9324ee398828ef1e31d3"
   },
   "ollama/components/ollama.yaml": {
     "revision": 1,
     "sha256": "b21072511cec1e328bdb8490f4e96f71b143b60f598e88ca07776926339b5ffb"
   },
   "ollama/components/open-webui.yaml": {
-    "revision": 1,
-    "sha256": "d242f176c1a25fc78b34c322c2c59646ef2f8015477a2878db92604d4b945c61"
+    "revision": 2,
+    "sha256": "df780f5d096b9c40bdbc3d8ecf5c0fb4dbde7a4bbdcd7579aba08c940b27342a"
   },
   "open-webui-stack/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "4bb3db2dcc00cce231df4e195af92bfb3b3b6f1e9e700651949224682b47c567"
+    "revision": 3,
+    "sha256": "12d639619370d50efe0523091fbc2731fc9181647e71b7018db9c1aae1da9cf2"
   },
   "open-webui-stack/components/llm.yaml": {
     "revision": 4,
     "sha256": "f63ade36cf78e5824638af2ccb68d1642e12b7086696420a17e33b36a191af97"
   },
   "open-webui-stack/components/open-webui.yaml": {
-    "revision": 1,
-    "sha256": "19cf44a24f370509dc3c7a317bd660127b1a9bf6c24b72c36e74d27c64a2586d"
+    "revision": 2,
+    "sha256": "aa209670b3cd4750bcd3b7b8f29675e57b37d433b9534550503c462c035a882d"
   },
   "open-webui-stack/components/pgvector.yaml": {
     "revision": 2,

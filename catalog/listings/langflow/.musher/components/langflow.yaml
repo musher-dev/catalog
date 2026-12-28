@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: >-
     Langflow visual flow builder for LLM applications, signing viewers in from
     the platform's signed assertion, with its database on one volume.
@@ -41,6 +41,9 @@ spec:
         periodSeconds: 10
         timeoutSeconds: 5
         failureThreshold: 60
+      # No initial delay: the startup probe above carries the wait, and a
+      # delay here holds an app that is already serving out of routing. It was
+      # 60 s from the container's start.
       readiness:
         # /health_check answers only once the app (incl. DB) is genuinely up;
         # uvicorn serves /health before the app finishes booting, which would
@@ -50,7 +53,6 @@ spec:
         http:
           endpoint: primary
           path: /health_check
-        initialDelaySeconds: 60
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 5
