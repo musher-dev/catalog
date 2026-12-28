@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 14
+  revision: 15
   description: >-
     MLflow tracking server with its own login, its metadata store, user store
     and proxied artifacts on one volume.
@@ -63,7 +63,8 @@ spec:
             - /v1/traces
     health:
       startup:
-        # An existing deployment's first start on a newer MLflow migrates its
+        # A first boot creates the SQLite schema before the server listens, and
+        # an existing deployment's first start on a newer MLflow migrates its
         # database before the server listens: SqlAlchemyStore finds new ORM
         # tables missing and runs the migrations inside `mlflow server`
         # (_all_tables_exist and _upgrade_db, store/db/utils.py, v3.18.0).
@@ -77,6 +78,9 @@ spec:
         periodSeconds: 10
         timeoutSeconds: 5
         failureThreshold: 180
+      # No initial delay: the startup probe above carries the wait, and a
+      # delay here holds an app that is already serving out of routing. It was
+      # 120 s from the container's start.
       readiness:
         # /health is MLflow's dedicated auth-bypassing 200 "OK"; the root
         # serves the heavy React bundle (mlflow/server/__init__.py). The auth
@@ -85,10 +89,6 @@ spec:
         http:
           endpoint: primary
           path: /health
-        # First boot creates the SQLite schema before the server listens; the
-        # old 30s + 3-failure gate expired mid-init and the agent SIGTERM'd the
-        # container (observed live). Same shape as the label-studio budget.
-        initialDelaySeconds: 120
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 10
