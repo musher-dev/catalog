@@ -11,13 +11,17 @@ only what an agent gets wrong without being told.
 - **A listing under `hosted-agents/templates/` is live configuration.**
   Importing one changes what new hosted agents run. Change it only when asked
   to.
-- **Merging here changes nothing on Musher.** An operator imports items through
+- **Merging here changes nothing on Musher,** and neither does a release. An operator imports items through
   Backstage's Catalog Sync. Never say a change is live because it merged.
 - **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
   every `media/og.png` (`task og:build`) and `revisions.json`.
 - **Vendored, never hand-edited:** `vendor/specifications/` and the styles
   `.config/prose/vendor.lock` and `copied.lock` record.
+- **`feat` or `fix` for any change to an item.** No other type opens a release.
+  Removing an item is breaking: mark the title with `!`.
+- **Written by release-please, never hand-edited:** `CHANGELOG.md`, the version in
+  `package.json` and `.github/release-please/manifest.json`.
 - **One item per pull request**, with the exceptions the README names.
 - `task check` runs every check CI runs. The commit types and scopes are in
   [`.config/commits/committed.toml`](.config/commits/committed.toml).

@@ -21,6 +21,7 @@ allowed_scopes = [
   "config",        # .config/ -- tool configuration
   "repo",          # Taskfile.yml and repository machinery
   "ci",            # .github/ -- workflows and CODEOWNERS
+  "release",       # the release pull requests release-please opens
   "deps",          # dependency updates
   "deps-dev",      # development dependency updates, as Dependabot writes them
 ]

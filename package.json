@@ -1,11 +1,13 @@
 {
   "name": "@musher/catalog-content",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Conformance tests for the platform-curated Musher catalog corpus.",
   "license": "Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=23.6" },
+  "engines": {
+    "node": ">=23.6"
+  },
   "scripts": {
     "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\" \"agents/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
@@ -24,6 +26,7 @@
     "@types/node": "^26.6.12",
     "ajv": "^8.17.1",
     "commonmark": "^0.31.2",
+    "fflate": "^0.8.4",
     "markdownlint-cli2": "0.25.0",
     "typescript": "^5.8.0",
     "yaml": "^2.9.1"

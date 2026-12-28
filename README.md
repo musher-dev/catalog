@@ -522,6 +522,42 @@ same pull request, at the same revision. The third is listing-only copy and
 media edits, which may be batched across items, because a listing carries no
 revision and is upserted on every import.
 
+## Releases
+
+Each [release](https://github.com/musher-dev/catalog-content/releases) carries
+all of the content as one ZIP, `catalog-content-<version>.zip`. Use a release
+rather than a commit: its bytes never change, and each file's digest is on
+record.
+
+| In the ZIP | What it is |
+| --- | --- |
+| `catalog/`, `hosted-agents/`, `model-engines/` | Every item and `models.yaml`, at the paths they have here |
+| `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
+| `release.json` | The version, the commit and the SHA-256 of every other file |
+| `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |
+
+Download the latest and check it:
+
+```sh
+gh release download --repo musher-dev/catalog-content
+sha256sum --check SHA256SUMS
+gh attestation verify catalog-content-*.zip --repo musher-dev/catalog-content
+```
+
+One version covers the whole repository, while each item keeps its own
+revisions. Before 1.0, a minor release may break something you rely on, and a
+patch never does. A break is an item that is gone, that changed kind, or whose
+document went back a revision. `task contracts:breaking` compares the content
+with the last release and fails unless a commit, or the pull request's title, is
+marked breaking, as `feat(listings)!: remove x` is.
+
+To release, merge the open `chore(release)` pull request, which
+[release-please](https://github.com/googleapis/release-please) keeps up to date.
+Only `feat`, `fix` and breaking commits open one, so give any change to an item
+one of those types. If a release fails partway, `release.yml` says how to finish
+it. Releasing doesn't change what Musher offers: an operator still imports the
+items.
+
 ## Contributing
 
 This repository holds the **platform-curated** catalog — the items Musher
