@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  MAX_SSE_BUFFER, RELAY_COMMANDS_PATH, RELAY_EVENTS_PATH, Relay, sseFrames, supersededWaitMs, type Command,
+  MAX_BATCH_BYTES, MAX_SSE_BUFFER, RELAY_COMMANDS_PATH, RELAY_EVENTS_PATH, Relay, SHORTENED, sseFrames, supersededWaitMs,
+  type Command,
 } from '../src/bridge.ts';
 import { assertValid } from './helpers.ts';
 
@@ -135,11 +136,11 @@ describe('agents/chat-bridge relay', () => {
   it('drops a single event still too large, logging only its type and seq, and goes on', async () => {
     const { fetcher, calls } = fakeFetch([status(413), status(413), status(202)]);
     const relay = new Relay(ORIGIN, 'k', 'hermes', fetcher);
-    relay.emit({ type: 'command.result', commandId: 'c', ok: true, result: { messages: [{ text: 'SECRET-TEXT' }] } });
+    relay.emit({ type: 'message.delta', threadId: 't', turnId: 'r', text: 'SECRET-TEXT' });
     relay.emit({ type: 'turn.aborted', threadId: 't', turnId: 'r' });
     const log = await logged(async () => { while ((relay as any).outbox.length) await relay.flush(); });
     assert.deepEqual(posted(calls), [[1, 2], [1], [2]]);
-    assert.match(log, /seq 1 \(command\.result\) as too large \(413\); dropped it/);
+    assert.match(log, /seq 1 \(message\.delta\) as too large \(413\); dropped it/);
     assert.doesNotMatch(log, /SECRET-TEXT/);
     stop(relay);
   });
@@ -270,5 +271,122 @@ describe('agents/chat-bridge relay', () => {
     assert.deepEqual(sseFrames('data: {"a":1}\r\n\r\ndata: x\ndata: y\n\ndata: part'),
       { frames: ['{"a":1}', 'x\ny'], rest: 'data: part', blocks: 2 });
     assert.deepEqual(sseFrames(': comment\n\n'), { frames: [], rest: '', blocks: 1 }, 'a keepalive is a block');
+  });
+});
+
+/** The relay's own limit: a body over 256 KiB, in bytes, is 413 (platform-api `MAX_BATCH_BYTES`). */
+const RELAY_LIMIT = 256 * 1024;
+
+/** A relay that answers as platform-api does, and what it took. */
+function sizedRelay(limit = RELAY_LIMIT) {
+  const taken: any[] = [];
+  const sizes: number[] = [];
+  const fetcher = (async (_url: URL | string, init: RequestInit = {}) => {
+    const size = Buffer.byteLength(String(init.body));
+    sizes.push(size);
+    if (size > limit) return status(413);
+    const body = JSON.parse(String(init.body));
+    assertValid('batch', body);
+    taken.push(...body.events);
+    return status(204);
+  }) as typeof fetch;
+  const relay = new Relay(ORIGIN, 'k', 'openclaw', fetcher);
+  const drain = () => logged(async () => { while ((relay as any).outbox.length) await relay.flush(); stop(relay); });
+  return { relay, taken, sizes, drain };
+}
+
+const row = (i: number, text: string) =>
+  ({ id: `m${i}`, createdAt: '2026-12-28T00:00:00.000Z', role: 'assistant', text });
+const history = (messages: unknown[]) =>
+  ({ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { messages } });
+
+describe('agents/chat-bridge relay, events over the relay\'s 256 KiB', () => {
+  it('answers a long history with its newest messages', async () => {
+    const { relay, taken, drain } = sizedRelay();
+    const sent = history(range(1, 200).map((i) => row(i, `${i} ` + 'x'.repeat(4000))));
+    relay.emit(sent);
+    await drain();
+    assert.equal(taken.length, 1, 'the command has its one answer');
+    assert.equal(taken[0].commandId, sent.commandId);
+    assert.equal(taken[0].ok, true);
+    const ids = taken[0].result.messages.map((m: any) => m.id);
+    assert.deepEqual(ids, range(201 - ids.length, 200).map((i) => `m${i}`), 'the newest, in order, with no gap');
+    assert.ok(taken[0].result.messages[0].text.endsWith(SHORTENED), 'the oldest one kept fills the room left');
+    assert.ok(taken[0].result.messages.slice(1).every((m: any) => !m.text.includes(SHORTENED)));
+  });
+
+  it('counts bytes, not characters, and never cuts a character in half', async () => {
+    for (const text of ['é'.repeat(200_000), '😀'.repeat(100_000), 'a' + '😀'.repeat(100_000), '"\\\n'.repeat(60_000)]) {
+      const { relay, taken, sizes, drain } = sizedRelay();
+      relay.emit(history([row(1, 'older'), row(2, text)]));
+      await drain();
+      assert.equal(taken[0].ok, true);
+      assert.deepEqual(taken[0].result.messages.map((m: any) => m.id), ['m2']);
+      const got: string = taken[0].result.messages[0].text;
+      assert.ok(Buffer.from(got).toString() === got && got.endsWith(SHORTENED) && text.startsWith(got.slice(0, -SHORTENED.length)));
+      assert.ok(sizes.length === 1 && sizes[0]! > MAX_BATCH_BYTES - 16, `sent ${sizes}`);
+    }
+  });
+
+  it('fills the body when an old message is the large one, so the relay still marks the page truncated', async () => {
+    // The relay says `truncated` only when it cuts a page itself, to 64 KiB. A page cut to its small new rows would
+    // pass for the whole history.
+    const { relay, taken, sizes, drain } = sizedRelay();
+    relay.emit(history([row(1, 'first'), row(2, 'x'.repeat(300_000)), row(3, 'last')]));
+    await drain();
+    assert.deepEqual(taken[0].result.messages.map((m: any) => m.id), ['m2', 'm3']);
+    assert.equal(taken[0].result.messages[1].text, 'last');
+    assert.ok(sizes[0]! > 200 * 1024);
+  });
+
+  it('leaves an event that fits exactly as it is', async () => {
+    const { relay, taken, drain } = sizedRelay();
+    const sent = history([row(1, 'x'.repeat(200_000)), row(2, 'y')]);
+    assert.equal(await logged(async () => relay.emit(sent)), '', 'nothing to log');
+    await drain();
+    assert.deepEqual(taken[0].result, sent.result);
+  });
+
+  it('keeps the newest threads of a list too long to send', async () => {
+    const { relay, taken, drain } = sizedRelay();
+    relay.emit({ type: 'command.result', commandId: crypto.randomUUID(), ok: true, result: { threads: range(1, 200)
+      .map((i) => ({ id: `t${i}`, title: '題'.repeat(1000), createdAt: null, updatedAt: null })) } });
+    await drain();
+    const ids = taken[0].result.threads.map((t: any) => t.id);
+    assert.ok(ids.length > 50 && ids.length < 200);
+    assert.deepEqual(ids, range(1, ids.length).map((i) => `t${i}`));
+  });
+
+  it('shortens a reply too long to send, so the turn still ends', async () => {
+    const { relay, taken, drain } = sizedRelay();
+    const usage = { inputTokens: 1, outputTokens: 2, cacheReadTokens: null, cacheWriteTokens: null, modelCalls: 1 };
+    const log = await logged(async () => {
+      relay.emit({ type: 'turn.completed', threadId: 't', turnId: 'r', text: 'z'.repeat(400_000), usage });
+    });
+    await drain();
+    assert.equal(taken[0].type, 'turn.completed');
+    assert.ok(taken[0].text.startsWith('zzz') && taken[0].text.endsWith(SHORTENED));
+    assert.deepEqual(taken[0].usage, usage);
+    assert.match(log, /seq 1 \(turn\.completed\) is over the relay's 256 KiB; shortened it/);
+    assert.doesNotMatch(log, /zzz/);
+  });
+
+  it('answers that the command failed when no cut makes its result fit', async () => {
+    const { relay, taken, drain } = sizedRelay();
+    const commandId = crypto.randomUUID();
+    relay.emit({ type: 'command.result', commandId, ok: true, result: { turnId: 'x'.repeat(300_000) } });
+    await drain();
+    assert.deepEqual(taken.map((e) => [e.commandId, e.ok, e.error.code]), [[commandId, false, 'harness-error']]);
+  });
+
+  it('answers that the command failed when the relay refuses even a result that should fit', async () => {
+    const { relay, taken, drain } = sizedRelay(1000); // something in between with a lower limit
+    const sent = history([row(1, 'x'.repeat(5000))]);
+    relay.emit(sent);
+    relay.emit({ type: 'turn.aborted', threadId: 't', turnId: 'r' });
+    await drain();
+    assert.deepEqual(taken.map((e) => [e.seq, e.type]), [[1, 'command.result'], [2, 'turn.aborted']]);
+    assert.equal(taken[0].commandId, sent.commandId);
+    assert.equal(taken[0].error.code, 'harness-error');
   });
 });

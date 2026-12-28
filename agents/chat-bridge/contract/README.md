@@ -109,8 +109,15 @@ An error result names one of these codes:
 
 ## `POST /hosted-agent-bridge/v1/events`
 
-- **Body:** `{ instance, harness, bridgeVersion, events: [...] }`, with 1 to 100 events. Bodies stay under
-  256 KiB.
+- **Body:** `{ instance, harness, bridgeVersion, events: [...] }`, with 1 to 100 events. A body is at
+  most 256 KiB, counted in bytes.
+- **An event too large for a body of its own** is cut before it is sent. The text of a reply (`message.delta`,
+  `message.snapshot`, `turn.completed`) is shortened, and ends in `… [shortened: too long to send in full]`.
+  - **`thread.messages`:** the oldest messages are left out, and the oldest one kept is shortened to fill the body.
+    The body is filled on purpose. The relay cuts any page to its own 64 KiB frame, and tells the member it is
+    `truncated` only when it does. The bridge has no field to say so itself.
+  - **`thread.list`:** the oldest threads are left out.
+  - **Any other `command.result`** is sent as failed, with `harness-error`.
 - **`instance`:** a UUID that is new each time the bridge process starts.
 - **`seq`:** counts from 1 within an instance and only rises. It has gaps where the bridge dropped
   events (below), so a gap is not a lost batch to wait for.
@@ -119,7 +126,7 @@ An error result names one of these codes:
 
   | Status | What the bridge does |
   | --- | --- |
-  | `413` | Halves the batch and resends, down to one event. One event still refused is dropped, and the bridge logs its `type` and `seq`. |
+  | `413` | Halves the batch and resends, down to one event. One event still refused is dropped, and the bridge logs its `type` and `seq`. A `command.result` is instead sent again as failed (`harness-error`), under the same `seq`, so the command still gets its answer. |
   | `400`, `422` | Drops the batch and logs its count and `seq` range. Resending it would block every later event. |
   | `401`, `403` | Resends after 60 s. |
   | anything else, or no answer | Resends after a back-off of 2 s, doubling to 60 s, with ±20% jitter. A delivered batch resets it. |
