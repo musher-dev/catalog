@@ -252,12 +252,12 @@
     "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
   },
   "hermes-agent/blueprint.yaml": {
-    "revision": 17,
-    "sha256": "a04c2639441e32990dd4d5a0770eae9e4076d656eb75e580a060fecf0aeb0037"
+    "revision": 18,
+    "sha256": "86e7c8a0bc74da5c2248db063337e81992029e4c97e1d662225194a61a7fdebb"
   },
   "hermes-agent/components/hermes-agent.yaml": {
-    "revision": 16,
-    "sha256": "eb070750c5290a034239cb18f9e38ceb82b5aaf31da9305eaafa112c1fc8caaa"
+    "revision": 17,
+    "sha256": "0fa9f52c614157cc20ad284142e2af38fdb2ef1feb47f37e0a3cc7459512f30a"
   },
   "hermes-agent/components/hindsight-control-plane.yaml": {
     "revision": 1,
@@ -472,24 +472,24 @@
     "sha256": "9f5b335592f2f3fbb772059c0b68dc33e9dbe041cf201e99be6cf5a6de354639"
   },
   "musher-agent-hermes/blueprint.yaml": {
-    "revision": 10,
-    "sha256": "bcdf522fb342cd71ef48665579e580a41e2ebde657dce80de669c9de7dacbfee"
+    "revision": 11,
+    "sha256": "880a5b4818fb580244c7006aa680ce02dc9d0adb4bbc4277c15f6049bf5eece4"
   },
   "musher-agent-hermes/components/aio-sandbox.yaml": {
     "revision": 3,
     "sha256": "395d77b23cb7b21bcd82ac54cfdb325a35e3456a8ce41b1eac497c1924ab7b79"
   },
   "musher-agent-hermes/components/hermes-agent.yaml": {
-    "revision": 9,
-    "sha256": "5a02966d7f4294970631a40637d46e62f658dd676d88d203c8143ce4009f885b"
+    "revision": 10,
+    "sha256": "da252320aa5bde5d45708c567629ae1a5f298608e0bb1f736ffb63e7cc96b272"
   },
   "musher-agent-hermes/components/llm.yaml": {
     "revision": 4,
     "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
   },
   "musher-agent-openclaw/blueprint.yaml": {
-    "revision": 8,
-    "sha256": "b451d2fd12d8deee75ae8ed829509d4de5f1bb2f05a4b7072bb1fb7de8e31739"
+    "revision": 9,
+    "sha256": "af1ab54f6ba45081ab5af93c63297dae17391c078318025d94d343fdca0145e5"
   },
   "musher-agent-openclaw/components/aio-sandbox.yaml": {
     "revision": 3,
@@ -500,8 +500,8 @@
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "musher-agent-openclaw/components/openclaw.yaml": {
-    "revision": 28,
-    "sha256": "6fa2b20349c0da7dda694123a8d1668729cbe1bfccea230dd4e6256ef5218ade"
+    "revision": 29,
+    "sha256": "b0a8dbc047e77726badb84ecd3153aff35104ccf423aacea28333b592b954acf"
   },
   "musher-engine-llama-cpp/blueprint.yaml": {
     "revision": 2,
@@ -628,16 +628,16 @@
     "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
   },
   "openclaw/blueprint.yaml": {
-    "revision": 23,
-    "sha256": "2594d9cde8c637b613436e577f3479af7a55198bb20895bc4e315e37aea796d7"
+    "revision": 24,
+    "sha256": "db436a44ee7ecfb0bbbd14497d9786f8d261af664877ad9d4d420bda600b85b9"
   },
   "openclaw/components/llm.yaml": {
     "revision": 4,
     "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
   },
   "openclaw/components/openclaw.yaml": {
-    "revision": 24,
-    "sha256": "16a5f4f3d02d22a794161fd7c2993d300d3dc9bd1a567138c0f46cd1e53df15f"
+    "revision": 25,
+    "sha256": "c8b43139f8827a24731952e8ea243f5ee4b2989026572d96737be8610a52b902"
   },
   "opencode/blueprint.yaml": {
     "revision": 5,

@@ -472,6 +472,64 @@ export function hermesApiKey(envFileText: string): string | null {
 
 export type Emit = (draft: Draft) => void;
 
+/** The largest events body the relay takes, in bytes (platform-api's MAX_BATCH_BYTES); a larger one is 413. */
+export const MAX_BATCH_BYTES = 256 * 1024;
+/** Ends a text the bridge had to cut, so whoever reads it knows there was more. */
+export const SHORTENED = "\n\n… [shortened: too long to send in full]";
+const jsonBytes = (v: unknown): number => Buffer.byteLength(JSON.stringify(v), "utf8");
+
+/** The start of `text` and the mark, in at most `room` bytes of JSON; null when not even one character fits. */
+export function shorten(text: string, room: number): string | null {
+  if (jsonBytes(text) <= room) return text;
+  const left = room - jsonBytes(SHORTENED);
+  let lo = 0;
+  let hi = Math.min(text.length, left);
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (jsonBytes(text.slice(0, mid)) <= left) lo = mid;
+    else hi = mid - 1;
+  }
+  if (/[\uD800-\uDBFF]/.test(text.charAt(lo - 1))) lo--; // half an emoji is not valid text
+  return lo > 0 ? text.slice(0, lo) + SHORTENED : null;
+}
+
+/**
+ * The event in at most `room` bytes, or null when no cut makes it fit. A streamed text or a turn's reply is
+ * shortened. A history keeps its newest messages and as much of the next older one as fits; a thread list keeps its
+ * first (newest) threads. Both stay as large as fits on purpose: the relay then always cuts them further for its own,
+ * smaller frame, and that is what tells the member the page is `truncated`. The contract gives the bridge no such
+ * field, so a page cut to less than a relay frame would pass for the whole history.
+ */
+export function fitEvent(e: Obj, room: number): Obj | null {
+  const over = jsonBytes(e) - room;
+  if (over <= 0) return e;
+  if (typeof e.text === "string") {
+    const text = shorten(e.text, jsonBytes(e.text) - over);
+    return text === null ? null : { ...e, text };
+  }
+  const list = Array.isArray(e.result?.messages) ? "messages" : Array.isArray(e.result?.threads) ? "threads" : null;
+  if (!list) return null;
+  const rows: Obj[] = list === "messages" ? e.result[list].toReversed() : e.result[list]; // newest first
+  let left = room - jsonBytes({ ...e, result: { ...e.result, [list]: [] } });
+  const kept: Obj[] = [];
+  for (const row of rows) {
+    const cost = jsonBytes(row) + 1; // and its comma
+    if (cost > left) {
+      const text = list === "messages" ? shorten(row.text, jsonBytes(row.text) - (cost - left)) : null;
+      if (text !== null) kept.push({ ...row, text });
+      break;
+    }
+    kept.push(row);
+    left -= cost;
+  }
+  if (kept.length === 0) return null;
+  return { ...e, result: { ...e.result, [list]: list === "messages" ? kept.reverse() : kept } };
+}
+
+/** The answer to a command whose own result cannot be sent: the member is told, instead of waiting for nothing. */
+const tooLarge = (e: Obj): Obj => ({ type: "command.result", commandId: e.commandId, ok: false,
+  error: { code: "harness-error", detail: "the agent's answer is too large to send" }, seq: e.seq, at: e.at });
+
 /** Outbound only: commands arrive on an SSE stream the bridge opens; events leave in batched POSTs. */
 export class Relay {
   private outbox: Obj[] = [];
@@ -504,7 +562,7 @@ export class Relay {
   }
 
   emit: Emit = (draft) => {
-    this.outbox.push({ ...draft, seq: ++this.seq, at: new Date().toISOString() });
+    this.outbox.push(this.fit({ ...draft, seq: ++this.seq, at: new Date().toISOString() }));
     if (this.outbox.length > Relay.MAX_OUTBOX) {
       // Shed streamed text first (turn.completed carries the whole text anyway), then anything but KEEP.
       let i = this.outbox.findIndex((e) => e.type === "message.delta" || e.type === "message.snapshot");
@@ -513,6 +571,19 @@ export class Relay {
     }
     if (!this.timer) this.timer = setTimeout(() => void this.flush(), 50);
   };
+
+  private body(events: Obj[]): Obj {
+    return { instance: this.instance, harness: this.harness, bridgeVersion: BRIDGE_VERSION, events };
+  }
+
+  /** The event, cut if a batch of it alone would be over the relay's limit. A command.result always comes out in it. */
+  private fit(event: Obj): Obj {
+    const fitted = fitEvent(event, MAX_BATCH_BYTES - jsonBytes(this.body([])));
+    if (fitted === event) return event;
+    log(`event seq ${event.seq} (${clip(String(event.type), 64)}) is over the relay's 256 KiB; `
+      + (fitted ? "shortened it" : "it cannot be shortened"));
+    return fitted ?? (event.type === "command.result" ? tooLarge(event) : event);
+  }
 
   private request(pathname: string, init: RequestInit): Promise<Response> {
     const url = new URL(this.base + pathname);
@@ -533,9 +604,10 @@ export class Relay {
 
   /**
    * Posts the oldest waiting events. Returns how long until the next attempt (ms), or -1 when nothing waits.
-   * 2xx and 409 deliver the batch. 413 halves it, and drops a single event the relay still refuses. 400 and
-   * 422 drop it: resending the same events would block every later one. 401 and 403 wait 60 s. Anything
-   * else, and a network failure, backs off from 2 s to 60 s.
+   * 2xx and 409 deliver the batch. 413 halves it. A single event the relay still refuses is dropped, but a
+   * command's result is first replaced by a failed one: every command gets an answer. 400 and 422 drop the
+   * batch: resending the same events would block every later one. 401 and 403 wait 60 s. Anything else, and a
+   * network failure, backs off from 2 s to 60 s.
    */
   async flush(): Promise<number> {
     if (this.timer) clearTimeout(this.timer);
@@ -550,7 +622,7 @@ export class Relay {
       const r = await this.request(RELAY_EVENTS_PATH, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ instance: this.instance, harness: this.harness, bridgeVersion: BRIDGE_VERSION, events: batch }),
+        body: JSON.stringify(this.body(batch)),
         signal: AbortSignal.timeout(30_000),
       });
       await r.body?.cancel();
@@ -563,6 +635,9 @@ export class Relay {
         if (batch.length > 1) {
           this.split = { size: Math.ceil(batch.length / 2), until: Math.max(last, this.split?.until ?? 0) };
           log(`the relay refused ${batch.length} events as too large (413); sending ${this.split.size} at a time`);
+        } else if (batch[0]!.type === "command.result" && batch[0]!.ok) {
+          log(`the relay refused event seq ${first} (command.result) as too large (413); answering that it failed`);
+          this.outbox = this.outbox.map((e) => (e.seq === first ? tooLarge(e) : e));
         } else {
           log(`the relay refused event seq ${first} (${clip(String(batch[0]!.type), 64)}) as too large (413); dropped it`);
           this.settle(batch);
