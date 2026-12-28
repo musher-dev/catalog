@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/musher-dev/catalog-content/compare/v0.2.0...v0.2.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **agents:** keep the chat key out of the shells Hermes opens ([#217](https://github.com/musher-dev/catalog-content/issues/217)) ([bf112e2](https://github.com/musher-dev/catalog-content/commit/bf112e2b0b85d0e23dbfe0d0340bf65b24dcf988))
+
 ## [0.2.0](https://github.com/musher-dev/catalog-content/compare/v0.1.0...v0.2.0) (2026-12-28)
 
 
