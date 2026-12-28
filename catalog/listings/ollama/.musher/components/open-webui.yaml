@@ -19,7 +19,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Open WebUI chat interface for an Ollama server, pulling and loading the
     chosen model before it starts, and signing viewers in as an OpenID
@@ -129,7 +129,17 @@ spec:
             - /api/v1/channels/webhooks
             - /openai
     health:
-      # The first boot below runs on one vCPU, so it gets a budget of its own
+      # uvicorn binds the socket only after the FastAPI lifespan returns, so
+      # nothing answers on 8080 until the whole first boot has run: ~70
+      # alembic migrations, then a cold pull of the default embedding model
+      # (sentence-transformers/all-MiniLM-L6-v2) from HuggingFace, then
+      # loading it. The image bakes that model in at build time, but into
+      # /app/backend/data/cache (SENTENCE_TRANSFORMERS_HOME, Dockerfile at
+      # v0.13.3), which the data volume below mounts over. Every probe until
+      # then is connection-refused. First boot only: the model cache and the DB
+      # both live in the data volume.
+      #
+      # That boot runs on one vCPU, so it gets a budget of its own
       # rather than resting on the readiness gate's retries. The original's
       # 930 s covers Open WebUI alone; here the `command` first waits for the
       # `ollama` node's image pull and for the model download (about 1.4 GB
@@ -144,24 +154,13 @@ spec:
         periodSeconds: 10
         timeoutSeconds: 5
         failureThreshold: 150
+      # No initial delay: the startup probe above carries the wait, and a
+      # delay here holds an app that is already serving out of routing. It was
+      # 180 s from the container's start.
       readiness:
         http:
           endpoint: primary
           path: /health
-        # uvicorn binds the socket only after the FastAPI lifespan returns, so
-        # nothing answers on 8080 until the whole first boot has run: ~70
-        # alembic migrations, then a cold pull of the default embedding model
-        # (sentence-transformers/all-MiniLM-L6-v2) from HuggingFace, then
-        # loading it. The image bakes that model in at build time, but into
-        # /app/backend/data/cache (SENTENCE_TRANSFORMERS_HOME, Dockerfile at
-        # v0.13.3), which the data volume below mounts over. Every probe until
-        # then is connection-refused. The old 30s + 3-failure gate expired
-        # while the model was still loading and the agent reaped the container
-        # mid-boot (observed live). Same budget shape
-        # as label-studio and mlflow: the wait is carried by the initial delay,
-        # because retries are cheap but few. First boot only — the model cache
-        # and the DB both live in the data volume below.
-        initialDelaySeconds: 180
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 10
