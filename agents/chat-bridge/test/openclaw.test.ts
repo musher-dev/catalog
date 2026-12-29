@@ -27,10 +27,11 @@ function replay(name: string, known = true) {
 }
 
 /** An adapter on a throwaway state dir whose gateway requests are answered by `answer`. */
-function adapterWith(known: string[], answer: (method: string, params: any) => unknown) {
+function adapterWith(known: string[], answer: (method: string, params: any) => unknown,
+  emit: (d: Draft) => void = () => {}) {
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-bridge-openclaw-'));
   const cfg: Config = { harness: 'openclaw', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', stateDir, gatewayPassword: 'p', hermesEnvFile: '' };
-  const adapter = new OpenClawAdapter(cfg, () => {});
+  const adapter = new OpenClawAdapter(cfg, emit);
   const mapper: OpenClawMapper = (adapter as any).mapper;
   for (const k of known) mapper.known.add(k);
   const requests: [string, any][] = [];
@@ -189,6 +190,33 @@ describe('agents/chat-bridge OpenClaw adapter', () => {
     assert.deepEqual(openClawUsage(rows, 'run-x'),
       { inputTokens: 30, outputTokens: 5, cacheReadTokens: 9, cacheWriteTokens: 1, modelCalls: 2 });
     assert.equal(openClawUsage([{ role: 'user' }], 'run-x'), null);
+  });
+
+  describe('an end without its text, which OpenClaw sends when it has saved the answer already', () => {
+    const user = (id: string) => ({ role: 'user', content: 'x', idempotencyKey: `${id}:user` });
+    const said = (content: unknown, runId?: string) => ({ role: 'assistant', content, __openclaw: { runId } });
+    const old = [user('run-0'), said('old', 'run-0'), user('run-1')];
+    const tool = [said('I look', 'run-1'), { role: 'toolResult', content: 'x' }];
+    for (const [name, message, history, text] of [
+      ['takes the answer from the history', undefined, [...old, said([{ type: 'text', text: 'new' }], 'run-1')], 'new'],
+      ['knows a row that does not name its turn', undefined, [...old, said('new'), user('run-2'), said('newer')], 'new'],
+      ['takes only what came after the last tool', undefined, [...old, ...tool, said('new')], 'new'],
+      ['is empty when the agent said nothing after its last tool', undefined, [...old, ...tool], ''],
+      ['keeps a text that the end has', { content: 'told' }, [...old, said('new', 'run-1')], 'told'],
+      ['has no text when the history cannot be read', undefined, null, null],
+      ['keeps its own text when the history cannot be read', { content: 'told' }, null, 'told'],
+    ] as const) {
+      it(name, async () => {
+        const events = await new Promise<Draft[]>((ok) => {
+          const { adapter } = adapterWith(['mine'], () => {
+            if (!history) throw new Error('no history');
+            return { messages: history };
+          }, (d) => ok([d]));
+          (adapter as any).onEvent('chat', { sessionKey: 'mine', runId: 'run-1', state: 'final', message });
+        });
+        assert.deepEqual(asSent(events).map((e) => [e.type, e.text]), [['turn.completed', text]]);
+      });
+    }
   });
 
   it('signs the v3 device payload the gateway verifies, with an empty token field', () => {

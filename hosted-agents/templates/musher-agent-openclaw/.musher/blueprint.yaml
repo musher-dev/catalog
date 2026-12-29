@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 9
+  revision: 10
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an

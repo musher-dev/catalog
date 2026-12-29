@@ -252,6 +252,22 @@ export function openClawUsage(rows: Obj[], runId: string): Usage | null {
   };
 }
 
+/**
+ * The last thing the assistant said in a turn, after its last tool: "" if it said nothing. A row that does not name its
+ * run is the turn's when it follows the message that the turn answers.
+ */
+export function openClawAnswer(rows: Obj[], runId: string): string {
+  let answer = "";
+  let follows = false;
+  for (const m of rows) {
+    if (isMemberRow(m)) follows = m.idempotencyKey === `${runId}:user`;
+    if (!follows && m?.__openclaw?.runId !== runId) continue;
+    if (m.role === "assistant") answer = textOfParts(m.content) || answer;
+    else if (m.role === "toolResult" || m.role === "tool") answer = "";
+  }
+  return answer;
+}
+
 export function openClawMessages(rows: Obj[]): ThreadMessage[] {
   const out: ThreadMessage[] = [];
   for (const m of rows) {
@@ -777,8 +793,25 @@ export interface Adapter {
 
 type Pending = { ok: (v: Obj) => void; no: (e: Error) => void; timer: NodeJS.Timeout };
 
-/** A method OpenClaw refused, without running it, because its gateway is still starting. */
+/** A request the harness refused, without running it, because it is still starting. */
 export class GatewayStarting extends Error {}
+
+/**
+ * Makes a request again while the harness refuses it because it starts, so a member who writes right after a restart
+ * gets a late answer rather than an error.
+ */
+async function whenStarted<T>(once: () => Promise<T>): Promise<T> {
+  const deadline = Date.now() + OpenClawAdapter.STARTUP_WAIT_MS;
+  for (;;) {
+    try {
+      return await once();
+    } catch (e) {
+      if (!(e instanceof GatewayStarting)) throw e;
+      if (Date.now() >= deadline) throw new CommandError("harness-unavailable", e.message);
+      await sleep(OpenClawAdapter.STARTUP_RETRY_MS);
+    }
+  }
+}
 
 /** The error of a refused request. Only the startup refusal is safe to send again: nothing ran. */
 export function openClawRefusal(error: Obj): Error {
@@ -790,7 +823,7 @@ export function openClawRefusal(error: Obj): Error {
 
 export class OpenClawAdapter implements Adapter {
   /**
-   * How long a request waits for a gateway that is still starting. It must end well before the relay stops
+   * How long a request waits for a harness, Hermes too, that is still starting. It must end well before the relay stops
    * waiting for the command (30 s), or a message the member was told had failed would still be sent.
    */
   static STARTUP_WAIT_MS = 20_000;
@@ -941,20 +974,10 @@ export class OpenClawAdapter implements Adapter {
 
   /**
    * One request on the admitted socket. OpenClaw admits the bridge a little before it serves chats, and until
-   * then refuses a method without running it. Those refusals are waited out here, so a member who writes
-   * right after a restart gets a late answer rather than an error.
+   * then refuses a method without running it.
    */
-  private async request(method: string, params: Obj): Promise<Obj> {
-    const deadline = Date.now() + OpenClawAdapter.STARTUP_WAIT_MS;
-    for (;;) {
-      try {
-        return await this.once(method, params);
-      } catch (e) {
-        if (!(e instanceof GatewayStarting)) throw e;
-        if (Date.now() >= deadline) throw new CommandError("harness-unavailable", e.message);
-        await sleep(OpenClawAdapter.STARTUP_RETRY_MS);
-      }
-    }
+  private request(method: string, params: Obj): Promise<Obj> {
+    return whenStarted(() => this.once(method, params));
   }
 
   private once(method: string, params: Obj, ws: WebSocket | null = this.ws): Promise<Obj> {
@@ -975,10 +998,12 @@ export class OpenClawAdapter implements Adapter {
     const { events, final } = this.mapper.map(name, payload);
     for (const e of events) this.emit(e);
     if (final) {
-      // The live final frame carries no usage; the turn's history rows do.
+      // The live final frame carries no usage; the turn's history rows do. It has no text either when OpenClaw saved
+      // the answer before it, as in the first turn after a start: null then says that the text is not known.
       this.request("chat.history", { sessionKey: final.threadId, limit: 40 }).then(
-        (h) => this.emit({ type: "turn.completed", ...final, usage: openClawUsage(h.messages ?? [], final.turnId) }),
-        () => this.emit({ type: "turn.completed", ...final, usage: null }),
+        (h) => this.emit({ type: "turn.completed", ...final,
+          text: final.text || openClawAnswer(h.messages ?? [], final.turnId), usage: openClawUsage(h.messages ?? [], final.turnId) }),
+        () => this.emit({ type: "turn.completed", ...final, text: final.text || null, usage: null }),
       );
     }
   }
@@ -1047,9 +1072,35 @@ export class OpenClawAdapter implements Adapter {
   }
 }
 
+const HERMES_ENDED = new Set(["completed", "failed", "cancelled", "interrupted"]);
+
+class RunIdle extends Error {
+  constructor() {
+    super(`the run did nothing for ${HermesAdapter.PATIENCE_MS / 60_000} minutes, so it was stopped`);
+  }
+}
+
+/** A run being followed, and how far its events were heard. */
+type Followed = HermesRun & {
+  before: Obj | null;
+  /** The number Hermes gave the last event. */
+  seq: number | null;
+  /** There was a sign of work. */
+  began: boolean;
+  /** Streams in a row with nothing new. */
+  empty: number;
+};
+
 export class HermesAdapter implements Adapter {
   /** Hermes sends a keepalive comment every 10 s on a run's events; this long with no byte means it is gone. */
   static FOLLOW_IDLE_MS = 60_000;
+  /**
+   * How long a run may show no sign of work. After Hermes died in a run it keeps the next one out of the thread for
+   * up to five minutes, and sends only keepalives. An answer that comes after those is still wanted.
+   */
+  static PATIENCE_MS = 600_000;
+  /** How many streams of a run in a row may end with nothing new in them. */
+  static MAX_EMPTY_STREAMS = 3;
   ready = false;
   /** Unfinished runs kept at most; the oldest go first (threads nobody returned to). */
   static MAX_OPEN_RUNS = 200;
@@ -1110,7 +1161,7 @@ export class HermesAdapter implements Adapter {
       }
       if (run.status === "unknown") lost.push({ ...run, turnId });
       else if (run.status === "queued") queued.push(turnId);
-      else if (["completed", "failed", "cancelled", "interrupted"].includes(run.status)) this.forget(turnId);
+      else if (HERMES_ENDED.has(run.status)) this.forget(turnId);
     }
     if (lost.length === 0) return; // a run queued behind a live one is an ordinary wait
     for (const turnId of queued) {
@@ -1131,7 +1182,11 @@ export class HermesAdapter implements Adapter {
     return k;
   }
 
-  private async call(method: string, pathname: string, body?: Obj, headers: Obj = {}): Promise<Obj> {
+  private call(method: string, pathname: string, body?: Obj, headers: Obj = {}): Promise<Obj> {
+    return whenStarted(() => this.once(method, pathname, body, headers));
+  }
+
+  private async once(method: string, pathname: string, body?: Obj, headers: Obj = {}): Promise<Obj> {
     const r = await this.fetcher(new URL(pathname, HERMES_API_URL), {
       method, redirect: "error", signal: AbortSignal.timeout(60_000),
       headers: { authorization: `Bearer ${this.key()}`, "content-type": "application/json", ...headers },
@@ -1139,7 +1194,12 @@ export class HermesAdapter implements Adapter {
     });
     const text = await r.text();
     if (r.status === 404) throw new CommandError("not-found", `${method} ${pathname.split("?")[0]} answered 404`);
-    if (!r.ok) throw new CommandError("harness-error", `${method} ${pathname.split("?")[0]} answered ${r.status}`);
+    if (!r.ok) {
+      const detail = `${method} ${pathname.split("?")[0]} answered ${r.status}`;
+      // Hermes says when to come back only of what it did not do.
+      if (r.status === 503 && r.headers.has("retry-after")) throw new GatewayStarting(detail);
+      throw new CommandError("harness-error", detail);
+    }
     return text ? JSON.parse(text) : {};
   }
 
@@ -1205,24 +1265,75 @@ export class HermesAdapter implements Adapter {
     this.open.set(turnId, threadId);
     this.saveOpen();
     this.emit({ type: "turn.started", threadId, turnId, commandId });
-    void this.follow({ threadId, turnId }, before);
+    void this.follow({ threadId, turnId, before, seq: null, began: false, empty: 0 });
     return { turnId };
   }
 
-  private async follow(run: HermesRun, before: Obj | null): Promise<void> {
-    const abort = new AbortController();
-    let idle = false;
-    let watchdog: NodeJS.Timeout | null = null;
-    const arm = () => {
-      if (watchdog) clearTimeout(watchdog);
-      watchdog = setTimeout(() => {
-        idle = true;
-        abort.abort();
-      }, HermesAdapter.FOLLOW_IDLE_MS);
-    };
+  /** Sends what happens in a run, and always an end of it. */
+  private async follow(run: Followed): Promise<void> {
     try {
-      arm();
-      const res = await this.fetcher(new URL(`/v1/runs/${encodeURIComponent(run.turnId)}/events`, HERMES_API_URL), {
+      for (;;) {
+        try {
+          return await this.events(run);
+        } catch (e) {
+          if (await this.settle(run, e as Error)) return;
+        }
+      }
+    } catch (e) {
+      // Hermes may go on with the run, so it stays in the file: the thread's next message asks what became of it.
+      this.emit({ type: "turn.failed", threadId: run.threadId, turnId: run.turnId,
+        problem: { code: "harness-error", detail: clip((e as Error).message) } });
+    }
+  }
+
+  /**
+   * Asks what became of a run whose events broke off. True: it had ended, and its end is sent. False: its events are
+   * worth another try. Throws why the turn fails. The message is never sent again: the agent could act on it twice.
+   */
+  private async settle(run: Followed, why: Error): Promise<boolean> {
+    const url = `/v1/runs/${encodeURIComponent(run.turnId)}`;
+    const state = await this.call("GET", url).catch(() => {
+      throw why; // it says more than that Hermes does not answer now
+    });
+    if (state.status === "unknown") throw new Error("Hermes lost the run when it started anew");
+    // The state has what the last event would have had.
+    if (HERMES_ENDED.has(state.status)) return this.pass(run, { ...state, event: `run.${state.status}` });
+    if (why instanceof RunIdle) {
+      if (state.status === "queued") return false; // another run of the thread has its turn first
+      // The member is told that it failed, so it must not act later.
+      await this.call("POST", `${url}/stop`, {}).catch((e: Error) => log(`cannot stop an idle run: ${clip(e.message, 120)}`));
+      throw why;
+    }
+    // Without a number to go on from, Hermes would tell everything again.
+    if (++run.empty >= HermesAdapter.MAX_EMPTY_STREAMS || (run.began && run.seq === null)) throw why;
+    await sleep(backoff(run.empty - 1));
+    return false;
+  }
+
+  /** Sends what one event means. True: it was the run's last. */
+  private async pass(run: Followed, ev: Obj): Promise<boolean> {
+    const out = mapHermesEvent(ev, run);
+    if (out.approval) this.approvals.set(out.approval.id, { turnId: run.turnId, generation: out.approval.generation });
+    if (out.terminal) this.forget(run.turnId);
+    for (const e of out.events) this.emit(e);
+    if (out.terminal === "completed") this.emit(hermesCompleted(ev, run, run.before, await this.sessionRow(run.threadId)));
+    return Boolean(out.terminal);
+  }
+
+  /** Passes on a run's events, from where they were last heard, until its last one. Throws when they break off. */
+  private async events(run: Followed): Promise<void> {
+    const abort = new AbortController();
+    let stopped: Error | null = null;
+    const stopAfter = (ms: number, why: Error) => setTimeout(() => {
+      stopped = why;
+      abort.abort();
+    }, ms);
+    const silent = new Error(`the run's event stream was silent for ${HermesAdapter.FOLLOW_IDLE_MS / 1000} s`);
+    let watchdog = stopAfter(HermesAdapter.FOLLOW_IDLE_MS, silent);
+    const patience = run.began ? undefined : stopAfter(HermesAdapter.PATIENCE_MS, new RunIdle());
+    try {
+      const from = run.seq === null ? "" : `?last_seq=${run.seq}`;
+      const res = await this.fetcher(new URL(`/v1/runs/${encodeURIComponent(run.turnId)}/events${from}`, HERMES_API_URL), {
         redirect: "error", signal: abort.signal,
         headers: { authorization: `Bearer ${this.key()}`, accept: "text/event-stream" } });
       if (!res.ok || !res.body) throw new Error(`the run's events answered ${res.status}`);
@@ -1232,7 +1343,8 @@ export class HermesAdapter implements Adapter {
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
-        arm();
+        clearTimeout(watchdog);
+        watchdog = stopAfter(HermesAdapter.FOLLOW_IDLE_MS, silent);
         buffer += decoder.decode(value, { stream: true });
         const { frames, rest } = sseFrames(buffer);
         buffer = rest;
@@ -1247,15 +1359,11 @@ export class HermesAdapter implements Adapter {
           } catch {
             continue;
           }
-          const out = mapHermesEvent(ev, run);
-          if (out.approval) this.approvals.set(out.approval.id, { turnId: run.turnId, generation: out.approval.generation });
-          for (const e of out.events) this.emit(e);
-          if (out.terminal && watchdog) clearTimeout(watchdog); // the run is over: nothing more to wait for
-          if (out.terminal === "completed") {
-            this.emit(hermesCompleted(ev, run, before, await this.sessionRow(run.threadId)));
-          }
-          if (out.terminal) {
-            this.forget(run.turnId);
+          run.empty = 0;
+          run.seq = num(ev.seq) ?? run.seq;
+          run.began ||= ev.event !== "run.queued";
+          if (run.began) clearTimeout(patience);
+          if (await this.pass(run, ev)) {
             await reader.cancel().catch(() => {});
             return;
           }
@@ -1263,11 +1371,10 @@ export class HermesAdapter implements Adapter {
       }
       throw new Error("the run's event stream ended before the run did");
     } catch (e) {
-      const detail = idle ? `the run's event stream was silent for ${HermesAdapter.FOLLOW_IDLE_MS / 1000} s`
-        : (e as Error).message;
-      this.emit({ type: "turn.failed", ...run, problem: { code: "harness-error", detail: clip(detail) } });
+      throw stopped ?? e;
     } finally {
-      if (watchdog) clearTimeout(watchdog);
+      clearTimeout(watchdog);
+      clearTimeout(patience);
     }
   }
 
