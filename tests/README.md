@@ -14,9 +14,9 @@ suite pins
 ([ADR 0038](https://github.com/musher-dev/specifications/blob/main/docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)
 retired v1 and started v2 at `2.0.0` for each).
 
-The releases are **vendored**, as the specification's
-[adoption guide](https://github.com/musher-dev/specifications/blob/main/docs/downstream-v2-adoption.md)
-asks: each family's release archive sits under
+The releases are **vendored**, and verified as the specifications'
+[Verifying a release](https://github.com/musher-dev/specifications/blob/main/.github/SECURITY.md#verifying-a-release)
+says: each family's release archive sits under
 [`vendor/specifications/`](../vendor/specifications/README.md) exactly as the
 release published it. An archive carries its schema bundle, specification,
 examples, conformance corpus and whole dependency closure, so the suite needs

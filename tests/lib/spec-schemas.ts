@@ -5,11 +5,9 @@
  *
  * The catalog is not the authority on what a valid item looks like; the spec is.
  * What this repository holds is the release itself: each family's release
- * archive, vendored byte for byte under `vendor/specifications/`, exactly as
- * the specification's adoption guide asks (docs/downstream-v2-adoption.md →
- * Pin the v2 releases). An archive carries its family's bundle, specification,
- * examples, conformance corpus and whole dependency closure, so the suite needs
- * no network at all.
+ * archive, vendored byte for byte under `vendor/specifications/`. An archive
+ * carries its family's bundle, specification, examples, conformance corpus and
+ * whole dependency closure, so the suite needs no network at all.
  *
  * A vendored copy is still not a second authority, because nothing here is
  * trusted for being present. Each archive's SHA-256 must equal the digest
