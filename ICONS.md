@@ -16,7 +16,7 @@ directory, must not contain `..`, and must use a supported extension
 (`.png`, `.jpg`, `.jpeg`, `.webp`). Every declared path must exist on disk.
 
 Listing v2 also bounds every file
-([listing v2 §5](https://github.com/musher-dev/specifications/blob/main/specifications/listing/v2/spec.md#media)):
+([listing v2 §5](https://specifications.musher.dev/reference/listing/v2/spec/#media)):
 an icon is at most 1 MiB, square, and at least 256 px a side; a screenshot or
 overview image is at most 5 MiB and at most 4096 px a side. `npm test` checks
 the sizes (`ERR_MEDIA_TOO_LARGE`); the dimensions are an `admission` rule
