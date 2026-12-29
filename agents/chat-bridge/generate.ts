@@ -11,7 +11,7 @@
 // The bridge travels as a one-line `data:` module import, gzipped and base64-encoded. A multi-line source
 // would not survive OpenClaw's folded (`>-`) boot script, and an import of a data URL needs no temporary
 // file, no quoting and no base64 tool in the image. Gzip keeps the boot command under the Musher YAML
-// profile's 64 KiB scalar bound (the bridge is about 66 KB in plain base64, 18 KB gzipped); Node's own
+// profile's 64 KiB scalar bound (the bridge is about 91 KB in plain base64, 26 KB gzipped); Node's own
 // zlib inflates it. The block carries the source's SHA-256, and bridge:check proves every inlined copy
 // inflates to exactly what src/bridge.ts builds to, whichever zlib compressed it.
 

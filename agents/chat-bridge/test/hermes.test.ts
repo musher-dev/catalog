@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import {
-  HermesAdapter, MAX_SSE_BUFFER, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, hermesThread, mapHermesEvent,
-  type Config, type Draft,
+  HermesAdapter, MAX_SSE_BUFFER, OpenClawAdapter, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, hermesThread,
+  mapHermesEvent, type CommandError, type Config, type Draft,
 } from '../src/bridge.ts';
 import { asSent, fixture } from './helpers.ts';
 
@@ -35,14 +35,17 @@ async function follow(chunks: string[]): Promise<Draft[]> {
   fs.writeFileSync(path.join(home, '.env'), 'API_SERVER_KEY=test-key\n');
   const cfg: Config = { harness: 'hermes', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', stateDir: home, gatewayPassword: '',
     hermesEnvFile: path.join(home, '.env') };
-  const fetcher = (async (_url: URL, init: RequestInit) => new Response(new ReadableStream({
-    start(c) {
-      for (const ch of chunks) c.enqueue(new TextEncoder().encode(ch));
-      init.signal?.addEventListener('abort', () => c.error(init.signal!.reason));
-    },
-  }), { status: 200 })) as typeof fetch;
+  const fetcher = (async (url: URL, init: RequestInit) => {
+    if (!url.pathname.endsWith('/events')) return new Response('{}', { status: 404 });
+    return new Response(new ReadableStream({
+      start(c) {
+        for (const ch of chunks) c.enqueue(new TextEncoder().encode(ch));
+        init.signal?.addEventListener('abort', () => c.error(init.signal!.reason));
+      },
+    }), { status: 200 });
+  }) as typeof fetch;
   const emitted: Draft[] = [];
-  await (new HermesAdapter(cfg, (d) => emitted.push(d), fetcher) as any).follow({ threadId: 's', turnId: 'r' }, null);
+  await (new HermesAdapter(cfg, (d) => emitted.push(d), fetcher) as any).follow({ threadId: 's', turnId: 'r', before: null, seq: null, began: false, empty: 0 });
   return emitted;
 }
 
@@ -76,7 +79,147 @@ function hermesHome(): string {
   return home;
 }
 
+const frame = (event: object) => `data: ${JSON.stringify(event)}\n\n`;
+const ENDED = frame({ event: 'run.completed', output: 'the answer', seq: 5 });
+
+/**
+ * Sends one message to a Hermes whose run has the state `state` (undefined: it does not answer that), and waits for
+ * the turn's end. The nth stream of the run's events sends keepalives, and the text `streams[n]` at its time; it
+ * closes after a text, and stays open without one. The last of `streams` repeats.
+ */
+async function turn(state: object | undefined, streams: { after?: number; text?: string }[]) {
+  const emitted: Draft[] = [];
+  const calls: string[] = [];
+  let opened = 0;
+  const cfg: Config = { harness: 'hermes', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', gatewayPassword: '', ...homeOf() };
+  const fetcher = (async (url: URL, init: RequestInit) => {
+    if (url.pathname.startsWith('/api/sessions/')) return Response.json({ session: { id: 't', source: 'api_server' } });
+    calls.push(`${init.method ?? 'GET'} ${url.pathname}${url.search}`);
+    if (url.pathname === '/v1/runs') return Response.json({ run_id: 'r' });
+    if (!url.pathname.endsWith('/events')) return state ? Response.json(state) : Response.json({}, { status: 500 });
+    const { after = 0, text } = streams[Math.min(opened++, streams.length - 1)]!;
+    return new Response(new ReadableStream({
+      start(c) {
+        const send = (s: string) => c.enqueue(new TextEncoder().encode(s));
+        const alive = setInterval(() => send(': keepalive\n\n'), 5).unref();
+        const end = text === undefined ? undefined : setTimeout(() => {
+          clearInterval(alive);
+          send(text);
+          c.close();
+        }, after);
+        init.signal?.addEventListener('abort', () => {
+          clearInterval(alive);
+          clearTimeout(end);
+          try {
+            c.error(init.signal!.reason);
+          } catch {} // it was closed
+        });
+      },
+    }));
+  }) as typeof fetch;
+  const over = new Promise<void>((ok) => {
+    const adapter = new HermesAdapter(cfg, (d) => {
+      emitted.push(d);
+      if (/^turn\.(completed|failed|aborted)$/.test(d.type)) ok();
+    }, fetcher);
+    void adapter.send('t', 'a', crypto.randomUUID());
+  });
+  await Promise.race([over, new Promise((_, no) => setTimeout(() => no(new Error('the turn has no end')), 5_000).unref())]);
+  await new Promise((ok) => setTimeout(ok, 20)); // a second end would come now
+  return { events: asSent(emitted), calls };
+}
+
+function homeOf() {
+  const home = hermesHome();
+  return { stateDir: path.join(home, 'musher-chat-bridge'), hermesEnvFile: path.join(home, '.env') };
+}
+
 describe('agents/chat-bridge Hermes adapter', () => {
+  describe('a run that shows no sign of work', () => {
+    const before = HermesAdapter.PATIENCE_MS;
+    beforeEach(() => { HermesAdapter.PATIENCE_MS = 60; });
+    afterEach(() => { HermesAdapter.PATIENCE_MS = before; });
+
+    it('is stopped, and its turn fails', async () => {
+      const { events, calls } = await turn({ status: 'running' }, [{}]);
+      assert.deepEqual(events.map((e) => e.type), ['turn.started', 'turn.failed']);
+      assert.match(events[1]!.problem.detail, /did nothing/);
+      assert.deepEqual(calls, ['POST /v1/runs', 'GET /v1/runs/r/events', 'GET /v1/runs/r', 'POST /v1/runs/r/stop']);
+    });
+
+    it('is left to wait while it is queued behind another', async () => {
+      const { events, calls } = await turn({ status: 'queued' }, [{}, {}, {}, {}, { after: 5, text: ENDED }]);
+      assert.deepEqual(events.map((e) => e.type), ['turn.started', 'turn.completed']);
+      assert.ok(!calls.some((c) => c.endsWith('/stop')));
+    });
+
+    it('is not one that began and then works in silence', async () => {
+      const { events } = await turn({ status: 'running' }, [
+        { text: frame({ event: 'tool.started', tool: 'x', seq: 1 }) }, { after: 150, text: ENDED }]);
+      assert.deepEqual(events.map((e) => e.type), ['turn.started', 'tool.started', 'turn.completed']);
+    });
+  });
+
+  it('goes on from the last event when the stream breaks off, and does not send the message again', async () => {
+    const { events, calls } = await turn({ status: 'running' },
+      [{ text: frame({ event: 'message.delta', delta: 'the ', seq: 0 }) }, { text: ENDED }]);
+    assert.deepEqual(events.map((e) => e.type), ['turn.started', 'message.delta', 'turn.completed']);
+    assert.deepEqual(calls, ['POST /v1/runs', 'GET /v1/runs/r/events', 'GET /v1/runs/r', 'GET /v1/runs/r/events?last_seq=0']);
+  });
+
+  it('does not ask for the events again when it has no number to go on from', async () => {
+    const { events, calls } = await turn({ status: 'running' }, [{ text: frame({ event: 'message.delta', delta: 'the ' }) }]);
+    assert.deepEqual(events.map((e) => e.type), ['turn.started', 'message.delta', 'turn.failed']);
+    assert.equal(calls.filter((c) => c.includes('/events')).length, 1);
+  });
+
+  for (const [name, state, type, says] of [
+    ['completed', { status: 'completed', output: 'the answer' }, 'turn.completed', /^the answer$/],
+    ['failed', { status: 'failed', error: 'no model' }, 'turn.failed', /^no model$/],
+    ['cancelled', { status: 'cancelled' }, 'turn.aborted', /^$/],
+    ['lost', { status: 'unknown' }, 'turn.failed', /lost the run/],
+    ['running and never heard of again', { status: 'running' }, 'turn.failed', /ended before the run did/],
+    ['not to be asked about', undefined, 'turn.failed', /ended before the run did/],
+  ] as const) {
+    it(`gives a turn whose stream broke off its real end: ${name}`, async () => {
+      const { events, calls } = await turn(state, [{ text: '' }]);
+      assert.deepEqual(events.map((e) => e.type), ['turn.started', type]);
+      assert.match(events[1]!.text ?? events[1]!.problem?.detail ?? '', says);
+      assert.equal(calls.filter((c) => c.startsWith('POST')).length, 1);
+    });
+  }
+
+  it('sends a message again, under the same key, only while Hermes says that it starts', async () => {
+    const { STARTUP_WAIT_MS: wait, STARTUP_RETRY_MS: every } = OpenClawAdapter;
+    OpenClawAdapter.STARTUP_RETRY_MS = 1;
+    try {
+      const keys: string[] = [];
+      const answers: Response[] = [];
+      const starting = () => new Response('{}', { status: 503, headers: { 'retry-after': '1' } });
+      const cfg: Config = { harness: 'hermes', relayBase: 'https://r/hosted-agent-bridge/v1', key: 'k', gatewayPassword: '', ...homeOf() };
+      const adapter = new HermesAdapter(cfg, () => {}, (async (url: URL, init: RequestInit) => {
+        if (url.pathname.startsWith('/api/sessions/')) return Response.json({ session: { id: 't', source: 'api_server' } });
+        if (url.pathname !== '/v1/runs') return Response.json({}, { status: 404 });
+        keys.push((init.headers as Record<string, string>)['Idempotency-Key']!);
+        return answers.shift() ?? starting();
+      }) as typeof fetch);
+      answers.push(starting(), starting(), Response.json({ run_id: 'r' }));
+      assert.deepEqual(await adapter.send('t', 'a', 'c1'), { turnId: 'r' });
+      assert.deepEqual(keys, ['c1', 'c1', 'c1']);
+
+      OpenClawAdapter.STARTUP_WAIT_MS = 20;
+      await assert.rejects(adapter.send('t', 'a', 'c2'), (e: CommandError) => e.code === 'harness-unavailable');
+
+      keys.length = 0;
+      answers.push(new Response('{}', { status: 503 }));
+      await assert.rejects(adapter.send('t', 'a', 'c3'), (e: CommandError) => e.code === 'harness-error');
+      assert.deepEqual(keys, ['c3'], 'a 503 without Retry-After may have done something');
+    } finally {
+      OpenClawAdapter.STARTUP_WAIT_MS = wait;
+      OpenClawAdapter.STARTUP_RETRY_MS = every;
+    }
+  });
+
   it('after a restart, cancels queued runs, then discards the lost one, then sends', async () => {
     const home = hermesHome();
     const first = hermes(home, { 'new-1': { status: 'running' } }).adapter;

@@ -48,7 +48,7 @@ How it behaves:
   survive OpenClaw's folded (`>-`) script. It also needs no temporary file, no quoting and no `base64`
   tool in the image.
 - **Why gzip:** the Musher YAML profile bounds a scalar at 64 KiB, and the whole boot script is one
-  scalar. The bridge is about 66 KB in plain base64 and 18 KB gzipped, so each command stays near 26 KB.
+  scalar. The bridge is about 91 KB in plain base64 and 26 KB gzipped, so each boot script stays under 42 KB.
 - **Integrity:** the block carries the source's SHA-256. `npm test` fails if any component carries a copy
   that does not inflate to exactly what `src/bridge.ts` builds to. It compares the inflated source, not
   the compressed bytes, so another zlib producing other bytes is not reported as stale.
@@ -113,6 +113,8 @@ What the bridge does with OpenClaw's events:
 
 - **Usage:** the live `final` frame carries none, so the bridge reads `chat.history` and sums the
   assistant rows recorded for the run. Each row carries `__openclaw.runId`.
+- **An end without its text:** OpenClaw can leave `message` out of a `final` when it has saved the answer already.
+  The bridge then takes the answer from `chat.history`. When that cannot be read, `text` is `null` and not empty.
 - **Empty snapshot:** the empty `replace` snapshot OpenClaw sends before every `final` is dropped.
 - **Approvals:** OpenClaw asks only when `tools.exec.mode` is `ask` (or `auto`, or set per session).
   - The catalog leaves upstream's default, `full`, under which nothing ever asks.
@@ -159,6 +161,13 @@ The bridge uses the Runs API on `127.0.0.1:8642`, with the key the image writes 
   - Before it sends a message, it cancels the thread's queued runs, then discards its lost one. The order
     matters: a queued message was already reported as failed, and would run once the block clears.
   - Nothing is run again. The member asks again if they still want it.
+- **A turn always gets an end:** when a run's events break off, the bridge asks Hermes for the run's state.
+  - It reports the end of a run that has ended, and goes on from the last event (`last_seq`) in one that has not.
+    It never sends the message again, because the agent could then act twice.
+  - After Hermes dies in a run, it can keep the thread's next run waiting for 300 s, and sends only keepalives. A run
+    with no sign of work for 10 minutes is stopped and fails, unless it is queued behind another.
+- **Startup refusals:** while it starts, Hermes answers 503 with `Retry-After` and keeps nothing. The bridge sends such
+  a request again, with the same idempotency key, for up to 20 s.
 - **Markdown:** the API-server platform hint tells the agent to write plain text. The template should set
   `platform_hints.api_server.replace` so replies use Markdown, which the console renders.
 
