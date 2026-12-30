@@ -65,9 +65,19 @@ describe('breaks', () => {
 
   it('reports an item that is gone, one that changed kind and a lowered revision', () => {
     assert.deepEqual(after(gone), ['demo: gone']);
-    const moved = { ...gone, 'hosted-agents/templates/demo/.musher/listing.yaml': text('x') };
+    const moved = { ...gone, 'hosting/harnesses/demo/.musher/listing.yaml': text('x') };
     assert.deepEqual(after(moved), ['demo: was a listing, now a hosted-agent-template']);
     assert.equal(after({ [`${demo}/blueprint.yaml`]: document(2) }).length, 1);
+  });
+
+  it('follows an item out of the folder it was released from, which ships nothing', () => {
+    const former = 'hosted-agents/templates/agent/.musher/blueprint.yaml';
+    const had = buildIndex(files({ [former]: document(2) }));
+    const now = (revision: number) => buildIndex(files({ 'hosting/harnesses/agent/.musher/blueprint.yaml': document(revision) }));
+    assert.deepEqual(breaks(had, now(2)), []);
+    assert.equal(breaks(had, now(1)).length, 1);
+    assert.deepEqual(breaks(had, buildIndex(files())), ['agent: gone']);
+    assert.ok(!bundleFiles(files({ [former]: document(2) }), release).has(former));
   });
 
   it('accepts a raised revision, a new item and a dropped component', () => {

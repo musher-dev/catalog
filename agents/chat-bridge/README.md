@@ -179,7 +179,7 @@ npm run bridge:build          # after changing src/bridge.ts; npm test fails unt
 task bridge:smoke             # Docker; in the dev container: heavy --light -- agents/chat-bridge/smoke/smoke.sh
 ```
 
-The smoke test boots the two hosted items (`hosted-agents/templates/`) with their real component commands and memory (4
+The smoke test boots the two hosted items (`hosting/harnesses/`) with their real component commands and memory (4
 GB), with the current bridge
 inlined. It uses a stub model, so nothing is paid for, and a stub relay over HTTPS with a throwaway CA.
 For each harness it checks:

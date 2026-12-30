@@ -8,7 +8,7 @@ only what an agent gets wrong without being told.
 - **Never edit a released document without raising its `metadata.revision`**, a
   comment included. Then run `npm run revisions:lock`. The platform refuses
   different text at a revision it already holds.
-- **A listing under `hosted-agents/templates/` is live configuration.**
+- **A listing under `hosting/harnesses/` is live configuration.**
   Importing one changes what new hosted agents run. Change it only when asked
   to.
 - **Merging here changes nothing on Musher,** and neither does a release. An operator imports items through

@@ -66,7 +66,7 @@ pre-commit:
       # whole corpus is linted, not only the staged files.
       glob:
         - 'catalog/listings/*/.musher/listing.yaml'
-        - 'hosted-agents/templates/*/.musher/listing.yaml'
+        - 'hosting/harnesses/*/.musher/listing.yaml'
         - 'model-engines/templates/*/.musher/listing.yaml'
         - '.config/prose/**'
       run: task lint:prose
@@ -77,7 +77,7 @@ pre-commit:
     - name: spelling
       glob:
         - 'catalog/listings/*/.musher/listing.yaml'
-        - 'hosted-agents/templates/*/.musher/listing.yaml'
+        - 'hosting/harnesses/*/.musher/listing.yaml'
         - 'model-engines/templates/*/.musher/listing.yaml'
       run: typos --config .config/spelling/typos.toml {staged_files}
       fail_text: >-

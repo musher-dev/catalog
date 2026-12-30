@@ -26,12 +26,12 @@ rules:
     # that each one inflates to exactly what src/bridge.ts builds.
     # Matched by component name, so a new item or agent template that copies one
     # of these components needs no entry here. Anchored to catalog/listings/ and
-    # hosted-agents/templates/ so the bridge's test fixtures are still linted.
+    # hosting/harnesses/ so the bridge's test fixtures are still linted.
     ignore: |
       /catalog/listings/*/.musher/components/openclaw.yaml
       /catalog/listings/*/.musher/components/hermes-agent.yaml
-      /hosted-agents/templates/*/.musher/components/openclaw.yaml
-      /hosted-agents/templates/*/.musher/components/hermes-agent.yaml
+      /hosting/harnesses/*/.musher/components/openclaw.yaml
+      /hosting/harnesses/*/.musher/components/hermes-agent.yaml
 
   # GitHub Actions requires the key `on:`, which YAML 1.1 reads as boolean
   # true. Every workflow would fail this rule for doing the only correct thing.

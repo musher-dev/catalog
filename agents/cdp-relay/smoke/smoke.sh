@@ -15,7 +15,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
-ITEM="$REPO/hosted-agents/templates/musher-agent-openclaw/.musher"
+ITEM="$REPO/hosting/harnesses/musher-agent-openclaw/.musher"
 RUN="cdp-relay-smoke-$$"
 WORK="$(mktemp -d)"
 

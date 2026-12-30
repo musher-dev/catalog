@@ -7,7 +7,7 @@ This product includes software developed at Musher (https://musher.dev).
 Third-party trademarks and logos
 --------------------------------------------------------------------------------
 
-The image files under `catalog/listings/*/.musher/media/`, `hosted-agents/templates/*/.musher/media/` and
+The image files under `catalog/listings/*/.musher/media/`, `hosting/harnesses/*/.musher/media/` and
 `model-engines/templates/*/.musher/media/` are the
 official marks of the upstream projects they identify. They are NOT covered by
 the Apache License, Version 2.0 that governs the remainder of this repository.
@@ -36,7 +36,7 @@ Marks reproduced in this repository:
   - Flowise (catalog/listings/flowise/.musher/media/)
   - Gitea (catalog/listings/gitea/.musher/media/)
   - Grafana (catalog/listings/grafana/.musher/media/)
-  - Hermes Agent (catalog/listings/hermes-agent/.musher/media/, hosted-agents/templates/musher-agent-hermes/.musher/media/)
+  - Hermes Agent (catalog/listings/hermes-agent/.musher/media/, hosting/harnesses/musher-agent-hermes/.musher/media/)
   - Hindsight (catalog/listings/hindsight/.musher/media/)
   - Hugging Face (catalog/listings/text-embeddings-inference/.musher/media/)
   - Label Studio (catalog/listings/label-studio/.musher/media/)
@@ -55,7 +55,7 @@ Marks reproduced in this repository:
   - Ollama (catalog/listings/ollama/.musher/media/)
   - Open WebUI (catalog/listings/open-webui/.musher/media/, catalog/listings/open-webui-stack/.musher/media/, catalog/listings/open-webui-vllm/.musher/media/)
   - OpenBot (catalog/listings/openbot/.musher/media/)
-  - OpenClaw (catalog/listings/openclaw/.musher/media/, hosted-agents/templates/musher-agent-openclaw/.musher/media/)
+  - OpenClaw (catalog/listings/openclaw/.musher/media/, hosting/harnesses/musher-agent-openclaw/.musher/media/)
   - OpenCode (catalog/listings/opencode/.musher/media/)
   - OpenHands (catalog/listings/openhands-agent-canvas/.musher/media/)
   - Paperclip (catalog/listings/paperclip/.musher/media/)

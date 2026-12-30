@@ -34,10 +34,19 @@ export const INTERFACE = 'items';
 /** Each folder of items, and the kind of item it holds. */
 export const KINDS = {
   'catalog/listings': 'listing',
-  'hosted-agents/templates': 'hosted-agent-template',
+  'hosting/harnesses': 'hosted-agent-template',
   'model-engines/templates': 'model-engine-template',
 } as const;
 export type Kind = (typeof KINDS)[keyof typeof KINDS];
+
+/**
+ * Where items were before they moved. An earlier release still holds them there, and `breaking`
+ * reads it, so an item that is gone since then is found. Nothing ships from these.
+ */
+const FORMER_FOLDERS: Readonly<Record<string, Kind>> = {
+  'hosted-agents/templates': 'hosted-agent-template',
+};
+const KIND_OF: Readonly<Record<string, Kind>> = { ...FORMER_FOLDERS, ...KINDS };
 
 /** What ships beside the items. */
 export const EXTRA_FILES = ['ICONS.md', 'LICENSE', 'NOTICE', 'model-engines/models.yaml'] as const;
@@ -60,14 +69,17 @@ export type Index = { schema_version: 1; items: IndexItem[] };
 const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const sha256 = (bytes: Uint8Array | string): string => createHash('sha256').update(bytes).digest('hex');
 
-const ITEM_PATH = new RegExp(`^(${Object.keys(KINDS).join('|')})/([^/]+)/\\.musher/(.+)$`);
+const itemPath = (folders: Readonly<Record<string, Kind>>): RegExp =>
+  new RegExp(`^(${Object.keys(folders).join('|')})/([^/]+)/\\.musher/(.+)$`);
+const ITEM_PATH = itemPath(KIND_OF);
+const SHIPPED_ITEM_PATH = itemPath(KINDS);
 
 /** One AI model's document. It is no item, so `release.json` names it and `index.json` does not. */
 const MODEL_PATH = /^models\/[^/]+\/model\.yaml$/;
 
 /** Whether a committed file belongs in the bundle. */
 export const ships = (file: string): boolean =>
-  ITEM_PATH.test(file) ||
+  SHIPPED_ITEM_PATH.test(file) ||
   MODEL_PATH.test(file) ||
   (EXTRA_FILES as readonly string[]).includes(file);
 
@@ -84,7 +96,7 @@ export function buildIndex(files: Files): Index {
     const root = `${folder}/${slug}/.musher`;
     let held = items.get(slug);
     if (held === undefined) {
-      const kind = KINDS[folder as keyof typeof KINDS];
+      const kind = KIND_OF[folder] as Kind;
       held = { item: { slug, kind, path: root, digest: '', revisions: {} }, lines: [] };
       items.set(slug, held);
     } else if (held.item.path !== root) {
