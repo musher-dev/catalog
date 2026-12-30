@@ -96,7 +96,7 @@ engine needs to serve them and which engines have served them on a Musher GPU.
 ### Model documents
 
 `models/<slug>/model.yaml` describes one AI model, in the
-[model format](https://github.com/musher-dev/specifications/blob/main/specifications/model/spec.md):
+[model format](https://specifications.musher.dev/reference/model/v2/spec/):
 what it is, what it can do, its limits, its terms and, for an open model, its files
 and the engines that have served them. It holds no price and no provider. Take each
 fact from the maker's own pages, and list an engine only once it has served the
