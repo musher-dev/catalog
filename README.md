@@ -10,6 +10,7 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | `catalog/listings/` | The items the storefront offers |
 | `hosted-agents/templates/` | The Blueprints behind Musher's hosted agents |
 | `model-engines/templates/` | The engines behind **Run a model**, with `model-engines/models.yaml` |
+| `models/` | One `model.yaml` per AI model: what it is, what it can do, its terms and how to run it |
 | `agents/` | The source of the scripts some components carry |
 
 Each item is a **self-contained Musher project**, a directory whose `.musher/`

@@ -1,0 +1,26 @@
+# Facts checked on 2026-12-30 against the pages linked below. PDF input:
+# https://platform.claude.com/docs/en/build-with-claude/pdf-support
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: claude-haiku-4-5
+spec:
+  modelID: anthropic/claude-haiku-4-5
+  name: Claude Haiku 4.5
+  author: Anthropic
+  summary: Anthropic's earlier fast model. Claude Haiku 5.5 is the newer one.
+  type: LANGUAGE
+  releaseDate: 2025-10-15
+  knowledgeCutoff: 2025-02
+  inputModalities: [TEXT, IMAGE, PDF]
+  outputModalities: [TEXT]
+  capabilities: [TOOL_CALLS, REASONING]
+  limits:
+    contextTokens: 200000
+    outputTokens: 64000
+  intendedUses:
+    - Chat
+    - Small tasks handed over by another agent
+  modelCardURL: https://www.anthropic.com/claude-haiku-4-5-system-card
+  documentationURL: https://platform.claude.com/docs/en/models/haiku-4-5/overview
+  usagePolicyURL: https://www.anthropic.com/legal/aup

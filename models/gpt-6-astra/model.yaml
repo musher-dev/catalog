@@ -1,0 +1,30 @@
+# Limits, cutoff, capabilities and uses checked on 2026-12-30 against documentationURL.
+# That page states neither PDF input nor a separate input limit, so neither is here.
+# The release date is from models.dev, because OpenAI's pages give none.
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: gpt-6-astra
+spec:
+  modelID: openai/gpt-6-astra
+  name: GPT-6 Astra
+  author: OpenAI
+  summary: A large model for complex reasoning, coding and work on documents.
+  type: LANGUAGE
+  releaseDate: 2026-09-04
+  knowledgeCutoff: 2026-04
+  inputModalities: [TEXT, IMAGE]
+  outputModalities: [TEXT]
+  capabilities: [TOOL_CALLS, REASONING]
+  limits:
+    contextTokens: 1050000
+    outputTokens: 128000
+  intendedUses:
+    - Complex reasoning
+    - Coding
+    - Using a computer
+    - Research
+    - Writing documents
+  modelCardURL: https://openai.com/index/gpt-6-astra/
+  documentationURL: https://developers.openai.com/api/docs/models/gpt-6-astra
+  usagePolicyURL: https://openai.com/policies/usage-policies/
