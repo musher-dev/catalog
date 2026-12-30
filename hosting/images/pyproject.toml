@@ -1,0 +1,29 @@
+# What the agent images' scripts and smoke test run on. Not a package.
+[project]
+name = "musher-agent-images"
+version = "0"
+requires-python = ">=3.12"
+dependencies = [
+  "jsonschema==4.26.0", # smoke/smoke.py: the chat bridge's contract
+  "pyyaml==6.0.5",      # scripts/template.py: the harnesses' items
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "ruff==0.16.10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["scripts", "smoke"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# The formatter holds the length wherever it can break a line. The scripts put
+# their folder on the path before they import each other.
+ignore = ["E501", "E402"]

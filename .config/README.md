@@ -5,6 +5,7 @@ One row per file: the tool that reads it, and what points the tool at it.
 | File | Tool | How it is reached |
 | --- | --- | --- |
 | `lefthook.yml` | lefthook | Found by lefthook itself |
+| `docker/hadolint.yaml` | hadolint | `task check:docker` |
 | `mise/config.toml` | mise | Found by mise itself; pins every tool, locally and in CI |
 | `mise/mise.lock`, `mise/locks/` | mise | Beside the file above; written by `task tools:lock` |
 | `actions/zizmor.yaml` | zizmor | `task check:workflow:security` |

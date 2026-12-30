@@ -27,9 +27,14 @@ pre-commit:
       fail_text: "The TypeScript does not typecheck. Run 'task typecheck'."
 
     - name: shell
-      glob: 'scripts/*.sh'
+      glob: '{scripts,hosting/images}/**/*.sh'
       run: task check:shell
       fail_text: "ShellCheck found a problem. Run 'task check:shell'."
+
+    - name: docker
+      glob: '**/{Dockerfile,*.Dockerfile}'
+      run: hadolint --config .config/docker/hadolint.yaml {staged_files}
+      fail_text: "hadolint found a Dockerfile problem. Run 'task check:docker'."
 
     - name: workflow
       glob: '.github/workflows/*.{yml,yaml}'
@@ -57,7 +62,7 @@ pre-commit:
     - name: markdown
       glob: '**/*.md'
       # Upstream's Vale styles, copied verbatim and pinned by a lock.
-      exclude: ['.config/prose/styles/**', 'CHANGELOG.md']
+      exclude: ['.config/prose/styles/**', 'CHANGELOG.md', '**/THIRD_PARTY_NOTICES.md']
       run: node_modules/.bin/markdownlint-cli2 --config .config/markdown/markdownlint.jsonc {staged_files}
       fail_text: "Markdown lint failed. Run 'task fmt:md' for what it can fix, then 'task check:md'."
 

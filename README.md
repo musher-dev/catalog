@@ -9,6 +9,7 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | --- | --- |
 | `catalog/listings/` | The items the storefront offers |
 | `hosting/harnesses/` | The harnesses Musher hosts agents on, one item each: its name, icon, version and Blueprint |
+| [`hosting/images/`](hosting/images/README.md) | The public images those harnesses are to run in, built from each one's own |
 | `model-engines/templates/` | The engines behind **Run a model**, with `model-engines/models.yaml` |
 | `models/` | One `model.yaml` per AI model: what it is, what it can do, its terms and how to run it |
 | `agents/` | The source of the scripts some components carry |

@@ -1,0 +1,250 @@
+name: Publish Agent Images
+
+# Builds, tests, scans and (on main) publishes the images of the agents that
+# Musher hosts. PUBLISHED below names the ones that may leave this repository:
+# Hermes is held until the owner says that its image without Google Chrome may be
+# public (hosting/images/README.md, "Hermes without Chrome" and "Licences").
+# hosting/images/README.md is the reference; every version is hosting/images/versions.env's, and
+# this file restates none.
+#
+#   plan     refuses a change to what an image holds under a tag that exists, and
+#            on main lists the images whose tag is not in GHCR yet
+#   check    a pull request: builds both images here, tests and scans them
+#   publish  main: pushes an image by digest, under no tag, tests and scans that
+#            digest, and only then gives it its tag. A tag is never replaced, and
+#            the digest is what a template pins.
+#
+# The scan stops an image for a fixable high or critical finding in what Musher
+# adds, the musher CLI. Upstream's findings never stop one, because the next
+# upstream version is what fixes them: they are in the run's summary, in its
+# artifact and in the weekly report (monitor-agent-images.yml).
+#
+# Supply chain: buildx's SBOM and provenance are in GHCR beside the image, and
+# the digest has a GitHub attestation, which `gh attestation verify` reads.
+#
+# Not part of `Validate / Required`, because it depends on
+# two registries and on images of several gigabytes. So a pull request that moves
+# a pin can merge before this is green. Nothing is lost by that: a pin that
+# fails here is never published, and the run on main is red. Whoever owns the
+# images' security updates (hosting/images/README.md) owns a red run.
+
+on:
+  pull_request:
+    paths: &paths
+      - hosting/images/**
+      # The smoke test runs these items' own commands.
+      - hosting/harnesses/musher-agent-hermes/.musher/components/hermes-agent.yaml
+      - hosting/harnesses/musher-agent-openclaw/.musher/components/openclaw.yaml
+      - agents/chat-bridge/contract/**
+      - .github/actions/check-agent-image/**
+      - .github/workflows/publish-agent-images.yml
+  push:
+    branches: [main]
+    paths: *paths
+  # Publishes a tag that a failed run left out.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Only the tools a job names, never the rest of .config/mise/config.toml.
+  MISE_AUTO_INSTALL: "false"
+  PUBLISHED: openclaw
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read  # check out the repository
+      packages: read  # ask GHCR which tags exist
+    outputs:
+      harnesses: ${{ steps.new.outputs.harnesses }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that a changed image has a new tag
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          # A dispatched run has no base: it publishes what main already holds.
+          [ -n "$BASE" ] || exit 0
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            BASE="$(git merge-base "$BASE" HEAD)"
+          fi
+          python3 hosting/images/scripts/pins.py check --base "$BASE"
+      - name: Install uv and Task
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        with:
+          version: 2026.12.10
+          install_args: aqua:go-task/task aqua:astral-sh/uv
+          cache: false
+      - name: Check the images' own scripts
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        run: task images:check
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: List the images that are not published
+        id: new
+        run: |
+          set -euo pipefail
+          new=()
+          read -ra published <<< "$PUBLISHED"
+          for harness in "${published[@]}"; do
+            image="$(python3 hosting/images/scripts/pins.py tag "$harness")"
+            if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
+              echo "- \`${image}\` is published" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- \`${image}\` is not published yet" >> "$GITHUB_STEP_SUMMARY"
+              new+=("$harness")
+            fi
+          done
+          echo "harnesses=$(jq -cn '$ARGS.positional' --args "${new[@]}")" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Check (${{ matrix.harness }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read  # check out the repository
+    strategy:
+      fail-fast: false
+      matrix:
+        harness: [hermes, openclaw]
+    env:
+      HARNESS: ${{ matrix.harness }}
+      IMAGE: musher-agent-${{ matrix.harness }}:ci
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - &disk
+        name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+          df -h /
+      # mise-action trusts the checkout's config for its own step only.
+      - &trust
+        name: Record the tool config as trusted
+        run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
+      - &tools
+        name: Install the pinned tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        with:
+          version: 2026.12.10
+          install_args: aqua:go-task/task aqua:astral-sh/uv aqua:aquasecurity/trivy
+          cache: false
+      # The runner's docker driver can neither read an OCI layout, which Hermes's
+      # image is built on, nor push an SBOM or provenance.
+      - &buildx
+        name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - name: Build the image
+        run: task images:build HARNESS="$HARNESS" IMAGE="$IMAGE"
+      - name: Test and scan it
+        uses: ./.github/actions/check-agent-image
+        with:
+          harness: ${{ matrix.harness }}
+          image: ${{ env.IMAGE }}
+
+  publish:
+    name: Publish (${{ matrix.harness }})
+    needs: plan
+    # main alone, whatever a dispatched run names.
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main' && needs.plan.outputs.harnesses != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read  # check out the repository
+      packages: write  # push the image and its tag
+      id-token: write  # sign the provenance attestation
+      attestations: write  # store the provenance attestation
+    strategy:
+      fail-fast: false
+      matrix:
+        harness: ${{ fromJSON(needs.plan.outputs.harnesses) }}
+    env:
+      HARNESS: ${{ matrix.harness }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - *disk
+      - *trust
+      - *tools
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - *buildx
+      - name: Build the image and push it under no tag
+        id: push
+        run: |
+          set -euo pipefail
+          image="$(python3 hosting/images/scripts/pins.py tag "$HARNESS")"
+          mkdir -p dist/images
+          bash hosting/images/build.sh "$PWD" "$HARNESS" amd64 "$image" dist/images/digest
+          digest="$(cat dist/images/digest)"
+          # The build's own copy of the layers would fill the disk.
+          docker buildx prune --all --force >/dev/null
+          docker pull --quiet "${image%:*}@${digest}"
+          {
+            echo "image=${image}"
+            echo "digest=${digest}"
+            echo "pushed=${image%:*}@${digest}"
+          } >> "$GITHUB_OUTPUT"
+      - name: Test and scan what was pushed
+        uses: ./.github/actions/check-agent-image
+        with:
+          harness: ${{ matrix.harness }}
+          image: ${{ steps.push.outputs.pushed }}
+      - name: Tag the image
+        env:
+          IMAGE: ${{ steps.push.outputs.image }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "::error::${IMAGE} exists, and a published tag is never replaced: raise its revision" >&2
+            exit 1
+          fi
+          docker buildx imagetools create --tag "$IMAGE" "$PUSHED"
+          tagged="$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')"
+          if [ "$tagged" != "$DIGEST" ]; then
+            echo "::error::${IMAGE} is ${tagged}, not the ${DIGEST} that was tested" >&2
+            exit 1
+          fi
+          {
+            echo "### Published"
+            echo ""
+            echo "\`${IMAGE}@${DIGEST}\` (linux/amd64)"
+            echo ""
+            echo "A template pins it in this form. The SBOM and the provenance are beside it in GHCR."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Attest the published digest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-name: ghcr.io/musher-dev/musher-agent-${{ matrix.harness }}
+          subject-digest: ${{ steps.push.outputs.digest }}

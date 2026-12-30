@@ -12,6 +12,15 @@ publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/catalog-content/releases"
 docs = "README.md#releases"
 
+[[outputs]]
+id = "musher-agent-openclaw-image"
+kind = "image"
+description = "OpenClaw as Musher hosts it: OpenClaw's own image by digest, with the slim musher CLI's chat bridge and the launcher that starts it. Tagged <upstream version>-musher.<revision>, linux/amd64."
+source = "hosting/images/"
+publish_workflow = "publish-agent-images.yml"
+location = "ghcr.io/musher-dev/musher-agent-openclaw"
+docs = "hosting/images/README.md"
+
 # Gated: `contracts:breaking` fails when an item released before is gone, changes
 # kind or goes back a revision, unless a commit marks the break.
 [[interfaces]]

@@ -1,0 +1,65 @@
+name: Check Agent Image
+description: >-
+  Test and scan one agent image that is in the local Docker store: the bridge's
+  scenario, the search for the relay's key, and trivy. publish-agent-images.yml
+  runs it on a pull request's build and on the pushed one alike.
+
+inputs:
+  harness:
+    description: "`hermes` or `openclaw`"
+    required: true
+  image:
+    description: The image to check, as the local Docker store names it
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The build looked before it pushed; this looks at what a registry gives.
+    - name: Check every layer for Chrome
+      if: inputs.harness == 'hermes'
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: python3 hosting/images/scripts/without_chrome.py check "$IMAGE" dist/images/hermes-amd64/removed.json
+
+    - name: Test the image
+      shell: bash
+      env:
+        HARNESS: ${{ inputs.harness }}
+        IMAGE: ${{ inputs.image }}
+      run: task images:test HARNESS="$HARNESS" IMAGE="$IMAGE"
+
+    # The databases come from public registries that refuse a runner now and
+    # then, so a failed download is tried once more.
+    - name: Download the vulnerability databases
+      shell: bash
+      run: |
+        set -euo pipefail
+        for database in db java-db; do
+          trivy image --quiet "--download-${database}-only" \
+            || { sleep 20; trivy image --quiet "--download-${database}-only"; }
+        done
+
+    - name: Scan the image
+      shell: bash
+      env:
+        HARNESS: ${{ inputs.harness }}
+        IMAGE: ${{ inputs.image }}
+      run: task images:scan HARNESS="$HARNESS" IMAGE="$IMAGE"
+
+    - name: Show the findings in the run's summary
+      if: ${{ !cancelled() && hashFiles('dist/images/scan-*.md') != '' }}
+      shell: bash
+      env:
+        HARNESS: ${{ inputs.harness }}
+      run: cat "dist/images/scan-${HARNESS}.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the full report
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      with:
+        name: trivy-${{ inputs.harness }}
+        path: dist/images/trivy-${{ inputs.harness }}.json
+        if-no-files-found: warn
+        retention-days: 30

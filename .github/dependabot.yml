@@ -3,11 +3,13 @@
 # Monthly, a week after a release, one grouped pull request per ecosystem
 # (engineering-conventions DEPS-17). Security updates ignore the schedule and
 # come in a group of their own. The images items pin are not covered: moving one
-# is an item change, with a new revision and a check of the image itself.
+# is an item change, with a new revision and a check of the image itself. Nor are
+# the images hosted agents run in, whose Dockerfile takes its bases as arguments:
+# `task images:pins:move` moves those.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories: ['/']
+    directories: ['/', '/.github/actions/check-agent-image']
     schedule:
       interval: monthly
     cooldown:
@@ -38,3 +40,20 @@ updates:
       prefix: build
       prefix-development: build
       include: scope  # -> build(deps-dev): bump ...
+
+  # Any base image that hosting/images/docker/Dockerfile ever names by itself.
+  - package-ecosystem: docker
+    directory: /hosting/images/docker
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      docker-all:
+        patterns: ['*']
+      docker-security:
+        applies-to: security-updates
+        patterns: ['*']
+    commit-message:
+      prefix: build
+      include: scope  # -> build(deps): bump ...

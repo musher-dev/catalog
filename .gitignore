@@ -5,6 +5,12 @@ node_modules/
 # The release bundle (`task contracts:bundle`).
 /dist/
 
+# The images' scripts (hosting/images/).
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
 # Personal lefthook overrides, auto-merged beside .config/lefthook.yml.
 /.config/lefthook-local.yml
 

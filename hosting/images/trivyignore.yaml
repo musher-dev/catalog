@@ -1,0 +1,9 @@
+# Findings in what Musher adds to an agent image (the musher CLI) that may pass
+# the gate for a while. Each entry says why, and expires. Upstream's findings
+# never belong here: they do not block (hosting/images/README.md, "The scan").
+#
+# vulnerabilities:
+#   - id: CVE-0000-00000
+#     statement: Why it does not reach us, or what waits for what.
+#     expired_at: 2027-01-31
+vulnerabilities: []

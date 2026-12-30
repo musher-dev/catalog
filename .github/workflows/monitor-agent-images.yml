@@ -1,0 +1,108 @@
+name: Monitor Agent Images
+
+# Once a week, one issue that says what nobody would see otherwise about the
+# published agent images (hosting/images/README.md):
+#
+#   - where a harness's item and hosting/images/versions.env name different
+#     versions;
+#   - which pin has a newer release;
+#   - what trivy finds today in the images that are published, upstream's part
+#     included. A new finding needs no new commit here, so no other run sees it.
+#
+# The issue's body is replaced each time. It stays open: closing it opens a new
+# one with the next report. Findings never fail this run. It is red only when
+# something could not be read, and the issue then stays as it was.
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  # Only the tools a job names, never the rest of .config/mise/config.toml.
+  MISE_AUTO_INSTALL: "false"
+
+jobs:
+  report:
+    name: Report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read  # check out the repository
+      packages: read  # pull the published images
+      issues: write  # write the report's issue
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+      # mise-action trusts the checkout's config for its own step only.
+      - name: Record the tool config as trusted
+        run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
+      - name: Install the pinned tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01  # v5.6.2
+        with:
+          version: 2026.12.10
+          install_args: aqua:go-task/task aqua:astral-sh/uv aqua:aquasecurity/trivy
+          cache: false
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Render the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python() { uv run --quiet --project hosting/images --locked python "$@"; }
+          section() {
+            local lines
+            printf '## %s\n\n' "$1"
+            shift
+            lines="$("$@")"
+            printf '%s\n\n' "${lines:-Nothing.}"
+          }
+          mkdir -p dist
+          {
+            echo "Written by [this run](${RUN_URL}); the next one replaces it."
+            echo "hosting/images/README.md says what to do about each part."
+            echo
+            section "The items and the pins" python hosting/images/scripts/template.py drift
+            section "Pins with a newer release" python hosting/images/scripts/pins.py behind
+            printf '## What trivy finds in the published images\n\n'
+          } > dist/report.md
+          for harness in hermes openclaw; do
+            image="$(python3 hosting/images/scripts/pins.py tag "$harness")"
+            if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
+              task images:report HARNESS="$harness" IMAGE="$image"
+              cat "dist/images/scan-${harness}.md" >> dist/report.md
+            else
+              printf '%s\n\n' "- ${image} is pinned and not published: held for a licence, or its run failed." \
+                >> dist/report.md
+            fi
+          done
+          cat dist/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Report in the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="Agent images: weekly report"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"${title}\" in:title" \
+            --json number,title --jq "map(select(.title == \"${title}\"))[0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file dist/report.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file dist/report.md
+          fi
