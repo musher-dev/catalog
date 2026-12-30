@@ -13,7 +13,7 @@
 #   /.repo/        how the repository adopts the engineering conventions
 #   /scripts/      what the checks run
 #   /tests/        the rules every item is held to, and their exceptions
-#   /vendor/       the specification releases those rules come from
+#   /vendor/       the specification release those rules come from
 #   /agents/       the scripts that run inside every hosted agent
 #   /package.json  the test suite's packages and commands
 #

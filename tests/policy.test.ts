@@ -17,6 +17,7 @@ import { describe, it } from 'node:test';
 
 import { discoverItems } from './lib/catalog.ts';
 import {
+  checkAwaitsImage,
   checkInternalReferences,
   checkLineEndings,
   checkMediaDimensions,
@@ -45,6 +46,7 @@ const RULES: [string, (context: SemanticContext) => Diagnostic[]][] = [
   ['a listen-port input defaults to one of its target ports — CATALOG_PORT_INPUT_MISMATCH', checkPortInputMismatch],
   ['every SERVICE has a readiness probe — CATALOG_SERVICE_WITHOUT_READINESS', checkServiceReadiness],
   ['no readiness delay outlasts the start it waits for — CATALOG_READINESS_DELAY', checkReadinessDelay],
+  ['every workload names the image it runs — CATALOG_AWAITS_IMAGE', checkAwaitsImage],
   [
     'the icon is square and at least 256 px; screenshots are at most 4096 px — CATALOG_ICON_SIZE, CATALOG_SCREENSHOT_SIZE',
     checkMediaDimensions,

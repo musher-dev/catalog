@@ -2327,6 +2327,16 @@ describe('catalog policy — the default fixture', () => {
   });
 });
 
+describe('catalog policy — images, CATALOG_AWAITS_IMAGE', () => {
+  it('fails on a workload that waits for its build, and passes once it names an image', async () => {
+    const build = { dockerfile: 'Dockerfile' };
+    const waiting = webWith({ workload: { build } });
+    delete ((waiting['spec'] as Doc)['workload'] as Doc)['source'];
+    await assertPolicyReports({ components: { 'components/web.yaml': waiting } }, 'CATALOG_AWAITS_IMAGE');
+    await assertPolicyLacks({ components: { 'components/web.yaml': webWith() } }, 'CATALOG_AWAITS_IMAGE');
+  });
+});
+
 describe('catalog policy — required inputs, CATALOG_REQUIRED_WITHOUT_DEFAULT', () => {
   const componentItem = (inputOver: Doc): Fixture => ({
     blueprint: null,

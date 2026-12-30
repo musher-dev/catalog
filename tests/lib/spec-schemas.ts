@@ -1,27 +1,19 @@
 /**
- * Loads the normative JSON Schema bundles for one exact, released version of
- * each `musher-dev/specifications` family, and refuses any bytes but the
- * released ones.
+ * Loads the normative JSON Schema bundles of one exact release of
+ * `musher-dev/specifications`, and refuses any bytes but the released ones.
  *
  * The catalog is not the authority on what a valid item looks like; the spec is.
- * What this repository holds is the release itself: each family's release
- * archive, vendored byte for byte under `vendor/specifications/`. An archive
- * carries its family's bundle, specification, examples, conformance corpus and
- * whole dependency closure, so the suite needs no network at all.
+ * What this repository holds is the release itself: its archive, the pack,
+ * vendored byte for byte under `vendor/specifications/`. A pack carries core and
+ * every family, each with its bundle, specification, examples and conformance
+ * corpus, so the suite needs no network at all.
  *
  * A vendored copy is still not a second authority, because nothing here is
- * trusted for being present. Each archive's SHA-256 must equal the digest
- * GitHub records for that immutable release asset, and each bundle inside it
- * must equal the `bundleSha256` the release ledger records (the specification
- * repository's `published.json`). Both are copied into `RELEASES`, never
+ * trusted for being present. The archive's SHA-256 must equal the digest GitHub
+ * records for that immutable release asset. It is copied into `RELEASE`, never
  * computed: a digest taken from the bytes it is meant to check would check
  * nothing. vendor/specifications/README.md shows how to verify an archive
  * against GitHub before adopting it.
- *
- * Adopting a new release is a deliberate change of the archive and that
- * family's entry in `RELEASES`, in the same pull request. Each family numbers
- * its own releases, so the versions differ, but the three document families
- * sit on one core release, the one `RELEASES.core` pins.
  *
  * Nothing about the source is configurable. A knob for the version, a mirror, or
  * a local checkout would each be a second answer to "what is the contract",
@@ -45,9 +37,9 @@ const Ajv2020 = ajvModule as unknown as typeof ajvModule.default;
 export const FAMILIES = ['listing', 'blueprint', 'component', 'model'] as const;
 export type Family = (typeof FAMILIES)[number];
 
-/** Every family with a release archive: the document families, and core. */
-export const ARCHIVE_FAMILIES = ['core', 'component', 'blueprint', 'listing', 'model'] as const;
-export type ArchiveFamily = (typeof ARCHIVE_FAMILIES)[number];
+/** What this suite reads from the pack: core, and the document families. */
+export const SPECIFICATIONS = ['core', ...FAMILIES] as const;
+export type Specification = (typeof SPECIFICATIONS)[number];
 
 /** The `kind` discriminator each family's documents must carry. */
 export const KIND_OF: Record<Family, string> = {
@@ -57,103 +49,54 @@ export const KIND_OF: Record<Family, string> = {
   model: 'MODEL',
 };
 
-/** Where the release archives are vendored. */
+/** Where the pack is vendored. */
 export const VENDOR_DIR = path.join(REPO_ROOT, 'vendor', 'specifications');
 
 /**
- * The identity of the contract: one released version per family, with the
- * digests that pin its bytes.
- *
- * `archiveSha256` is the digest GitHub records for the release's `.tar.gz`
- * asset (`gh release view <family>/v<version> -R musher-dev/specifications
- * --json assets`), which the release's `SHA256SUMS` also lists.
- * `bundleSha256` is the family's entry in the release ledger,
- * https://specifications.musher.dev/published.json. Core publishes no bundle of
- * its own, so it carries only the archive digest.
- *
- * `core` is set where a family sits on another core release than the one below.
- * Model documents share no document and no reference with an item, so their
- * release can be newer. It goes once the items adopt the same core.
+ * The identity of the contract: one released pack, with the digest GitHub
+ * records for its archive (`gh release view v<version> -R
+ * musher-dev/specifications --json assets`). The version is the pack's, and says
+ * nothing about a family's major.
  */
-export const RELEASES: Record<
-  ArchiveFamily,
-  { version: string; archiveSha256: string; bundleSha256?: string; core?: string }
-> = {
-  core: {
-    version: '2.7.0',
-    archiveSha256: 'c27a7737b2b83e2c954b2ed99e3d819c1c706c463cedd962271b968284e145ee',
-  },
-  component: {
-    version: '2.6.1',
-    archiveSha256: 'ccef3a6e414647bb5b38ef5f719724689f60915e069ef9eaff119685aa854613',
-    bundleSha256: '9959f4361119628e0d1d2433e936a9dc9f7da8d10f61bf97c627a4498894cd6c',
-  },
-  blueprint: {
-    version: '2.6.1',
-    archiveSha256: '106ee1806f5a47a129f1123cb0af000dd92580f35ec85fad9184c7d12d18778f',
-    bundleSha256: 'be974d87bcf51bd44b90c386751f4559ddedff821485b44a188a2dd0e35024b4',
-  },
-  listing: {
-    version: '2.2.1',
-    archiveSha256: 'e5bc5dcf46ca1af7480adc3371e285f78b16fc9873832ab59956e2fa22ea6a04',
-    bundleSha256: '7e8c4fde740c836042f033450f6f114fef2cb22c6a6316d4e0ff09a97174cc8f',
-  },
-  model: {
-    version: '2.0.0',
-    archiveSha256: '9d8b96f8db1c94b64795d940dcbd18ba542cbca2e2a1edfcb61c1bd0057a36c3',
-    bundleSha256: 'b0fed7aeb4ac44f01105b473365e2c429d179296afac945af380a092a201fcad',
-    core: '2.19.0',
-  },
+export const RELEASE = {
+  version: '2.20.0',
+  archiveSha256: '67068873cba4755d057d1b10f0d5033ea993d5bbd08356acf4dcba610866a3b3',
 };
 
-/** The released version of one family, as the release tag spells it. */
-export const releaseOf = (family: ArchiveFamily): string => RELEASES[family].version;
-
-/** The major version a release belongs to, as the archive's root directory spells it. */
-const majorOf = (family: ArchiveFamily): string => `v${releaseOf(family).split('.')[0]}`;
-
-/** The exact release URL a bundle names as its `$id`, and the editor reads it from. */
-export const schemaUrl = (family: Family): string =>
-  `https://specifications.musher.dev/${family}/v${releaseOf(family)}/${family}.schema.json`;
-
-/** The vendored archive of one family's release. */
-export const archivePath = (family: ArchiveFamily): string =>
-  path.join(VENDOR_DIR, `${family}-v${releaseOf(family)}.tar.gz`);
+/** The vendored archive. */
+export const ARCHIVE = path.join(VENDOR_DIR, `specifications-pack-v${RELEASE.version}.tar.gz`);
 
 let unpacked: string | null = null;
 
 /**
- * Verify every vendored archive against its pinned digest and unpack them all,
- * once per process, into one scratch directory. An archive whose bytes differ
- * from the release asset is never opened.
+ * Verify the vendored archive against its pinned digest and unpack it, once per
+ * process, into a scratch directory. An archive whose bytes differ from the
+ * release asset is never opened.
  */
-export function releasesRoot(): string {
+export function packRoot(): string {
   if (unpacked !== null) return unpacked;
+
+  const name = path.relative(REPO_ROOT, ARCHIVE);
+  if (!fs.existsSync(ARCHIVE)) throw new Error(`${name} is missing: the release is vendored, never fetched`);
+  const sha256 = createHash('sha256').update(fs.readFileSync(ARCHIVE)).digest('hex');
+  if (sha256 !== RELEASE.archiveSha256) {
+    throw new Error(
+      `${name} has sha256 ${sha256}, but the v${RELEASE.version} release asset is ${RELEASE.archiveSha256}. ` +
+        'Whatever is vendored is not that release.',
+    );
+  }
 
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'musher-catalog-specifications-'));
   process.on('exit', () => fs.rmSync(into, { recursive: true, force: true }));
-
-  for (const family of ARCHIVE_FAMILIES) {
-    const archive = archivePath(family);
-    if (!fs.existsSync(archive)) {
-      throw new Error(`${path.relative(REPO_ROOT, archive)} is missing: the ${family}/v${releaseOf(family)} release is vendored, never fetched`);
-    }
-    const sha256 = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
-    if (sha256 !== RELEASES[family].archiveSha256) {
-      throw new Error(
-        `${path.relative(REPO_ROOT, archive)} has sha256 ${sha256}, but the ${family}/v${releaseOf(family)} ` +
-          `release asset is ${RELEASES[family].archiveSha256}. Whatever is vendored is not that release.`,
-      );
-    }
-    execFileSync('tar', ['-xzf', archive, '-C', into]);
-  }
+  execFileSync('tar', ['-xzf', ARCHIVE, '-C', into]);
 
   unpacked = into;
   return into;
 }
 
-/** The directory one family's archive unpacks to, e.g. `component-v2`. */
-export const releaseDir = (family: ArchiveFamily): string => path.join(releasesRoot(), `${family}-${majorOf(family)}`);
+/** The directory of one specification in the pack: `core`, or `families/<family>`. */
+export const specificationDir = (name: Specification): string =>
+  path.join(packRoot(), name === 'core' ? 'core' : path.join('families', name));
 
 /** One record of component's protocol registry, reduced to the members the semantic phase reads. */
 export type ProtocolRecord = {
@@ -171,18 +114,18 @@ export type ProtocolRecord = {
 /**
  * Component spec §6.4: the protocol registry, one JSON file per protocol beside
  * `categories.json`, is normative for each protocol's members. It is read from
- * the pinned archive rather than copied, so adopting a release adopts its
+ * the pinned pack rather than copied, so adopting a release adopts its
  * protocols. An empty registry would quietly make every member unknown, so it
  * is refused.
  */
 export function protocolRegistry(): ProtocolRecord[] {
-  const directory = path.join(releaseDir('component'), 'protocols');
+  const directory = path.join(specificationDir('component'), 'protocols');
   const records = fs
     .readdirSync(directory)
     .filter((file) => file.endsWith('.json') && file !== 'categories.json')
     .map((file) => JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')) as ProtocolRecord);
   if (records.length === 0) {
-    throw new Error(`component/v${releaseOf('component')} carries no protocol records in protocols/`);
+    throw new Error(`v${RELEASE.version} carries no component protocol records in protocols/`);
   }
   return records;
 }
@@ -230,7 +173,6 @@ export type FetchedSchema = {
   family: Family;
   schema: Record<string, unknown>;
   origin: string;
-  sha256: string;
 };
 
 const inFlight = new Map<Family, Promise<FetchedSchema>>();
@@ -248,34 +190,18 @@ export function loadSchema(family: Family): Promise<FetchedSchema> {
 export const loadAllSchemas = (): Promise<FetchedSchema[]> => Promise.all(FAMILIES.map(loadSchema));
 
 async function resolveSchema(family: Family): Promise<FetchedSchema> {
-  const file = path.join(releaseDir(family), `${family}.schema.json`);
-  const origin = `${path.relative(REPO_ROOT, archivePath(family))}:${path.basename(releaseDir(family))}/${family}.schema.json`;
-  const text = fs.readFileSync(file, 'utf8');
-
-  // The digest is checked before the bytes are even parsed: anything else is not
-  // the release this corpus is pinned to, whatever it claims to be.
-  const sha256 = createHash('sha256').update(text).digest('hex');
-  if (sha256 !== RELEASES[family].bundleSha256) {
-    throw new Error(
-      `${family} schema in ${origin} has sha256 ${sha256}, but the ${family}/v${releaseOf(family)} ` +
-        `release ledger records ${RELEASES[family].bundleSha256}.`,
-    );
-  }
+  const file = path.join(specificationDir(family), `${family}.schema.json`);
+  const origin = `${path.relative(REPO_ROOT, ARCHIVE)}:${path.relative(packRoot(), file)}`;
 
   let schema: Record<string, unknown>;
   try {
-    schema = JSON.parse(text) as Record<string, unknown>;
+    schema = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
   } catch (error) {
     throw new Error(`${family} schema in ${origin} is not valid JSON: ${(error as Error).message}`);
   }
   assertIsFamilyBundle(family, schema, origin);
 
-  // A released bundle carries its exact-version `$id`.
-  if (schema['$id'] !== schemaUrl(family)) {
-    throw new Error(`${family} schema in ${origin}: $id is ${String(schema['$id'])}, expected ${schemaUrl(family)}`);
-  }
-
-  return { family, schema, origin, sha256 };
+  return { family, schema, origin };
 }
 
 /**

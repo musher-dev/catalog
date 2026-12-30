@@ -477,19 +477,14 @@ npm install
 npm test
 ```
 
-Every item is validated against an **exact release of each family** of
-[`musher-dev/specifications`](https://github.com/musher-dev/specifications):
-`core/v2.7.0`, `component/v2.6.1`, `blueprint/v2.6.1` and `listing/v2.2.1`, all
-built on core 2.7.0. Each family numbers its own releases, so the four versions
-differ while the core beneath them is one. Model documents share nothing with an
-item, so theirs is pinned apart, at `model/v2.0.0` on core 2.19.0. v1 is retired
-([ADR 0038](https://github.com/musher-dev/specifications/blob/main/docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)),
-and every document here declares `specVersion: v2`. The five release archives
-are vendored under [`vendor/specifications/`](vendor/specifications/README.md),
-and every byte is checked against the digest its release records before it is
-read, so the corpus is judged against exactly the contract it names, with no
-network and no credential. Adopting a newer release is a deliberate change of
-those archives and their digests.
+Every item and model document is validated against one **exact release** of
+[`musher-dev/specifications`](https://github.com/musher-dev/specifications),
+`v2.20.0`, which holds core and every family together. Every document here
+declares `specVersion: v2`, its family's major. The release archive is vendored
+under [`vendor/specifications/`](vendor/specifications/README.md) and checked
+against the digest its release records before it is read, so the corpus is judged
+against exactly the contract it names, with no network and no credential.
+Adopting a newer release is a deliberate change of that archive and its digest.
 
 The suite covers the three phases a client can decide offline: the YAML
 profile, the JSON Schema bundles, and the semantic rules that bind an item's

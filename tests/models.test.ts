@@ -1,5 +1,5 @@
 /**
- * The model documents under `models/`: each is valid as the pinned model release
+ * The model documents under `models/`: each is valid as the pinned release
  * says, and none disagrees with `model-engines/models.yaml`, which the platform
  * reads until it reads these.
  */
