@@ -69,6 +69,7 @@ tasks:
     desc: Run every linter
     cmds:
       - task: check:shell
+      - task: check:docker
       - task: check:workflow
       - task: check:workflow:security
       - task: check:secrets
@@ -215,6 +216,11 @@ tasks:
     cmds:
       - shellcheck -x -S style scripts/check-prose-styles.sh hosting/images/build.sh
       - shellcheck -x -S style -e SC2329 hosting/images/launcher/*.sh hosting/images/docker/install-chromium.sh
+
+  check:docker:
+    desc: Lint the Dockerfiles against .config/docker/hadolint.yaml
+    cmds:
+      - git ls-files -z '*Dockerfile' | xargs -0 hadolint --config .config/docker/hadolint.yaml
 
   check:workflow:
     desc: Lint the GitHub Actions workflows

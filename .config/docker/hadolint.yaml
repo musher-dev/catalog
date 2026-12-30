@@ -1,0 +1,9 @@
+# hadolint: the Dockerfile lint.
+# Read by: hadolint, via an explicit --config path (`task check:docker` and the
+# pre-commit hook). Rules: https://github.com/hadolint/hadolint#rules
+failure-threshold: warning
+ignored:
+  # Both fire on named build contexts, which hadolint does not know. build.sh
+  # passes `hermes-without-chrome` and `inputs`, whose bytes it has checked.
+  - DL3006
+  - DL3022

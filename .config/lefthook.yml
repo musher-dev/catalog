@@ -31,6 +31,11 @@ pre-commit:
       run: task check:shell
       fail_text: "ShellCheck found a problem. Run 'task check:shell'."
 
+    - name: docker
+      glob: '**/{Dockerfile,*.Dockerfile}'
+      run: hadolint --config .config/docker/hadolint.yaml {staged_files}
+      fail_text: "hadolint found a Dockerfile problem. Run 'task check:docker'."
+
     - name: workflow
       glob: '.github/workflows/*.{yml,yaml}'
       run: task check:workflow

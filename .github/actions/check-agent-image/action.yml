@@ -16,7 +16,7 @@ runs:
   using: composite
   steps:
     # The build looked before it pushed; this looks at what a registry gives.
-    - name: Look for Chrome in every layer
+    - name: Check every layer for Chrome
       if: inputs.harness == 'hermes'
       shell: bash
       env:
