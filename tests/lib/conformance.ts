@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { readItem } from './catalog.ts';
+import { modelDocumentCodes } from './model-document.ts';
 import { contextForItem, runSemanticChecks } from './semantic.ts';
 import { releaseDir, validatorFor, type ArchiveFamily, type Family } from './spec-schemas.ts';
 import { parseDocument } from './yaml-profile.ts';
@@ -64,6 +65,7 @@ const CASE_FILE: Record<Family, string> = {
   component: 'components/case.yaml',
   blueprint: 'blueprint.yaml',
   listing: 'listing.yaml',
+  model: 'model.yaml',
 };
 
 type Phase = 'parser' | 'structural' | 'semantic';
@@ -156,6 +158,11 @@ export async function runCase(testCase: Case, workspace: string): Promise<Outcom
   // phase runs on it: a passing structural case makes no claim about the
   // document beyond its shape (docs/conformance.md → Validation coverage).
   if (metadata.phase === 'structural') return { failedAt: null, codes: [] };
+
+  if (family === 'model') {
+    const found = modelDocumentCodes(parsed.value as Record<string, unknown>, path.basename(root));
+    return found.length > 0 ? { failedAt: 'semantic', codes: [...new Set(found)] } : { failedAt: null, codes: [] };
+  }
 
   let codes = runSemanticChecks(await contextForItem(readItem(root))).map((d) => d.code);
   if (!metadata.document) codes = codes.filter((code) => !ITEM_ROOT_CODES.has(code));

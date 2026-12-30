@@ -1,0 +1,41 @@
+# A language model whose weights are public, with the two engines that have served
+# it. The model accepts 262,144 tokens; each engine served 32,768 of them on one
+# 24 GiB accelerator.
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: qwen3-4b
+spec:
+  modelID: qwen/qwen3-4b
+  name: Qwen3 4B
+  author: Qwen
+  summary: A small open model for chat, summaries and simple tool use.
+  type: LANGUAGE
+  releaseDate: 2025-08-05
+  parameterCount: 4022468096
+  inputModalities: [TEXT]
+  outputModalities: [TEXT]
+  capabilities: [TOOL_CALLS]
+  limits:
+    contextTokens: 262144
+  intendedUses:
+    - Chat
+    - Summaries
+    - Simple tool use
+  modelCardURL: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+  license: Apache-2.0
+  weights:
+    - huggingFace:
+        repository: Qwen/Qwen3-4B-Instruct-2507
+        commit: cdbee75f17c01a7cc42f958dc650907174af0554
+      precision: BF16
+      downloadGB: 8.04
+      engines:
+        vllm:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24
+          toolCallParser: hermes
+        sglang:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24
+          toolCallParser: hermes

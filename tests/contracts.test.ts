@@ -103,6 +103,13 @@ describe('release bundle', () => {
     );
   });
 
+  it('ships a model document, which is no item', () => {
+    const model = 'models/acme-one/model.yaml';
+    const bundled = bundleFiles(files({ [model]: text('kind: MODEL\n'), 'models/README.md': text('x') }), release);
+    assert.ok(bundled.has(model) && !bundled.has('models/README.md'));
+    assert.deepEqual(buildIndex(bundled).items.map((item) => item.slug), ['demo']);
+  });
+
   it('refuses to leave a licence file out', () => {
     assert.throws(() => bundleFiles(files({ NOTICE: null }), release), /NOTICE/);
   });

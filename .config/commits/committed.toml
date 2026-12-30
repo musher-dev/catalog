@@ -14,6 +14,7 @@ allowed_scopes = [
   "listings",      # catalog/listings/ -- the curated catalog items
   "hosted-agents", # hosted-agents/templates/ -- the listings kept for agent templates
   "model-engines", # model-engines/templates/ -- the engines behind a model someone runs
+  "models",        # models/ -- one document per AI model
   "agents",        # agents/ -- the agent bundles
   "tests",         # tests/ -- the corpus suite
   "vendor",        # vendor/ -- the vendored specifications

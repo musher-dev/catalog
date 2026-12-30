@@ -1,0 +1,27 @@
+# Facts checked on 2026-12-30 against the pages linked below. PDF input:
+# https://platform.claude.com/docs/en/build-with-claude/pdf-support
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: claude-opus-5-5
+spec:
+  modelID: anthropic/claude-opus-5-5
+  name: Claude Opus 5.5
+  author: Anthropic
+  summary: A large model for long coding tasks and knowledge work.
+  type: LANGUAGE
+  releaseDate: 2026-09-22
+  knowledgeCutoff: 2026-06
+  inputModalities: [TEXT, IMAGE, PDF]
+  outputModalities: [TEXT]
+  capabilities: [TOOL_CALLS, REASONING]
+  limits:
+    contextTokens: 1000000
+    outputTokens: 128000
+  intendedUses:
+    - Long coding tasks
+    - Research and analysis
+    - Working through many steps with tools
+  modelCardURL: https://www.anthropic.com/claude-opus-5-5-system-card
+  documentationURL: https://platform.claude.com/docs/en/models/opus-5-5/overview
+  usagePolicyURL: https://www.anthropic.com/legal/aup

@@ -1,0 +1,27 @@
+# Checked on 2026-12-30 against the pages linked below. The release date is from
+# models.dev, because those pages give none. They state no knowledge cutoff.
+# No weights are listed: at 1.6 trillion parameters it needs more than one GPU.
+specVersion: v2
+kind: MODEL
+metadata:
+  slug: deepseek-v4-pro
+spec:
+  modelID: deepseek/deepseek-v4-pro
+  name: DeepSeek V4 Pro
+  author: DeepSeek
+  summary: A large open model for coding and long agent tasks.
+  type: LANGUAGE
+  releaseDate: 2026-04-24
+  inputModalities: [TEXT]
+  outputModalities: [TEXT]
+  capabilities: [TOOL_CALLS, REASONING]
+  limits:
+    contextTokens: 1000000
+    outputTokens: 384000
+  intendedUses:
+    - Coding
+    - Long agent tasks
+  parameterCount: 1600000000000
+  modelCardURL: https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro
+  documentationURL: https://api-docs.deepseek.com/quick_start/pricing
+  license: MIT

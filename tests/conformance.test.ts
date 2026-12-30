@@ -25,7 +25,7 @@ import { releaseOf } from './lib/spec-schemas.ts';
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'musher-catalog-conformance-'));
 after(() => fs.rmSync(workspace, { recursive: true, force: true }));
 
-const FAMILIES: CorpusFamily[] = ['core', 'component', 'blueprint', 'listing'];
+const FAMILIES: CorpusFamily[] = ['core', 'component', 'blueprint', 'listing', 'model'];
 
 /** Why a case is not run, or null when it is. */
 function skipReason({ metadata, expectedCodes }: Case): string | null {
