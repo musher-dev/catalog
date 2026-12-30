@@ -31,6 +31,21 @@ const EXEMPT_PATHS: Record<string, string[]> = {
   'musher-engine-sglang': ['/v1/chat/completions', '/v1/embeddings', '/v1/models'],
 };
 
+/**
+ * The path that answers 200 only once an engine has loaded its model. A person
+ * pays for a model they deployed from its first healthy moment, so an engine that
+ * is up but still loading must not read as healthy (platform-api#3175). A new
+ * engine is added here only after its server's code was read:
+ *
+ * - vLLM listens only once the model is loaded and compiled;
+ * - SGLang and llama-server answer 503 until it is.
+ */
+const LOADED_PATH: Record<string, string> = {
+  'musher-engine-llama-cpp': '/health',
+  'musher-engine-sglang': '/health',
+  'musher-engine-vllm': '/health',
+};
+
 const get = (value: unknown, ...keys: string[]): unknown =>
   keys.reduce<unknown>((acc, key) => (isRecord(acc) ? acc[key] : undefined), value);
 const read = (file: string | null): unknown =>
@@ -86,6 +101,16 @@ for (const item of engines) {
         assert.equal(get(node, 'bindings', name, 'parameter'), name);
       });
     }
+
+    it('reads as healthy only once its model has loaded', () => {
+      const health =
+        get(component, 'spec', 'workload', 'health') ?? get(component, 'spec', 'health');
+      for (const probe of ['startup', 'readiness']) {
+        assert.equal(get(health, probe, 'http', 'path'), LOADED_PATH[item.slug], probe);
+        // Left out, only a 2xx or 3xx counts: a 503 while it loads never does.
+        assert.equal(get(health, probe, 'http', 'expectedStatuses'), undefined, probe);
+      }
+    });
 
     it('lets only what the gateway calls past the sign-in, behind a key it generates', () => {
       assert.equal(get(node, 'exposure', 'primary', 'access'), 'RESTRICTED');
