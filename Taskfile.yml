@@ -5,9 +5,8 @@
 # This file stays at the repo root because Task only discovers `Taskfile.*`
 # there: `--taskfile` would work but would break bare `task <name>`.
 #
-# musher-dev/specifications splits its tasks across taskfiles/. This repository
-# has one build surface — validate the corpus — so splitting would cost a reader
-# two files to answer one question. Split it when there is a second surface.
+# Validating the corpus is this file's. The images hosted agents run in are the
+# second surface, and their tasks are beside them, in hosting/images/.
 #
 # The tasks wrap npm scripts rather than replacing them. `npm test` stays the
 # thing CI runs and the thing that works in a bare checkout with no Task
@@ -15,14 +14,22 @@
 
 version: '3'
 
+includes:
+  # The images hosted agents run in (hosting/images/README.md).
+  images:
+    taskfile: hosting/images/Taskfile.yml
+    dir: .
+
 vars:
   YAML_CONFIG: .config/yaml/yamllint.yaml
   MD_CONFIG: .config/markdown/markdownlint.jsonc
   MARKDOWNLINT: node_modules/.bin/markdownlint-cli2
   # Vale styles copied verbatim from upstream: their bytes are pinned by a lock,
   # so they keep upstream's formatting (.config/prose/README.md). release-please
-  # writes the changelog.
-  MD_IGNORE: '"#node_modules" "#.config/prose/styles" "#CHANGELOG.md"'
+  # writes the changelog, and OpenClaw its third-party notices.
+  MD_IGNORE: >-
+    "#node_modules" "#.config/prose/styles" "#CHANGELOG.md"
+    "#hosting/images/licenses/*/THIRD_PARTY_NOTICES.md"
   VALE_CONFIG: .config/prose/vale.ini
   TYPOS_CONFIG: .config/spelling/typos.toml
   # Every listing, as the shell expands it.
@@ -55,6 +62,7 @@ tasks:
       - task: contracts:check
       - task: contracts:breaking
       - task: lint
+      - task: images:check
       - task: conventions
 
   lint:
@@ -203,9 +211,10 @@ tasks:
   # ===========================================================================
 
   check:shell:
-    desc: Lint the prose lint's copy check with shellcheck
+    desc: Lint the prose lint's copy check and the images' scripts with shellcheck
     cmds:
-      - shellcheck -x -S style scripts/check-prose-styles.sh
+      - shellcheck -x -S style scripts/check-prose-styles.sh hosting/images/build.sh
+      - shellcheck -x -S style -e SC2329 hosting/images/launcher/*.sh hosting/images/docker/install-chromium.sh
 
   check:workflow:
     desc: Lint the GitHub Actions workflows
