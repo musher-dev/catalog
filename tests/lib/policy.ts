@@ -240,6 +240,24 @@ export function checkReadinessDelay(context: SemanticContext): Diagnostic[] {
   return found;
 }
 
+/* ------------------------------------------------------------------ images */
+
+/**
+ * CATALOG_AWAITS_IMAGE.
+ *
+ * A component with a `build` and no `source` waits for a tool to build its
+ * image, which the document scope permits (BP-REF-003). What is published names
+ * what it runs, so sync rejects one.
+ */
+export function checkAwaitsImage(context: SemanticContext): Diagnostic[] {
+  return components(context)
+    .filter((doc) => {
+      const workload = workloadOf(doc.value ?? null);
+      return isRecord(workload['build']) && !isRecord(workload['source']);
+    })
+    .map((doc) => diag('CATALOG_AWAITS_IMAGE', at(doc.path, '/spec/workload'), 'the workload carries a build and no source; name the image it runs'));
+}
+
 /* ------------------------------------------------------------------- media */
 
 export type Dimensions = { width: number; height: number };
@@ -504,6 +522,7 @@ export const POLICY_CHECKS: readonly ((context: SemanticContext) => Diagnostic[]
   checkPortInputMismatch,
   checkServiceReadiness,
   checkReadinessDelay,
+  checkAwaitsImage,
   checkMediaDimensions,
   checkLineEndings,
   checkInternalReferences,

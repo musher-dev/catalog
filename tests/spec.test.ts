@@ -13,66 +13,22 @@ import { describe, it } from 'node:test';
 import ts from 'typescript';
 
 import { REPO_ROOT } from './lib/paths.ts';
-import {
-  ARCHIVE_FAMILIES,
-  FAMILIES,
-  KIND_OF,
-  RELEASES,
-  VENDOR_DIR,
-  archivePath,
-  externalRefs,
-  loadSchema,
-  releaseDir,
-  releaseOf,
-  schemaUrl,
-} from './lib/spec-schemas.ts';
+import { ARCHIVE, FAMILIES, KIND_OF, RELEASE, VENDOR_DIR, externalRefs, loadAllSchemas, loadSchema, packRoot } from './lib/spec-schemas.ts';
 
 describe('musher-dev/specifications', () => {
-  it('vendors exactly the pinned release archives, and nothing else', () => {
-    const expected = ARCHIVE_FAMILIES.map((family) => path.basename(archivePath(family))).sort();
-    const vendored = fs.readdirSync(VENDOR_DIR).filter((name) => name.endsWith('.tar.gz')).sort();
-    assert.deepEqual(vendored, expected);
+  it('vendors exactly the pinned pack, and nothing else', () => {
+    assert.deepEqual(fs.readdirSync(VENDOR_DIR).sort(), ['README.md', path.basename(ARCHIVE)]);
   });
 
-  it('records each archive in SHA256SUMS with its pinned digest', () => {
-    // The release's own SHA256SUMS lines, so `sha256sum --check` verifies the
-    // vendored bytes without this suite. They must say what RELEASES says.
-    const sums = fs.readFileSync(path.join(VENDOR_DIR, 'SHA256SUMS'), 'utf8').trim().split('\n').sort();
-    const expected = ARCHIVE_FAMILIES.map((family) => `${RELEASES[family].archiveSha256}  ${path.basename(archivePath(family))}`).sort();
-    assert.deepEqual(sums, expected);
-  });
-
-  for (const family of ARCHIVE_FAMILIES) {
-    it(`unpacks the ${family}/v${releaseOf(family)} archive, whose release record names that release`, () => {
-      const record = JSON.parse(fs.readFileSync(path.join(releaseDir(family), 'specification.json'), 'utf8')) as Record<string, unknown>;
-      assert.equal(record['tag'], `${family}/v${releaseOf(family)}`);
-      // An item's families sit on one core release (docs/publication.md, the
-      // dependency gate), so each names the core this suite pins.
-      const core = RELEASES[family].core ?? releaseOf('core');
-      if (family !== 'core') assert.equal(record['coreTag'], `core/v${core}`);
-      const bundle = RELEASES[family].bundleSha256;
-      if (bundle !== undefined) assert.equal(record['bundleSha256'], bundle);
-    });
-  }
-
-  it('resolves every pinned family bundle from its vendored archive', async () => {
-    const bundles = await Promise.all(FAMILIES.map(loadSchema));
-    for (const bundle of bundles) {
-      console.log(`  ${bundle.family.padEnd(10)} sha256:${bundle.sha256.slice(0, 12)}  ${bundle.origin}`);
-    }
-    assert.equal(bundles.length, FAMILIES.length);
+  it(`unpacks the archive, whose release record names v${RELEASE.version}`, () => {
+    const record = JSON.parse(fs.readFileSync(path.join(packRoot(), 'release.json'), 'utf8')) as Record<string, unknown>;
+    assert.equal(record['repository'], 'specifications');
+    assert.equal(record['output'], 'pack');
+    assert.equal(record['version'], RELEASE.version);
   });
 
   for (const family of FAMILIES) {
     describe(family, () => {
-      it(`is the ${family}/v${releaseOf(family)} release, byte for byte`, async () => {
-        // The ledger's digest, not one computed here: the exact release URL
-        // serves the same bytes for as long as the site exists.
-        const { sha256, schema } = await loadSchema(family);
-        assert.equal(sha256, RELEASES[family].bundleSha256);
-        assert.equal(schema['$id'], schemaUrl(family));
-      });
-
       it('is a JSON Schema 2020-12 document', async () => {
         const { schema } = await loadSchema(family);
         assert.equal(schema['$schema'], 'https://json-schema.org/draft/2020-12/schema');
@@ -104,10 +60,10 @@ describe('musher-dev/specifications', () => {
 
 /**
  * The editor's schemas are the suite's. `.vscode/settings.json` points the YAML
- * extension at a schema for each family, and it has to be the release pinned
- * above: an alias or an older pin lets the editor accept, or flag, a document
- * that `npm test` judges the other way. This is what makes adopting a release
- * update both places, in the same pull request.
+ * extension at a schema for each family, and it has to be the one in the pinned
+ * pack: an alias or an older release lets the editor accept, or flag, a document
+ * that `npm test` judges the other way. A bundle's `$id` is the exact URL it is
+ * served at, so the URL is read from the pack.
  */
 describe('editor settings', () => {
   const GLOBS: Record<string, string> = {
@@ -117,14 +73,15 @@ describe('editor settings', () => {
     model: 'models/*/model.yaml',
   };
 
-  it('points the editor at the pinned release of every family', () => {
+  it('points the editor at every family of the pinned pack', async () => {
     // JSON with comments, which JSON.parse refuses. TypeScript's tsconfig
     // reader is the JSONC parser already in this repository's toolchain.
     const file = path.join(REPO_ROOT, '.vscode', 'settings.json');
     const { config, error } = ts.parseConfigFileTextToJson(file, fs.readFileSync(file, 'utf8'));
     assert.equal(error, undefined, '.vscode/settings.json does not parse');
 
+    const bundles = await loadAllSchemas();
     const schemas = config?.['yaml.schemas'];
-    assert.deepEqual(schemas, Object.fromEntries(FAMILIES.map((family) => [schemaUrl(family), GLOBS[family]])));
+    assert.deepEqual(schemas, Object.fromEntries(bundles.map(({ family, schema }) => [schema['$id'], GLOBS[family]])));
   });
 });

@@ -19,13 +19,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { OUT_OF_SCOPE, casesOf, runCase, type Case, type CorpusFamily } from './lib/conformance.ts';
-import { releaseOf } from './lib/spec-schemas.ts';
+import { OUT_OF_SCOPE, casesOf, runCase, type Case } from './lib/conformance.ts';
+import { SPECIFICATIONS } from './lib/spec-schemas.ts';
 
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'musher-catalog-conformance-'));
 after(() => fs.rmSync(workspace, { recursive: true, force: true }));
-
-const FAMILIES: CorpusFamily[] = ['core', 'component', 'blueprint', 'listing', 'model'];
 
 /** Why a case is not run, or null when it is. */
 function skipReason({ metadata, expectedCodes }: Case): string | null {
@@ -37,10 +35,9 @@ function skipReason({ metadata, expectedCodes }: Case): string | null {
   return null;
 }
 
-for (const family of FAMILIES) {
-  const label = `conformance ${family}/v${releaseOf(family)}`;
-  describe(label, () => {
-    for (const testCase of casesOf(family)) {
+for (const name of SPECIFICATIONS) {
+  describe(`conformance ${name}`, () => {
+    for (const testCase of casesOf(name)) {
       const { metadata, expectedCodes } = testCase;
       const reason = skipReason(testCase);
 

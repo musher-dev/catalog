@@ -1,8 +1,8 @@
 /**
  * The `structural` phase — each document against its family's JSON Schema.
  *
- * The bundles are read from the musher-dev/specifications release archives
- * vendored under vendor/specifications/, each verified against the digest its
+ * The bundles are read from the musher-dev/specifications release archive
+ * vendored under vendor/specifications/, verified against the digest its
  * release records before it is used (lib/spec-schemas.ts).
  */
 import assert from 'node:assert/strict';

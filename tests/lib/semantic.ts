@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import {
+  SLUG_PATTERN,
   isRecord,
   loadItemDocuments,
   resolvesInside,
@@ -298,9 +299,24 @@ export const runSemanticChecks = (context: SemanticContext): Diagnostic[] =>
 
 /* ---------------------------------------------------------------- identity */
 
+/**
+ * The item name (core spec §4.1): the item directory's, except that an item
+ * root named `.musher` takes the slug its `config.yaml` states, when the file
+ * is inside the item, parses, and states a valid one.
+ */
+function itemNameOf({ item, documents }: SemanticContext): string {
+  const { config } = documents;
+  if (config?.value && config.parserDiagnostics.length === 0 && resolvesInside(item.root, config.path)) {
+    const slug = metadataOf(config)['slug'];
+    if (typeof slug === 'string' && SLUG_PATTERN.test(slug)) return slug;
+  }
+  return path.basename(item.root);
+}
+
 /** CORE-ITEM-001. */
 export function checkIdentity(context: SemanticContext): Diagnostic[] {
-  const { item, documents } = context;
+  const { documents } = context;
+  const itemName = itemNameOf(context);
   const found: Diagnostic[] = [];
 
   for (const [doc, label] of [
@@ -309,12 +325,12 @@ export function checkIdentity(context: SemanticContext): Diagnostic[] {
   ] as const) {
     if (!doc?.value) continue;
     const slug = metadataOf(doc)['slug'];
-    if (slug !== item.slug) {
+    if (slug !== itemName) {
       found.push(
         diag(
           'ERR_SLUG_MISMATCH',
           `${doc.label} /metadata/slug`,
-          `${label} declares slug ${JSON.stringify(slug)}, but the item directory is named ${JSON.stringify(item.slug)}`,
+          `${label} declares slug ${JSON.stringify(slug)}, but the item is named ${JSON.stringify(itemName)}`,
         ),
       );
     }
@@ -360,7 +376,7 @@ export function checkItemType(context: SemanticContext): Diagnostic[] {
  */
 export function checkItemFiles(context: SemanticContext): Diagnostic[] {
   const { documents } = context;
-  const files = [documents.listing, documents.blueprint, ...documents.components.values()];
+  const files = [documents.listing, documents.blueprint, documents.config, ...documents.components.values()];
   return files
     .filter((doc): doc is LoadedDocument => doc !== null && (doc.parserDiagnostics.length > 0 || doc.value === undefined))
     .map((doc) => diag('ERR_INVALID_YAML', `${doc.label} /`, `${rel(doc.path)} does not parse under the YAML profile`));
@@ -472,7 +488,9 @@ const isDescribed = (entry: unknown): boolean => {
  * Component spec §5, "What publication requires" — the first obligation a
  * component misses, or null when it meets them all. Each is `admission` for
  * the component alone; blueprint BP-REF-003 makes it semantic for a node
- * deploying one. The component's own `metadata.description` is exempt.
+ * deploying one. The component's own `metadata.description` is exempt, and one
+ * that carries a `build` and no `source` is not unfinished: it waits for the
+ * image a tool builds. No item here may wait (CATALOG_AWAITS_IMAGE, policy.ts).
  */
 function publicationGap(component: Record<string, unknown>): string | null {
   const spec = record(component['spec']);
@@ -483,7 +501,7 @@ function publicationGap(component: Record<string, unknown>): string | null {
   } else {
     if (!isRecord(spec['workload'])) return `a ${type} carries no workload`;
     const workload = workloadOf(component);
-    if (!isRecord(workload['source'])) return 'its workload carries no source';
+    if (!isRecord(workload['source']) && !isRecord(workload['build'])) return 'its workload carries no source';
     if (type === 'SERVICE' && Object.keys(endpointsOf(component)).length === 0) return 'a SERVICE declares no endpoint';
     if (type === 'JOB' && !('command' in workload)) return 'a JOB carries no command';
   }
@@ -818,7 +836,7 @@ const contractsOf = (protocol: ProtocolRecord): Record<string, MemberContract> =
     ]),
   );
 
-/** Read once, on first use: an import must not unpack the releases before `spec.test.ts` can judge them. */
+/** Read once, on first use: an import must not unpack the pack before `spec.test.ts` can judge them. */
 let protocolContracts: Record<string, Record<string, MemberContract>> | null = null;
 const connectionProtocols = (): Record<string, Record<string, MemberContract>> =>
   (protocolContracts ??= Object.fromEntries(protocolRegistry().map((protocol) => [protocol.id, contractsOf(protocol)])));

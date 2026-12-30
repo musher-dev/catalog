@@ -3,9 +3,8 @@
  * its own words: "each implementation writes its own thin adapter over this
  * data" (docs/conformance.md).
  *
- * The corpus is read from each family's vendored release archive, which
- * lib/spec-schemas.ts verifies against the digest GitHub records for that
- * immutable asset before unpacking it.
+ * The corpus is read from the vendored pack, which lib/spec-schemas.ts verifies
+ * against the digest GitHub records for that immutable asset before unpacking it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,18 +12,10 @@ import path from 'node:path';
 import { readItem } from './catalog.ts';
 import { modelDocumentCodes } from './model-document.ts';
 import { contextForItem, runSemanticChecks } from './semantic.ts';
-import { releaseDir, validatorFor, type ArchiveFamily, type Family } from './spec-schemas.ts';
+import { specificationDir, validatorFor, type Family, type Specification } from './spec-schemas.ts';
 import { parseDocument } from './yaml-profile.ts';
 
-/**
- * Every archive ships its whole dependency closure, so more than one offers a
- * given corpus — and which copy is read is not arbitrary: a corpus must come
- * from the same release as the schema it is replayed against. So each corpus
- * is read from its own family's archive, core's included.
- */
-export type CorpusFamily = ArchiveFamily;
-
-const corpusDir = (family: CorpusFamily): string => path.join(releaseDir(family), 'conformance');
+const corpusDir = (name: Specification): string => path.join(specificationDir(name), 'conformance');
 
 /**
  * Codes the catalog deliberately does not decide: logical value validation
@@ -79,7 +70,7 @@ export type CaseMetadata = {
 };
 
 export type Case = {
-  family: CorpusFamily;
+  family: Specification;
   directory: string;
   metadata: CaseMetadata;
   /** The declared diagnostic codes; empty unless `expected` is `fail`. */
@@ -96,7 +87,7 @@ export type Outcome = {
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 
 /** Every indexed case of one family. `cases.json` is the contract; the directory tree is not. */
-export function casesOf(family: CorpusFamily): Case[] {
+export function casesOf(family: Specification): Case[] {
   const corpus = corpusDir(family);
   const index = readJson<{ cases: { id: string; path: string }[] }>(path.join(corpus, 'cases.json'));
 

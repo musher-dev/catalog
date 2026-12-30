@@ -35,6 +35,8 @@ export type Item = {
   root: string;
   listingPath: string | null;
   blueprintPath: string | null;
+  /** The project's own `config.yaml`, which only an item root named `.musher` has. */
+  configPath: string | null;
   /**
    * Every YAML document under the root that is neither of the two fixed names.
    * Component documents MAY sit anywhere under the root, so this is a walk rather
@@ -110,6 +112,7 @@ export function readItem(root: string): Item {
     root,
     listingPath: fs.existsSync(listingPath) ? listingPath : null,
     blueprintPath: fs.existsSync(blueprintPath) ? blueprintPath : null,
+    configPath: configPath !== null && fs.existsSync(configPath) ? configPath : null,
     componentPaths,
     mediaPaths: walk(mediaRoot, noteSymlink).sort(),
     entries: fs.existsSync(root) ? fs.readdirSync(root, { withFileTypes: true }) : [],
@@ -138,17 +141,19 @@ export async function loadDocument(absolutePath: string): Promise<LoadedDocument
 export type ItemDocuments = {
   listing: LoadedDocument | null;
   blueprint: LoadedDocument | null;
+  config: LoadedDocument | null;
   /** Keyed by absolute path. */
   components: Map<string, LoadedDocument>;
 };
 
 export async function loadItemDocuments(item: Item): Promise<ItemDocuments> {
-  const [listing, blueprint, components] = await Promise.all([
+  const [listing, blueprint, config, components] = await Promise.all([
     item.listingPath ? loadDocument(item.listingPath) : Promise.resolve(null),
     item.blueprintPath ? loadDocument(item.blueprintPath) : Promise.resolve(null),
+    item.configPath ? loadDocument(item.configPath) : Promise.resolve(null),
     Promise.all(item.componentPaths.map(loadDocument)),
   ]);
-  return { listing, blueprint, components: new Map(components.map((doc) => [doc.path, doc])) };
+  return { listing, blueprint, config, components: new Map(components.map((doc) => [doc.path, doc])) };
 }
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
