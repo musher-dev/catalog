@@ -217,7 +217,7 @@ export function inlineIntoComponentText(text: string, dist: string): string {
 export type Stale = { file: string; problem: string };
 
 /** The folders holding items: the catalog's, and the listings kept for agent templates (catalog#155). */
-const ITEM_DIRS = [path.join(REPO, 'catalog', 'listings'), path.join(REPO, 'hosted-agents', 'templates')];
+const ITEM_DIRS = [path.join(REPO, 'catalog', 'listings'), path.join(REPO, 'hosting', 'harnesses')];
 
 /** Every stale generated artefact: dist/bridge.mjs, and any component carrying an old bridge. */
 export function check(itemDirs: string | string[] = ITEM_DIRS): Stale[] {

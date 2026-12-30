@@ -8,7 +8,7 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | Folder | What it holds |
 | --- | --- |
 | `catalog/listings/` | The items the storefront offers |
-| `hosted-agents/templates/` | The Blueprints behind Musher's hosted agents |
+| `hosting/harnesses/` | The harnesses Musher hosts agents on, one item each: its name, icon, version and Blueprint |
 | `model-engines/templates/` | The engines behind **Run a model**, with `model-engines/models.yaml` |
 | `models/` | One `model.yaml` per AI model: what it is, what it can do, its terms and how to run it |
 | `agents/` | The source of the scripts some components carry |
@@ -54,7 +54,7 @@ comment needs a new revision, so each goes when its document next changes.
 
 ### Listings kept for agent templates
 
-`hosted-agents/templates/` holds the Blueprints behind Musher's hosted agents
+`hosting/harnesses/` holds the Blueprints behind Musher's hosted agents
 ([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
 [#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets every contract below, and `npm test`, Vale and typos read
@@ -538,7 +538,7 @@ record.
 
 | In the ZIP | What it is |
 | --- | --- |
-| `catalog/`, `hosted-agents/`, `model-engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
+| `catalog/`, `hosting/harnesses/`, `model-engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
 | `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
 | `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |

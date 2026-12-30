@@ -52,7 +52,7 @@ describe('catalog layout', () => {
     });
   }
 
-  it('gives no two items one slug, across catalog/listings/ and hosted-agents/templates/', () => {
+  it('gives no two items one slug, across catalog/listings/ and hosting/harnesses/', () => {
     // Within one folder the directory name *is* the slug, so uniqueness is
     // structural. Across the two folders it is not: the platform keys a
     // listing by slug alone, so the same name in both would be one listing.

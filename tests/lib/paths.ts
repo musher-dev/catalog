@@ -20,11 +20,11 @@ export const ITEMS_DIR: string = path.join(REPO_ROOT, 'catalog', 'listings');
  * platform's import reads as "kept for agent templates", so an item never
  * moves between the two.
  */
-export const MUSHER_AGENTS_DIR: string = path.join(REPO_ROOT, 'hosted-agents', 'templates');
+export const MUSHER_AGENTS_DIR: string = path.join(REPO_ROOT, 'hosting', 'harnesses');
 
 /**
  * The listings kept for running a model: the Blueprints behind the engines a
- * person picks from on the Console's Models page. Kept as `hosted-agents/templates/` is,
+ * person picks from on the Console's Models page. Kept as `hosting/harnesses/` is,
  * and held to `tests/musher-engines.test.ts`.
  */
 export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'model-engines', 'templates');

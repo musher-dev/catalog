@@ -46,6 +46,6 @@ jobs:
             --timeout 20
             --
             'catalog/listings/*/.musher/listing.yaml'
-            'hosted-agents/templates/*/.musher/listing.yaml'
+            'hosting/harnesses/*/.musher/listing.yaml'
             'model-engines/templates/*/.musher/listing.yaml'
           fail: true

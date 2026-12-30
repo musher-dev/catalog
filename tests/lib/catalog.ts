@@ -29,7 +29,7 @@ const isYamlFile = (name: string): boolean => name.endsWith('.yaml') || name.end
 
 export type Item = {
   slug: string;
-  /** The item root, repo-relative: `catalog/listings/<slug>/.musher` or `hosted-agents/templates/<slug>/.musher`. Names its suites. */
+  /** The item root, repo-relative: `catalog/listings/<slug>/.musher` or `hosting/harnesses/<slug>/.musher`. Names its suites. */
   label: string;
   /** The item root — absolute. */
   root: string;
@@ -70,7 +70,7 @@ function walk(dir: string, onSymlink: (absolute: string) => void): string[] {
   return found;
 }
 
-/** Every item under the given folders, `catalog/listings/` and `hosted-agents/templates/` by default, folder by folder. */
+/** Every item under the given folders, `catalog/listings/` and `hosting/harnesses/` by default, folder by folder. */
 export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS): Item[] {
   return (typeof itemDirs === 'string' ? [itemDirs] : itemDirs).flatMap((itemsDir) =>
     fs.existsSync(itemsDir)

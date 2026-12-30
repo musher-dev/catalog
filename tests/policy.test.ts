@@ -75,7 +75,7 @@ describe('catalog policy', () => {
   it('each exception names a CATALOG_ rule, a reason and an issue', () => {
     const malformed = Object.entries(POLICY_EXCEPTIONS)
       .filter(([where, entry]) => {
-        const anchored = /^(catalog\/listings|(hosted-agents|model-engines)\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
+        const anchored = /^(catalog\/listings|hosting\/harnesses|model-engines\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
         return !anchored || !/^CATALOG_[A-Z_]+$/.test(entry.rule) || entry.reason.trim().length < 20 || !/^musher-dev\/[a-z0-9-]+#[0-9]+$/.test(entry.issue);
       })
       .map(([where]) => where);

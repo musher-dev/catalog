@@ -49,8 +49,8 @@ chmod a+rwx "$WORK/model-logs"
 
 OC_KEY="smoke-key-openclaw-$(openssl rand -hex 8)"
 HE_KEY="smoke-key-hermes-$(openssl rand -hex 8)"
-node "$HERE/component.ts" "$REPO/hosted-agents/templates/musher-agent-openclaw/.musher/components/openclaw.yaml" "$WORK/openclaw"
-node "$HERE/component.ts" "$REPO/hosted-agents/templates/musher-agent-hermes/.musher/components/hermes-agent.yaml" "$WORK/hermes"
+node "$HERE/component.ts" "$REPO/hosting/harnesses/musher-agent-openclaw/.musher/components/openclaw.yaml" "$WORK/openclaw"
+node "$HERE/component.ts" "$REPO/hosting/harnesses/musher-agent-hermes/.musher/components/hermes-agent.yaml" "$WORK/hermes"
 OC_IMG="$(cat "$WORK/openclaw/image")"
 HE_IMG="$(cat "$WORK/hermes/image")"
 
