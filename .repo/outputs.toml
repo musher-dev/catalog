@@ -23,6 +23,7 @@ definitions = [
   "hosted-agents/templates/**",
   "model-engines/templates/**",
   "model-engines/models.yaml",
+  "models/**",
 ]
 delivered_by = "content"
 compatibility = "gated"

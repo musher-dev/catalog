@@ -42,11 +42,11 @@ import { REPO_ROOT } from './paths.ts';
 // itself. Re-point the binding at the constructor the namespace declares.
 const Ajv2020 = ajvModule as unknown as typeof ajvModule.default;
 
-export const FAMILIES = ['listing', 'blueprint', 'component'] as const;
+export const FAMILIES = ['listing', 'blueprint', 'component', 'model'] as const;
 export type Family = (typeof FAMILIES)[number];
 
-/** Every family with a release archive: the three document families, and core. */
-export const ARCHIVE_FAMILIES = ['core', 'component', 'blueprint', 'listing'] as const;
+/** Every family with a release archive: the document families, and core. */
+export const ARCHIVE_FAMILIES = ['core', 'component', 'blueprint', 'listing', 'model'] as const;
 export type ArchiveFamily = (typeof ARCHIVE_FAMILIES)[number];
 
 /** The `kind` discriminator each family's documents must carry. */
@@ -54,6 +54,7 @@ export const KIND_OF: Record<Family, string> = {
   listing: 'LISTING',
   blueprint: 'BLUEPRINT',
   component: 'COMPONENT',
+  model: 'MODEL',
 };
 
 /** Where the release archives are vendored. */
@@ -69,8 +70,15 @@ export const VENDOR_DIR = path.join(REPO_ROOT, 'vendor', 'specifications');
  * `bundleSha256` is the family's entry in the release ledger,
  * https://specifications.musher.dev/published.json. Core publishes no bundle of
  * its own, so it carries only the archive digest.
+ *
+ * `core` is set where a family sits on another core release than the one below.
+ * Model documents share no document and no reference with an item, so their
+ * release can be newer. It goes once the items adopt the same core.
  */
-export const RELEASES: Record<ArchiveFamily, { version: string; archiveSha256: string; bundleSha256?: string }> = {
+export const RELEASES: Record<
+  ArchiveFamily,
+  { version: string; archiveSha256: string; bundleSha256?: string; core?: string }
+> = {
   core: {
     version: '2.7.0',
     archiveSha256: 'c27a7737b2b83e2c954b2ed99e3d819c1c706c463cedd962271b968284e145ee',
@@ -89,6 +97,12 @@ export const RELEASES: Record<ArchiveFamily, { version: string; archiveSha256: s
     version: '2.2.1',
     archiveSha256: 'e5bc5dcf46ca1af7480adc3371e285f78b16fc9873832ab59956e2fa22ea6a04',
     bundleSha256: '7e8c4fde740c836042f033450f6f114fef2cb22c6a6316d4e0ff09a97174cc8f',
+  },
+  model: {
+    version: '2.0.0',
+    archiveSha256: '9d8b96f8db1c94b64795d940dcbd18ba542cbca2e2a1edfcb61c1bd0057a36c3',
+    bundleSha256: 'b0fed7aeb4ac44f01105b473365e2c429d179296afac945af380a092a201fcad',
+    core: '2.19.0',
   },
 };
 

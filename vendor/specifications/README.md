@@ -11,6 +11,7 @@ publishes them:
 | `component-v2.6.1.tar.gz` | [`component/v2.6.1`](https://github.com/musher-dev/specifications/releases/tag/component/v2.6.1) |
 | `blueprint-v2.6.1.tar.gz` | [`blueprint/v2.6.1`](https://github.com/musher-dev/specifications/releases/tag/blueprint/v2.6.1) |
 | `listing-v2.2.1.tar.gz` | [`listing/v2.2.1`](https://github.com/musher-dev/specifications/releases/tag/listing/v2.2.1) |
+| `model-v2.0.0.tar.gz` | [`model/v2.0.0`](https://github.com/musher-dev/specifications/releases/tag/model/v2.0.0), on core 2.19.0 |
 
 Each archive carries its family's schema bundle, specification, examples,
 conformance corpus and whole dependency closure, with the specification's own
@@ -30,7 +31,7 @@ shows:
 
 ```sh
 cd vendor/specifications
-for release in core/v2.7.0 component/v2.6.1 blueprint/v2.6.1 listing/v2.2.1; do
+for release in core/v2.7.0 component/v2.6.1 blueprint/v2.6.1 listing/v2.2.1 model/v2.0.0; do
   family="${release%%/*}"; asset="$family-${release#*/}.tar.gz"
   gh release verify "$release" --repo musher-dev/specifications
   gh release verify-asset "$release" "$asset" --repo musher-dev/specifications

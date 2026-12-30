@@ -7,7 +7,8 @@
   "yaml.schemas": {
     "https://specifications.musher.dev/listing/v2.2.1/listing.schema.json": "catalog/listings/*/.musher/listing.yaml",
     "https://specifications.musher.dev/blueprint/v2.6.1/blueprint.schema.json": "catalog/listings/*/.musher/blueprint.yaml",
-    "https://specifications.musher.dev/component/v2.6.1/component.schema.json": "catalog/listings/*/.musher/components/*.yaml"
+    "https://specifications.musher.dev/component/v2.6.1/component.schema.json": "catalog/listings/*/.musher/components/*.yaml",
+    "https://specifications.musher.dev/model/v2.0.0/model.schema.json": "models/*/model.yaml"
   },
 
   // The corpus is authored YAML, not generated. Keep the formatter off it so a

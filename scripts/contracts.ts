@@ -5,7 +5,7 @@
  *   node scripts/contracts.ts breaking   (`task contracts:breaking`)
  *   node scripts/contracts.ts bundle     (`task contracts:bundle`)
  *
- * The bundle is a ZIP of every item, the model list and the licence files, with
+ * The bundle is a ZIP of every item and model document, the model list and the licence files, with
  * two files that exist nowhere else: `release.json`, the release record of
  * engineering-conventions EC-0031, which names the version and the SHA-256 of
  * every other file, and `index.json`, which describes each item so a consumer can
@@ -62,9 +62,14 @@ const sha256 = (bytes: Uint8Array | string): string => createHash('sha256').upda
 
 const ITEM_PATH = new RegExp(`^(${Object.keys(KINDS).join('|')})/([^/]+)/\\.musher/(.+)$`);
 
+/** One AI model's document. It is no item, so `release.json` names it and `index.json` does not. */
+const MODEL_PATH = /^models\/[^/]+\/model\.yaml$/;
+
 /** Whether a committed file belongs in the bundle. */
 export const ships = (file: string): boolean =>
-  ITEM_PATH.test(file) || (EXTRA_FILES as readonly string[]).includes(file);
+  ITEM_PATH.test(file) ||
+  MODEL_PATH.test(file) ||
+  (EXTRA_FILES as readonly string[]).includes(file);
 
 /** A component or blueprint document: the ones that carry a revision. */
 const isRevisioned = (inItem: string): boolean =>

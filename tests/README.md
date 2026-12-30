@@ -12,7 +12,8 @@ release names the core release it is built on, and all three sit on one:
 `core/v2.7.0`. `spec.test.ts` holds each family's archive to the core this
 suite pins
 ([ADR 0038](https://github.com/musher-dev/specifications/blob/main/docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)
-retired v1 and started v2 at `2.0.0` for each).
+retired v1 and started v2 at `2.0.0` for each). `model/v2.0.0` is pinned apart,
+on `core/v2.19.0`, because a model document shares nothing with an item.
 
 The releases are **vendored**, and verified as the specifications'
 [Verifying a release](https://github.com/musher-dev/specifications/blob/main/.github/SECURITY.md#verifying-a-release)
@@ -93,6 +94,7 @@ pass. This suite runs the first three.
 | `doom.test.ts` | — | Doom offers its deployer no generated credential: it asks for no login of its own, so its VNC password carries no `ui` (platform-console#791). |
 | `policy.test.ts` | — | The catalog's own policy: `CATALOG_*` rules that are not spec rules. A `COMPONENT` item's input that states neither `required` nor a `default`, a target port below 1024, a listen-port input whose default no endpoint listens on, a `SERVICE` with no readiness probe, a readiness delay that outlasts the start it waits for, an icon or screenshot outside the sizes sync accepts (read from the PNG, WebP or JPEG header), a carriage return in an item file, an internal run id in a public comment, and a password a command wrapper writes into a URL without a URL-safe `pattern`. A deliberate exception lives in [`policy-exceptions.ts`](policy-exceptions.ts), keyed `catalog/listings/<slug>/.musher/<file>#<pointer>` with `{rule, reason, issue}`, and an exception that no longer matches a finding fails as stale. |
 | `rules.test.ts` | — | The rules themselves, semantic and policy, against deliberately broken synthetic items. |
+| `models.test.ts` | all three | Each document under `models/`: valid as the pinned model release says, one per model, and in agreement with `model-engines/models.yaml`. |
 | `conformance.test.ts` | all three | The pinned release's conformance corpus, run through the same three phases. Each case is a test named by its id. |
 
 `admission` (v1's `capability`) is deliberately absent. Whether a Compute

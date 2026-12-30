@@ -46,9 +46,10 @@ describe('musher-dev/specifications', () => {
     it(`unpacks the ${family}/v${releaseOf(family)} archive, whose release record names that release`, () => {
       const record = JSON.parse(fs.readFileSync(path.join(releaseDir(family), 'specification.json'), 'utf8')) as Record<string, unknown>;
       assert.equal(record['tag'], `${family}/v${releaseOf(family)}`);
-      // Every family sits on one core release (docs/publication.md, the
+      // An item's families sit on one core release (docs/publication.md, the
       // dependency gate), so each names the core this suite pins.
-      if (family !== 'core') assert.equal(record['coreTag'], `core/v${releaseOf('core')}`);
+      const core = RELEASES[family].core ?? releaseOf('core');
+      if (family !== 'core') assert.equal(record['coreTag'], `core/v${core}`);
       const bundle = RELEASES[family].bundleSha256;
       if (bundle !== undefined) assert.equal(record['bundleSha256'], bundle);
     });
@@ -113,6 +114,7 @@ describe('editor settings', () => {
     listing: 'catalog/listings/*/.musher/listing.yaml',
     blueprint: 'catalog/listings/*/.musher/blueprint.yaml',
     component: 'catalog/listings/*/.musher/components/*.yaml',
+    model: 'models/*/model.yaml',
   };
 
   it('points the editor at the pinned release of every family', () => {

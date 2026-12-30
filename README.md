@@ -93,6 +93,16 @@ catalog. `tests/musher-engines.test.ts` holds what is particular to them:
 `model-engines/models.yaml` lists the models offered by name, with what each
 engine needs to serve them and which engines have served them on a Musher GPU.
 
+### Model documents
+
+`models/<slug>/model.yaml` describes one AI model, in the
+[model format](https://github.com/musher-dev/specifications/blob/main/specifications/model/spec.md):
+what it is, what it can do, its limits, its terms and, for an open model, its files
+and the engines that have served them. It holds no price and no provider. Take each
+fact from the maker's own pages, and list an engine only once it has served the
+model on a Musher GPU. `tests/models.test.ts` checks each document, and that none
+disagrees with `model-engines/models.yaml`.
+
 platform-api hides a kept listing by its slug's prefix, `musher-engine-` as well
 as `musher-agent-`, so the storefront never shows these.
 
@@ -471,9 +481,10 @@ Every item is validated against an **exact release of each family** of
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications):
 `core/v2.7.0`, `component/v2.6.1`, `blueprint/v2.6.1` and `listing/v2.2.1`, all
 built on core 2.7.0. Each family numbers its own releases, so the four versions
-differ while the core beneath them is one. v1 is retired
+differ while the core beneath them is one. Model documents share nothing with an
+item, so theirs is pinned apart, at `model/v2.0.0` on core 2.19.0. v1 is retired
 ([ADR 0038](https://github.com/musher-dev/specifications/blob/main/docs/adr/0038-v2-one-vocabulary-and-v1-retires.md)),
-and every document here declares `specVersion: v2`. The four release archives
+and every document here declares `specVersion: v2`. The five release archives
 are vendored under [`vendor/specifications/`](vendor/specifications/README.md),
 and every byte is checked against the digest its release records before it is
 read, so the corpus is judged against exactly the contract it names, with no
@@ -532,7 +543,7 @@ record.
 
 | In the ZIP | What it is |
 | --- | --- |
-| `catalog/`, `hosted-agents/`, `model-engines/` | Every item and `models.yaml`, at the paths they have here |
+| `catalog/`, `hosted-agents/`, `model-engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
 | `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
 | `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |
