@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.2](https://github.com/musher-dev/catalog-content/compare/v0.2.1...v0.2.2) (2026-12-30)
+
+
+### Features
+
+* **models:** describe the seven models on offer or served by an engine ([#223](https://github.com/musher-dev/catalog-content/issues/223)) ([52b1005](https://github.com/musher-dev/catalog-content/commit/52b1005095648ffc6bf2138a2e9dfa1fa3c70a20))
+
+
+### Bug Fixes
+
+* **agents:** end the first chat turn after a restart as it ended ([#219](https://github.com/musher-dev/catalog-content/issues/219)) ([6379f74](https://github.com/musher-dev/catalog-content/commit/6379f748084a485d544f228640f09d2e2e8325b3))
+
 ## [0.2.1](https://github.com/musher-dev/catalog-content/compare/v0.2.0...v0.2.1) (2026-12-28)
 
 
