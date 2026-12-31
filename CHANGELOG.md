@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/musher-dev/catalog-content/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **listings:** `openclaw`, `hermes-agent`, `zeroclaw`, `agent-zero` and `opencode` are gone. An operator withdraws the five listings. A deployment made from one keeps running.
+
+### Features
+
+* **listings:** retire the agent harnesses sold as apps ([#257](https://github.com/musher-dev/catalog-content/issues/257)) ([b2a4610](https://github.com/musher-dev/catalog-content/commit/b2a4610a37e013867ee651f02e62a68bf9f3fa37))
+
 ## [0.4.0](https://github.com/musher-dev/catalog-content/compare/v0.3.0...v0.4.0) (2026-12-31)
 
 
