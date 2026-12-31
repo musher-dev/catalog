@@ -6,8 +6,8 @@ spec:
   itemType: BLUEPRINT
   displayName: Hermes Agent
   summary: >-
-    The Blueprint behind Musher's hosted Hermes Agent, one container with its
-    built-in memory, kept for the agent template. Start one from the Agents page.
+    A hosted Hermes agent that remembers what you told it and picks up skills as
+    it goes, with a computer of its own. Musher runs it.
   overview: |
     ## What it is
     This is the Blueprint Musher runs when someone starts a Hermes Agent from
