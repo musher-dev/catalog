@@ -1,4 +1,4 @@
-# It accepts 131,072 tokens; vLLM served 32,768 of them.
+# It accepts 131,072 tokens; vLLM served 65,536 of them.
 # Limits and knowledge cutoff are from models.dev, which cites OpenAI for both.
 specVersion: v2
 kind: MODEL
@@ -31,7 +31,7 @@ spec:
       downloadGB: 13.8
       engines:
         vllm:
-          contextTokens: 32768
+          contextTokens: 65536
           minAcceleratorMemoryGiB: 24
           toolCallParser: openai
           reasoningParser: openai_gptoss
