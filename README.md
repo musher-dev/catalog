@@ -34,11 +34,6 @@ task setup     # npm dependencies and git hooks
 task check     # the checks CI runs
 ```
 
-VS Code reads [`.vscode/settings.json`](.vscode/settings.json), which points the
-[YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
-at the schemas `npm test` uses. Open this repository as its own folder for it
-to apply.
-
 ## Add an app
 
 ```sh

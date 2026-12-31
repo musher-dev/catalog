@@ -15,7 +15,7 @@ What a model *is* has its own document, in [`models/`](../models/README.md).
 `engines/templates/` holds the engines behind **Run a model** on the
 Console's Models page: vLLM, the default, SGLang and llama.cpp. They are kept as
 the agents' listings are: same layout, same contracts, and never offered in the
-catalog. [`tests/musher-engines.test.ts`](../tests/musher-engines.test.ts) holds what is particular to them:
+catalog. [`tests/engine-templates.test.ts`](../tests/engine-templates.test.ts) holds what is particular to them:
 
 - the slug is `musher-engine-<engine>`, a prefix nothing outside the folder takes;
 - the listing is a `BLUEPRINT` with no `agentParts`, and no listing names it as an

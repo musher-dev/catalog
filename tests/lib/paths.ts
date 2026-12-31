@@ -35,7 +35,7 @@ export const MUSHER_AGENTS_DIR: string = path.join(REPO_ROOT, 'harnesses', 'temp
 /**
  * The listings kept for running a model: the Blueprints behind the engines a
  * person picks from on the Console's Models page. Kept as `harnesses/templates/` is,
- * and held to `tests/musher-engines.test.ts`.
+ * and held to `tests/engine-templates.test.ts`.
  */
 export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'engines', 'templates');
 
