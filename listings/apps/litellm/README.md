@@ -1,8 +1,7 @@
 # LiteLLM
 
-The LiteLLM proxy on its own, with no database and no configuration, for a first look.
-It serves no models. [`litellm-stack`](../litellm-stack/README.md) is the one to use for
-real work.
+The LiteLLM proxy on its own, with no database, in front of the organization's model.
+[`litellm-stack`](../litellm-stack/README.md) is the one to use for real work.
 
 ## What runs
 
@@ -10,6 +9,7 @@ real work.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.economy.nano | - |
 
 <!-- /list -->
@@ -36,13 +36,14 @@ real work.
 
 ## Model access
 
-Not set up. LiteLLM takes its models from a configuration file or from its database, and
-this item has neither.
+The component ships a configuration file, `/etc/litellm/config.yaml`, with one model in it.
+The file takes the address, the key and the model's name from the environment, so it holds
+no secret. LiteLLM reads it at every start, and a changed connection arrives with a
+restart.
 
-LiteLLM can read them before its first start. A setting names a YAML file, which lists
-each model with its address and key, and the file can take those values from the
-environment. A component can declare such a file, so this item could serve the
-organization's model connection without a database. Nobody has tried it here yet.
+- **The model keeps its name.** A client asks LiteLLM for the name the connection has, and
+  LiteLLM passes it on as it is.
+- **More models need a database.** Only `litellm-stack` can add them.
 
 ## Upgrading
 

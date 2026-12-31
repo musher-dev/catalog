@@ -45,7 +45,7 @@ spec:
     - Redis, on 1 vCPU and 1 GiB, with 5 GiB of storage for cached
       responses.
 
-    Only the proxy can be reached from outside. Nothing is typed at deploy.
+    Only the proxy can be reached from outside.
     Four secrets are generated: the master key, the salt key that encrypts
     provider credentials, the database password and the cache password. Copy
     them from the deployment's Deployment tab. LiteLLM sets up its database
@@ -61,9 +61,14 @@ spec:
     Rotating the salt key after any provider credential has been saved
     makes those credentials unreadable. Treat it as fixed.
 
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default, and LiteLLM serves it from the
+    first start. You add more providers and models in the dashboard.
+
     ## Configuration
-    Model definitions are stored in the database rather than a config file,
-    so they survive a redeploy. Response caching is the one thing that is
+    The models you add are stored in the database, so they survive a redeploy.
+    Response caching is the one thing that is
     not on by default. LiteLLM has no environment variable for the switch,
     so turn it on once, from the dashboard or with a single POST to
     `/config/update`. Either way the setting is kept in Postgres and
@@ -77,8 +82,8 @@ spec:
     2. Copy the **Master key** from the deployment's Deployment tab, then sign
        in to the dashboard at `/ui` as `admin`, with the master key as the
        password.
-    3. Add your provider upstreams and models in the dashboard. They are stored
-       in the database and survive a redeploy.
+    3. Your language model is already there. Add other providers and models in
+       the dashboard. They are stored in the database and survive a redeploy.
     4. Issue a virtual key for each client or team, with any budgets it needs,
        and point clients at the deployment's URL as their OpenAI-compatible
        endpoint.
@@ -95,9 +100,9 @@ spec:
         LiteLLM's own keys are the sign-in.
     - question: Do I enter provider API keys when deploying LiteLLM Stack?
       answer: >-
-        No. The deploy form only generates secrets. Add provider upstreams and models in the
-        dashboard after the first boot; they are stored in Postgres, not a config file, so they
-        survive a redeploy.
+        No. LiteLLM starts with the **Language model** connection, your organization's by default.
+        Add other providers and models in the dashboard; they are stored in Postgres and survive a
+        redeploy.
     - question: Where does LiteLLM Stack keep virtual keys, budgets and spend?
       answer: >-
         In its own PostgreSQL, private to the deployment, with 10 GiB of storage. Redis beside it

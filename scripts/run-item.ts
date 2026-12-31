@@ -55,6 +55,8 @@ export type Values = Record<string, unknown>;
 
 /** The host name of the stub on the run's network, and what it answers for. */
 const STUB = 'stub';
+/** A chat with the model as an app has to send it: the connection's address, key and model. */
+export const CHAT = 'POST /v1/chat/completions Bearer sk-stub stub/model';
 const STUB_URL = `http://${STUB}:9000`;
 const MODEL: Readonly<Record<string, string>> = { baseURL: `${STUB_URL}/v1`, apiKey: 'sk-stub', model: 'stub/model' };
 const DEPLOYMENT: Readonly<Record<string, string>> = {
@@ -206,9 +208,16 @@ const SERVER = `require('node:http').createServer((request, response) => {
   const choice = { index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'Hello from the stub.' } };
   const answers = { '/v1/models': { object: 'list', data: [{ id: '${MODEL.model}', object: 'model' }] }, '/jwks': { keys: [] },
     '/.well-known/openid-configuration': about, '/v1/chat/completions': { id: 'stub', object: 'chat.completion', model: '${MODEL.model}', choices: [choice] } };
-  const answer = answers[request.url.split('?')[0]];
-  console.log(request.method, request.url, request.headers.authorization ?? '-');
-  response.writeHead(answer ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(answer ?? {}));
+  const path = request.url.split('?')[0], answer = answers[path];
+  let sent = '';
+  request.on('data', (part) => { sent += part; }).on('end', () => {
+    const asked = sent.startsWith('{') ? JSON.parse(sent) : {};
+    console.log(request.method, path, request.headers.authorization ?? '-', asked.model ?? '-');
+    response.writeHead(answer ? 200 : 404, { 'content-type': asked.stream ? 'text/event-stream' : 'application/json' });
+    if (!asked.stream) return response.end(JSON.stringify(answer ?? {}));
+    const piece = (delta, finish_reason) => 'data: ' + JSON.stringify({ ...answer, object: 'chat.completion.chunk', choices: [{ index: 0, delta, finish_reason }] }) + '\\n\\n';
+    response.end(piece(choice.message, null) + piece({}, 'stop') + 'data: [DONE]\\n\\n');
+  });
 }).listen(9000)`;
 
 /** Environment variables by part. */

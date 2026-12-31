@@ -9,6 +9,7 @@ The [`n8n`](../n8n/README.md) app is the version with one instance.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `queue` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `main` | `n8nio/n8n:3.8.5` | 5678 (public) | 2 GiB at `/home/node/.n8n` | general.standard.nano | `db`, `queue` |
@@ -47,8 +48,19 @@ The [`n8n`](../n8n/README.md) app is the version with one instance.
 
 ## Model access
 
-n8n keeps the key of a model as a credential of its own, so a person adds it in the
-editor.
+`main` and the workers have the connection's address and key as n8n's credential overwrite for one
+credential type, **Custom Model Endpoint**. n8n fills the empty fields of such a
+credential from it whenever a workflow runs.
+
+- **A person still creates the credential.** The editor leaves the two filled fields out
+  of the form, and the credential is saved empty. n8n then lists the models that the
+  address serves, and a person picks one on each node.
+- **OpenAI credentials are left alone.** An overwrite hides the fields it fills, so
+  nobody could enter a key of their own any more.
+- **A changed connection arrives with a restart.** The key is never saved in n8n.
+- **Whoever may use credentials can use up the connection.** n8n can send a credential to
+  any address a workflow names.
+- **n8n's built-in assistant is not connected.** It has settings of its own.
 
 ## Upgrading
 

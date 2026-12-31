@@ -32,19 +32,19 @@ One folder for each app in the marketplace.
 | [Graphiti](graphiti/README.md) | Databases | [text-embeddings-inference](../components/text-embeddings-inference/.musher) |
 | [Hermes Agent](hermes-agent/.musher) | Agents | None |
 | [Label Studio](label-studio/README.md) | Models | None |
-| [Langflow](langflow/README.md) | Agents | None |
+| [Langflow](langflow/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Langfuse](langfuse/README.md) | Observability | [llm-endpoint](../components/llm-endpoint/.musher), [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
 | [LibreChat](librechat/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher) |
-| [LiteLLM](litellm/README.md) | Models | None |
-| [LiteLLM Stack](litellm-stack/README.md) | Models | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
+| [LiteLLM](litellm/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher) |
+| [LiteLLM Stack](litellm-stack/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher), [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
 | [LobeHub](lobehub/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher), [pgvector](../components/pgvector/.musher), [redis](../components/redis/.musher) |
 | [Matomo](matomo/README.md) | Observability | None |
 | [Mealie Meal Planner](mealie-meal-planner/README.md) | Productivity | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Meilisearch](meilisearch/README.md) | Databases | None |
-| [Metabase](metabase/README.md) | Productivity | [postgres](../components/postgres/.musher) |
+| [Metabase](metabase/README.md) | Productivity | [llm-endpoint](../components/llm-endpoint/.musher), [postgres](../components/postgres/.musher) |
 | [MLflow](mlflow/README.md) | Models | None |
-| [n8n](n8n/README.md) | Automation | None |
-| [n8n (queue mode)](n8n-queue/README.md) | Automation | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
+| [n8n](n8n/README.md) | Automation | [llm-endpoint](../components/llm-endpoint/.musher) |
+| [n8n (queue mode)](n8n-queue/README.md) | Automation | [llm-endpoint](../components/llm-endpoint/.musher), [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
 | [Open WebUI](open-webui/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Open WebUI (full stack)](open-webui-stack/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher), [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
 | [OpenBot](openbot/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |

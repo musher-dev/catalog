@@ -32,10 +32,15 @@ spec:
     holds the settings, the database and local knowledge bases, so they
     survive a restart.
 
-    Model providers are added as API keys inside Langflow. This deployment
-    does not connect one for you. A separate generated **Encryption key**
-    encrypts the provider API keys you save. The item is marked beta because
-    Langflow releases often include breaking changes.
+    A generated **Encryption key** encrypts the provider API keys people save.
+    The item is marked beta because Langflow releases often include breaking
+    changes.
+
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default. Every account has it as the
+    provider **OpenAI Compatible**, and you pick one of its models in each
+    flow. You can add providers of your own beside it.
 
     ## Access and security
     Signed-in people reach Langflow already signed in. It verifies the
@@ -63,8 +68,8 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. You arrive in Langflow
        already signed in, with an ordinary account of your own.
-    2. Add your model provider's API key inside Langflow, then build your first
-       flow on the canvas.
+    2. Build your first flow on the canvas. In a **Language Model**, choose a
+       model under **OpenAI Compatible**: your model connection is already there.
     3. To call a flow from outside, create a Langflow API key. The run API
        requires one.
 
@@ -76,6 +81,11 @@ spec:
       answer: >-
         Through Musher's sign-in. Langflow verifies the platform's signed assertion and creates you an
         ordinary account, with your email and name, the first time you arrive.
+    - question: Do I need my own model provider key for Langflow?
+      answer: >-
+        No. The **Language model** connection, your organization's by default, is there for every
+        account as the provider **OpenAI Compatible**. You can add keys for other providers inside
+        Langflow.
     - question: How do I get admin access to Langflow?
       answer: >-
         Sign in with the **Admin username** and **Admin password** from the deployment's Deployment

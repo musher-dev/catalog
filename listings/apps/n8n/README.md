@@ -9,6 +9,7 @@ container. [`n8n-queue`](../n8n-queue/README.md) hands executions to workers ins
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `web` | `n8nio/n8n:3.8.5` | 5678 (public) | 4 GiB at `/home/node/.n8n` | general.economy.nano | - |
 
 <!-- /list -->
@@ -44,11 +45,19 @@ container. [`n8n-queue`](../n8n-queue/README.md) hands executions to workers ins
 
 ## Model access
 
-A credential for an OpenAI-compatible model can have its key and base URL filled in from
-the environment, through n8n's credential overwrites. This item does not do that yet. A
-person would still create the credential, which can stay empty, and choose the model on
-each node: n8n has no setting for a default model there. n8n's built-in assistant is
-separate, and takes its model, address and key from settings of its own.
+`web` has the connection's address and key as n8n's credential overwrite for one
+credential type, **Custom Model Endpoint**. n8n fills the empty fields of such a
+credential from it whenever a workflow runs.
+
+- **A person still creates the credential.** The editor leaves the two filled fields out
+  of the form, and the credential is saved empty. n8n then lists the models that the
+  address serves, and a person picks one on each node.
+- **OpenAI credentials are left alone.** An overwrite hides the fields it fills, so
+  nobody could enter a key of their own any more.
+- **A changed connection arrives with a restart.** The key is never saved in n8n.
+- **Whoever may use credentials can use up the connection.** n8n can send a credential to
+  any address a workflow names.
+- **n8n's built-in assistant is not connected.** It has settings of its own.
 
 ## Upgrading
 

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Metabase open-source BI server: dashboards, questions and SQL over your
     databases, with an MCP server for AI clients, keeping its own state in an
@@ -163,6 +163,34 @@ spec:
         target:
           envVar: MB_DB_PASS
         description: Password of the role above.
+      # Metabot's model. Metabase's OpenAI-compatible provider speaks chat
+      # completions, sends the model's name as it is, and takes a connection
+      # from these variables alone (src/metabase/llm/settings.clj and
+      # provider.clj, v0.66.4.3). They win over what an admin saves, so an admin
+      # who wants another model changes the deployment's connection.
+      llmBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: MB_LLM_OPENAI_COMPATIBLE_API_BASE_URL
+        description: Base URL of the OpenAI-compatible API Metabot calls, the part before /chat/completions.
+      llmAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: MB_LLM_OPENAI_COMPATIBLE_API_KEY
+        description: Bearer token for the API above.
+      metabotProvider:
+        schema:
+          type: string
+        required: false
+        target:
+          envVar: MB_LLM_METABOT_PROVIDER
+        description: Provider and model Metabot uses, such as `openai-compatible/` and the model's name.
       # Links in emails, alert and subscription footers, the OAuth issuer and
       # the MCP server URL all come from the site URL. Unset, Metabase learns
       # it from the first admin's browser request (MB_SITE_URL,
