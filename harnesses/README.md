@@ -16,5 +16,5 @@ copy each component carries in its boot command, and `npm test` fails when a cop
 differs from its source. The copies still name `agents/`, the folder the scripts
 were in when they were released.
 
-An agent someone starts from is not a harness: that is a
-[starter agent](../listings/README.md).
+An agent a team starts from is not a harness: that is a
+[starter agent](../listings/agents/README.md).

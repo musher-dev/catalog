@@ -17,6 +17,9 @@ export const APPS_DIR: string = path.join(REPO_ROOT, 'listings', 'apps');
 /** The items that are one component, such as a database. */
 export const COMPONENTS_DIR: string = path.join(REPO_ROOT, 'listings', 'components');
 
+/** The starter agents. Drafts: no listing, so no item, and nothing imports them. */
+export const STARTER_AGENTS_DIR: string = path.join(REPO_ROOT, 'listings', 'agents');
+
 /** The folders of what the storefront offers. The listing's `itemType` decides between them. */
 export const STOREFRONT_DIRS: readonly string[] = [APPS_DIR, COMPONENTS_DIR];
 
