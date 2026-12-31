@@ -6,8 +6,8 @@ spec:
   itemType: BLUEPRINT
   displayName: OpenClaw
   summary: >-
-    The Blueprint behind Musher's hosted OpenClaw agent, kept for the agent
-    template. Start one from the Agents page; it is not a tool to deploy.
+    A hosted OpenClaw agent with a memory, a schedule and a computer of its own.
+    Musher runs it, and you talk to it from your browser.
   overview: |
     ## What it is
     This is the Blueprint Musher runs when someone starts an OpenClaw agent
