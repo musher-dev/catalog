@@ -1,5 +1,5 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
-color: blue
+color: violet
 shows: Runs side by side, each with its result, and the best one kept.
 draw:
   - block: [0.6, 0.6]

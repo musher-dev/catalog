@@ -1,5 +1,5 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
-color: violet
+color: orange
 shows: A list of past chats beside the one that is open.
 draw:
   - block: [0.5, 0.6]
