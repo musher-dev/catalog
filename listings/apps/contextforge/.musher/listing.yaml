@@ -88,6 +88,11 @@ spec:
        `https://<deployment URL>/servers/<server id>/mcp`.
     4. Under **API Tokens**, create a scoped token. Give the agent the
        endpoint and the token, sent as `Authorization: Bearer <token>`.
+    5. To use ContextForge's own chat page, open **Settings**, then **LLM
+       Settings**, and add a provider of the type `openai_compatible` with the
+       base URL and an API key from the page of your organization's inference
+       gateway in Musher. Then add the model name the gateway serves. The
+       rest of ContextForge needs no model.
   faqs:
     - question: How do MCP clients connect to ContextForge on Musher?
       answer: >-
