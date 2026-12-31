@@ -144,7 +144,8 @@ jobs:
           echo "::add-mask::${auth#AUTHORIZATION: basic }"
           git switch -q --detach "$(cat "$RUNNER_TEMP/pins/base")"
           git apply --index --binary "$RUNNER_TEMP/pins/pins.patch"
-          others="$(git diff --cached --name-only | grep -vE '^hosting/images/(versions\.env|licenses/)' || true)"
+          others="$(git diff --cached --name-only -- . \
+            ':!hosting/images/versions.env' ':!hosting/images/licenses')"
           if [[ -n "$others" ]]; then
             echo "::error title=Not a pin::The patch changes ${others}"
             exit 1
