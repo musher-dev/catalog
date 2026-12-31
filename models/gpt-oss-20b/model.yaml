@@ -1,5 +1,4 @@
-# No engine is listed: it has answered through catalog/apps/open-webui-vllm,
-# but not on an engine under model-engines/templates/.
+# It accepts 131,072 tokens; vLLM served 32,768 of them.
 # Limits and knowledge cutoff are from models.dev, which cites OpenAI for both.
 specVersion: v2
 kind: MODEL
@@ -30,3 +29,9 @@ spec:
         commit: 6cee5e81ee83917806bbde320786a8fb61efebee
       precision: MXFP4
       downloadGB: 13.8
+      engines:
+        vllm:
+          contextTokens: 32768
+          minAcceleratorMemoryGiB: 24
+          toolCallParser: openai
+          reasoningParser: openai_gptoss
