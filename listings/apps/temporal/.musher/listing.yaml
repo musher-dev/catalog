@@ -41,32 +41,25 @@ spec:
     ## Before you start
     Temporal runs your code in **workers** that you write and run yourself;
     the server only orchestrates them. In this deployment the server's gRPC
-    endpoint (port 7233) is private. Only workloads inside this same
-    deployment can connect to it. Workers and clients running anywhere else,
-    including in another Musher deployment, cannot reach it, and there is no
-    public gRPC address. To run workers against this server, they need to be
-    added as nodes of this deployment's blueprint.
+    endpoint is private. Only workloads inside this same deployment can
+    connect to it. Workers and clients running anywhere else, including in
+    another Musher deployment, cannot reach it, and there is no public gRPC
+    address. To run workers against this server, they need to be added as
+    nodes of this deployment's blueprint.
 
     ## Defaults
-    Three containers and a one-time setup job:
-    - **Server**: `temporalio/server:1.32.2`, with the frontend, history,
-      matching and internal worker services in one process, on 1 vCPU and
-      2 GiB. Its gRPC API (7233) and HTTP API (7243) are private to the
-      deployment, and it runs without an authorizer, as upstream's compose
-      does. It has four history shards, a count fixed when the cluster is
-      created.
-    - **Database**: a private PostgreSQL 17 server on 1 vCPU and 1 GiB,
-      holding the `temporal` and `temporal_visibility` databases on a 10 GiB
-      volume. Workflow histories live here. The database password is
-      generated, and you can reveal it on the Deployment tab.
-    - **Web UI**: `temporalio/ui:2.58.1` on 1 vCPU and 1 GiB, served on port
-      8080 behind the platform's HTTPS edge and sign-in. It has no sign-in of
-      its own: every member who can open the deployment can see and act on
-      every workflow. Temporal's news feed in the UI is turned off.
-    - **Setup job**: `temporalio/admin-tools:1.32.2` creates both databases,
-      applies the schema migrations and registers the `default` namespace
-      with 72-hour retention. It runs again on every update and changes only
-      what is missing or out of date.
+    The server, its PostgreSQL database and the Web UI run on 3 vCPU and
+    4 GiB of memory in all. 10 GiB of storage holds workflow histories. The
+    database password is generated, and you can reveal it on the Deployment
+    tab.
+
+    The Web UI has no sign-in of its own: every member who can open the
+    deployment can see and act on every workflow. Temporal's news feed in the
+    UI is turned off.
+
+    A setup job creates the databases and registers the `default` namespace,
+    which keeps finished workflows for 72 hours. It runs again on every update
+    and changes only what is missing or out of date.
 
     ## Limitations
     - No public gRPC endpoint, so the Temporal CLI and workers on your own
@@ -91,26 +84,25 @@ spec:
   faqs:
     - question: Can workers on my own machine connect to Temporal on Musher?
       answer: >-
-        No. The server's gRPC endpoint (port 7233) is private to the deployment, and there is no
-        public gRPC address, so the Temporal CLI and workers elsewhere, including other Musher
-        deployments, cannot reach it. Add your workers as nodes of this deployment's blueprint.
+        No. The server's gRPC endpoint is private to the deployment, and there is no
+        public gRPC address, so the Temporal CLI and workers elsewhere, including other
+        Musher deployments, cannot reach it. Add your workers as nodes of this
+        deployment's blueprint.
     - question: Does the Temporal Web UI have its own sign-in?
       answer: >-
-        No. The UI (`temporalio/ui:2.58.1`) is behind Musher's sign-in, and every member who can
-        open the deployment can see and act on every workflow.
+        No. The UI is behind Musher's sign-in, and every member who can open the
+        deployment can see and act on every workflow.
     - question: Which database does Temporal use on Musher?
       answer: >-
-        A private PostgreSQL 17 server with the `temporal` and `temporal_visibility` databases on
-        a 10 GiB volume. Workflow histories live there, and visibility uses PostgreSQL rather
-        than Elasticsearch.
+        A private PostgreSQL server with 10 GiB of storage. Workflow histories live there,
+        and visibility uses PostgreSQL rather than Elasticsearch.
     - question: How long does Temporal keep finished workflows?
       answer: >-
         The setup job registers the `default` namespace with 72-hour retention. Archival is off.
     - question: How do I upgrade Temporal on Musher?
       answer: >-
-        Move the server and the setup job to the same new release. The job
-        (`temporalio/admin-tools`) applies that version's schema migrations, and the server
-        restarts until it has.
+        Move the server and the setup job to the same new release. The job applies that
+        version's schema migrations, and the server restarts until it has.
   alternatives:
     - name: Inngest
       url: https://www.inngest.com

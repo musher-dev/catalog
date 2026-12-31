@@ -52,17 +52,13 @@ spec:
     ## Defaults
     Four containers, plus the model connection:
 
-    - **LobeHub** (`lobehub/lobehub:2.3.9`) serves the web interface and API
-      on port 3210 behind the platform's HTTPS edge and sign-in, with 2 vCPU
-      and 4 GiB of memory. It runs its database migrations at every start.
-    - **PostgreSQL 17 with pgvector** (`pgvector/pgvector:0.8.7-pg17`) holds
-      accounts, agents, chats and knowledge-base vectors on a 10 GiB volume,
-      with 1 vCPU and 1 GiB. Search uses LobeHub's `pg_like` mode, which
-      needs no extra extension.
-    - **Redis** (`redis:8.10.3-alpine`) keeps sessions and agent-run state on
-      a 5 GiB volume, with 1 vCPU and 1 GiB.
-    - **SeaweedFS** (`chrislusf/seaweedfs:4.53`) stores uploaded files on a
-      20 GiB volume through its S3 API on port 8333, with 1 vCPU and 2 GiB.
+    - **LobeHub**, with 2 vCPU and 4 GiB of memory.
+    - **PostgreSQL**, with 1 vCPU and 1 GiB. It holds accounts, agents, chats
+      and knowledge bases on a 10 GiB volume.
+    - **Redis**, with 1 vCPU and 1 GiB. It keeps sessions and the state of
+      running agents on a 5 GiB volume.
+    - **SeaweedFS**, the object store, with 1 vCPU and 2 GiB. It keeps uploaded
+      files on a 20 GiB volume.
 
     The database password and the object store's access key are generated,
     and you can reveal them on the Deployment tab. The Redis password and
@@ -118,9 +114,9 @@ spec:
         the deployment.
     - question: Where does LobeHub keep chats and uploaded files?
       answer: >-
-        Accounts, agents, chats and knowledge-base vectors live in PostgreSQL 17 with pgvector on a
-        10 GiB volume. Uploaded files go to SeaweedFS through its S3 API on a 20 GiB volume, and
-        Redis keeps sessions and agent-run state on a 5 GiB volume.
+        Accounts, agents, chats and knowledge bases live in PostgreSQL on a 10 GiB volume. Uploaded
+        files go to SeaweedFS, an object store, on a 20 GiB volume, and Redis keeps sessions and the
+        state of running agents on a 5 GiB volume.
     - question: Why does LobeHub's file storage have a public address?
       answer: >-
         Browsers upload files to the object store and download them from it directly. Every request

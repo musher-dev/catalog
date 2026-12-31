@@ -17,9 +17,9 @@ spec:
     including MCP servers. A search box finds any past message. Agents can also
     be called from other software through an OpenAI-compatible API.
 
-    This deployment runs it as a full stack. LibreChat keeps its data in a
-    MongoDB-compatible database, which here is FerretDB on PostgreSQL rather
-    than MongoDB, so every part of the stack is under an OSI-approved license.
+    LibreChat needs a MongoDB-compatible database. This deployment comes with
+    FerretDB on PostgreSQL rather than MongoDB, so every part of it is under an
+    OSI-approved license.
 
     ## When to use
     - You want a private, multi-user chat front-end on your organization's
@@ -39,26 +39,18 @@ spec:
     ## Defaults
     Four containers, plus the model connection:
 
-    - **LibreChat** (`registry.librechat.ai/librechat-ai/librechat-api:v0.8.8`)
-      serves the web interface and API on port 3080 behind the platform's HTTPS
-      edge and sign-in. It has 1 vCPU and 2 GiB of memory. Attached files are
-      kept on a 5 GiB volume at `/app/uploads`, and avatars and generated images
-      on a 2 GiB volume at `/app/client/public/images`.
-    - **FerretDB** (`ghcr.io/ferretdb/ferretdb:2.7.0`) speaks the MongoDB
-      protocol to LibreChat and stores every document in PostgreSQL. It has
-      1 vCPU and 1 GiB. Its telemetry is off.
-    - **PostgreSQL 17 with DocumentDB**
-      (`ghcr.io/ferretdb/postgres-documentdb:17-0.107.0-ferretdb-2.7.0`) holds
-      all accounts, conversations, messages, agents and presets on a 10 GiB
-      volume, with 1 vCPU and 1 GiB.
-    - **Meilisearch** (`getmeili/meilisearch:v1.56.2`) indexes conversations
-      and messages for search on an 8 GiB volume, with 1 vCPU and 1 GiB.
+    - **LibreChat**, with 1 vCPU and 2 GiB of memory. It keeps attached files
+      on a 5 GiB volume, and avatars and generated images on a 2 GiB volume.
+    - **PostgreSQL**, with 1 vCPU and 1 GiB. It holds all accounts,
+      conversations, messages, agents and presets on a 10 GiB volume.
+    - **FerretDB**, with 1 vCPU and 1 GiB. It lets LibreChat use PostgreSQL as
+      if it were MongoDB. Its telemetry is off.
+    - **Meilisearch**, with 1 vCPU and 1 GiB. It keeps the search index on an
+      8 GiB volume.
 
-    Only LibreChat is reachable from outside. The database, FerretDB and
-    Meilisearch are private to the deployment. The database password is
-    generated, and you can reveal it on the Deployment tab. LibreChat's
-    session, refresh-token and encryption secrets and the Meilisearch key are
-    generated and never shown.
+    Only LibreChat is reachable from outside. All passwords and keys are
+    generated. You can reveal the database password on the Deployment tab, and
+    the rest are never shown.
 
     ## Access and security
     LibreChat signs people in through the platform's OpenID Connect provider,
@@ -97,9 +89,9 @@ spec:
   faqs:
     - question: Does LibreChat need MongoDB on Musher?
       answer: >-
-        No. LibreChat talks to FerretDB (`ghcr.io/ferretdb/ferretdb:2.7.0`), which speaks the
-        MongoDB protocol and stores every document in PostgreSQL 17 with DocumentDB on a 10 GiB
-        volume. Accounts, conversations, messages, agents and presets all live there.
+        No. This deployment runs FerretDB, which takes MongoDB's place and stores everything in
+        PostgreSQL on a 10 GiB volume. Accounts, conversations, messages, agents and presets all
+        live there.
     - question: How do people sign in to LibreChat on Musher?
       answer: >-
         Through Musher's OpenID Connect provider, so there is no second password; email and

@@ -64,5 +64,5 @@ Graphiti also has an Anthropic client. It fails in this image, because it passes
 - Neo4j takes its password on the first start only. A new value in the settings does not
   reach the database.
 - `embeddings` is a shared component. Edit the copy in
-  [`text-embeddings-inference`](../../components/text-embeddings-inference/.musher),
+  [`text-embeddings-inference`](../../components/text-embeddings-inference/README.md),
   then run `task components:sync`.

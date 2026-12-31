@@ -25,15 +25,12 @@ spec:
       need the artifacts archived next to them.
 
     ## Defaults
-    Single-container deployment of `ghcr.io/mlflow/mlflow:v3.18.0-full`
-    running `mlflow server` on 1 vCPU and 2 GiB, with the tracking UI on
-    port 5000 behind the platform's HTTPS edge. The backend store defaults
-    to SQLite and artifacts are server-proxied onto the 20 GiB persistent
-    volume at `/mlflow`, which suits a small team. First boot creates the
-    database schema before the server listens, so allow a couple of minutes
-    before MLflow reports ready. Production teams point the two store URIs at
-    Postgres or MySQL and at S3, GCS or Azure storage. The `-full` image
-    carries those drivers, and both URIs are deploy parameters.
+    One container on 1 vCPU and 2 GiB. Runs go to a SQLite database and
+    artifacts to files, both on a 20 GiB volume, which suits a small team.
+    First boot sets up the database, so allow a couple of minutes before
+    MLflow reports ready. Production teams keep runs in Postgres or MySQL and
+    artifacts in S3, GCS or Azure storage: the deploy form has a field for
+    each.
 
     ## Upgrades
     When this listing moves to a newer MLflow version, an existing deployment
@@ -55,11 +52,10 @@ spec:
 
     The tracking API (`/api`, artifact downloads, and OTLP traces at
     `/v1/traces`) stays reachable without the platform's sign-in, so the
-    MLflow client works from notebooks and CI. It still needs MLflow
-    credentials: set `MLFLOW_TRACKING_USERNAME` and
-    `MLFLOW_TRACKING_PASSWORD` beside `MLFLOW_TRACKING_URI`. Earlier
-    versions of this item had no login, so clients set up before this
-    version must add credentials before they can reach the server again.
+    MLflow client works from notebooks and CI. It still needs an MLflow
+    user name and password. Earlier versions of this item had no login, so
+    clients set up before this version must add credentials before they can
+    reach the server again.
 
     **The backend store URI is not treated as a secret.** It defaults to a
     SQLite path, which is not one. If you point it at Postgres or MySQL, the
@@ -86,9 +82,9 @@ spec:
         every call.
     - question: Where does MLflow store runs and artifacts on Musher?
       answer: >-
-        By default, runs go to SQLite and artifacts are server-proxied onto a 20 GiB volume at
-        `/mlflow`. The **Backend store URI** and **Artifact storage destination** on the deploy form
-        can point them at Postgres or MySQL and at S3, GCS or Azure storage instead.
+        By default, runs go to SQLite and artifacts to files, both on a 20 GiB volume. The
+        **Backend store URI** and **Artifact storage destination** on the deploy form can point
+        them at Postgres or MySQL and at S3, GCS or Azure storage instead.
     - question: Is MLflow's backend store URI kept secret?
       answer: >-
         No. It is handled like any other deployment setting, so a Postgres or MySQL URI that embeds

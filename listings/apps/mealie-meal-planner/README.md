@@ -2,7 +2,6 @@
 
 Mealie for recipes and meal plans, with Basil, an agent that works in it. Basil is Nous
 Research's Hermes Agent with a persona and rules of its own.
-[`hermes-agent`](../hermes-agent/.musher) is that agent without Mealie.
 
 ## What runs
 

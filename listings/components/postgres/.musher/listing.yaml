@@ -23,17 +23,16 @@ spec:
       of running two databases.
 
     ## Defaults
-    Single-container deployment of `postgres:17.12-alpine` listening on
-    the standard port 5432 as a private TCP endpoint, reachable by your
-    other workloads and not by the public internet. The superuser
-    password is set when you deploy, and you can reveal it on the
-    deployment's Deployment tab later. The user defaults to `postgres`
-    and the database name to `app`. All three are applied only on first
-    boot, when the data directory is empty. Changing them afterwards does
-    not change the database, so use `ALTER ROLE` or `CREATE DATABASE`
-    instead. A 10 GiB persistent volume mounted at
-    `/var/lib/postgresql/data` keeps the data directory across restarts. The component sets no compute
-    size: the blueprint or deployment that runs it chooses one.
+    One container of PostgreSQL 17. Your other workloads can reach it, and the
+    public internet cannot. The superuser password is set when you deploy, and
+    you can reveal it on the deployment's Deployment tab later. The user
+    defaults to `postgres` and the database name to `app`. All three are
+    applied only on first boot, when the database is empty. Changing them
+    afterwards does not change the database, so use `ALTER ROLE` or
+    `CREATE DATABASE` instead.
+
+    A 10 GiB volume keeps the data across restarts. The component sets no
+    compute size: the blueprint or deployment that runs it chooses one.
   gettingStarted: |
     1. Reveal the password on the deployment's Deployment tab.
     2. Connect from another of your workloads on port 5432, with the user and
@@ -46,7 +45,7 @@ spec:
     - question: Can I change the PostgreSQL user or database name after deploying?
       answer: >-
         Not from the deployment's values. The user, password and database name apply only on first
-        boot, when the data directory is empty, so use `ALTER ROLE` or `CREATE DATABASE` afterwards.
+        boot, when the database is empty, so use `ALTER ROLE` or `CREATE DATABASE` afterwards.
   alternatives:
     - listingRef: pgvector
   category: DATABASES

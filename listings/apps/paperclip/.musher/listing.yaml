@@ -38,29 +38,25 @@ spec:
     on its next restart.
 
     ## Defaults
-    Two containers. The first runs `ghcr.io/paperclipai/paperclip:2026.1023.0`
-    with the board UI and API on port 3100, behind the platform's HTTPS edge and
-    sign-in. The second is a private PostgreSQL 17 server
-    (`postgres:17.12-alpine`) that only Paperclip can reach.
+    Paperclip runs on 2 vCPU and 4 GiB of memory, upstream's own size for the
+    server, beside a private PostgreSQL database. Agent runs start CLIs, git
+    and build tools inside the same container, so keep to one or two agents
+    working at once.
 
-    Paperclip also keeps its own accounts. After the platform signs you in,
-    create a Paperclip account and choose **Claim this instance** to become its
-    admin. Do this right after deploying: the first person to claim it owns it.
+    Paperclip also keeps its own accounts. After Musher signs you in, create a
+    Paperclip account and choose **Claim this instance** to become its admin.
+    Do this right after deploying: the first person to claim it owns it.
 
-    Requests carrying a bearer token are passed through for Paperclip to
-    check, and so are signed routine-trigger webhooks. Bearer tokens come from
-    the `paperclipai` CLI, board API keys and remote agent gateways.
+    The `paperclipai` CLI, board API keys and remote agent gateways reach
+    Paperclip without a Musher sign-in, and so do signed webhooks that trigger
+    a routine. Paperclip checks each of those requests itself.
 
     Session, agent-token and approval-signing keys are generated for you, and
     so is the database password, which you can reveal on the deployment's
-    Deployment tab. A 20 GiB volume at `/paperclip` keeps agent workspaces,
-    uploads and the master key for encrypted secrets. Back that key up along
-    with the database, because secrets can't be decrypted without it. A 10 GiB
-    volume holds the database.
-
-    Paperclip runs on 2 vCPU and 4 GiB of memory, upstream's own size for the
-    server. Agent runs start CLIs, git and build tools inside the same
-    container, so keep to one or two agents working at once.
+    Deployment tab. 20 GiB of storage keeps agent workspaces, uploads and the
+    master key for encrypted secrets. Back that key up along with the
+    database, because secrets can't be decrypted without it. The database has
+    10 GiB.
   gettingStarted: |
     1. Do this right after deploying: open the deployment's URL, sign in to
        Musher, create a Paperclip account and choose **Claim this instance**.
@@ -92,13 +88,13 @@ spec:
         credential reaches the deployment on its next restart.
     - question: What should I back up for Paperclip?
       answer: >-
-        The PostgreSQL 17 database, on its own 10 GiB volume, and the master key on the 20 GiB
-        `/paperclip` volume, which also keeps agent workspaces and uploads. Encrypted secrets can't
-        be decrypted without that key.
+        The PostgreSQL database, which has 10 GiB of its own, and the master key, which is
+        in the 20 GiB that also keeps agent workspaces and uploads. Encrypted secrets
+        can't be decrypted without that key.
     - question: How many Paperclip agents can work at once?
       answer: >-
-        Keep to one or two. Paperclip runs on `general.standard.small`, and agent runs start CLIs, git
-        and build tools inside the same container.
+        Keep to one or two. Paperclip runs on 2 vCPU and 4 GiB of memory, and agent runs
+        start CLIs, git and build tools inside the same container.
   alternatives:
     - listingRef: openhands-agent-canvas
     - listingRef: openclaw

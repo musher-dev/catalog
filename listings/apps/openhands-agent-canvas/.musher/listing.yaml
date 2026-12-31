@@ -47,12 +47,9 @@ spec:
     add their credentials in Agent Canvas.
 
     ## Defaults
-    One container runs `ghcr.io/openhands/agent-canvas:1.37.0`. The agent
-    server, automation backend, web UI and bundled OpenVSCode editor share
-    port 8000 behind the platform's HTTPS edge. Open the deployment's URL and
-    you land on the UI at `/canvas`, already connected. There's no key to
-    paste. A short job (`curlimages/curl:8.23.0`) writes your connection into
-    Agent Canvas on each install, update and redeploy, then exits.
+    Agent Canvas runs in one container on 2 vCPU and 4 GiB of memory. Open the
+    deployment's URL and you land on the UI, already connected. There's no key
+    to paste.
 
     On your first visit Agent Canvas shows its onboarding tour. Close it with
     **Skip for now**, because your model is already set up. If you do open its
@@ -60,28 +57,25 @@ spec:
     profile and makes that one active.
 
     Conversations run as processes inside the container, not in a separate
-    sandbox per conversation. Two persistent volumes keep your work: 5 GiB at
-    `/home/openhands/.openhands` holds settings, profiles, encrypted
-    credentials, conversation history and automations, and 20 GiB at
-    `/projects` holds the code the agent works on. Anything the agent puts
-    elsewhere in the container is lost on restart.
+    sandbox per conversation. 5 GiB of storage holds settings, profiles,
+    encrypted credentials, conversation history and automations, and 20 GiB
+    holds the code the agent works on, in the `/projects` folder. Anything the
+    agent puts elsewhere in the container is lost on restart.
 
     Product telemetry is off in the browser, the agent server and the
-    automation backend. The deployment runs on 2 vCPU and 4 GiB of memory.
+    automation backend.
 
     ## Access and security
-    Signing in to Musher is what gets you in. The platform admits only people
-    its access policy allows for this deployment, and nothing else reaches
-    the container.
+    Signing in to Musher is what gets you in. Musher admits only people its
+    access policy allows for this deployment, and nothing else reaches the
+    container.
 
-    Agent Canvas has no user accounts here. Everyone the platform admits gets
-    the same full control: they can run the agent, change its settings and
-    credentials, and use the editor. The agent runs shell commands as the
-    container's `openhands` user, with read and write access to `/projects`,
-    the state volume and the network. It has no root: `sudo` fails, because
-    every container runs with no-new-privileges, so the agent can't install
-    system packages with `apt-get`. Anything like that must already be in
-    the image. Nothing isolates one conversation from another.
+    Agent Canvas has no user accounts here. Everyone Musher admits gets the
+    same full control: they can run the agent, change its settings and
+    credentials, and use the editor. The agent runs shell commands with read
+    and write access to your code, the stored settings and the network. It has
+    no root, so it can't install system packages. Anything like that must
+    already be in the image. Nothing isolates one conversation from another.
     Limit who can open the deployment accordingly, and give the agent only
     credentials you're willing to expose to everyone who can.
 
@@ -90,12 +84,11 @@ spec:
     UI is given it automatically. The **settings encryption key** encrypts
     stored credentials. Changing it makes them unreadable.
 
-    Agent Canvas's own guide to reaching the server from another Agent Canvas
-    install, by registering it as a remote backend, doesn't apply here. The
-    platform's sign-in admits browsers, not API clients.
+    You can't register this deployment as a remote backend of another Agent
+    Canvas install. Musher's sign-in admits browsers, not API clients.
   gettingStarted: |
-    1. Open the deployment's URL and sign in to Musher. You land on the UI at
-       `/canvas`, already connected.
+    1. Open the deployment's URL and sign in to Musher. You land on the UI,
+       already connected.
     2. Close the onboarding tour with **Skip for now**. Your model is already
        set up, and changing it in the tour's model step would make a new
        profile active.
@@ -115,9 +108,9 @@ spec:
         and tool calls works.
     - question: Does each OpenHands conversation run in its own sandbox?
       answer: >-
-        No. Conversations run as processes inside the one container, as the `openhands` user without
-        root, and nothing isolates one conversation from another. Keep the code under `/projects`, a
-        20 GiB volume; anything elsewhere in the container is lost on restart.
+        No. Conversations run as processes inside the one container, without root, and
+        nothing isolates one conversation from another. Keep the code under `/projects`,
+        which has 20 GiB; anything elsewhere in the container is lost on restart.
     - question: Does OpenHands Agent Canvas have user accounts on Musher?
       answer: >-
         No. Musher's sign-in decides who gets in, and everyone it admits has the same full control:

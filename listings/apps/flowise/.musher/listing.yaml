@@ -31,11 +31,10 @@ spec:
     - 5 GiB of storage for chatflows and credentials
 
     ## Defaults
-    A single container runs `flowiseai/flowise:3.1.4` with the web UI on
-    port 3000, behind the platform's HTTPS edge and sign-in, on 1 vCPU and
-    2 GiB of memory. Flowise stores its data in SQLite. Pointing it at
-    Postgres is documented upstream but not configured here. A 5 GiB volume
-    at `/home/node/.flowise` holds the database, flow storage and logs.
+    Flowise runs as one container on 1 vCPU and 2 GiB of memory. It stores its
+    data in SQLite. Pointing it at Postgres is documented upstream but not
+    configured here. 5 GiB of storage holds the database, uploaded files and
+    logs.
 
     A persistent encryption key is generated at deploy, so credentials
     stored in your flows stay decryptable across restarts. Model providers
@@ -50,8 +49,8 @@ spec:
 
     The prediction API, embedded chat widgets, webhooks, MCP and vector
     upserts stay reachable without signing in to Musher, and Flowise still
-    checks a chatflow's API key where you assign one. Share links
-    (`/chatbot/…`) open only for signed-in people.
+    checks a chatflow's API key where you assign one. Share links open only
+    for signed-in people.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher, then create the
        Flowise admin account on the sign-up screen. Do this right away: the first signed-in person to reach
@@ -69,13 +68,13 @@ spec:
         starts.
     - question: Which database does Flowise use here?
       answer: >-
-        SQLite, on a 5 GiB volume at `/home/node/.flowise` that also holds flow storage and logs.
-        Postgres is documented upstream but not configured in this deployment.
+        SQLite, in the deployment's 5 GiB of storage, which also holds uploaded files and
+        logs. Postgres is documented upstream but not configured in this deployment.
     - question: Is the Flowise API reachable without signing in?
       answer: >-
-        Yes. The prediction API, embedded chat widgets, webhooks, MCP and vector upserts skip
-        Musher's sign-in, and Flowise checks a chatflow's API key where you assign one. Share links
-        (`/chatbot/…`) open only for signed-in people.
+        Yes. The prediction API, embedded chat widgets, webhooks, MCP and vector upserts
+        skip Musher's sign-in, and Flowise checks a chatflow's API key where you assign
+        one. Share links open only for signed-in people.
     - question: How does Flowise connect to a model provider?
       answer: >-
         You add the provider as a credential inside Flowise, per flow; the deployment does not

@@ -37,23 +37,20 @@ spec:
     - 15 GiB of storage for keys, budgets and spend
 
     ## Defaults
-    Three nodes:
+    Three containers:
 
-    - **db**: `postgres:17.12-alpine` on 1 vCPU and 1 GiB, on a private
-      endpoint with a 10 GiB volume.
-    - **cache**: `redis:8.10.3-alpine` on 1 vCPU and 1 GiB, private, with
-      append-only persistence on a 5 GiB volume.
-    - **web**: `ghcr.io/berriai/litellm:v1.108.3` on 1 vCPU and 2 GiB, on
-      port 4000 behind the platform's HTTPS edge.
+    - The proxy, on 1 vCPU and 2 GiB.
+    - Postgres, on 1 vCPU and 1 GiB, with 10 GiB of storage for models,
+      keys, budgets and spend.
+    - Redis, on 1 vCPU and 1 GiB, with 5 GiB of storage for cached
+      responses.
 
-    The database and cache addresses and their credentials are wired
-    between the nodes, so nothing is typed at deploy. Four secrets are
-    generated at deploy: the master key, the credential-encryption salt
-    key, the database password and the cache password. Copy them from the
-    deployment's Deployment tab. Redis refuses any client without its
-    password. LiteLLM applies its own schema to the empty database on first
-    boot, which is why the first deploy takes a few minutes longer than a
-    restart.
+    Only the proxy can be reached from outside. Nothing is typed at deploy.
+    Four secrets are generated: the master key, the salt key that encrypts
+    provider credentials, the database password and the cache password. Copy
+    them from the deployment's Deployment tab. LiteLLM sets up its database
+    on first boot, which is why the first deploy takes a few minutes longer
+    than a restart.
 
     ## Access and security
     The platform's sign-in does not sit in front of the proxy: LiteLLM's
@@ -69,9 +66,8 @@ spec:
     so they survive a redeploy. Response caching is the one thing that is
     not on by default. LiteLLM has no environment variable for the switch,
     so turn it on once, from the dashboard or with a single POST to
-    `/config/update`. Either way the setting is written to Postgres and
-    applies on every start, using the Redis address and password already in
-    the environment.
+    `/config/update`. Either way the setting is kept in Postgres and
+    applies on every start.
 
     LiteLLM is MIT-licensed. PostgreSQL ships under the PostgreSQL License,
     and Redis 8 under a choice of AGPL-3.0, RSALv2 or SSPLv1.
@@ -104,14 +100,13 @@ spec:
         survive a redeploy.
     - question: Where does LiteLLM Stack keep virtual keys, budgets and spend?
       answer: >-
-        In its own PostgreSQL (`postgres:17.12-alpine`), private to the deployment, on a 10 GiB
-        volume. Redis (`redis:8.10.3-alpine`) beside it holds the response cache, cross-replica
-        rate-limit counters and router health, with append-only persistence on a 5 GiB volume.
+        In its own PostgreSQL, private to the deployment, with 10 GiB of storage. Redis beside it
+        holds the response cache, cross-replica rate-limit counters and router health, with 5 GiB of
+        storage.
     - question: How do I turn on response caching in LiteLLM Stack?
       answer: >-
-        Once, from the dashboard or with one POST to `/config/update`. The setting is written to
-        Postgres and applies on every start, using the Redis address and password already wired in.
-        It is off by default.
+        Once, from the dashboard or with one POST to `/config/update`. The setting is kept in
+        Postgres and applies on every start. It is off by default.
     - question: Can I rotate LiteLLM Stack's salt key?
       answer: >-
         Treat the **Salt key** as fixed. Rotating it after any provider credential has been saved

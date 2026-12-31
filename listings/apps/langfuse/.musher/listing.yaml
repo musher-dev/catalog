@@ -63,27 +63,18 @@ spec:
     Langfuse's usual `pk-lf-` and `sk-lf-` form, which no SDK checks.
 
     ## Defaults
-    Six containers. Only `web` has a public address.
+    Six containers. Only Langfuse's web app has a public address.
 
-    - `web` runs `langfuse/langfuse:4.79.0` on port 3000, the UI and public
-      API, with 2 vCPU and 4 GiB. It applies the database migrations when it
-      starts.
-    - `worker` runs `langfuse/langfuse-worker:4.79.0`, with 2 vCPU and 4 GiB.
-      It writes ingested events into ClickHouse and runs evaluations and
-      exports.
-    - `clickhouse` runs `clickhouse/clickhouse-server:26.3.62.3`, a single
-      node holding traces, observations and scores on a 20 GiB volume, with
-      2 vCPU and 4 GiB, the size Langfuse's Helm chart gives it by default.
-      Its own logs go to the console instead of disk, and the system tables
-      Langfuse doesn't use (trace, text, metric and span logs) are turned
-      off so they can't fill the volume.
-    - `db` is PostgreSQL 17 with users, projects, keys, prompts and
-      settings on a 10 GiB volume, with 1 vCPU and 1 GiB.
-    - `cache` is Valkey 9.1, holding the ingestion and evaluation queues on
-      a 5 GiB volume, with 1 vCPU and 2 GiB.
-    - `blob` is SeaweedFS, the S3-compatible store every ingested event is
-      written to before the worker processes it, on a 10 GiB volume, with
-      1 vCPU and 2 GiB.
+    - Langfuse's web app and API, with 2 vCPU and 4 GiB.
+    - Langfuse's worker, with 2 vCPU and 4 GiB. It processes incoming traces
+      and runs evaluations.
+    - ClickHouse, with 2 vCPU and 4 GiB. It holds traces, observations and
+      scores on a 20 GiB volume.
+    - PostgreSQL, with 1 vCPU and 1 GiB. It holds users, projects, keys,
+      prompts and settings on a 10 GiB volume.
+    - Valkey, with 1 vCPU and 2 GiB. It holds waiting work on a 5 GiB volume.
+    - SeaweedFS, an S3-compatible store, with 1 vCPU and 2 GiB. It holds every
+      incoming event on a 10 GiB volume.
 
     All passwords and keys are generated. The database and ClickHouse
     passwords can be revealed on the Deployment tab. Usage telemetry to
@@ -132,9 +123,9 @@ spec:
         per project.
     - question: Where does Langfuse store traces?
       answer: >-
-        In a single-node ClickHouse on a 20 GiB volume. Every ingested event is first written to
-        SeaweedFS (10 GiB), and users, projects, keys and prompts are in PostgreSQL 17 (10 GiB).
-        ClickHouse has no replicas, so back up its volume if the traces matter.
+        In a single ClickHouse server on a 20 GiB volume. SeaweedFS keeps every incoming event
+        (10 GiB), and users, projects, keys and prompts are in PostgreSQL (10 GiB). ClickHouse has
+        no replicas, so back up its volume if the traces matter.
     - question: How do teammates sign in to Langfuse?
       answer: >-
         Through Musher: choose **Musher** on Langfuse's sign-in page. Anyone your organization

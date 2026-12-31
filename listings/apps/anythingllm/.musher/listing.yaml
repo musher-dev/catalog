@@ -44,18 +44,15 @@ spec:
     for a model with a smaller window.
 
     ## Defaults
-    A single container of `mintplexlabs/anythingllm:1.19.0` (MIT-licensed), with
-    the web interface and API on port 3001 behind the platform's HTTPS edge and
-    the platform's sign-in, on 2 vCPU and 4 GiB. AnythingLLM itself runs in
-    single-user mode with no password of its own: everyone the platform lets in
-    shares one admin workspace.
+    AnythingLLM (MIT-licensed) in one container on 2 vCPU and 4 GiB, behind
+    the platform's sign-in. AnythingLLM itself runs in single-user mode with
+    no password of its own: everyone the platform lets in shares one admin
+    workspace.
 
-    A 10 GiB persistent volume at `/app/server/storage` holds the SQLite
-    database, parsed documents, LanceDB vectors, the embedding model (fetched
-    on the first upload) and uploaded files. An encryption key and salt and a
-    session-signing secret are generated at deployment. Telemetry is off.
-    Chromium for web scraping runs without its own sandbox, so the container
-    needs no extra privileges.
+    A 10 GiB volume holds the database, parsed documents, vectors, the
+    embedding model (fetched on the first upload) and uploaded files. The
+    keys that encrypt saved secrets are generated at deployment. Telemetry is
+    off. Chromium for web scraping runs without its own sandbox.
 
     The developer API under `/api/v1` stays reachable without signing in to
     the platform. AnythingLLM checks an API key you create in its settings on
@@ -99,8 +96,8 @@ spec:
     - question: Does AnythingLLM need a separate vector database or an embeddings API?
       answer: >-
         No. AnythingLLM embeds documents with its built-in `all-MiniLM-L6-v2` model and keeps the
-        vectors in an embedded LanceDB, both on the deployment's 10 GiB volume at
-        `/app/server/storage`. Documents are not sent to the language model to be indexed.
+        vectors in an embedded LanceDB, both on the deployment's 10 GiB volume. Documents are not
+        sent to the language model to be indexed.
     - question: Which language model does AnythingLLM use on Musher?
       answer: >-
         The one chosen as **Language model** on the deploy form, which defaults to your

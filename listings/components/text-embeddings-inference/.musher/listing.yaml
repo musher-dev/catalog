@@ -13,9 +13,9 @@ spec:
     Text Embeddings Inference (TEI) is Hugging Face's open-source server for
     embedding and reranking models, licensed Apache-2.0. This component runs its
     CPU build with one model from the Hugging Face Hub and answers OpenAI-style
-    embedding requests at `/v1/embeddings`, as well as TEI's own `/embed` route.
-    Its `/rerank` route works only when the model you serve is a reranker, not
-    with the default embedding model.
+    embedding requests, as well as requests in TEI's own format. Reranking works
+    only when the model you serve is a reranker, not with the default embedding
+    model.
 
     ## When to use
     - Your stack needs embeddings, for RAG, agent memory or semantic search,
@@ -27,31 +27,26 @@ spec:
       your model quota.
 
     ## What you'll be asked for
-    - An **API key**. Clients send it as `Authorization: Bearer <key>` on every
-      embedding, rerank and info request.
+    - An **API key**. Clients send it on every embedding, rerank and info
+      request.
     - Optionally, a different **model**, by its Hugging Face Hub ID, and a
       Hugging Face token if that model is gated or private.
 
     ## Defaults
-    A single container runs
-    `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4` on port 8080 (not
-    the 80 of upstream's examples) as a private endpoint, reachable by your
-    other workloads and not by the public internet. The model is
-    `BAAI/bge-small-en-v1.5`: English, 384-dimensional vectors, MIT-licensed.
-    The component hands consumers three values: the OpenAI-compatible base URL
-    (ending in `/v1`), the API key and the model ID.
+    The server runs in one container, reachable by your other workloads and
+    not by the public internet. The model is `BAAI/bge-small-en-v1.5`: English,
+    384-dimensional vectors, MIT-licensed.
 
-    The model is downloaded from the Hugging Face Hub on first boot into a
-    volume of at least 5 GiB mounted at `/data`, so later restarts reuse it.
-    The server reports ready only once the model is loaded and warmed up,
-    and it allows up to 10 minutes for that. Upstream states no memory
-    figure. The default model runs comfortably in 2 GB of RAM (1 vCPU, 2 GiB);
-    give larger models more.
+    The model is downloaded from the Hugging Face Hub on first boot into at
+    least 5 GiB of storage, so later restarts reuse it. The server reports
+    ready only once the model is loaded and warmed up, and it allows up to 10
+    minutes for that. Upstream states no memory figure. The default model runs
+    comfortably in 2 GB of RAM (1 vCPU, 2 GiB); give larger models more.
 
     ## Access and security
-    `/health`, `/ping`, `/` and `/metrics` answer without the key, as upstream
-    designed them. `/metrics` shows request counts and timings, never request
-    text. Every other route needs the key.
+    The health and metrics routes answer without the key, as upstream designed
+    them. The metrics show request counts and timings, never request text.
+    Every other route needs the key.
 
     ## Limitations
     - One model per deployment. Changing the model ID downloads the new model
