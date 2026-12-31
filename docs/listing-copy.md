@@ -49,6 +49,9 @@ tells and retired positioning vocabulary.
   which stands beside it.
 - **Only what the app does today**, and something a neighbour in its category
   could not say.
+- **A promise about privacy or safety says no more than the overview backs up.**
+  SearXNG hides a person from the search engines, not from the site they open, so
+  "without being tracked" was too much.
 - Check: `storefront.test.ts` (one on every listing, no name, no full stop, no
   two alike).
 
