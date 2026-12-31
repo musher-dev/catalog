@@ -40,7 +40,7 @@ task check     # the checks CI runs
 task listing:new -- my-app --image ghcr.io/example/my-app:1.2.3 --port 3000 --with postgres,redis
 ```
 
-It writes `listings/apps/my-app/` with the database and the cache connected, and
+It writes `listings/apps/<slug>/` with the database and the cache connected, and
 marks with `TODO` what only a person can write. Then:
 
 1. Fill in each `TODO`, and add an icon, with its lines in [docs/media.md](docs/media.md) and

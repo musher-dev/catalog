@@ -13,7 +13,7 @@ them.
 
 The two scripts are here so that they can be read and tested. What runs is the
 copy each component carries in its boot command, and `npm test` fails when a copy
-differs from its source. The copies still name `agents/`, the folder the scripts
+differs from its source. The copies still name `agents`, the folder the scripts
 were in when they were released.
 
 An agent a team starts from is not a harness: that is a
