@@ -38,41 +38,35 @@ spec:
     elements by reference; it is off unless you turn it on.
 
     ## Defaults
-    One container runs `ghcr.io/steel-dev/steel-browser-api`, pinned by
-    digest to upstream's build of commit `d9b1f0a`, four commits after the
-    v0.5.7-beta release. It listens on port 3000 as a private endpoint, on
-    2 vCPU and 4 GiB. Puppeteer and Playwright connect to the same port over
-    WebSocket, and the API reference is at `/documentation`.
+    Steel Browser runs on 2 vCPU and 4 GiB of memory, at a private address.
+    Puppeteer and Playwright connect to the same address over WebSocket, and
+    the API reference is at `/documentation`.
 
     There is no volume. Sessions, the browser profile, session files and the
     last 1,000 log events live in the container and are gone after a
     restart.
 
     ## Access and security
-    Steel has no sign-in of its own. Anyone who reaches the port can drive
-    the browser, including opening internal addresses, so the endpoint is
-    never public and the platform's sign-in is not put in front of it. It is
-    offered to your other deployments as an export, and a deployment reaches
-    it only once you grant that export to it.
+    Steel has no sign-in of its own. Anyone who reaches it can drive the
+    browser, including opening internal addresses, so it is never public and
+    the platform's sign-in is not put in front of it. It is offered to your
+    other deployments as an export, and a deployment reaches it only once
+    you grant that export to it.
 
-    Steel's web UI is not included. Its live view builds its addresses from
-    the one Steel reports to agents, so putting it behind the platform's
-    sign-in would break the agents' connection URLs. The viewer page the API
-    serves at `/v1/sessions/debug` answers only on the private address.
+    Steel's web UI is not included. The viewer page the API serves at
+    `/v1/sessions/debug` answers only on the private address.
 
     Chromium runs as root without its own process sandbox, so the container
     is the isolation boundary. On start, Steel asks `ipinfo.io` for the
     browser's time zone.
 
     ## Limitations
-    - Beta: every upstream release so far carries a `-beta` suffix, and
-      upstream publishes only a moving `latest` image.
+    - Beta: every upstream release so far carries a `-beta` suffix.
     - One session at a time. Starting a session relaunches the browser and
       replaces the one in progress, so run one deployment per concurrent
       agent.
     - Chromium only, headless.
-    - The DevTools inspector link a session reports does not load: it needs
-      Chromium's raw DevTools port, which is not served.
+    - The DevTools inspector link a session reports does not load.
   gettingStarted: |
     1. Let the workload that will drive the browser reach it: grant its
        deployment this deployment's `api` export, which is named
@@ -98,8 +92,8 @@ spec:
   faqs:
     - question: Is Steel Browser reachable from the internet?
       answer: >-
-        No. Its port is a private endpoint, never public, because Steel has no sign-in of its own.
-        Another deployment reaches it only once you grant it this deployment's `api` export.
+        No. Its address is private, never public, because Steel has no sign-in of its own. Another
+        deployment reaches it only once you grant it this deployment's `api` export.
     - question: Does Steel Browser keep sessions after a restart?
       answer: >-
         No. There is no volume: sessions, the browser profile, session files and the last 1,000 log
@@ -115,8 +109,7 @@ spec:
         the same URL as `browserWSEndpoint`.
     - question: How much memory does Steel Browser get on Musher?
       answer: >-
-        It runs on 2 vCPU and 4 GiB (`general.standard.small`), with one headless Chromium in the
-        container.
+        It runs on 2 vCPU and 4 GiB of memory, with one headless Chromium in the container.
   alternatives:
     - listingRef: playwright-mcp
     - listingRef: aio-sandbox

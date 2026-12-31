@@ -31,24 +31,20 @@ spec:
     - Keyboard and mouse play, with nothing to install
 
     ## Defaults
-    Single-container deployment of `kasmweb/doom:1.19.0` on 2 vCPU and
-    4 GiB, with the KasmVNC web client published on port 6901 behind the
-    platform's HTTPS edge. **There is no second login:** KasmVNC's own login
-    prompt is disabled.
-    Instead, only people signed in to Musher as members of the
-    deployment's organization can open the session and play; having the
-    URL alone is not enough. An internal VNC password is
-    generated automatically; you never need to enter it. Nothing is
-    persisted, so save games are lost when the deployment restarts.
+    The game runs on 2 vCPU and 4 GiB of memory. **There is no second
+    login:** only people signed in to Musher as members of the deployment's
+    organization can open the session and play; having the URL alone is not
+    enough. Nothing is persisted, so save games are lost when the deployment
+    restarts.
 
-    Streaming is tuned for low input lag: up to 60 frames per second,
-    with motion streamed at reduced quality and resolution. These
-    settings are fixed by the deployment, so the quality controls in the
-    in-browser KasmVNC panel have no effect. Click the game to capture
-    the mouse for aiming; press Esc to release it.
+    Streaming is tuned for low input lag: up to 60 frames per second, with
+    motion streamed at reduced quality and resolution. These settings are
+    fixed by the deployment, so the quality controls in the in-browser
+    KasmVNC panel have no effect. Click the game to capture the mouse for
+    aiming; press Esc to release it.
 
-    The image bundles the shareware Doom episode and Freedoom alongside
-    the Chocolate Doom and PrBoom+ engines.
+    The shareware Doom episode and Freedoom are both there, with the
+    Chocolate Doom and PrBoom+ engines.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher if asked. There is no
        other login.
@@ -67,14 +63,12 @@ spec:
         restarts.
     - question: Do I need a password to play Doom on Musher?
       answer: >-
-        No. KasmVNC's own login prompt is off, and only people signed in to Musher as members of
-        the deployment's organization can open the session. The internal VNC password is generated
-        automatically and never entered by hand.
+        No. KasmVNC's own login prompt is off, and only people signed in to Musher as members of the
+        deployment's organization can open the session.
     - question: Which version of Doom does Musher run?
       answer: >-
-        The shareware episode in Chocolate Doom, from `kasmweb/doom:1.19.0` on
-        `general.standard.small` (2 vCPU, 4 GiB). The image also bundles Freedoom and the PrBoom+
-        engine.
+        The shareware episode in Chocolate Doom, on 2 vCPU and 4 GiB of memory. Freedoom and the
+        PrBoom+ engine are there too.
     - question: Why don't KasmVNC's quality controls change Doom's picture?
       answer: >-
         Streaming is fixed by the deployment for low input lag: up to 60 frames per second, with

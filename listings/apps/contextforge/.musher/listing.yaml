@@ -31,19 +31,14 @@ spec:
     - You need to see which tools agents call, and how often they fail.
 
     ## Defaults
-    Three nodes, wired together at deploy, with nothing to type:
+    There is nothing to type. ContextForge runs on 2 vCPU and 4 GiB of
+    memory. Its registry, users, tokens and metrics are in a private
+    PostgreSQL database with a 10 GiB volume, beside a Valkey cache with a
+    5 GiB volume. The database and the cache take 1 vCPU and 1 GiB each, and
+    neither is reachable from outside.
 
-    - `gateway` runs `ghcr.io/ibm/mcp-context-forge:v1.1.1` on port 4444
-      behind the platform's HTTPS edge, with two gunicorn workers on 2 vCPUs
-      and 4 GiB. It keeps no volume.
-    - `db` runs `postgres:17.12-alpine` with a 10 GiB volume, on 1 vCPU and
-      1 GiB.
-    - `cache` runs `valkey/valkey:9.1.3-alpine` behind a password, with
-      append-only persistence on a 5 GiB volume, on 1 vCPU and 1 GiB.
-
-    Only `gateway` is reachable from outside. ContextForge applies its
-    schema to the empty database on first boot, so the first deploy takes a
-    few minutes longer than a restart.
+    ContextForge sets up its database on first boot, so the first deploy
+    takes a few minutes longer than a restart.
 
     The administrator account uses your Musher email and the generated
     **Admin password**. Both are read only on the first boot. After that,
@@ -110,7 +105,7 @@ spec:
     - question: Where does ContextForge store its registry?
       answer: >-
         In a private PostgreSQL 17 database on a 10 GiB volume, with a password-protected Valkey
-        cache on a 5 GiB volume. The `gateway` node itself keeps no volume.
+        cache on a 5 GiB volume.
     - question: What happens if I rotate ContextForge's keys?
       answer: >-
         Rotating the **Credential encryption key** leaves ContextForge unable to read upstream

@@ -19,17 +19,17 @@ One folder for each app in the marketplace.
 | [Activepieces](activepieces/.musher) | Automation | [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
 | [Agent Zero](agent-zero/.musher) | Agents | None |
 | [AnythingLLM](anythingllm/.musher) | Models | None |
-| [code-server](code-server/.musher) | Developer tools | None |
-| [Coder](coder/.musher) | Developer tools | [postgres](../components/postgres/.musher) |
-| [Cognee](cognee/.musher) | Databases | None |
-| [ContextForge MCP Gateway](contextforge/.musher) | Developer tools | [postgres](../components/postgres/.musher), [valkey](../components/valkey/.musher) |
+| [code-server](code-server/README.md) | Developer tools | None |
+| [Coder](coder/README.md) | Developer tools | [postgres](../components/postgres/.musher) |
+| [Cognee](cognee/README.md) | Databases | None |
+| [ContextForge MCP Gateway](contextforge/README.md) | Developer tools | [postgres](../components/postgres/.musher), [valkey](../components/valkey/.musher) |
 | [Dify](dify/.musher) | Agents | [pgvector](../components/pgvector/.musher), [redis](../components/redis/.musher), [seaweedfs](../components/seaweedfs/.musher) |
-| [Doom](doom/.musher) | Media | None |
-| [Firecrawl](firecrawl/.musher) | Developer tools | [redis](../components/redis/.musher) |
+| [Doom](doom/README.md) | Media | None |
+| [Firecrawl](firecrawl/README.md) | Developer tools | [redis](../components/redis/.musher) |
 | [Flowise](flowise/.musher) | Agents | None |
-| [Gitea](gitea/.musher) | Developer tools | [postgres](../components/postgres/.musher) |
+| [Gitea](gitea/README.md) | Developer tools | [postgres](../components/postgres/.musher) |
 | [Grafana](grafana/.musher) | Observability | None |
-| [Graphiti](graphiti/.musher) | Databases | [text-embeddings-inference](../components/text-embeddings-inference/.musher) |
+| [Graphiti](graphiti/README.md) | Databases | [text-embeddings-inference](../components/text-embeddings-inference/.musher) |
 | [Hermes Agent](hermes-agent/.musher) | Agents | None |
 | [Label Studio](label-studio/.musher) | Models | None |
 | [Langflow](langflow/.musher) | Agents | None |
@@ -39,9 +39,9 @@ One folder for each app in the marketplace.
 | [LiteLLM Stack](litellm-stack/.musher) | Models | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
 | [LobeHub](lobehub/.musher) | Models | [pgvector](../components/pgvector/.musher), [redis](../components/redis/.musher) |
 | [Matomo](matomo/.musher) | Observability | None |
-| [Mealie Meal Planner](mealie-meal-planner/.musher) | Productivity | None |
-| [Meilisearch](meilisearch/.musher) | Databases | None |
-| [Metabase](metabase/.musher) | Productivity | [postgres](../components/postgres/.musher) |
+| [Mealie Meal Planner](mealie-meal-planner/README.md) | Productivity | None |
+| [Meilisearch](meilisearch/README.md) | Databases | None |
+| [Metabase](metabase/README.md) | Productivity | [postgres](../components/postgres/.musher) |
 | [MLflow](mlflow/.musher) | Models | None |
 | [n8n](n8n/.musher) | Automation | None |
 | [n8n (queue mode)](n8n-queue/README.md) | Automation | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
@@ -52,12 +52,12 @@ One folder for each app in the marketplace.
 | [OpenCode](opencode/.musher) | Agents | None |
 | [OpenHands Agent Canvas](openhands-agent-canvas/.musher) | Agents | None |
 | [Paperclip](paperclip/.musher) | Agents | [postgres](../components/postgres/.musher) |
-| [Plane](plane/.musher) | Productivity | [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
+| [Plane](plane/README.md) | Productivity | [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
 | [Postiz](postiz/.musher) | Communication | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
-| [Qdrant](qdrant/.musher) | Databases | None |
-| [SearXNG](searxng/.musher) | Productivity | None |
+| [Qdrant](qdrant/README.md) | Databases | None |
+| [SearXNG](searxng/README.md) | Productivity | None |
 | [Sim](sim/.musher) | Agents | [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
-| [Steel Browser](steel-browser/.musher) | Developer tools | None |
+| [Steel Browser](steel-browser/README.md) | Developer tools | None |
 | [Temporal](temporal/.musher) | Automation | [postgres](../components/postgres/.musher) |
 | [Umami](umami/.musher) | Observability | [postgres](../components/postgres/.musher) |
 | [Uptime Kuma](uptime-kuma/.musher) | Observability | None |

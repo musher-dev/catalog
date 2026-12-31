@@ -29,13 +29,11 @@ spec:
     - 8 GiB of storage for your indexes
 
     ## Defaults
-    Single-container deployment of `getmeili/meilisearch:v1.56.2` with the
-    HTTP API on port 7700 behind the platform's HTTPS edge, running in
-    production mode with telemetry disabled, on 1 vCPU and 1 GiB. A master
-    key is generated for admin and indexing access. Copy it from the
-    deployment's Deployment tab and mint scoped tenant tokens for
-    client-facing searches. An 8 GiB persistent volume mounted at
-    `/meili_data` keeps indexes across restarts.
+    Meilisearch runs in production mode with telemetry off, on 1 vCPU and
+    1 GiB of memory. A master key is generated for admin and indexing
+    access. Copy it from the deployment's Deployment tab and mint scoped
+    tenant tokens for client-facing searches. An 8 GiB volume keeps your
+    indexes across restarts.
 
     ## Upgrades
     When this listing moves to a newer Meilisearch version, an existing
@@ -68,8 +66,8 @@ spec:
         the API.
     - question: How much memory and disk does Meilisearch get?
       answer: >-
-        It runs on `general.economy.nano` (1 vCPU and 1 GiB), with indexing capped at 512 MiB so
-        search has room beside a large import. Indexes live on an 8 GiB volume at `/meili_data`.
+        It runs on 1 vCPU and 1 GiB of memory, with indexing capped at 512 MiB so search has room
+        beside a large import. Indexes live on an 8 GiB volume.
     - question: How do I upgrade Meilisearch?
       answer: >-
         When the listing moves to a newer version, the database upgrades in place on first start,

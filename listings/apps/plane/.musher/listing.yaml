@@ -15,8 +15,8 @@ spec:
     work items on list, board, calendar and spreadsheet layouts, cycles for
     sprints, modules for larger pieces of work, intake for requests, and
     pages written together in real time. It is licensed under the GNU Affero
-    General Public License v3.0. This item runs the community edition at
-    v1.5.2 from upstream's unmodified images.
+    General Public License v3.0. This listing runs the community edition from
+    upstream's unmodified images.
 
     ## When to use
     - You want issue tracking and sprint planning for a team, with the data
@@ -26,8 +26,8 @@ spec:
     - You want project docs and specs written as pages beside the work items
       they describe.
 
-    For a tracker attached to your Git repositories, the `gitea` item keeps
-    issues next to the code. Plane runs thirteen nodes.
+    For a tracker attached to your Git repositories, Gitea keeps issues next
+    to the code. Plane is the larger deployment of the two.
 
     ## What you get
     - The Plane app, behind your Musher sign-in
@@ -35,34 +35,25 @@ spec:
     - 37 GiB of storage for projects and uploads
 
     ## What you'll be asked for
-    Nothing. Every secret is generated: Django's secret key, the database,
-    Valkey and RabbitMQ passwords, the object store's keys and the key
-    between the live server and the API. The three passwords are shown on
-    the deployment's Deployment tab.
+    Nothing. Every secret is generated. The database, Valkey and RabbitMQ
+    passwords are shown on the deployment's Deployment tab.
 
     ## Defaults
-    - `api` runs `makeplane/plane-backend:v1.5.2` on port 8000; `worker`
-      and `beat` run the same image as the Celery worker and scheduler, and
-      the `migrator` job applies the database migrations on every rollout.
-    - `web`, `admin` and `space` run `makeplane/plane-frontend`,
-      `makeplane/plane-admin` and `makeplane/plane-space` at v1.5.2, and
-      `live` runs `makeplane/plane-live:v1.5.2` for real-time editing, each
-      on port 3000.
-    - `db` runs `postgres:17.12-alpine` with a 20 GiB volume, `cache` runs
-      Valkey 9.1.3 with 5 GiB, `queue` runs `rabbitmq:4.4.0-alpine` with
-      2 GiB, and `blob` runs SeaweedFS 4.53 with 10 GiB for attachments and
-      images.
-    - `gateway` runs Caddy 2.11.9 on port 8080 behind the platform's HTTPS
-      edge. It keeps upstream's proxy routes, so the web app, `/god-mode`,
-      `/spaces`, `/live`, the API and uploads share one address. Uploads are
-      limited to 5 MiB, upstream's default.
+    Plane takes 12 vCPU and 17 GiB of memory in all, spread over twelve
+    parts that keep running. A short job updates the database on every
+    rollout.
+
+    Work items, projects and pages are in PostgreSQL on a 20 GiB volume.
+    Attachments and images have 10 GiB, the cache 5 GiB and the task queue
+    2 GiB. The web app, `/god-mode`, `/spaces`, the API and uploads share
+    one address. Uploads are limited to 5 MiB, upstream's default.
 
     ## Access and security
-    Only `gateway` is public. The platform signs people in before they reach
-    Plane, and Plane then asks for its own account. Two paths stay reachable
-    without the platform's sign-in: the REST API at `/api/v1`, which checks
-    an API key on every request, and `/uploads`, where every file link
-    carries a signature from the API.
+    The platform signs people in before they reach Plane, and Plane then
+    asks for its own account. Two paths stay reachable without the
+    platform's sign-in: the REST API at `/api/v1`, which checks an API key
+    on every request, and `/uploads`, where every file link carries a
+    signature from the API.
 
     The first person to sign up at `/god-mode` becomes the instance admin,
     so claim it right after deploying. The database, Valkey, RabbitMQ and
@@ -74,11 +65,10 @@ spec:
     - Email isn't configured, so invitations and password resets send no
       mail until the instance admin adds SMTP settings in `/god-mode`.
     - Plane's AI writing help takes a provider and key in `/god-mode` under
-      **AI**. This item doesn't wire your organization's model connection to
-      it.
-    - Experimental: this item has not been deployed on Musher yet. Its
-      routes, start order and sign-in exemptions follow upstream's compose
-      file and source at v1.5.2.
+      **AI**. This listing doesn't connect your organization's model
+      connection to it.
+    - Experimental: this listing has not been deployed on Musher yet. It
+      follows upstream's own compose file and source.
   gettingStarted: |
     1. Do this right after deploying: open the deployment's URL, sign in to
        Musher, then go to `/god-mode` and create the instance admin account
@@ -111,15 +101,10 @@ spec:
         Work items, projects and pages are in PostgreSQL 17 on a 20 GiB volume. Attachments and images
         go to SeaweedFS on 10 GiB, the cache to Valkey on 5 GiB, and queued background tasks to
         RabbitMQ on 2 GiB.
-    - question: Why does Plane need RabbitMQ?
-      answer: >-
-        Plane's Celery worker takes its tasks, such as notifications, emails, webhooks and exports,
-        from an AMQP broker, and Plane accepts no other kind. The `queue` node runs RabbitMQ 4.4 with
-        no public address.
     - question: What licence is Plane under?
       answer: >-
-        The GNU Affero General Public License v3.0. This item runs the community edition's unmodified
-        images at v1.5.2, whose source is upstream's repository at that tag.
+        The GNU Affero General Public License v3.0. This listing runs the community edition's
+        unmodified images at v1.5.2, whose source is upstream's repository at that tag.
   alternatives:
     - listingRef: gitea
     - name: Jira

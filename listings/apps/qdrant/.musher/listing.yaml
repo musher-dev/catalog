@@ -30,13 +30,11 @@ spec:
     - 8 GiB of storage for your vectors
 
     ## Defaults
-    Single-container deployment of `qdrant/qdrant:v1.20.0` with the HTTP
-    API on port 6333 behind the platform's HTTPS edge, on 1 vCPU and 1 GiB.
-    The gRPC port 6334 exists in Qdrant but is not exposed by this listing.
-    Clients authenticate with a generated API key, which you can copy or
-    rotate on the deployment's Deployment tab. An 8 GiB persistent volume
-    mounted at `/qdrant/storage` keeps collections and vectors across
-    restarts.
+    Qdrant serves its HTTP API at its own web address, on 1 vCPU and 1 GiB
+    of memory. Qdrant also has a gRPC API, which this listing does not
+    expose. Clients authenticate with a generated API key, which you can
+    copy or rotate on the deployment's Deployment tab. An 8 GiB volume keeps
+    collections, vectors and snapshots across restarts.
 
     ## Dashboard
     The deployment URL is the API root, not a web page: opening it returns
@@ -56,18 +54,17 @@ spec:
   faqs:
     - question: Does Qdrant need a GPU?
       answer: >-
-        No. It runs on CPU, on `general.economy.nano` (1 vCPU and 1 GiB).
+        No. It runs on CPU, on 1 vCPU and 1 GiB of memory.
     - question: How do I open the Qdrant dashboard?
       answer: >-
         Add `/dashboard` to the deployment's URL and paste the **API key** from the Deployment tab
         into its key field. The URL on its own returns only Qdrant's JSON version banner.
     - question: Can I use Qdrant's gRPC API on Musher?
       answer: >-
-        No. Only the HTTP API on port 6333 is exposed. The gRPC port, 6334, is not.
+        No. Only the HTTP API is exposed.
     - question: Where does Qdrant store collections and snapshots?
       answer: >-
-        On an 8 GiB volume at `/qdrant/storage`, which survives restarts. Snapshots are written to
-        `/qdrant/storage/snapshots` on the same volume.
+        On an 8 GiB volume, which survives restarts. Snapshots are written to the same volume.
     - question: How do clients authenticate to Qdrant?
       answer: >-
         With a generated API key sent on each request. You can copy or rotate it on the

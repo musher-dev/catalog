@@ -61,16 +61,15 @@ spec:
     hands the CLI a session token.
 
     ## Defaults
-    Two containers and a one-time setup job. The first container runs
-    `ghcr.io/coder/coder:v2.38.10`, the stable release channel, with the
-    dashboard and API on port 7080 behind the platform's HTTPS edge and
-    sign-in, on 1 vCPU and 2 GiB. Requests from the CLI, workspace agents and
-    IDE extensions pass straight through to Coder, which authenticates them
-    itself. It runs one built-in Terraform provisioner, so workspace builds
-    run one at a time. The second container is a private PostgreSQL 17 server
-    (1 vCPU, 1 GiB) that only Coder can reach, holding all of Coder's state on
-    a 10 GiB volume. The database password is generated, and you can reveal it
-    on the Deployment tab.
+    Coder runs on 1 vCPU and 2 GiB of memory, from its stable release
+    channel. It has one built-in Terraform provisioner, so workspace builds
+    run one at a time. All of Coder's state is in a private PostgreSQL 17
+    database (1 vCPU, 1 GiB) with a 10 GiB volume. The database password is
+    generated, and you can reveal it on the Deployment tab.
+
+    The dashboard is behind Musher's sign-in. Requests from the CLI,
+    workspace agents and IDE extensions go straight to Coder, which
+    authenticates them itself.
 
     Usage telemetry to Coder is turned off. Workspace apps are served on paths
     under the deployment's URL. Apps configured for subdomain access are
@@ -119,8 +118,8 @@ spec:
         joins as a member. The CLI signs in with `coder login <deployment URL>`.
     - question: Which database does Coder use on Musher?
       answer: >-
-        A private PostgreSQL 17 server (`postgres:17.12-alpine`) that only Coder can reach, with all
-        of Coder's state on a 10 GiB volume. Its **Database password** is on the Deployment tab.
+        A private PostgreSQL 17 database that only Coder can reach, with all of Coder's state on a
+        10 GiB volume. Its **Database password** is on the Deployment tab.
     - question: What licence is Coder under?
       answer: >-
         Its core is AGPL-3.0, and its premium features are under Coder's own enterprise licence.

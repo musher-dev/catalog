@@ -30,14 +30,11 @@ spec:
     - 8 GiB of storage for projects, extensions and settings
 
     ## Defaults
-    Single-container deployment of `codercom/code-server:4.145.2` with the
-    web UI published on port 8080 behind the platform's HTTPS edge, on
-    1 vCPU and 2 GiB. There
-    is no separate password: opening the editor requires signing in to
-    Musher as a member of the deployment's organization, and code-server's
-    own login screen is turned off. An 8 GiB persistent volume is mounted
-    at `/home/coder`, so projects, extensions, and settings survive
-    restarts.
+    The editor runs on 1 vCPU and 2 GiB of memory. There is no separate
+    password: opening it requires signing in to Musher as a member of the
+    deployment's organization, and code-server's own login screen is turned
+    off. An 8 GiB volume holds your home folder, so projects, extensions and
+    settings survive restarts.
 
     ## Limitations
     - There is no root in the container. The terminal runs as `coder`, and
@@ -57,20 +54,16 @@ spec:
   faqs:
     - question: How do I sign in to code-server on Musher?
       answer: >-
-        Through Musher's sign-in. code-server's own password screen is turned off
-        (`--auth none`), and the editor is open only to members of the deployment's organization
-        once they have signed in to Musher.
+        Through Musher's sign-in. code-server's own password screen is turned off, and the editor is
+        open only to members of the deployment's organization once they have signed in to Musher.
     - question: Can I use sudo or apt install in code-server's terminal?
       answer: >-
         No. The terminal runs as `coder`, and `sudo` fails because every container runs with
         no-new-privileges. Install tools without root, under `/home/coder`.
     - question: Where does code-server keep my projects and extensions?
       answer: >-
-        On an 8 GiB persistent volume mounted at `/home/coder`. Projects, extensions and settings
+        In your home folder, `/home/coder`, on an 8 GiB volume. Projects, extensions and settings
         there survive restarts.
-    - question: Which version of code-server does Musher run?
-      answer: >-
-        `codercom/code-server:4.145.2`, on the `general.standard.nano` profile (1 vCPU and 2 GiB).
     - question: Why does code-server log a fixuid error on every start?
       answer: >-
         `fixuid` expects to run as root, which no-new-privileges prevents. The uid already matches
