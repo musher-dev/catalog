@@ -164,8 +164,9 @@ tasks:
       - node --disable-warning=ExperimentalWarning scripts/new-listing.ts {{.CLI_ARGS}}
 
   sync:
-    desc: Write what is made from the items — preview cards, README lists, shared components, revisions.json
+    desc: Write what is made from the items — covers, preview cards, README lists, shared components, revisions.json
     cmds:
+      - npm run -s covers:build
       - npm run -s og:build
       - npm run -s lists:build
       - npm run -s components:sync
@@ -227,6 +228,18 @@ tasks:
     desc: Drive Hermes's browser_exec through the relay against the pinned AIO Sandbox (Docker)
     cmds:
       - harnesses/cdp-relay/smoke/hermes.sh
+
+  # ===========================================================================
+  # Covers (tests/lib/cover.ts, docs/covers.md)
+  #
+  # An item's cover.yaml is the design and its media/cover.png the picture drawn
+  # from it. npm test fails while a picture is stale or missing.
+  # ===========================================================================
+
+  covers:build:
+    desc: Draw every listing's cover from its cover.yaml — task covers:build -- <slug> for one
+    cmds:
+      - npm run covers:build -- {{.CLI_ARGS}}
 
   # ===========================================================================
   # Social preview cards (tests/lib/og-card.ts)

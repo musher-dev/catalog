@@ -1,0 +1,56 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: blue
+shows: A stack of scanned pages, turned into a tidy table.
+draw:
+  - block: [0.6, 1.2]
+    size: [2.3, 3.4, 0.18]
+    of: grey
+    repeat: 5
+    step: [0, 0, 0.25]
+  - block: [0.6, 1.2, 1.25]
+    size: [2.3, 3.4, 0.18]
+    of: white
+  - ink: [1, 1.9, 1.43]
+    length: 1.5
+    repeat: 4
+    step: [0, 0.55]
+  - wire: [[2.9, 3], [3.9, 3]]
+  - block: [4, 1]
+    size: [3.4, 4, 0.22]
+    of: deep
+  - block: [4.2, 1.2, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: light
+  - block: [4.2, 2.15, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [4.2, 3.1, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [4.2, 4.05, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [5.25, 1.2, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: light
+  - block: [5.25, 2.15, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [5.25, 3.1, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [5.25, 4.05, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [6.3, 1.2, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: light
+  - block: [6.3, 2.15, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [6.3, 3.1, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright
+  - block: [6.3, 4.05, 0.22]
+    size: [0.9, 0.7, 0.18]
+    of: bright

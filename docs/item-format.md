@@ -21,6 +21,7 @@ listings/<apps or components>/
         │                       # exactly 1 in a COMPONENT item
         └── media/              # optional assets
             ├── icon.png
+            ├── cover.png       # generated from cover.yaml beside the README (task covers:build)
             ├── og.png          # generated social preview card (task og:build)
             └── screenshots/*.png
 ```

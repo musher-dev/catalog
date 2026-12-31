@@ -20,7 +20,8 @@ being told.
   Backstage's Catalog Sync. Never say a change is live because it merged.
 - **Generated, never hand-edited:** `harnesses/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
-  and all that `task sync` writes: every `media/og.png`, the lists in the READMEs of
+  and all that `task sync` writes: every `media/og.png` and `media/cover.png` (edit the
+  item's `cover.yaml`), the lists in the READMEs of
   `listings/apps/` and `listings/components/`, an app's copy of a component under
   `listings/components/`, and `revisions.json`.
 - **Start an app with `task listing:new`,** not from a copy of another one.

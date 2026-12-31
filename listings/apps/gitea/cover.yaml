@@ -1,0 +1,27 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: green
+shows: A line of changes, with one branch leaving it and coming back.
+draw:
+  - wire: [[0.9, 4], [7.2, 4]]
+  - wire: [[2.2, 4], [3.2, 1.8], [5, 1.8], [6, 4]]
+  - block: [2.9, 1.4]
+    size: [0.8, 0.8, 0.5]
+    of: light
+  - block: [4.6, 1.4]
+    size: [0.8, 0.8, 0.5]
+    of: light
+  - block: [0.6, 3.6]
+    size: [0.8, 0.8, 0.4]
+    of: white
+  - block: [1.85, 3.6]
+    size: [0.8, 0.8, 0.4]
+    of: white
+  - block: [3.65, 3.6]
+    size: [0.8, 0.8, 0.4]
+    of: white
+  - block: [5.6, 3.5]
+    size: [1, 1, 0.9]
+    of: bright
+  - block: [6.9, 3.6]
+    size: [0.8, 0.8, 0.4]
+    of: white

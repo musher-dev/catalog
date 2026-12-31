@@ -1,0 +1,49 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: pink
+shows: A voice as a wave, over the play bar.
+draw:
+  - block: [0.65, 1.5]
+    size: [0.34, 1.6, 0.3]
+    of: bright
+  - block: [1.21, 1.5]
+    size: [0.34, 1.6, 0.6]
+    of: bright
+  - block: [1.77, 1.5]
+    size: [0.34, 1.6, 1]
+    of: bright
+  - block: [2.33, 1.5]
+    size: [0.34, 1.6, 0.5]
+    of: bright
+  - block: [2.89, 1.5]
+    size: [0.34, 1.6, 0.9]
+    of: bright
+  - block: [3.45, 1.5]
+    size: [0.34, 1.6, 1.6]
+    of: light
+  - block: [4.01, 1.5]
+    size: [0.34, 1.6, 1.3]
+    of: light
+  - block: [4.57, 1.5]
+    size: [0.34, 1.6, 0.7]
+    of: bright
+  - block: [5.13, 1.5]
+    size: [0.34, 1.6, 1.1]
+    of: bright
+  - block: [5.69, 1.5]
+    size: [0.34, 1.6, 0.5]
+    of: bright
+  - block: [6.25, 1.5]
+    size: [0.34, 1.6, 0.8]
+    of: bright
+  - block: [6.81, 1.5]
+    size: [0.34, 1.6, 0.3]
+    of: bright
+  - block: [0.65, 4.1]
+    size: [6.6, 0.5, 0.14]
+    of: deep
+  - block: [0.65, 4.1]
+    size: [3.1, 0.5, 0.2]
+    of: white
+  - block: [3.6, 3.95]
+    size: [0.5, 0.8, 0.4]
+    of: light

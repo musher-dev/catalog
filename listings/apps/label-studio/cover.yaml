@@ -1,0 +1,25 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: orange
+shows: A picture with the things in it boxed, and a label for each box.
+draw:
+  - block: [0.6, 0.6]
+    size: [4.8, 4.8, 0.25]
+    of: white
+  - block: [1.1, 1.1, 0.25]
+    size: [1.5, 1.5, 0.5]
+    of: bright
+  - block: [3.2, 1.5, 0.25]
+    size: [1.6, 1.1, 0.35]
+    of: light
+  - block: [1.8, 3.3, 0.25]
+    size: [2.4, 1.4, 0.3]
+    of: deep
+  - block: [5.9, 1]
+    size: [1.5, 0.7, 0.25]
+    of: bright
+  - block: [5.9, 2.4]
+    size: [1.5, 0.7, 0.25]
+    of: light
+  - block: [5.9, 3.8]
+    size: [1.5, 0.7, 0.25]
+    of: deep

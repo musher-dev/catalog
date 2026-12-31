@@ -1,0 +1,29 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: violet
+shows: "Pieces that click together: three steps in a row, each with its own connector."
+draw:
+  - wire: [[2.2, 3], [5.8, 3]]
+  - block: [0.7, 2.1]
+    size: [1.7, 1.8, 0.6]
+    of: light
+  - block: [3.15, 2.1]
+    size: [1.7, 1.8, 0.6]
+    of: bright
+  - block: [5.6, 2.1]
+    size: [1.7, 1.8, 0.6]
+    of: bright
+  - block: [1.2, 2.65, 0.6]
+    size: [0.7, 0.7, 0.3]
+    of: white
+    repeat: 3
+    step: [2.45, 0, 0]
+  - block: [0.7, 0.6]
+    size: [1.1, 0.7, 0.18]
+    of: deep
+    repeat: 5
+    step: [1.38, 0]
+  - block: [0.7, 4.8]
+    size: [1.1, 0.7, 0.18]
+    of: deep
+    repeat: 5
+    step: [1.38, 0]

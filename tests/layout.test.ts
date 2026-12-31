@@ -25,6 +25,7 @@ import {
   SLUG_PATTERN,
   discoverItems,
 } from './lib/catalog.ts';
+import { COVER_SOURCE } from './lib/cover.ts';
 import { APPS_DIR, ITEM_DIRS, PROJECT_DIR, STOREFRONT_DIRS, rel } from './lib/paths.ts';
 import { readmeOf } from '../scripts/catalog-lists.ts';
 
@@ -32,7 +33,7 @@ import { readmeOf } from '../scripts/catalog-lists.ts';
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 /** What may stand beside `.musher/`: notes for engineers, and the images we build. The import reads neither. */
-const PERMITTED_SIBLINGS = new Set([PROJECT_DIR, 'README.md', 'docker']);
+const PERMITTED_SIBLINGS = new Set([PROJECT_DIR, 'README.md', COVER_SOURCE, 'docker']);
 
 /** What a catalog item directory is allowed to hold at its top level. */
 const PERMITTED_ENTRIES = new Set([CONFIG_FILE, LISTING_FILE, BLUEPRINT_FILE, COMPONENTS_DIR, MEDIA_DIR]);

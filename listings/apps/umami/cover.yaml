@@ -1,0 +1,20 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: teal
+shows: Everyone who came, those who stayed and those who signed up.
+draw:
+  - block: [0.6, 0.7]
+    size: [1.9, 4.6, 0.4]
+    of: bright
+  - block: [3.05, 1.4]
+    size: [1.9, 3.2, 0.7]
+    of: light
+  - block: [5.5, 2.2]
+    size: [1.9, 1.6, 1.1]
+    of: white
+  - wire: [[2.5, 3], [3.05, 3]]
+  - wire: [[4.95, 3], [5.5, 3]]
+  - ink: [1, 1.4, 0.4]
+    length: 1.1
+    of: soft
+    repeat: 2
+    step: [0, 0.4]

@@ -1,0 +1,23 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: blue
+shows: One gateway, and the four model providers behind it.
+draw:
+  - wire: [[2.4, 3], [5.6, 1]]
+    dashed: true
+  - wire: [[2.4, 3], [5.6, 2.4]]
+    dashed: true
+  - wire: [[2.4, 3], [5.6, 3.7]]
+    dashed: true
+  - wire: [[2.4, 3], [5.6, 5.1]]
+    dashed: true
+  - block: [1.1, 1.9]
+    size: [2.2, 2.2, 1]
+    of: bright
+  - block: [1.6, 2.4, 1]
+    size: [1.2, 1.2, 0.14]
+    of: white
+  - block: [5.6, 0.5]
+    size: [1.7, 0.95, 0.5]
+    of: outside
+    repeat: 4
+    step: [0, 1.36]

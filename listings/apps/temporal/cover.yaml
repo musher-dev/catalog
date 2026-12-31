@@ -1,0 +1,33 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: blue
+shows: A long job stops at the third step, then carries on from there.
+draw:
+  - ink: [0.7, 1.9]
+    length: 6.6
+    of: colour
+  - ink: [0.7, 4.5]
+    length: 6.6
+    of: colour
+  - block: [0.7, 0.9]
+    size: [1, 1.6, 0.5]
+    of: bright
+    repeat: 2
+    step: [1.4, 0]
+  - block: [3.5, 0.9]
+    size: [1, 1.6, 0.9]
+    of: alert
+  - block: [4.9, 0.9]
+    size: [1, 1.6, 0.18]
+    of: deep
+    repeat: 2
+    step: [1.4, 0]
+  - block: [0.7, 3.5]
+    size: [1, 1.6, 0.18]
+    of: deep
+    repeat: 2
+    step: [1.4, 0]
+  - block: [3.5, 3.5]
+    size: [1, 1.6, 0.5]
+    of: light
+    repeat: 3
+    step: [1.4, 0]

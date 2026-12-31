@@ -1,0 +1,33 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: gold
+shows: A file being worked on, beside the others in the folder.
+draw:
+  - block: [0.7, 0.7]
+    size: [4.6, 4.5, 0.3]
+    of: deep
+  - ink: [1.1, 1.2, 0.3]
+    length: 2.2
+    of: soft
+  - ink: [1.6, 1.88, 0.3]
+    length: 2.7
+    of: colour
+  - ink: [1.6, 2.56, 0.3]
+    length: 1.7
+    of: colour
+  - ink: [2.1, 3.24, 0.3]
+    length: 2
+    of: colour
+  - ink: [1.6, 3.92, 0.3]
+    length: 1.4
+    of: colour
+  - ink: [1.1, 4.6, 0.3]
+    length: 1
+    of: soft
+  - block: [5.8, 0.8]
+    size: [1.6, 0.8, 0.22]
+    of: light
+  - block: [5.8, 1.92]
+    size: [1.6, 0.8, 0.22]
+    of: grey
+    repeat: 3
+    step: [0, 1.12]

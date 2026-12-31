@@ -21,6 +21,7 @@
     "bridge:inline": "node --disable-warning=ExperimentalWarning harnesses/chat-bridge/generate.ts inline",
     "cdp-relay:check": "node --disable-warning=ExperimentalWarning harnesses/cdp-relay/generate.ts check",
     "cdp-relay:inline": "node --disable-warning=ExperimentalWarning harnesses/cdp-relay/generate.ts inline",
+    "covers:build": "node --disable-warning=ExperimentalWarning scripts/covers.ts",
     "og:build": "node --disable-warning=ExperimentalWarning scripts/og-cards.ts"
   },
   "devDependencies": {
