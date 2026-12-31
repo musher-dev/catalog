@@ -16,7 +16,7 @@ import YAML from 'yaml';
 
 import { discoverItems, type Item } from '../tests/lib/catalog.ts';
 import { APPS_DIR, COMPONENTS_DIR, rel } from '../tests/lib/paths.ts';
-import { copies } from './shared-components.ts';
+import { copies, itemOf } from './shared-components.ts';
 
 export const START = '<!-- list: written by `task sync` -->';
 export const END = '<!-- /list -->';
@@ -105,7 +105,7 @@ export function lists(): Map<string, string> {
             link(item),
             shelf(listingOf(item).category),
             list(
-              shared.filter(({ app }) => app.slug === item.slug).map(({ source }) => path.basename(source, '.yaml')),
+              shared.filter(({ app }) => app.slug === item.slug).map(({ source }) => itemOf(source)),
               (name) => `[${name}](../components/${name}/.musher)`,
             ),
           ]),
@@ -121,7 +121,7 @@ export function lists(): Map<string, string> {
             link(item),
             shelf(listingOf(item).category),
             list(
-              shared.filter(({ source }) => path.basename(source, '.yaml') === item.slug).map(({ app }) => app.slug),
+              shared.filter(({ source }) => itemOf(source) === item.slug).map(({ app }) => app.slug),
               (name) => `[${name}](../apps/${name}/.musher)`,
             ),
           ]),

@@ -55,6 +55,9 @@ setting for a default model, so a person picks one in each Agent block. Knowledg
 call OpenAI's embeddings with a key this item does not set, and Copilot needs a key from
 sim.ai.
 
+The model needs streaming and tool calls. An Agent block streams its answer to the
+editor and calls the tools that a workflow gives it.
+
 ## Upgrading
 
 - `app`, `realtime` and the schema move together, always on one release.

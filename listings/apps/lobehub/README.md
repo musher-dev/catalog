@@ -51,6 +51,9 @@ Set before the first start, and read again at every start, so a changed connecti
 arrives with a restart. The connection's model is the only one offered, and it is the
 default for new agents and for the small jobs, such as naming a chat.
 
+It needs streaming and tool calls. LobeHub streams its replies, and its agents call
+plugins and MCP servers as tools.
+
 The knowledge base also needs embeddings. LobeHub asks the same connection for
 OpenAI's `text-embedding-3-small`, so a connection without that model cannot index
 files. LobeHub has a setting for another one, which this item does not use yet.

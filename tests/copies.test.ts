@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { OWN_VERSIONS, copies, raised, stale, sync } from '../scripts/shared-components.ts';
+import { OWN_VERSIONS, copies, itemOf, raised, stale, sync } from '../scripts/shared-components.ts';
 import { discoverItems } from './lib/catalog.ts';
 import { sha256, undeployed } from './lib/revisions.ts';
 
@@ -23,6 +23,12 @@ describe('shared components', () => {
   it('every copy equals its source, byte for byte', () => {
     const drifted = stale(all).map(({ name }) => name);
     assert.deepEqual(drifted, [], 'change the source under listings/components/, then run `task components:sync`');
+  });
+
+  it('takes a language model from the LLM Endpoint item, whatever the app calls it', () => {
+    const models = all.filter(({ file }) => path.basename(file) === 'llm.yaml');
+    assert.ok(models.length > 0);
+    assert.deepEqual([...new Set(models.map(({ source }) => itemOf(source)))], ['llm-endpoint']);
   });
 
   it('every version of its own is still one, and says why', () => {
@@ -79,6 +85,15 @@ describe('shared component rules', () => {
     assert.equal(text('apps/own/.musher/components/db.yaml'), document(1, 'image: own\n'));
 
     assert.deepEqual(sync(found(own), ledger), [], 'a second run changes nothing');
+  });
+
+  it('raises a source above the version that an app gives up for it', () => {
+    const held = document(4, 'image: b\n');
+    write(source, held);
+    const older = write('apps/one/.musher/components/db.yaml', document(4, 'image: its own\n'));
+    const ledger = { 'db/components/db.yaml': record(4, held), 'one/components/db.yaml': record(4, older) };
+    sync(found({ 'own/db': 'a reason', 'two/db': 'a reason' }), ledger);
+    assert.deepEqual([source, 'apps/one/.musher/components/db.yaml'].map(text), [document(5, 'image: b\n'), document(5, 'image: b\n')]);
   });
 
   it('leaves a revision that was raised by hand', () => {

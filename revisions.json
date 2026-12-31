@@ -40,16 +40,16 @@
     "sha256": "ba93df946a46651298300ba392e882175608f30cf08760884df6ca7a3cecf5d9"
   },
   "anythingllm/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "7b385047fc51ddb2d72aa15037c8ffee039362f939e6904666fa6bc3f5e7a253"
+    "revision": 3,
+    "sha256": "34c3e0bff5dbcc775a33288f96afca3e23accd0850b1fb065629de01ea892ed3"
   },
   "anythingllm/components/anythingllm.yaml": {
     "revision": 1,
     "sha256": "32b7d5f7723f01760ff19b76f7f89b2e2bff92c33d9b113434987c07580749b9"
   },
   "anythingllm/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "f5729cf32eac5bfbb9f03190afd4c2c426a56445f141baf7253bfe45a0d7fbdc"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "code-server/blueprint.yaml": {
     "revision": 10,
@@ -296,8 +296,8 @@
     "sha256": "bcfedaf40d7194765fc77e1fd24c16a689bb569515ffac271bcb646796375074"
   },
   "langfuse/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "91dca7366590371c1a95f137aa681c9a8fa064d646cfcd62ae406ea203cef051"
+    "revision": 7,
+    "sha256": "d8b863106e4b1eea7bd1f4726c20bd576c9e415e16e5a9e81700b4101f00d1db"
   },
   "langfuse/components/clickhouse.yaml": {
     "revision": 1,
@@ -312,8 +312,8 @@
     "sha256": "d3eabf004243c46a928c78b5b12138dfc73ccf8f13fe938bbe435a0db092d2ff"
   },
   "langfuse/components/llm.yaml": {
-    "revision": 6,
-    "sha256": "d4f6aa56f7e9ac149241830ed8061366af40d112d7824fe1b2b657ea3eda9c04"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "langfuse/components/postgres.yaml": {
     "revision": 12,
@@ -328,8 +328,8 @@
     "sha256": "78d185c568f45efbfad264bea6702ed4003cb34a8ee61a2d02e4bb5ea9a3b8aa"
   },
   "librechat/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "b71eddd336b03fcd697d871e0c97ca0d1c7b4445d016e43bef68d0d89351d89d"
+    "revision": 2,
+    "sha256": "7ad2eb7e9ad1a66099272cd8e11a0d9066eeac91338a083ecc64d1b5f65a6182"
   },
   "librechat/components/documentdb.yaml": {
     "revision": 1,
@@ -344,8 +344,8 @@
     "sha256": "4aa2d05fe98e5267065e50e7b7327a9e47de108632f7aa9c801eeeffa619ed14"
   },
   "librechat/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "4236de27bc1ad269e110cf3253dce61ce22cf25328f8557451d8eea5c305eed4"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "librechat/components/meilisearch.yaml": {
     "revision": 10,
@@ -376,16 +376,16 @@
     "sha256": "fc0234c166ca5531aec70fe512fdc40ca608fb60b746860eef7a8b26125811d1"
   },
   "llm-endpoint/components/endpoint.yaml": {
-    "revision": 6,
-    "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "lobehub/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "6462bf22696ec7ffefabc426edca4f6a84bf98f4fc16b5811bba45baa11389cc"
+    "revision": 5,
+    "sha256": "a7617ece7332c241daf93e170f019a7c2bfe6eb7d76e566fbfc0946b171ae383"
   },
   "lobehub/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "e6a86261bd1ea6d47a9655c20b370e68ca721b4b7b302958f0c624871a36bdf8"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "lobehub/components/lobehub.yaml": {
     "revision": 1,
@@ -416,12 +416,12 @@
     "sha256": "b69fa1b0afdcda183088f9fb3c60188c6fbe4cca645c691162c6e993b8530c60"
   },
   "mealie-meal-planner/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "1f0b3363b9c5ea7d4d527597c704a0d19bb370a4da7eaac08fe2a6d5a569b21b"
+    "revision": 6,
+    "sha256": "f4935be40397dd9441edbfb055267bec60439d2cb66bf830843857396916fab0"
   },
   "mealie-meal-planner/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "bfbf9bd59d02c659824fd4a996e672e3439c6bc291961876acfdf718921a49e3"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "mealie-meal-planner/components/meal-planner.yaml": {
     "revision": 5,
@@ -556,12 +556,12 @@
     "sha256": "e746f68aee0c02b2c9c96fa8f7725d3520490ab6e15bafc12d3df536758b31d3"
   },
   "open-webui-stack/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "6483561bdbb93077d6fe2820f4bca2ac711518265c38a8130dca74941ee64686"
+    "revision": 6,
+    "sha256": "25debe0165710a59e083d2905d2995a60c72cd77b44bac7de4ccb53a20f0a484"
   },
   "open-webui-stack/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "f63ade36cf78e5824638af2ccb68d1642e12b7086696420a17e33b36a191af97"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "open-webui-stack/components/open-webui.yaml": {
     "revision": 2,
@@ -576,24 +576,24 @@
     "sha256": "78d185c568f45efbfad264bea6702ed4003cb34a8ee61a2d02e4bb5ea9a3b8aa"
   },
   "open-webui/blueprint.yaml": {
-    "revision": 12,
-    "sha256": "e95c43d8e1b0c96ffbb9679b4d114f491880acd4518790ddff166debd3e9f364"
+    "revision": 13,
+    "sha256": "eacabac024421b15297cf71f33344a70ee6c06259c21dea48051b45ebb6f5abc"
   },
   "open-webui/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "f63ade36cf78e5824638af2ccb68d1642e12b7086696420a17e33b36a191af97"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "open-webui/components/open-webui.yaml": {
     "revision": 14,
     "sha256": "84686a9ddd6d4c79d2878537702e98e0c2c30683cc1a9fc795c88130dc43ade9"
   },
   "openbot/blueprint.yaml": {
-    "revision": 1,
-    "sha256": "45194d1930e9f67e793a440818a0ff26a8094d4a30ea0d9cabbb99dbd6eba526"
+    "revision": 2,
+    "sha256": "0df9d7d865465c7c3e1eee6f3bd0c5446c1909bbf18fbe111422ec222c963a21"
   },
   "openbot/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "c6db9d87d41ff9d536faa9dfc3629e8ce9e45b1ff4b980f3b82c8cc2d87503e5"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "openbot/components/openbot.yaml": {
     "revision": 1,
@@ -624,16 +624,16 @@
     "sha256": "0dda1f7061bb8bb7d0497fa26abae6c726289fd97e7695966d5835e155f85239"
   },
   "openhands-agent-canvas/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "6e81c72d693ef35253f0f68ffb8142534223f75c406524778537cc598c6454b9"
+    "revision": 7,
+    "sha256": "47a1d01691dc6aed2549f146b9ab263c44526466e90ef1f73f274422e980b4ed"
   },
   "openhands-agent-canvas/components/agent-canvas.yaml": {
     "revision": 4,
     "sha256": "ca8ddda05a1bb71e3fe8f938acf1b25d0b06916a496f8682b5ea4ea243b4ba0a"
   },
   "openhands-agent-canvas/components/llm.yaml": {
-    "revision": 3,
-    "sha256": "73ae5adbb36c53b002bbae1079bc0a843ec5ed9dd836c0b381462cdae796f6f0"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "openhands-agent-canvas/components/seed-llm.yaml": {
     "revision": 3,
@@ -768,12 +768,12 @@
     "sha256": "ed12d671a2f486167ac5069f2f915a2360e0574bc7d27fe82f85c0b595b0ee49"
   },
   "sim/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "f9624ad6b703f47409a8285f3a4fb81e782f10ecc0ff26c65aa83dae53094753"
+    "revision": 5,
+    "sha256": "fe3a781b8987b0f61cca1b03d9103f75c8bb3e289a3a121530041e959be90229"
   },
   "sim/components/llm.yaml": {
-    "revision": 6,
-    "sha256": "d34bfb2accf081327eda4a3bb8aa2985c4aa7f18a5127330b2d00eedc6c88f7a"
+    "revision": 7,
+    "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "sim/components/pgvector.yaml": {
     "revision": 3,

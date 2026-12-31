@@ -55,6 +55,9 @@ A trace takes this way in:
 Langfuse's own assistant uses the organization's model connection. It is set before the
 first start and read at every start.
 
+It needs streaming and tool calls: the assistant streams its answers, and reads traces,
+prompts and datasets through tools.
+
 The playground and the evaluators that ask a model to judge do not use it. They need a
 connection in each project, and no setting makes one. A person adds it on screen, or a
 script can through Langfuse's public API once `web` answers.

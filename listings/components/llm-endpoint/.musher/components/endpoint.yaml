@@ -23,7 +23,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 6
+  revision: 7
   description: >-
     A language-model API addressed outside this deployment, taken whole as one
     connection — endpoint, credential and model together.
@@ -43,10 +43,11 @@ spec:
           # composition requires of a connection is stated here, where the
           # blueprint author chooses it.
           #
-          # Both are asked for because both consumers in this catalog need
+          # Both are asked for because nearly every app in this catalog needs
           # them, and a building block that under-declares would be accepted
-          # against an endpoint that then fails on an ordinary chat. An item
-          # needing less drops them from its own copy.
+          # against an endpoint that then fails on an ordinary chat. An app
+          # needing less keeps a version of its own (OWN_VERSIONS in
+          # scripts/shared-components.ts).
           protocol: OPENAI_CHAT_COMPLETIONS
           capabilities:
             - STREAMING

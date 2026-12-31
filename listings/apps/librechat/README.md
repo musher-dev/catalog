@@ -53,6 +53,9 @@ Set before the first start, and read again at every start, so a changed connecti
 arrives with a restart. LibreChat offers exactly the model that the connection names and
 does not ask the API for a list. The setting can hold several names.
 
+It needs streaming and tool calls. Every chat goes through LibreChat's agents, which
+stream their replies and send their tools with the request.
+
 ## Upgrading
 
 - Back up `docdb` and the volumes of `web`. Keep the credential key and its IV as they
