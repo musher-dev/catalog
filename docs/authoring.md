@@ -12,6 +12,27 @@ A rule with a `CATALOG_*` code is enforced by the policy suite
 in [`tests/policy-exceptions.ts`](../tests/policy-exceptions.ts) with its reason
 and the issue that would remove it.
 
+## The README
+
+Each item in `listings/` has a `README.md` for the next engineer who changes it, about
+a page long. The listing is for a customer and stays free of this. The headings are
+always these, in this order:
+
+| Heading | What it says |
+| --- | --- |
+| What runs | A table that `task sync` writes from the documents. Never edit it by hand |
+| How it fits together | What each part does for the others, and how a request or a job moves through them |
+| Why it is set up this way | What differs from upstream's defaults, what was tried, and known limits |
+| Model access | How the app gets a language model, and what upstream cannot take from us. Only for an app that uses one |
+| Upgrading | What has to move together, what to back up, and what broke before |
+
+- Say what the documents do not. A reader has them open, comments included.
+- Leave out versions, ports and sizes: the table has them, and stays right.
+- State only what a document, a test or upstream's own pages support.
+- No internal links, run ids or names of people. This repository is public.
+
+[`n8n-queue`](../listings/apps/n8n-queue/README.md) is one to follow.
+
 ## Inputs
 
 - `required` defaults to `true` (component spec §6.1). An input meant to be

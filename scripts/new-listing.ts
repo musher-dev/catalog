@@ -16,6 +16,7 @@ import YAML from 'yaml';
 
 import { COMPONENTS_DIR as COMPONENTS, SLUG_PATTERN } from '../tests/lib/catalog.ts';
 import { APPS_DIR, COMPONENTS_DIR, ITEM_DIRS, PROJECT_DIR, rel } from '../tests/lib/paths.ts';
+import { END, START } from './catalog-lists.ts';
 
 type Wire = {
   /** The app's input, and the variable most apps read it from. */
@@ -384,6 +385,37 @@ export function files(options: Options): Map<string, string> {
   return found;
 }
 
+/** The README for engineers (docs/authoring.md). `task sync` writes its table. */
+export const readme = ({ name, parts }: Options): string => `# ${name}
+
+TODO: what this deploys, in a sentence or two.
+
+## What runs
+
+${START}
+${END}
+
+## How it fits together
+
+- TODO: what each part does for the others.
+
+## Why it is set up this way
+
+- TODO: what differs from upstream's defaults, and why.
+${
+  parts.includes('llm')
+    ? `
+## Model access
+
+TODO: how the app is given the person's language model.
+`
+    : ''
+}
+## Upgrading
+
+- TODO: what has to move together, and what to back up first.
+`;
+
 /** What is wrong with *options*, or nothing. */
 export function refuse({ slug, image, port, parts }: Options, itemDirs: readonly string[] = ITEM_DIRS): string | undefined {
   if (!SLUG_PATTERN.test(slug)) return `"${slug}" is no slug: lowercase letters, digits and dashes, starting with a letter`;
@@ -430,6 +462,8 @@ function main(args: string[]): void {
   if (refused !== undefined) throw new Error(refused);
 
   const root = path.join(APPS_DIR, slug, PROJECT_DIR);
+  fs.mkdirSync(root, { recursive: true });
+  fs.writeFileSync(path.join(APPS_DIR, slug, 'README.md'), readme(options));
   for (const [file, text] of files(options)) {
     const absolute = path.join(root, file);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
@@ -438,7 +472,7 @@ function main(args: string[]): void {
   }
   console.log(`
 Next:
-  1. Fill in each TODO:  grep -rn TODO ${rel(root)}
+  1. Fill in each TODO:  grep -rn TODO ${rel(path.dirname(root))}
   2. Add ${rel(root)}/media/icon.png, and its lines in ICONS.md and NOTICE.
   3. Run \`task og:build\`, then \`task test:item -- ${slug}\` until it passes.
   4. Run \`task sync\`, then \`task check\`, and open a pull request with this one item.`);

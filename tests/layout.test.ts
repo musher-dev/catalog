@@ -26,6 +26,7 @@ import {
   discoverItems,
 } from './lib/catalog.ts';
 import { APPS_DIR, ITEM_DIRS, PROJECT_DIR, STOREFRONT_DIRS, rel } from './lib/paths.ts';
+import { readmeOf } from '../scripts/catalog-lists.ts';
 
 /** Extensions listing spec §5 permits for a media path. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
@@ -35,6 +36,9 @@ const PERMITTED_SIBLINGS = new Set([PROJECT_DIR, 'README.md', 'docker']);
 
 /** What a catalog item directory is allowed to hold at its top level. */
 const PERMITTED_ENTRIES = new Set([CONFIG_FILE, LISTING_FILE, BLUEPRINT_FILE, COMPONENTS_DIR, MEDIA_DIR]);
+
+/** A README's sections, in order. Only an app that uses a language model has the fourth (docs/authoring.md). */
+const README_SECTIONS = ['What runs', 'How it fits together', 'Why it is set up this way', 'Model access', 'Upgrading'];
 
 const items = discoverItems();
 
@@ -157,9 +161,17 @@ for (const item of items) {
       );
     });
 
+    it('has a README with the sections an engineer looks for', (test) => {
+      const readme = readmeOf(item);
+      if (readme === null) return test.skip('no README yet');
+      const sections = [...fs.readFileSync(readme, 'utf8').matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+      const wanted = README_SECTIONS.filter((section) => section !== 'Model access' || sections.includes(section));
+      assert.deepEqual(sections, wanted, `${rel(readme)}: docs/authoring.md#the-readme`);
+    });
+
     it('has nothing left to fill in', () => {
       // `task listing:new` marks what a person has to write with TODO.
-      const documents = [item.listingPath, item.blueprintPath, ...item.componentPaths].filter((file) => file !== null);
+      const documents = [readmeOf(item), item.listingPath, item.blueprintPath, ...item.componentPaths].filter((file) => file !== null);
       const left = documents.flatMap((file) =>
         fs
           .readFileSync(file, 'utf8')

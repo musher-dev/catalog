@@ -38,19 +38,13 @@ spec:
     passwords. Each is shown on the deployment's Deployment tab.
 
     ## Defaults
-    `main` runs `n8nio/n8n:2.46.7` on port 5678 behind the platform's HTTPS
-    edge, with a 2 GiB volume at `/home/node/.n8n`. `worker-1` and
-    `worker-2` run the same image with `n8n worker`, ten executions at a
-    time each. `runners-1` and `runners-2` run `n8nio/runners:2.46.7`, the
-    JavaScript and Python runners that execute Code nodes, each paired with
-    one worker. `db` runs `postgres:17.12-alpine` with a 10 GiB volume, and
-    `queue` runs `redis:8.10.3-alpine` with append-only persistence on a
-    5 GiB volume.
+    Two workers run up to ten executions at a time each, and each has a
+    runner beside it for the JavaScript and Python of Code nodes. PostgreSQL
+    keeps 10 GiB, the Redis queue 5 GiB and n8n's own files 2 GiB.
 
     Manual executions from the editor also run on the workers, so main does
-    no workflow work itself. Webhook and editor URLs use the deployment's own
-    public address on main and on the workers, so resume and form links built
-    during an execution point to the right place.
+    no workflow work itself. Webhook, form and resume links use the
+    deployment's own public address.
 
     ## Access and security
     Only people allowed into this deployment reach the editor: the platform
