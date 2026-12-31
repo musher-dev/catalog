@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Matomo web analytics (web UI, reporting and the tracking endpoint in one
     Apache and PHP container), on an external MariaDB database.
@@ -17,8 +17,10 @@ spec:
     # 80 to 8080, because the runtime cannot bind a port below 1024. And
     # common.config.ini.php is written, the file Matomo reads between its
     # defaults and the config its installer writes (core/Config.php, 6.0.0). Behind the platform's HTTPS edge,
-    # Matomo has to be told to build https links and to take the visitor's
-    # address from X-Forwarded-For, or every visit has the edge's address.
+    # Matomo has to be told to build https links and where the visitor's address
+    # is. On Musher that is CF-Connecting-IP. X-Forwarded-For names the edge, so
+    # visitors behind one edge server would share an address (host-config
+    # docs/viewer-access.md, "Forwarded headers").
     # Extraction keeps the file: upstream's archive does not carry it.
     command:
       - sh
@@ -32,7 +34,7 @@ spec:
           '; <?php exit; ?> DO NOT REMOVE THIS LINE' \
           '[General]' \
           'assume_secure_protocol = 1' \
-          'proxy_client_headers[] = "HTTP_X_FORWARDED_FOR"' \
+          'proxy_client_headers[] = "HTTP_CF_CONNECTING_IP"' \
           > config/common.config.ini.php
         exec /entrypoint.sh apache2-foreground
     endpoints:
