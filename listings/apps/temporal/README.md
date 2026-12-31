@@ -9,9 +9,9 @@ A Temporal server with its web interface, for workers that run in the same deplo
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `schema-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.32.2` | - | - | general.economy.nano | - |
-| `server` | `temporalio/server:1.32.2` | 7233, 7243 | - | general.standard.nano | - |
-| `ui` | `temporalio/ui:2.58.1` | 8080 (public) | - | general.economy.nano | - |
+| `schema-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | - |
+| `server` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | - |
+| `ui` | `temporalio/ui:2.61.0` | 8080 (public) | - | general.economy.nano | - |
 
 <!-- /list -->
 

@@ -9,7 +9,7 @@ beside its tables. [`postgres`](../postgres/README.md) is the same without the e
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `pgvector/pgvector:0.8.7-pg17` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` |
+| `pgvector/pgvector:1.0.0-pg17` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` |
 
 <!-- /list -->
 
@@ -32,6 +32,8 @@ three to the part that connects. The address is private.
 
 ## Upgrading
 
+- A newer image brings a newer `vector` library, but each database keeps the extension's
+  old SQL until someone runs `ALTER EXTENSION vector UPDATE` in it. Both work together.
 - The user, the password and the database name only count while the volume is empty.
   After that, change them in PostgreSQL.
 - Back up first. A new major version of PostgreSQL is a `pg_upgrade`, not a new tag:

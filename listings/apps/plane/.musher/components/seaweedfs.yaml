@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     SeaweedFS object store answering the S3 API behind one access key, with
     its bucket created at startup and its data on one volume.
@@ -11,11 +11,11 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 4.53 is the latest stable release (2026-11-08). Tags carry no
-      # `v` prefix; the `_large_disk`, `_full` and `_rocksdb` variants change
-      # the on-disk format or add filer stores this component does not use,
-      # and `latest` moves on every release, which is weekly or faster.
-      image: chrislusf/seaweedfs:4.53
+      # PINNED. Tags carry no `v` prefix; the `_large_disk`, `_full` and
+      # `_rocksdb` variants change the on-disk format or add filer stores this
+      # component does not use, and `latest` moves on every release, which is
+      # weekly or faster.
+      image: chrislusf/seaweedfs:4.60
     # `command` replaces the image's CMD, `mini -dir=/data`, and keeps its
     # ENTRYPOINT, /entrypoint.sh. That script, started as root, chowns /data to
     # the image's `seaweed` user (uid 1000) and re-executes itself through

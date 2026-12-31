@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: firecrawl
-  revision: 4
+  revision: 5
   description: >-
     Self-hosted Firecrawl scrape, crawl and map API behind an API-key gateway,
     with its Playwright browser service, NuQ PostgreSQL queue, RabbitMQ and

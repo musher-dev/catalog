@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     RabbitMQ message broker with one password-protected user, carrying
     Firecrawl's prefetch queue and the channels scrape results are returned on.
@@ -9,15 +9,15 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 4.4.0 is the latest stable release (2026-10-19). Upstream's
-      # compose still floats `rabbitmq:3-management` (docker-compose.yaml,
-      # firecrawl eaa56e8), a series out of community support. Firecrawl
-      # declares only exclusive classic queues and quorum queues
-      # (apps/api/src/services/worker/nuq.ts, services/extract-queue.ts), both
-      # supported in 4.x, and 4.4.0's breaking changes touch only AMQP 1.0
-      # header parsing, OAuth discovery and a management API route (release
-      # notes). Alpine and no management plugin: nothing here uses the UI.
-      image: rabbitmq:4.4.0-alpine
+      # PINNED. Upstream's compose floats `rabbitmq:3-management`
+      # (docker-compose.yaml, firecrawl eaa56e8), a series out of community
+      # support. Firecrawl declares only exclusive classic queues and quorum
+      # queues (apps/api/src/services/worker/nuq.ts,
+      # services/extract-queue.ts), both supported in 4.x, and the breaking
+      # changes of 4.4 touch only AMQP 1.0 header parsing, OAuth discovery and
+      # a management API route (release notes). Alpine and no management
+      # plugin: nothing here uses the UI.
+      image: rabbitmq:4.4.2-alpine
     # No command. The CMD is `rabbitmq-server`; the entrypoint chowns
     # /var/lib/rabbitmq and drops root to the `rabbitmq` user through su-exec
     # (4.4/alpine/docker-entrypoint.sh in docker-library/rabbitmq).

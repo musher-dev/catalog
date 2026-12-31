@@ -7,7 +7,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane's live server for real-time co-editing of pages, a websocket server
     on port 3000 under /live that saves through the API.
@@ -15,11 +15,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.5.2, the API's release; index digest
-      # sha256:a16309812284233a4cd200d0a68ae693427369ec8207fda9fe58be5dc064cd54.
-      # Runs as root, the image's default user. No `command`: the image's
-      # docker-entrypoint.sh runs the CMD, `node apps/live`.
-      image: makeplane/plane-live:v1.5.2
+      # PINNED to the API's release. Runs as root, the image's default user.
+      # No `command`: the image's docker-entrypoint.sh runs the CMD, `node
+      # apps/live`.
+      image: makeplane/plane-live:v1.5.3
     endpoints:
       primary:
         targetPort: 3000

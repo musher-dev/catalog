@@ -9,7 +9,7 @@ share. For a shell and files as well, use [`aio-sandbox`](../aio-sandbox/README.
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `mcr.microsoft.com/playwright/mcp:v0.0.85` | 8931 | - |
+| `mcr.microsoft.com/playwright/mcp:v0.0.88` | 8931 | - |
 
 <!-- /list -->
 

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 14
+  revision: 15
   description: >-
     Open WebUI chat interface for any OpenAI-compatible language-model API,
     signing viewers in as an OpenID Connect client of the platform.
@@ -9,7 +9,7 @@ spec:
   type: SERVICE
   workload:
     source:
-      image: ghcr.io/open-webui/open-webui:v0.13.3
+      image: ghcr.io/open-webui/open-webui:v0.14.3
     endpoints:
       primary:
         targetPort: 8080

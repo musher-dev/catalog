@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Postiz social media scheduler (web UI, API and Temporal workers in one
     container behind nginx), on an external PostgreSQL, Redis and Temporal
@@ -10,10 +10,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v2.26.0 is the latest release. Upstream's build-containers
-      # workflow tags the image with the git tag itself, `v` prefix included;
-      # its compose file runs `latest`.
-      image: ghcr.io/gitroomhq/postiz-app:v2.26.0
+      # PINNED. Upstream's build-containers workflow tags the image with the
+      # git tag itself, `v` prefix included; its compose file runs `latest`.
+      image: ghcr.io/gitroomhq/postiz-app:v2.31.0
     # The image's CMD is `sh -c "nginx && pnpm run pm2"` (Dockerfile.dev): nginx
     # on 5000 fronts the backend (3000, under /api/), the Next.js frontend
     # (4200) and the uploads directory (/uploads/), and pm2 runs `prisma db

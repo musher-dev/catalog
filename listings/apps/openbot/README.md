@@ -10,7 +10,7 @@ Chromium computer and a database together, for a single team.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `web` | `ghcr.io/copilotkit/openbot:v1.2.18` | 3001 (public) | 10 GiB at `/var/lib/postgresql`, 10 GiB at `/workspace`, 5 GiB at `/profiles` | general.standard.small | - |
+| `web` | `ghcr.io/copilotkit/openbot:v1.4.5` | 3001 (public) | 10 GiB at `/var/lib/postgresql`, 10 GiB at `/workspace`, 5 GiB at `/profiles` | general.standard.small | - |
 
 <!-- /list -->
 

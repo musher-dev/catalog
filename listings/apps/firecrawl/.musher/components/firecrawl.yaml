@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Firecrawl API and its queue workers in one container, turning web pages into
     markdown through a headless-browser service, with its job queue in
@@ -10,16 +10,14 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 2.11.737 is the newest release image (built 2026-11-13 from
-      # eaa56e8, the image's FIRECRAWL_BUILD_SHA). Upstream's last GitHub
-      # release is v2.11.0 (2026-06-19), but it publishes every build of main
-      # as `2.11.<n>` (deploy-image.yml); `latest` points at the same digest
-      # today and moves with every merge. The `-production` twin of each tag
-      # is the same build for upstream's cloud.
+      # PINNED. Upstream publishes every build of main as `2.11.<n>`
+      # (deploy-image.yml), far more often than it cuts a GitHub release, and
+      # `latest` moves with every merge. The `-production` twin of each tag is
+      # the same build for upstream's cloud.
       #
       # ghcr.io/firecrawl, not ghcr.io/mendableai: the old organisation no
       # longer serves anonymous pulls.
-      image: ghcr.io/firecrawl/firecrawl:2.11.737
+      image: ghcr.io/firecrawl/firecrawl:2.11.1000
     # The image's CMD is `node dist/src/harness.js --start-docker`, behind the
     # node image's docker-entrypoint.sh (apps/api/Dockerfile, eaa56e8). The
     # harness is upstream's own production supervisor: it starts the API, the

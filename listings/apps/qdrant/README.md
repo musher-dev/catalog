@@ -10,7 +10,7 @@ for vectors beside ordinary PostgreSQL tables.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `qdrant/qdrant:v1.20.0` | 6333 | 8 GiB at `/qdrant/storage` | general.economy.nano | - |
+| `web` | `qdrant/qdrant:v1.21.0` | 6333 | 8 GiB at `/qdrant/storage` | general.economy.nano | - |
 
 <!-- /list -->
 

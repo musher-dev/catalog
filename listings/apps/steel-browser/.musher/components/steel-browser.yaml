@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Steel Browser's API server with a headless Chromium, serving browser
     sessions, CDP connections for Puppeteer and Playwright, and quick scrape,
@@ -11,14 +11,12 @@ spec:
   workload:
     source:
       # PINNED BY DIGEST. Upstream publishes only `latest` for this image,
-      # rebuilt on every push to main (.github/workflows/build-docker.yml), and
-      # its releases are beta (v0.5.7-beta, 2026-12-04, is the newest). The
-      # digest is the multi-arch index's (linux/amd64 and linux/arm64), read
-      # with `crane digest ghcr.io/steel-dev/steel-browser-api:latest` on
-      # 2026-12-11. The image's SLSA provenance names the commit it was built
-      # from: main at d9b1f0ab0343cdd59f0355d660e97bdca51a5e8a (2026-12-11),
-      # four commits after v0.5.7-beta. Every fact below is read from the
-      # source at that commit.
+      # rebuilt on every push to main (.github/workflows/build-docker.yml),
+      # and its releases are beta. The digest is the multi-arch index's
+      # (linux/amd64 and linux/arm64), as `crane digest
+      # ghcr.io/steel-dev/steel-browser-api:latest` prints it. The image's
+      # SLSA provenance names the commit it was built from. The facts below
+      # were read from the source at commit d9b1f0a (2026-12-11).
       #
       # This is the API-only image, built from api/Dockerfile on
       # node:22.23.4-slim (Debian bookworm) with Debian's Chromium, about
@@ -33,7 +31,7 @@ spec:
       # /app/api/entrypoint.sh` with no CMD. The entrypoint starts nginx on
       # 9223, a raw passthrough to Chromium's own DevTools port 9222, unless
       # it is given `--no-nginx`, then execs `node ./api/build/index.js`.
-      image: ghcr.io/steel-dev/steel-browser-api:latest@sha256:8611271220544ef5c0822dc6da1362e260349cc822a37cb63628333d6aca740e
+      image: ghcr.io/steel-dev/steel-browser-api:latest@sha256:e3a8abb3d073fc7e23111bcbff20cf57c8d2465e8bb69eb768ccae4be4bf98e8
     # `command` replaces the image's (empty) CMD and keeps its ENTRYPOINT, so
     # tini passes this to entrypoint.sh. No nginx means no raw CDP listener
     # on 9223: Puppeteer and Playwright connect through the API on 3000,

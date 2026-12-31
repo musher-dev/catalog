@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     LobeHub's server and web app in one container, on PostgreSQL, Redis and an
     S3-compatible store, signing viewers in through the platform's OpenID
@@ -10,17 +10,16 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 2.3.9 is the latest stable release (GitHub release v2.3.9,
-      # 2026-12-10; index digest sha256:a8f6744f0a5b9e33537f5e576f67a4e41fdde1e5effae24e7efe502f07dced38).
-      # Docker tags carry no `v`. `latest` follows releases, `-canary.N` tags
-      # are pre-releases, and the old `lobehub/lobe-chat-database` image stops
-      # at v1.52.16. Multi-arch (amd64, arm64). The image runs as `nextjs`.
+      # PINNED. Docker tags carry no `v`. `latest` follows releases,
+      # `-canary.N` tags are pre-releases, and the old
+      # `lobehub/lobe-chat-database` image stops at v1.52.16. Multi-arch
+      # (amd64, arm64). The image runs as `nextjs`.
       #
       # When bumping, re-read docker-compose/deploy/docker-compose.yml and
       # .env.example (every input below), scripts/serverLauncher/startServer.js
       # (the command relies on it), src/libs/better-auth/sso/index.ts (the
       # callback path) and packages/env/src/file.ts (the S3 variables).
-      image: lobehub/lobehub:2.3.9
+      image: lobehub/lobehub:2.3.12
     # `command` replaces the image's CMD (`/app/startServer.js`) and keeps its
     # ENTRYPOINT, /bin/node, so this runs `node -e <script>`. The image is
     # otherwise unchanged.

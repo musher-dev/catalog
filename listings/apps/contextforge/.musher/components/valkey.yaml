@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     Valkey in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -11,10 +11,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 9.1.3 is the latest stable release (2026-10-26). The `9.2` and
-      # `9.2-alpine` tags already exist but track the 9.2.0 release
-      # candidates, so a floating minor tag would pull a pre-release.
-      image: valkey/valkey:9.1.3-alpine
+      # PINNED to a patch. A floating minor tag, such as `9.2-alpine`, exists
+      # before its first stable release and then pulls a release candidate.
+      image: valkey/valkey:9.2.2-alpine
     # `command` replaces the image's CMD and keeps its ENTRYPOINT,
     # `tini -- docker-entrypoint.sh`, which is what Docker and Compose mean by
     # the same word.

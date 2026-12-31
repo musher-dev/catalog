@@ -9,7 +9,7 @@ its volume, and can go to a database and a bucket you already have.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `ghcr.io/mlflow/mlflow:v3.18.0-full` | 5000 (public) | 20 GiB at `/mlflow` | general.standard.nano | - |
+| `web` | `ghcr.io/mlflow/mlflow:v3.19.0-full` | 5000 (public) | 20 GiB at `/mlflow` | general.standard.nano | - |
 
 <!-- /list -->
 

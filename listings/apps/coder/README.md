@@ -11,8 +11,8 @@ editor in the browser, with no control plane.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `ghcr.io/coder/coder:v2.38.10` | 7080 (public) | - | general.standard.nano | - |
-| `bootstrap-owner` (a job, runs at each rollout) | `curlimages/curl:8.23.0` | - | - | general.economy.nano | - |
+| `web` | `ghcr.io/coder/coder:v2.39.9` | 7080 (public) | - | general.standard.nano | - |
+| `bootstrap-owner` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | - |
 
 <!-- /list -->
 

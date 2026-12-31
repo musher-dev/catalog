@@ -11,8 +11,8 @@ and serves no models.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `cache` | `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `web` | `ghcr.io/berriai/litellm:v1.108.3` | 4000 | - | general.standard.nano | - |
+| `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.standard.nano | - |
 
 <!-- /list -->
 

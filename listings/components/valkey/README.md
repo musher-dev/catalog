@@ -10,7 +10,7 @@ well.
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `valkey/valkey:9.1.3-alpine` | 6379 | 5 GiB at `/data` |
+| `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` |
 
 <!-- /list -->
 

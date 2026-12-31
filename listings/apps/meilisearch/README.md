@@ -9,7 +9,7 @@ sends searches from its backend or from a browser.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `getmeili/meilisearch:v1.56.2` | 7700 | 8 GiB at `/meili_data` | general.economy.nano | - |
+| `web` | `getmeili/meilisearch:v1.60.2` | 7700 | 8 GiB at `/meili_data` | general.economy.nano | - |
 
 <!-- /list -->
 

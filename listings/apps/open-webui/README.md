@@ -11,7 +11,7 @@ cache of its own.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `web` | `ghcr.io/open-webui/open-webui:v0.13.3` | 8080 (public) | 8 GiB at `/app/backend/data` | general.standard.nano | - |
+| `web` | `ghcr.io/open-webui/open-webui:v0.14.3` | 8080 (public) | 8 GiB at `/app/backend/data` | general.standard.nano | - |
 
 <!-- /list -->
 

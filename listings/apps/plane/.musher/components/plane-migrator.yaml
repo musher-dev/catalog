@@ -19,7 +19,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     One-shot job that applies Plane's Django migrations to PostgreSQL,
     retrying until the database accepts connections.
@@ -27,10 +27,9 @@ spec:
   type: JOB
   workload:
     source:
-      # PINNED. The same tag and digest as components/plane-api.yaml:
-      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
-      # The migrations baked into this image are the schema that API expects.
-      image: makeplane/plane-backend:v1.5.2
+      # PINNED. The same tag as components/plane-api.yaml. The migrations
+      # baked into this image are the schema that API expects.
+      image: makeplane/plane-backend:v1.5.3
     # The image has no ENTRYPOINT, so this is the whole argv. The database URL
     # stays in the environment, never in argv.
     command:

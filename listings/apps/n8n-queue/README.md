@@ -10,12 +10,12 @@ The [`n8n`](../n8n/README.md) app is the version with one instance.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `queue` | `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `main` | `n8nio/n8n:2.46.7` | 5678 (public) | 2 GiB at `/home/node/.n8n` | general.standard.nano | `db`, `queue` |
-| `worker-1` | `n8nio/n8n:2.46.7` | 5678, 5679 | - | general.standard.nano | `db`, `queue` |
-| `runners-1` | `n8nio/runners:2.46.7` | 5680 | - | general.economy.nano | `worker-1` |
-| `worker-2` | `n8nio/n8n:2.46.7` | 5678, 5679 | - | general.standard.nano | `db`, `queue` |
-| `runners-2` | `n8nio/runners:2.46.7` | 5680 | - | general.economy.nano | `worker-2` |
+| `queue` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `main` | `n8nio/n8n:3.8.5` | 5678 (public) | 2 GiB at `/home/node/.n8n` | general.standard.nano | `db`, `queue` |
+| `worker-1` | `n8nio/n8n:3.8.5` | 5678, 5679 | - | general.standard.nano | `db`, `queue` |
+| `runners-1` | `n8nio/runners:3.8.5` | 5680 | - | general.economy.nano | `worker-1` |
+| `worker-2` | `n8nio/n8n:3.8.5` | 5678, 5679 | - | general.standard.nano | `db`, `queue` |
+| `runners-2` | `n8nio/runners:3.8.5` | 5680 | - | general.economy.nano | `worker-2` |
 
 <!-- /list -->
 
@@ -52,6 +52,9 @@ editor.
 
 ## Upgrading
 
+- **From version 2 to 3:** the Chat section is off. An Execute Sub-workflow node can no
+  longer read a workflow from a file or a URL, and `$evaluateExpression()` is gone from
+  the Code node. Version 2 lists the affected workflows under Settings, Migration report.
 - `main`, the workers and the runners take one version, and move together. n8n says
   that a runner's version has to match.
 - n8n changes its database when it starts. Back up PostgreSQL first, and keep a copy

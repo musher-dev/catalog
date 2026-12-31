@@ -8,7 +8,7 @@ A memory service for agents: an API and its background worker, with a database b
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `ghcr.io/vectorize-io/hindsight-api:1.2.0` | 8888 | 10 GiB at `/home/hindsight/.pg0` |
+| `ghcr.io/vectorize-io/hindsight-api:1.4.1` | 8888 | 10 GiB at `/home/hindsight/.pg0` |
 
 <!-- /list -->
 

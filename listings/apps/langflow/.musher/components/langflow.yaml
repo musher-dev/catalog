@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 11
+  revision: 12
   description: >-
     Langflow visual flow builder for LLM applications, signing viewers in from
     the platform's signed assertion, with its database on one volume.
@@ -9,7 +9,7 @@ spec:
   type: SERVICE
   workload:
     source:
-      image: langflowai/langflow:1.13.1
+      image: langflowai/langflow:1.14.1
     endpoints:
       primary:
         targetPort: 7860

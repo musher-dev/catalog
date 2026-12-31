@@ -8,7 +8,7 @@ The CPU build of Docling's API server, which turns documents into Markdown or JS
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `quay.io/docling-project/docling-serve-cpu:v1.38.2` | 5001 | - |
+| `quay.io/docling-project/docling-serve-cpu:v1.43.0` | 5001 | - |
 
 <!-- /list -->
 

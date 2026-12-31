@@ -11,17 +11,17 @@ source.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 20 GiB at `/var/lib/postgresql/data` | general.standard.nano | - |
-| `cache` | `valkey/valkey:9.1.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `queue` | `rabbitmq:4.4.0-alpine` | 5672, 15692 | 2 GiB at `/var/lib/rabbitmq` | general.economy.nano | - |
-| `blob` | `chrislusf/seaweedfs:4.53` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
-| `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.2` | - | - | general.standard.nano | `db` |
-| `api` | `makeplane/plane-backend:v1.5.2` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
-| `worker` | `makeplane/plane-backend:v1.5.2` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
-| `beat` | `makeplane/plane-backend:v1.5.2` | - | - | general.economy.nano | `db`, `queue` |
-| `web` | `makeplane/plane-frontend:v1.5.2` | 3000 | - | general.economy.nano | - |
-| `admin` | `makeplane/plane-admin:v1.5.2` | 3000 | - | general.economy.nano | - |
-| `space` | `makeplane/plane-space:v1.5.2` | 3000 | - | general.economy.nano | - |
-| `live` | `makeplane/plane-live:v1.5.2` | 3000 | - | general.standard.nano | `cache` |
+| `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `queue` | `rabbitmq:4.4.2-alpine` | 5672, 15692 | 2 GiB at `/var/lib/rabbitmq` | general.economy.nano | - |
+| `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
+| `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db` |
+| `api` | `makeplane/plane-backend:v1.5.3` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
+| `worker` | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
+| `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue` |
+| `web` | `makeplane/plane-frontend:v1.5.3` | 3000 | - | general.economy.nano | - |
+| `admin` | `makeplane/plane-admin:v1.5.3` | 3000 | - | general.economy.nano | - |
+| `space` | `makeplane/plane-space:v1.5.3` | 3000 | - | general.economy.nano | - |
+| `live` | `makeplane/plane-live:v1.5.3` | 3000 | - | general.standard.nano | `cache` |
 | `gateway` | `caddy:2.11.9-alpine` | 8080 (public) | - | general.economy.nano | `api`, `web`, `admin`, `space`, `live`, `blob` |
 
 <!-- /list -->

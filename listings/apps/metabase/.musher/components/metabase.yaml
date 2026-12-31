@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Metabase open-source BI server: dashboards, questions and SQL over your
     databases, with an MCP server for AI clients, keeping its own state in an
@@ -10,11 +10,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.65.4.3 is the latest stable release (image built
-      # 2026-11-12; the v0.65.4 GitHub release is dated 2026-11-13). Metabase
-      # publishes four-part patch tags on Docker Hub; `v0.65.4.x` is a moving
-      # tag and `latest` follows whatever ships next, so neither is used. This
-      # is the open-source (AGPL) image, not metabase/metabase-enterprise.
+      # PINNED. Metabase publishes four-part patch tags on Docker Hub. A tag
+      # that ends in `.x` moves, and `latest` follows whatever ships next, so
+      # neither is used. This is the open-source (AGPL) image, not
+      # metabase/metabase-enterprise.
       #
       # The image is Alpine with a JDK 25, `ENTRYPOINT
       # ["/app/run_metabase.sh"]`, no CMD and no USER. Started as root, the
@@ -23,7 +22,7 @@ spec:
       # flags (bin/docker/run_metabase.sh, bin/docker/Dockerfile, v0.65.4.3).
       # The image has bash and curl. No `command`: the entrypoint already
       # starts the server.
-      image: metabase/metabase:v0.65.4.3
+      image: metabase/metabase:v0.66.4.3
     endpoints:
       primary:
         # Jetty listens on MB_JETTY_PORT, 3000 by default, on MB_JETTY_HOST,

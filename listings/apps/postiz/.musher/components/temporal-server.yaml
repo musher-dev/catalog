@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Temporal server running its frontend, history, matching and internal worker
     services in one process, on an external PostgreSQL whose schema is set up
@@ -15,9 +15,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.32.2 is the latest stable release (2026-11-02). The tag has
-      # no `v` prefix; `1.32` is a moving minor tag and `latest` would follow
-      # the next minor, whose schema migrations the setup job must apply first.
+      # PINNED. The tag has no `v` prefix. The tag of a minor alone moves, and
+      # `latest` would follow the next minor, whose schema migrations the
+      # setup job must apply first.
       #
       # This is the plain server image, not `temporalio/auto-setup`, which
       # upstream stopped publishing after 1.29 and which set up the schema on
@@ -35,7 +35,7 @@ spec:
       # `schema-setup` job does, with the matching admin-tools image. Until it
       # has, the server exits at start on the schema version check and the
       # platform restarts it.
-      image: temporalio/server:1.32.2
+      image: temporalio/server:1.33.0
     endpoints:
       # The frontend gRPC API that SDK workers, clients and the UI call.
       # Port 7233 (FRONTEND_GRPC_PORT default, config_template_embedded.yaml).

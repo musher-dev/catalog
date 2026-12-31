@@ -10,10 +10,10 @@ setup job are the ones in [`temporal`](../temporal/README.md).
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `redis` | `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `temporal` | `temporalio/server:1.32.2` | 7233, 7243 | - | general.standard.nano | - |
-| `temporal-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.32.2` | - | - | general.economy.nano | - |
-| `web` | `ghcr.io/gitroomhq/postiz-app:v2.26.0` | 5000 (public) | 10 GiB at `/uploads` | general.standard.small | - |
+| `redis` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `temporal` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | - |
+| `temporal-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | - |
+| `web` | `ghcr.io/gitroomhq/postiz-app:v2.31.0` | 5000 (public) | 10 GiB at `/uploads` | general.standard.small | - |
 
 <!-- /list -->
 

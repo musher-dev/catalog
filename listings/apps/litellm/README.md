@@ -10,7 +10,7 @@ real work.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `ghcr.io/berriai/litellm:v1.108.3` | 4000 | - | general.economy.nano | - |
+| `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.economy.nano | - |
 
 <!-- /list -->
 

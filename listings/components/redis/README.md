@@ -10,7 +10,7 @@ other.
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` |
+| `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` |
 
 <!-- /list -->
 

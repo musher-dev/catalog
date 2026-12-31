@@ -11,11 +11,11 @@ four stores they share.
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `clickhouse` | `clickhouse/clickhouse-server:26.3.62.3` | 8123, 9000 | 20 GiB at `/var/lib/clickhouse` | general.standard.small | - |
-| `cache` | `valkey/valkey:9.1.3-alpine` | 6379 | 5 GiB at `/data` | general.standard.nano | - |
-| `blob` | `chrislusf/seaweedfs:4.53` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
-| `web` | `langfuse/langfuse:4.79.0` | 3000 (public) | - | general.standard.small | - |
-| `worker` | `langfuse/langfuse-worker:4.79.0` | 3030 | - | general.standard.small | - |
+| `clickhouse` | `clickhouse/clickhouse-server:26.8.82.12` | 8123, 9000 | 20 GiB at `/var/lib/clickhouse` | general.standard.small | - |
+| `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.standard.nano | - |
+| `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
+| `web` | `langfuse/langfuse:4.108.0` | 3000 (public) | - | general.standard.small | - |
+| `worker` | `langfuse/langfuse-worker:4.108.0` | 3030 | - | general.standard.small | - |
 
 <!-- /list -->
 

@@ -1,13 +1,13 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 8
+  revision: 9
   description: Qdrant vector database serving its HTTP API from one storage volume.
 spec:
   type: SERVICE
   workload:
     source:
-      image: qdrant/qdrant:v1.20.0
+      image: qdrant/qdrant:v1.21.0
     endpoints:
       primary:
         targetPort: 6333

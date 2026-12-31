@@ -26,7 +26,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane API server: workspace, public and instance APIs and sign-in on port
     8000, keeping its data in PostgreSQL, Valkey and S3 storage and queueing
@@ -35,12 +35,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.5.2 is the latest Plane release (2026-12-15); index digest
-      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
-      # The image declares no USER, so it runs as root, as upstream's compose
-      # runs it. The worker and migrator components pin the same tag: they
-      # run one codebase against one schema.
-      image: makeplane/plane-backend:v1.5.2
+      # PINNED. The image declares no USER, so it runs as root, as upstream's
+      # compose runs it. The worker and migrator components pin the same tag:
+      # they run one codebase against one schema.
+      image: makeplane/plane-backend:v1.5.3
     # No `command`: the image's CMD is ./bin/docker-entrypoint-api.sh.
     endpoints:
       primary:

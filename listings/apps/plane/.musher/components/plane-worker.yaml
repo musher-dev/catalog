@@ -15,7 +15,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane's Celery worker or beat scheduler, chosen by an input, reading the
     API's database, cache, object store and RabbitMQ broker.
@@ -23,10 +23,9 @@ spec:
   type: WORKER
   workload:
     source:
-      # PINNED. The same tag and digest as components/plane-api.yaml:
-      # sha256:586d9c2214a3c1311c5c28cc306ff54316bcac7c17d058540d03c832d906b616.
-      # Runs as root, as upstream's compose runs it.
-      image: makeplane/plane-backend:v1.5.2
+      # PINNED. The same tag as components/plane-api.yaml. Runs as root, as
+      # upstream's compose runs it.
+      image: makeplane/plane-backend:v1.5.3
     # The image has no ENTRYPOINT, so this is the whole argv. The `process`
     # input's enum keeps the path to the two scripts.
     command:

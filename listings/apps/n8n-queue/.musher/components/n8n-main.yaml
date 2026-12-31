@@ -10,7 +10,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     n8n main instance in queue mode: editor, APIs and webhooks, handing every
     execution to workers through Redis and keeping its data in PostgreSQL.
@@ -23,7 +23,7 @@ spec:
       # worker component pins this tag too, and the runners image matches it
       # ("The runners image version must match that of the n8nio/n8n image",
       # Set up task runners).
-      image: n8nio/n8n:2.46.7
+      image: n8nio/n8n:3.8.5
     endpoints:
       primary:
         targetPort: 5678

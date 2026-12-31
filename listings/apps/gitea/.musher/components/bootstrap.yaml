@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     One-shot job that creates Gitea's first admin account for the deployer and
     registers the platform's OpenID Connect provider as a Gitea sign-in source,
@@ -44,7 +44,7 @@ spec:
       # `gitea` on PATH is a wrapper that passes `-c $GITEA_APP_INI`
       # (docker/rootless/usr/local/bin/gitea). The job needs no volume: the
       # CLI touches only the database.
-      image: docker.gitea.com/gitea:28.3.0-rootless
+      image: docker.gitea.com/gitea:29.0.0-rootless
     # The admin password and the client secret go to the CLI as flags, so
     # they are in this short-lived container's process list while it runs.
     # The CLI takes them no other way. Nothing else runs in the container.
