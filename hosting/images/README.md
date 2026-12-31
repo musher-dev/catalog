@@ -178,6 +178,9 @@ Hermes or of the CLI to a person. When a source does not answer, that pin alone 
 Debian's Chromium moves in the same way, with the snapshot of Debian's archive that it is taken from. Its updates
 are security fixes, about one a week, and each makes a new revision of Hermes's image.
 
+`maintain-agent-images.yml` runs it every day and opens one pull request, which merges itself once the required checks
+pass. To hold it, make it a draft.
+
 Merging the move builds, tests, scans and publishes. An image that fails is not published, and the last good one
 stays. So a merged pin is not yet a published image: look at the run.
 
