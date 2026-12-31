@@ -11,8 +11,8 @@ Sim's workflow editor with its live collaboration server, on the organization's 
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `realtime` | `ghcr.io/simstudioai/realtime:v0.9.92` | 3002 | - | general.standard.nano | - |
-| `app` | `ghcr.io/simstudioai/simstudio:v0.9.92` | 3000 (public) | 10 GiB at `/app/apps/sim/uploads` | general.standard.medium | - |
+| `realtime` | `ghcr.io/simstudioai/realtime:v0.9.92` | 3002 | - | general.standard.nano | `db`, `cache` |
+| `app` | `ghcr.io/simstudioai/simstudio:v0.9.92` | 3000 (public) | 10 GiB at `/app/apps/sim/uploads` | general.standard.medium | `realtime` |
 
 <!-- /list -->
 

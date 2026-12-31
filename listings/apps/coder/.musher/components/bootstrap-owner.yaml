@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     One-shot job that creates Coder's first Owner account, for the deployer,
     through the server's own API over the private network.
@@ -33,8 +33,9 @@ spec:
   # update and on every redeploy (COMP-JOB-001). Every run after the first
   # finds an Owner (200) and exits without changing anything, so a rotated
   # password parameter does not reach an existing account. Change the password
-  # in Coder instead. v1 orders a job against nothing, so the job waits for
-  # /healthz itself. A failed run is not retried until the next rollout.
+  # in Coder instead. The blueprint starts the job after the web node is ready,
+  # and the job checks /healthz itself as well. A failed run is not retried
+  # until the next rollout.
   # Coder's setup page is then the fallback, behind the platform's sign-in.
   type: JOB
   workload:

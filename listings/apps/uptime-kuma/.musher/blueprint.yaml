@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: uptime-kuma
-  revision: 3
+  revision: 4
   description: >-
     Uptime Kuma behind the platform's sign-in, with its status pages, badges
     and push URLs public, and an admin account created for the deployer.
@@ -36,6 +36,9 @@ spec:
             - PATHS
     bootstrap-admin:
       componentRef: ./components/bootstrap-admin.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # A short Node.js script that mostly waits.
       compute:
         profile: general.economy.nano

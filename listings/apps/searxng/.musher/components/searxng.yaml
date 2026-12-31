@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     SearXNG metasearch engine, configured from the environment alone, with no
     accounts of its own and no state to keep.
@@ -46,10 +46,11 @@ spec:
         http:
           endpoint: primary
           path: /healthz
-        initialDelaySeconds: 30
+        initialDelaySeconds: 3
+        periodSeconds: 5
         timeoutSeconds: 5
         successThreshold: 1
-        failureThreshold: 3
+        failureThreshold: 12
   contract:
     inputs:
       # Signs the image-proxy URLs (searx/webapp.py, de722ab1b); preferences

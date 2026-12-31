@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     One-shot job that creates Metabase's first admin account, for the
     deployer, through the server's own setup API over the private network.
@@ -23,21 +23,20 @@ spec:
   # replaces Metabase's setup wizard: the deployer signs in with their own
   # email and a generated password.
   #
-  # The window that remains. In a live test (run zuxxw35f7) Metabase logged
+  # The window that remains. In a live deploy test Metabase logged
   # POST /api/setup about two seconds after the platform recorded `web` as
   # ready and its public endpoint as activated, so the private address may
   # also wait for readiness. A visitor would need the URL, the token from
   # /api/session/properties and a valid request inside those seconds. Gating
-  # readiness on setup having run was rejected for the reason items/coder
-  # gives: if private routing waits for readiness, the job could never reach
-  # the server and the deployment would never become ready.
+  # readiness on setup having run was rejected, because the job starts only
+  # once `web` is ready and the deployment would never become ready.
   #
   # A JOB without a schedule runs once per rollout: at deployment, on every
   # update and on every redeploy (COMP-JOB-001). Every run after the first
   # finds `has-user-setup` true and exits without changing anything, so a
   # rotated password parameter does not reach an existing account. Change
-  # the password in Metabase instead. Nothing orders the job against `web`,
-  # so it waits for /api/health itself. A failed run is not retried until the
+  # the password in Metabase instead. The blueprint starts the job after
+  # `web` is ready, and it checks /api/health itself as well. A failed run is not retried until the
   # next rollout; Metabase's own setup wizard, behind the platform's sign-in,
   # is then the fallback.
   type: JOB

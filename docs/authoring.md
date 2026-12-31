@@ -61,7 +61,9 @@ always these, in this order:
   up when that takes over 15 s, and never looks again. PostgreSQL opens its port
   long before it answers a query, when it recovers from a crash.
 - A check orders nothing by itself. A node that has to wait for another says so
-  with `startAfter` (blueprint spec §4.6).
+  with `startAfter` (blueprint spec §4.6). It waits for each database, cache, queue
+  or file store that it calls, and a job waits for every service that it calls
+  (`CATALOG_START_ORDER`).
 - A service that answers no HTTP, such as PostgreSQL, Redis or Valkey, uses a
   `tcp` or `exec` probe (component spec §5.4).
 - A slow first boot is carried by a `startup` probe, never by the readiness

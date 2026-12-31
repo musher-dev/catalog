@@ -13,8 +13,8 @@ gets the page back as markdown.
 | `queue` | `rabbitmq:4.4.2-alpine` | 5672, 15692 | - | general.economy.nano | - |
 | `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `browser` | `ghcr.io/firecrawl/playwright-service:sha-2728749372ee` | 3000 | - | general.standard.nano | - |
-| `api` | `ghcr.io/firecrawl/firecrawl:2.11.1000` | 3002 | - | general.standard.small | - |
-| `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | - |
+| `api` | `ghcr.io/firecrawl/firecrawl:2.11.1000` | 3002 | - | general.standard.small | `db`, `queue`, `cache`, `browser` |
+| `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | `api` |
 
 <!-- /list -->
 

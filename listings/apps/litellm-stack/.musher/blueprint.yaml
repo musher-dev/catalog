@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: litellm-stack
-  revision: 11
+  revision: 12
   description: >-
     LiteLLM proxy with its own Postgres for virtual keys, teams and spend, and
     its own password-protected Redis for shared cache and rate limits.
@@ -50,6 +50,11 @@ spec:
           parameter: cachePassword
     web:
       componentRef: ./components/litellm.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
       # One notch above the single-container `litellm` item's
       # general.economy.nano: importing the proxy takes about 560 MiB, and the
       # Prisma migrations on first boot peak near 630 MiB (BerriAI/litellm

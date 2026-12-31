@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: sim
-  revision: 6
+  revision: 7
   description: >-
     Sim's AI-agent workflow builder behind the platform's sign-in, with its
     realtime collaboration server on a second public address, PostgreSQL with
@@ -15,7 +15,7 @@ metadata:
 # - The one-shot `migrations` container is folded into the realtime node,
 #   which applies the schema before it serves (components/sim-realtime.yaml).
 # - The `cron` container is left out. Its image (ghcr.io/simstudioai/cron)
-#   serves no port, and in catalog run uccz47da6 the platform stopped it as a
+#   serves no port, and in a live deploy test the platform stopped it as a
 #   WORKER every time, about 15 s after start, with "port_bind_timeout". Its
 #   ENTRYPOINT ignores any `command`, so nothing can be started beside
 #   supercronic to hold a port. Without it, scheduled workflows, polling
@@ -92,6 +92,11 @@ spec:
           parameter: cachePassword
     realtime:
       componentRef: ./components/sim-realtime.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
       # Upstream gives it 512 MiB, capped at 1 GiB (helm/sim/values.yaml and
       # docker-compose.prod.yml, v0.9.56). One notch up, because the same
       # container runs the migrations on every start.
@@ -141,6 +146,9 @@ spec:
           parameter: cachePassword
     app:
       componentRef: ./components/sim-app.yaml
+      startAfter:
+        - node: realtime
+          condition: READY
       # Upstream requests 4 GiB and caps the app at 8 GiB, with 1 to 2 vCPU
       # (helm/sim/values.yaml; "memory: 8G" in docker-compose.prod.yml,
       # v0.9.56). Workflows run in this process, Function blocks in

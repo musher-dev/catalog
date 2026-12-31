@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: postiz
-  revision: 7
+  revision: 8
   description: >-
     Postiz social media scheduler behind the platform's sign-in, on its own
     PostgreSQL and Redis, with a Temporal server (and its schema setup job)
@@ -60,6 +60,9 @@ spec:
           parameter: redisPassword
     temporal:
       componentRef: ./components/temporal-server.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # As in the `temporal` item: one process, four history shards.
       compute:
         profile: general.standard.nano
@@ -76,6 +79,9 @@ spec:
           parameter: dbPassword
     temporal-setup:
       componentRef: ./components/schema-setup.yaml
+      startAfter:
+        - node: db
+          condition: READY
       compute:
         profile: general.economy.nano
       bindings:
@@ -94,6 +100,11 @@ spec:
           output: grpcAddress
     web:
       componentRef: ./components/postiz.yaml
+      startAfter:
+        - node: redis
+          condition: READY
+        - node: temporal
+          condition: READY
       # Four Node processes (backend, frontend, orchestrator and pm2) and
       # nginx in one container. Upstream's compose sets no limit; 2 vCPU and
       # 4 GiB is the size this item was tested on.

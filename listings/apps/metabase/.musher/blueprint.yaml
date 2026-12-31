@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: metabase
-  revision: 7
+  revision: 8
   description: >-
     Metabase behind the platform's sign-in, on its own PostgreSQL application
     database, with an admin account created for the deployer and the API, MCP
@@ -51,6 +51,9 @@ spec:
           value: metabase
     web:
       componentRef: ./components/metabase.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # Upstream: "at least 1 core and 1GB of RAM as the baseline", plus
       # "1 CPU and 2GB of RAM" for every 20 concurrent people ("Metabase in
       # production", metabase.com/learn). For a team of up to 20 that is two
@@ -108,6 +111,9 @@ spec:
           parameter: sessionKey
     bootstrap-admin:
       componentRef: ./components/bootstrap-admin.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # A short curl script that mostly waits.
       compute:
         profile: general.economy.nano

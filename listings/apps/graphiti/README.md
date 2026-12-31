@@ -13,8 +13,8 @@ memories to a knowledge graph that records when each fact was true.
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `graph-db` | `neo4j:2026.11.0-community` | 7474, 7687 | 10 GiB at `/data` | general.standard.small | - |
 | `embeddings` | `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1` | 8080 | 5 GiB at `/data` | general.standard.nano | - |
-| `mcp` | `zepai/knowledge-graph-mcp:2.0.0-graphiti-1.0.1-standalone` | 8000 | - | general.standard.nano | - |
-| `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | - |
+| `mcp` | `zepai/knowledge-graph-mcp:2.0.0-graphiti-1.0.1-standalone` | 8000 | - | general.standard.nano | `graph-db`, `embeddings` |
+| `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | `mcp` |
 
 <!-- /list -->
 

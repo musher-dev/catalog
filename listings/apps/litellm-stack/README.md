@@ -13,7 +13,7 @@ and serves no models.
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.standard.nano | - |
+| `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.standard.nano | `db`, `cache` |
 
 <!-- /list -->
 

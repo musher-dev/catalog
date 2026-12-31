@@ -14,7 +14,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     PostgreSQL 17 with pg_cron and Firecrawl's NuQ queue schema, on a single
     persistent data volume.
@@ -44,6 +44,19 @@ spec:
       primary:
         targetPort: 5432
         protocol: TCP
+    health:
+      # Over TCP, because the temporary server that sets up an empty volume
+      # listens on the Unix socket alone. As in components/postgres.
+      readiness:
+        exec:
+          command:
+            - sh
+            - -c
+            - exec pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+        initialDelaySeconds: 3
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
     volumes:
       data:
         minSizeGiB: 10

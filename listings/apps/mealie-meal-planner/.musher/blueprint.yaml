@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: mealie-meal-planner
-  revision: 7
+  revision: 8
   description: >-
     Mealie behind the platform's sign-in with the deployer as its admin, a
     private Mealie MCP server, and the Hermes meal-planner agent Basil on the
@@ -49,6 +49,9 @@ spec:
           output: viewerEmailHeader
     mealie-mcp:
       componentRef: ./components/mealie-mcp.yaml
+      startAfter:
+        - node: mealie
+          condition: READY
       # A small Python process that proxies MCP calls to Mealie's API.
       compute:
         profile: general.economy.nano
@@ -72,6 +75,9 @@ spec:
           output: viewerEmailHeader
     hermes:
       componentRef: ./components/meal-planner.yaml
+      startAfter:
+        - node: mealie-mcp
+          condition: READY
       compute:
         profile: general.standard.small
       volumes:

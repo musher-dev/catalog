@@ -10,8 +10,8 @@ and Git clients and scripts use it with a token.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `docker.gitea.com/gitea:29.0.0-rootless` | 3000 (public) | 20 GiB at `/var/lib/gitea` | general.standard.nano | - |
-| `bootstrap` (a job, runs at each rollout) | `docker.gitea.com/gitea:29.0.0-rootless` | - | - | general.economy.nano | - |
+| `web` | `docker.gitea.com/gitea:29.0.0-rootless` | 3000 (public) | 20 GiB at `/var/lib/gitea` | general.standard.nano | `db` |
+| `bootstrap` (a job, runs at each rollout) | `docker.gitea.com/gitea:29.0.0-rootless` | - | - | general.economy.nano | `web` |
 
 <!-- /list -->
 

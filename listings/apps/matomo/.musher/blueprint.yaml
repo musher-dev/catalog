@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: matomo
-  revision: 3
+  revision: 4
   description: >-
     Matomo web analytics behind the platform's sign-in, with its tracking
     script and endpoint public, on its own MariaDB database.
@@ -24,6 +24,9 @@ spec:
           parameter: dbRootPassword
     web:
       componentRef: ./components/matomo.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # Upstream suggests 2 CPU and 2 GB for up to 100,000 page views a month
       # on one server with its database. The database is on a node of its own
       # here.

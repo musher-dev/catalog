@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: temporal
-  revision: 6
+  revision: 7
   description: >-
     Temporal server on its own PostgreSQL, with a one-shot job that sets up the
     schema and the default namespace, and the Temporal Web UI behind the
@@ -50,6 +50,9 @@ spec:
           value: temporal
     schema-setup:
       componentRef: ./components/schema-setup.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # temporal-sql-tool and the temporal CLI, mostly waiting.
       compute:
         profile: general.economy.nano
@@ -69,6 +72,9 @@ spec:
           output: grpcAddress
     server:
       componentRef: ./components/temporal-server.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # Frontend, history, matching and the internal worker in one process.
       # Upstream's compose and Helm chart set no memory request or limit. A
       # single-binary server with four history shards idles in a few hundred
@@ -90,6 +96,9 @@ spec:
           parameter: dbPassword
     ui:
       componentRef: ./components/temporal-ui.yaml
+      startAfter:
+        - node: server
+          condition: READY
       # A small Go server proxying the browser's API calls to gRPC.
       compute:
         profile: general.economy.nano

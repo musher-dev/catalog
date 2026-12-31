@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Langfuse web server and public API, signing viewers in through the
     platform's OpenID Connect provider beside its own email and password, and
@@ -27,8 +27,8 @@ spec:
       # DATABASE_URL from the four DATABASE_* inputs below, applies the
       # PostgreSQL migrations (prisma migrate deploy) and the ClickHouse
       # migrations (packages/shared/clickhouse/scripts/up.sh), and only then
-      # execs the server. If either database is not ready yet it exits, and
-      # the container restarts until both answer.
+      # execs the server. It exits if either database does not answer, so the
+      # blueprint starts it after both are ready.
       image: langfuse/langfuse:4.108.0
     endpoints:
       primary:

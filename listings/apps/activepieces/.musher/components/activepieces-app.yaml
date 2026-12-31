@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Activepieces community edition API and web UI (app role), on an external
     PostgreSQL and Redis-compatible queue, with flows run by separate workers.
@@ -265,7 +265,7 @@ spec:
       # configured URL (getPublicUrlFromRequest, helper/domain-helper.ts,
       # 0.93.0). The platform's edge ends TLS and the request arrives without
       # an https X-Forwarded-Proto, so without this the issuer and token
-      # endpoint were advertised as http:// (catalog run ihc050a6e). Setting it
+      # endpoint were advertised as http:// in a live deploy test. Setting it
       # equal to AP_FRONTEND_URL is the one same-host value the startup check
       # allows (assertMcpUrlHasDistinctHost, helper/system-validator.ts).
       mcpURL:

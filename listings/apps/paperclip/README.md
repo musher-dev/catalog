@@ -11,7 +11,7 @@ organization's model.
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `ghcr.io/paperclipai/paperclip:2026.1023.0` | 3100 (public) | 20 GiB at `/paperclip` | general.standard.small | - |
+| `web` | `ghcr.io/paperclipai/paperclip:2026.1023.0` | 3100 (public) | 20 GiB at `/paperclip` | general.standard.small | `db` |
 
 <!-- /list -->
 
@@ -37,8 +37,6 @@ organization's model.
   a trailing `/v1` from the model address, because Claude Code adds that itself.
 - **The first person to claim the instance owns it.** Upstream's stricter mode needs an
   invite made on the command line.
-- **The server may restart on a first start.** It exits when PostgreSQL is not up yet,
-  and the platform starts it again.
 - **Memory holds one or two agent runs.** Upstream sizes the server alone at what this
   machine has.
 

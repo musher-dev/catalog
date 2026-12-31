@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: coder
-  revision: 9
+  revision: 10
   description: >-
     Coder control plane behind the platform's sign-in, on its own PostgreSQL,
     with an Owner account created for the deployer and members signing in
@@ -34,6 +34,9 @@ spec:
           value: coder
     web:
       componentRef: ./components/coder.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # coderd plus one built-in provisioner daemon (the component sets
       # CODER_PROVISIONER_DAEMONS to 1; upstream's default is 3), running
       # terraform for a workspace build in this container. Upstream's floor is
@@ -91,6 +94,9 @@ spec:
           value: coder
     bootstrap-owner:
       componentRef: ./components/bootstrap-owner.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # A short curl script that mostly waits.
       compute:
         profile: general.economy.nano

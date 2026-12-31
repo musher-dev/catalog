@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openhands-agent-canvas
-  revision: 8
+  revision: 9
   description: >-
     OpenHands Agent Canvas behind the platform's sign-in, with persistent state
     and projects, telemetry off, and the deployer's language-model connection
@@ -51,6 +51,9 @@ spec:
           parameter: secretKey
     seed-llm:
       componentRef: ./components/seed-llm.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # A short curl script that mostly waits.
       compute:
         profile: general.economy.nano

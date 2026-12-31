@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: firecrawl
-  revision: 5
+  revision: 6
   description: >-
     Self-hosted Firecrawl scrape, crawl and map API behind an API-key gateway,
     with its Playwright browser service, NuQ PostgreSQL queue, RabbitMQ and
@@ -66,6 +66,15 @@ spec:
         profile: general.standard.nano
     api:
       componentRef: ./components/firecrawl.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
+        - node: cache
+          condition: READY
+        - node: browser
+          condition: READY
       # Upstream's compose caps the harness container at 4 vCPU / 8 GB for
       # the API plus nine worker processes (docker-compose.yaml). This node
       # runs seven, with two NuQ scrape workers instead of five, so 2 vCPU /
@@ -100,6 +109,9 @@ spec:
           output: scrapeURL
     gateway:
       componentRef: ./components/gateway.yaml
+      startAfter:
+        - node: api
+          condition: READY
       # Caddy proxying one API idles in a few tens of MiB.
       compute:
         profile: general.economy.nano

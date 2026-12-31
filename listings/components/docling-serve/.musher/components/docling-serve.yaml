@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Docling Serve on CPU, converting PDFs, Office files, HTML and images into
     Markdown, JSON or text over an API that requires a key, with its layout,
@@ -188,7 +188,7 @@ spec:
           envVar: DOCLING_SERVE_LOG_LEVEL
         description: Log verbosity, WARNING, INFO or DEBUG.
       # Upstream's default `text` format colours each line with ANSI escape
-      # codes, which the deployment's log view shows raw (run z3w0s3f5a).
+      # codes, which the deployment's log view shows raw.
       # Upstream recommends `json` for production (docs/configuration.md,
       # v1.38.2).
       logFormat:

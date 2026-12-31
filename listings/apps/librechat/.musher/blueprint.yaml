@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: librechat
-  revision: 3
+  revision: 4
   description: >-
     LibreChat behind the platform's sign-in, signing viewers in through its
     OpenID Connect provider, with its data in FerretDB on PostgreSQL,
@@ -48,6 +48,9 @@ spec:
           value: librechat
     mongo:
       componentRef: ./components/ferretdb.yaml
+      startAfter:
+        - node: docdb
+          condition: READY
       # A stateless Go proxy translating MongoDB commands into SQL.
       compute:
         profile: general.economy.nano
@@ -81,6 +84,11 @@ spec:
           parameter: searchKey
     web:
       componentRef: ./components/librechat.yaml
+      startAfter:
+        - node: mongo
+          condition: READY
+        - node: search
+          condition: READY
       # LibreChat is one Node.js process serving the API and the built web
       # app. Upstream states no memory floor; its Helm chart sets no limits
       # (helm/librechat/values.yaml, v0.8.8). 2 GiB holds the process, its

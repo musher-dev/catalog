@@ -26,6 +26,7 @@ import {
   checkReadinessDelay,
   checkRequiredWithoutDefault,
   checkServiceReadiness,
+  checkStartOrder,
   checkURLUnsafeSecrets,
   POLICY_CHECKS,
   runPolicyChecks,
@@ -54,6 +55,7 @@ const RULES: [string, (context: SemanticContext) => Diagnostic[]][] = [
   ['no endpoint listens below port 1024 — CATALOG_PRIVILEGED_PORT', checkPrivilegedPort],
   ['a listen-port input defaults to one of its target ports — CATALOG_PORT_INPUT_MISMATCH', checkPortInputMismatch],
   ['every SERVICE has a readiness probe — CATALOG_SERVICE_WITHOUT_READINESS', checkServiceReadiness],
+  ['a node and a service it calls start in a stated order — CATALOG_START_ORDER', checkStartOrder],
   ['no readiness delay outlasts the start it waits for — CATALOG_READINESS_DELAY', checkReadinessDelay],
   ['every workload names the image it runs — CATALOG_AWAITS_IMAGE', checkAwaitsImage],
   [
@@ -84,7 +86,7 @@ describe('catalog policy', () => {
   it('each exception names a CATALOG_ rule, a reason and an issue', () => {
     const malformed = Object.entries(POLICY_EXCEPTIONS)
       .filter(([where, entry]) => {
-        const anchored = /^(listings\/(?:apps|components)|hosting\/harnesses|engines\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
+        const anchored = /^(listings\/(?:apps|components)|harnesses\/templates|engines\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
         return !anchored || !/^CATALOG_[A-Z_]+$/.test(entry.rule) || entry.reason.trim().length < 20 || !/^musher-dev\/[a-z0-9-]+#[0-9]+$/.test(entry.issue);
       })
       .map(([where]) => where);

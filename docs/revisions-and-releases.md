@@ -91,14 +91,15 @@ those on their major.
 ## One item per pull request
 
 Keep changes to one item per pull request, so a rejection that only the platform
-can raise is easy to attribute. There are four standing exceptions. Adopting a
+can raise is easy to attribute. There are five standing exceptions. Adopting a
 new specification release is one: a release that narrows what validates makes
 every unmigrated item fail at once, so the pins and the documents move
 together. A shared component is another: its source and every copy change in the
 same pull request, at the same revision. The third is listing-only copy and
 media edits, which may be batched across items, because a listing carries no
 revision and is upserted on every import. The fourth is a round of version updates,
-where every item has passed its upgrade test.
+and the fifth a new policy rule with the items it corrects. In both, every item has
+passed its upgrade test.
 
 ## Releases
 

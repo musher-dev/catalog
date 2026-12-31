@@ -14,8 +14,8 @@ four stores they share.
 | `clickhouse` | `clickhouse/clickhouse-server:26.8.82.12` | 8123, 9000 | 20 GiB at `/var/lib/clickhouse` | general.standard.small | - |
 | `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.standard.nano | - |
 | `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
-| `web` | `langfuse/langfuse:4.108.0` | 3000 (public) | - | general.standard.small | - |
-| `worker` | `langfuse/langfuse-worker:4.108.0` | 3030 | - | general.standard.small | - |
+| `web` | `langfuse/langfuse:4.108.0` | 3000 (public) | - | general.standard.small | `db`, `clickhouse`, `cache`, `blob` |
+| `worker` | `langfuse/langfuse-worker:4.108.0` | 3030 | - | general.standard.small | `web` |
 
 <!-- /list -->
 
@@ -48,7 +48,8 @@ A trace takes this way in:
 - **`blob` is private,** so uploads of images and audio from a browser are off.
 - **`cache` must never drop a key,** or queued jobs are lost. That is Valkey's default, so
   do not set a memory policy on it.
-- **`web` and `worker` restart until their stores answer,** which is normal at first.
+- **`web` starts after its four stores, and `worker` after `web`,** because `web` applies
+  the migrations of both databases.
 
 ## Model access
 

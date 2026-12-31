@@ -17,7 +17,7 @@ source.
 | `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache` |
 | `api` | `makeplane/plane-backend:v1.5.3` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
 | `worker` | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
-| `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue` |
+| `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue`, `cache`, `blob` |
 | `web` | `makeplane/plane-frontend:v1.5.3` | 3000 | - | general.economy.nano | - |
 | `admin` | `makeplane/plane-admin:v1.5.3` | 3000 | - | general.economy.nano | - |
 | `space` | `makeplane/plane-space:v1.5.3` | 3000 | - | general.economy.nano | - |

@@ -24,7 +24,7 @@ import { isRecord, type LoadedDocument } from './catalog.ts';
 import { declaredMediaPaths } from './media.ts';
 import { categoryOf, endpointsOf, inputsOf, isConnectionInput, record, workloadOf } from './model.ts';
 import { rel } from './paths.ts';
-import type { Diagnostic, SemanticContext } from './semantic.ts';
+import type { Diagnostic, NodeBinding, SemanticContext } from './semantic.ts';
 
 const at = (file: string, pointer: string): string => `${rel(file)}#${pointer}`;
 const diag = (code: string, where: string, message: string): Diagnostic => ({ code, where, message });
@@ -197,6 +197,57 @@ export function checkServiceReadiness(context: SemanticContext): Diagnostic[] {
     );
   }
   return found;
+}
+
+/** The services that *node* calls over the private network, by its bindings. */
+function peersOf(context: SemanticContext, node: NodeBinding): NodeBinding[] {
+  const read = Object.values(record(node.node['bindings'])).flatMap((source): [unknown, unknown][] => {
+    const { node: from, output, template } = record(source);
+    if (from !== undefined) return [[from, output]];
+    return [...String(template ?? '').matchAll(/nodes\.([a-z0-9-]+)\.outputs\.([A-Za-z0-9]+)/g)].map(([, name, member]) => [name, member]);
+  });
+  const peers = read.flatMap(([name, output]) => {
+    const peer = context.nodes.find((other) => other.name === name);
+    if (peer === undefined || peer === node || categoryOf(peer.component) !== 'SERVICE') return [];
+    const outputs = record(record(record(peer.component?.['spec'])['contract'])['outputs']);
+    const { property, template } = record(record(outputs[String(output)])['from']);
+    return /^private/.test(String(property)) || /\.private[A-Z]/.test(String(template)) ? [peer] : [];
+  });
+  return [...new Set(peers)];
+}
+
+/**
+ * CATALOG_START_ORDER.
+ *
+ * The platform starts every node at once unless `startAfter` says otherwise
+ * (blueprint §4.6). An app that starts before its database fails, or restarts
+ * until the database answers, and the person who deploys sees it. So a node
+ * waits for each service it calls that keeps data and calls none itself: a
+ * database, a cache, a queue or a file store. A job waits for every service
+ * it calls. The wait may go through other nodes. Services that call each other
+ * only once they run need no order.
+ */
+export function checkStartOrder(context: SemanticContext): Diagnostic[] {
+  const waits = new Map(
+    context.nodes.map(({ name, node }) => [name, Array.isArray(node['startAfter']) ? node['startAfter'].map((entry) => record(entry)['node']) : []]),
+  );
+  const after = (node: string, other: string, seen: readonly string[] = []): boolean =>
+    !seen.includes(node) && (waits.get(node) ?? []).some((next) => next === other || after(String(next), other, [...seen, node]));
+  const keepsData = (peer: NodeBinding): boolean =>
+    Object.keys(record(workloadOf(peer.component)['volumes'])).length > 0 && peersOf(context, peer).length === 0;
+  const blueprint = context.item.blueprintPath;
+  if (blueprint === null) return [];
+  return context.nodes.flatMap((node) =>
+    peersOf(context, node)
+      .filter((peer) => (categoryOf(node.component) === 'JOB' || keepsData(peer)) && !after(node.name, peer.name))
+      .map((peer) =>
+        diag(
+          'CATALOG_START_ORDER',
+          at(blueprint, `/spec/nodes/${token(node.name)}/startAfter`),
+          `${node.name} calls ${peer.name} and does not wait for it`,
+        ),
+      ),
+  );
 }
 
 /** The longest a readiness probe may wait before its first attempt when no startup probe carries the wait. */
@@ -521,6 +572,7 @@ export const POLICY_CHECKS: readonly ((context: SemanticContext) => Diagnostic[]
   checkPrivilegedPort,
   checkPortInputMismatch,
   checkServiceReadiness,
+  checkStartOrder,
   checkReadinessDelay,
   checkAwaitsImage,
   checkMediaDimensions,

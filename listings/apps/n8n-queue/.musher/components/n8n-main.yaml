@@ -10,7 +10,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     n8n main instance in queue mode: editor, APIs and webhooks, handing every
     execution to workers through Redis and keeping its data in PostgreSQL.
@@ -51,25 +51,32 @@ spec:
             - /api
             - /mcp-server
     health:
-      readiness:
-        # /healthz/readiness answers 200 only once the DB is connected and
-        # migrated and server initialisation has finished (abstract-server.ts,
-        # n8n@2.46.7); bare /healthz answers as soon as the process is
-        # reachable, which would declare readiness before n8n can serve
-        # traffic (docs.n8n.io monitor-n8n).
+      # /healthz/readiness answers 200 only once the DB is connected and
+      # migrated and server initialisation has finished (abstract-server.ts,
+      # n8n@2.46.7); bare /healthz answers as soon as the process is
+      # reachable, which would declare readiness before n8n can serve
+      # traffic (docs.n8n.io monitor-n8n).
+      #
+      # n8n runs its migrations before that, and in queue mode it may first wait
+      # for a worker holding the migration lock, which n8n takes as a Postgres
+      # advisory lock so concurrent starts migrate one at a time
+      # (DbConnection.migrateWithAdvisoryLock, @n8n/db, n8n@2.46.7). The startup
+      # budget is 5 + 84 x 5 = 425 s.
+      startup:
         http:
           endpoint: primary
           path: /healthz/readiness
-        # n8n runs its migrations before it becomes ready, and in queue mode it
-        # may first wait for a worker holding the migration lock, which n8n
-        # takes as a Postgres advisory lock so concurrent starts migrate one
-        # at a time (DbConnection.migrateWithAdvisoryLock, @n8n/db,
-        # n8n@2.46.7). 45s, then eighteen failures at the spec's default 10s
-        # period, about three and a half minutes in all.
-        initialDelaySeconds: 45
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 84
+      readiness:
+        http:
+          endpoint: primary
+          path: /healthz/readiness
         timeoutSeconds: 5
         successThreshold: 1
-        failureThreshold: 18
+        failureThreshold: 3
     volumes:
       # Workflows, credentials and executions live in PostgreSQL, and the
       # encryption key comes from the environment, so this volume holds only
