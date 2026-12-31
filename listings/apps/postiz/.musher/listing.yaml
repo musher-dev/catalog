@@ -101,6 +101,11 @@ spec:
         Postiz runs each scheduled post as a Temporal workflow, so a post due while Postiz
         restarts is still published when it comes back. Temporal's own web UI isn't
         included.
+    - question: Can Postiz's AI assistant use my organization's language model?
+      answer: >-
+        Not in this version. Postiz asks OpenAI for models by OpenAI's own names and has no
+        setting for another address, so the assistant is off here. Writing and scheduling
+        posts work without it.
     - question: Where does Postiz store uploaded media?
       answer: >-
         In 10 GiB of storage. Social networks fetch it when Postiz publishes, so it is

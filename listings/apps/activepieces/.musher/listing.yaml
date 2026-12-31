@@ -85,7 +85,12 @@ spec:
     3. Create a flow, pick a trigger such as **Webhook** or **Schedule**, add
        steps, and publish it. Webhook URLs already use the deployment's own
        address.
-    4. To use pieces from an AI agent, open the MCP settings in Activepieces
+    4. To use AI in your flows, open **Platform admin**, then **AI Center**
+       and **Providers**, and add a key. For your organization's inference
+       gateway, pick **Other (OpenAI Compatible)** and enter the base URL and
+       an API key from the gateway's page in Musher. Then type the model name
+       the gateway serves on the key's **Models** tab.
+    5. To use pieces from an AI agent, open the MCP settings in Activepieces
        and copy the server URL into your MCP client. The client signs in
        through the browser the first time.
 

@@ -55,7 +55,12 @@ spec:
     1. Open the deployment's URL and sign in to Musher, then create the
        Flowise admin account on the sign-up screen. Do this right away: the first signed-in person to reach
        that screen becomes the admin.
-    2. Add your model provider as a credential inside Flowise.
+    2. Add a language model. Put a **ChatOpenAI Custom** node on the canvas
+       and give it your organization's inference gateway: an API key as its
+       credential, the model name the gateway serves, and the gateway's base
+       URL as **Base Path**. All three are on the gateway's page in Musher.
+       Any provider Flowise lists works the same way with that provider's own
+       key.
     3. Build a chatflow on the canvas, wiring together a model and any
        retrievers or tools it needs.
     4. Assign the chatflow an API key before you share its API or chat widget,
@@ -77,8 +82,9 @@ spec:
         one. Share links open only for signed-in people.
     - question: How does Flowise connect to a model provider?
       answer: >-
-        You add the provider as a credential inside Flowise, per flow; the deployment does not
-        connect one for you. A **Secret key** generated at deploy encrypts those credentials, so
+        Inside Flowise, on each chat model node, not on the deploy form. For your organization's
+        inference gateway, use **ChatOpenAI Custom** with the gateway's API key, model name and base
+        URL. A **Secret key** generated at deploy encrypts those credentials, so
         they stay decryptable across restarts.
   alternatives:
     - listingRef: langflow

@@ -101,6 +101,10 @@ spec:
         Work items, projects and pages are in PostgreSQL 17 on a 20 GiB volume. Attachments and images
         go to SeaweedFS on 10 GiB, the cache to Valkey on 5 GiB, and queued background tasks to
         RabbitMQ on 2 GiB.
+    - question: Can Plane's AI features use my organization's language model?
+      answer: >-
+        No. Plane accepts only a short list of providers and models of its own, and has no setting
+        for another address, so its AI features are off here. Everything else works without them.
     - question: What licence is Plane under?
       answer: >-
         The GNU Affero General Public License v3.0. This listing runs the community edition's
