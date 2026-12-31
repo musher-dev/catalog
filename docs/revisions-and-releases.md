@@ -12,7 +12,7 @@ npm test
 
 Every item and model document is validated against one **exact release** of
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications),
-`v2.20.0`, which holds core and every family together. Every document here
+`v2.21.0`, which holds core and every family together. Every document here
 declares `specVersion: v2`, its family's major. The release archive is vendored
 under [`vendor/specifications/`](../vendor/specifications/README.md) and checked
 against the digest its release records before it is read, so the corpus is judged

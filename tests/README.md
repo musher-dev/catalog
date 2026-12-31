@@ -5,7 +5,7 @@ contracts published in
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications).
 
 The suite is held to **one exact release**: `RELEASE` in
-[`lib/spec-schemas.ts`](lib/spec-schemas.ts), today `v2.20.0`. Core and every family
+[`lib/spec-schemas.ts`](lib/spec-schemas.ts), today `v2.21.0`. Core and every family
 are released together, as one pack, so there is one version to pin. It is the
 pack's own: a document's `specVersion` states its family's major.
 
