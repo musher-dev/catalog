@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Cognee's memory API server, with SQLite, LanceDB and its embedded graph
     database on one volume, a local CPU embedding model, and sign-in required
@@ -10,17 +10,14 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.6.12 is the latest release (v1.6.12, 2026-12-04), an index
-      # for linux/amd64 and linux/arm64 at
-      # sha256:c4768f0165da67649b77f18ac9207aebbd2a45163d0e5bb7ec01f3222bee375e.
-      # `latest` and `main` move with every merge, and the `.devYYYYMMDD` tags
-      # are nightly builds.
+      # PINNED. `latest` and `main` move with every merge, and the
+      # `.devYYYYMMDD` tags are nightly builds.
       #
       # The image runs as `cognee`, uid 1000 (Dockerfile, v1.6.12). Its
       # entrypoint runs Cognee's own migrations and then gunicorn with one
       # uvicorn worker on BIND_ADDRESS:HTTP_PORT (entrypoint.sh). It installs
       # every database driver it can use and fastembed, the local embedder.
-      image: cognee/cognee:1.6.12
+      image: cognee/cognee:1.6.21
     endpoints:
       primary:
         targetPort: 8000

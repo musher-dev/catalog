@@ -8,7 +8,7 @@ A crawler with an API that turns web pages into Markdown for agents and RAG pipe
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `unclecode/crawl4ai:0.9.5` | 11235 | - |
+| `unclecode/crawl4ai:0.9.7` | 11235 | - |
 
 <!-- /list -->
 

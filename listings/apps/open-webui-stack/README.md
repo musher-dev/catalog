@@ -11,9 +11,9 @@ one container.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `db` | `pgvector/pgvector:0.8.7-pg17` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `cache` | `valkey/valkey:9.1.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `web` | `ghcr.io/open-webui/open-webui:v0.13.3` | 8080 (public) | 8 GiB at `/app/backend/data` | general.standard.nano | - |
+| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
+| `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `web` | `ghcr.io/open-webui/open-webui:v0.14.3` | 8080 (public) | 8 GiB at `/app/backend/data` | general.standard.nano | - |
 
 <!-- /list -->
 

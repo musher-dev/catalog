@@ -19,17 +19,26 @@ import { BLUEPRINT_FILE, COMPONENTS_DIR } from '../tests/lib/catalog.ts';
 
 type Source = { endpoint?: string; property?: string; input?: string; member?: string; template?: string; value?: unknown };
 type Input = { required?: boolean; default?: unknown; target?: { envVar?: string } };
-type Probe = { exec?: { command: string[] } } & Partial<Record<'http' | 'tcp' | 'grpc', { endpoint: string; path?: string }>>;
+/** A literal, or the value of one of the component's own inputs. */
+type Given = { value?: string; input?: string };
+type Http = {
+  endpoint: string;
+  path?: string;
+  headers?: Record<string, Given>;
+  auth?: { bearer?: { token: Given }; basic?: { username: Given; password: Given } };
+  expectedStatuses?: number[];
+};
+type Probe = { exec?: { command: string[] }; http?: Http; tcp?: { endpoint: string }; grpc?: { endpoint: string } };
 export type Component = {
   type: string;
   contract?: { inputs?: Record<string, Input>; outputs?: Record<string, { from: Source }> };
   workload?: {
     source: { image: string };
+    entrypoint?: string[];
     command?: string[];
-    args?: string[];
     endpoints?: Record<string, { targetPort: number }>;
     volumes?: Record<string, { mountPath: string }>;
-    files?: Record<string, { path: string; mode?: string; content?: { value?: string; template?: string } }>;
+    files?: Record<string, { path: string; mode?: string; content?: Given }>;
     health?: { startup?: Probe; readiness?: Probe };
   };
 };
@@ -123,8 +132,8 @@ function propertyOf(plan: Plan, node: string, endpoint: string, property: string
 const filled = (text: string, answer: (expression: string) => unknown): string =>
   text.replace(/\$\{\{\s*(.+?)\s*\}\}/g, (_, expression: string) => String(answer(expression) ?? ''));
 
-/** The environment of the part *name*, by the bindings of its blueprint. */
-export function environmentOf(plan: Plan, name: string, values: Values): Record<string, string> {
+/** Answers with the value of an input of a part, by the bindings of its blueprint. */
+function inputsOf(plan: Plan, values: Values): (node: string, input: string) => unknown {
   const answerFor = (node: string) => (expression: string): unknown => {
     const [root, first, third, last] = expression.split('.') as [string, string, string, string];
     if (root === 'parameters') return values[first];
@@ -149,6 +158,12 @@ export function environmentOf(plan: Plan, name: string, values: Values): Record<
     const text = binding.template ?? binding.from ?? binding.value;
     return typeof text === 'string' ? filled(text, answerFor(node)) : text;
   };
+  return inputOf;
+}
+
+/** The environment of the part *name*. */
+export function environmentOf(plan: Plan, name: string, values: Values): Record<string, string> {
+  const inputOf = inputsOf(plan, values);
   const environment: Record<string, string> = {};
   for (const [input, { target }] of Object.entries(plan.nodes[name]?.component.contract?.inputs ?? {})) {
     if (target?.envVar === undefined) continue;
@@ -172,11 +187,11 @@ export function startOrder(nodes: Record<string, Node>): string[] {
 }
 
 export type Result = { ok: boolean; out: string };
-export function docker(args: readonly string[], input?: string): Result {
+export function docker(args: readonly string[], input?: string | Buffer): Result {
   const run = spawnSync('docker', args, { encoding: 'utf8', input, maxBuffer: 1 << 28 });
   return { ok: run.status === 0, out: `${run.stdout}${run.status === 0 ? '' : run.stderr}`.trim() };
 }
-function must(args: readonly string[], input?: string): string {
+function must(args: readonly string[], input?: string | Buffer): string {
   const { ok, out } = docker(args, input);
   if (!ok) throw new Error(`docker ${args.slice(0, 3).join(' ')}: ${out.slice(-1500)}`);
   return out;
@@ -196,15 +211,20 @@ const SERVER = `require('node:http').createServer((request, response) => {
   response.writeHead(answer ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(answer ?? {}));
 }).listen(9000)`;
 
+/** Environment variables by part. */
+export type Beside = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
 /** One run of an item: its name marks every container, network and volume it makes. */
 export class Run {
   readonly name: string;
   readonly #label: string;
   readonly #memory: string;
   readonly #seconds: number;
+  readonly #on: readonly string[];
   constructor(name: string, memory = '3g', seconds = 600) {
     this.name = name;
     this.#label = `musher.upgrade-test=${name}`;
+    this.#on = ['--network', name, '--label', this.#label];
     this.#memory = memory;
     this.#seconds = seconds;
   }
@@ -223,63 +243,90 @@ export class Run {
     if (volumes.length > 0) must(['volume', 'rm', ...volumes]);
   }
 
-  async start(plan: Plan, values: Values): Promise<void> {
+  /**
+   * Start every part, all at once except where one waits for another, as the platform does.
+   * *beside* holds what to set for a part besides the item's own settings.
+   */
+  async start(plan: Plan, values: Values, beside: Beside = {}): Promise<void> {
     must(['network', 'create', '--label', this.#label, this.name]);
-    const on = ['--network', this.name, '--label', this.#label];
-    must(['run', '-d', '--name', this.container(STUB), '--network-alias', STUB, ...on, 'node:24-alpine', 'node', '-e', SERVER]);
-    for (const name of startOrder(plan.nodes)) {
-      const { component } = plan.nodes[name] as Plan['nodes'][string];
-      const { workload } = component;
-      if (workload === undefined) continue;
-      const started = Date.now();
-      const [entrypoint, ...rest] = workload.command ?? [];
-      const container = this.container(name);
-      const volumes = Object.entries(workload.volumes ?? {}).flatMap(([volume, { mountPath }]) => {
-        must(['volume', 'create', '--label', this.#label, this.volume(name, volume)]);
-        return ['-v', `${this.volume(name, volume)}:${mountPath}`];
-      });
-      const environment = Object.entries(environmentOf(plan, name, values)).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
-      const create = ['create', '--name', container, '--hostname', name, '--network-alias', name, ...on, '--memory', this.#memory, '--restart', component.type === 'JOB' ? 'no' : 'on-failure:20'];
-      if (entrypoint !== undefined) create.push('--entrypoint', entrypoint);
-      must([...create, ...volumes, ...environment, workload.source.image, ...rest, ...(workload.args ?? [])]);
-      for (const { path: target, content } of Object.values(workload.files ?? {})) {
-        const text = content?.value ?? filled(content?.template ?? '', () => '');
-        const local = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'item-file-')), path.basename(target));
-        fs.writeFileSync(local, text, { mode: 0o644 });
-        must(['cp', local, `${container}:${target}`]);
-        fs.rmSync(path.dirname(local), { recursive: true });
-      }
-      must(['start', container]);
-      if (component.type === 'JOB') this.#finish(name);
-      else await this.#ready(name, component);
-      console.log(`  ${name}: ${component.type === 'JOB' ? 'done' : 'ready'} in ${Math.round((Date.now() - started) / 1000)} s (${workload.source.image.split('@')[0]})`);
+    must(['run', '-d', '--name', this.container(STUB), '--network-alias', STUB, ...this.#on, 'node:24-alpine', 'node', '-e', SERVER]);
+    const inputOf = inputsOf(plan, values);
+    // Every image first, or a part would start over and over while another's image is still on its way.
+    for (const { component } of Object.values(plan.nodes)) {
+      const image = component.workload?.source.image;
+      if (image !== undefined && !docker(['image', 'inspect', image]).ok) must(['pull', '--quiet', image]);
     }
+    const up: Record<string, Promise<void>> = {};
+    for (const name of startOrder(plan.nodes)) {
+      const { component, startAfter = [] } = plan.nodes[name] as Plan['nodes'][string];
+      if (component.workload === undefined) continue;
+      const environment = { ...environmentOf(plan, name, values), ...beside[name] };
+      const given = ({ value, input }: Given): string => String(value ?? inputOf(name, input as string));
+      up[name] = Promise.all(startAfter.map(({ node }) => up[node])).then(() => this.#start(name, component, environment, given));
+    }
+    await Promise.all(Object.values(up));
   }
 
-  #finish(name: string): void {
-    const code = must(['wait', this.container(name)]);
-    if (code !== '0') throw new Error(`${name}: the job ended with ${code}\n${this.log(name, 30)}`);
+  async #start(name: string, component: Component, environment: Record<string, string>, given: (from: Given) => string): Promise<void> {
+    const workload = component.workload as NonNullable<Component['workload']>;
+    const started = Date.now();
+    // A command goes to the image's entrypoint, as with `docker run <image> <command>`.
+    const [entrypoint, ...rest] = workload.entrypoint ?? [];
+    const container = this.container(name);
+    const options = ['--name', container, '--hostname', name, '--network-alias', name, ...this.#on, '--memory', this.#memory];
+    options.push('--restart', component.type === 'JOB' ? 'no' : 'on-failure:20');
+    if (entrypoint !== undefined) options.push('--entrypoint', entrypoint);
+    for (const [volume, { mountPath }] of Object.entries(workload.volumes ?? {})) {
+      must(['volume', 'create', '--label', this.#label, this.volume(name, volume)]);
+      options.push('-v', `${this.volume(name, volume)}:${mountPath}`);
+    }
+    for (const [key, value] of Object.entries(environment)) options.push('-e', `${key}=${value}`);
+    must(['create', ...options, workload.source.image, ...rest, ...(workload.command ?? [])]);
+    for (const { path: target, content } of Object.values(workload.files ?? {})) {
+      // An archive with the file's whole path in it makes the folders that the image lacks.
+      const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'item-file-'));
+      const inside = target.replace(/^\/+/, '');
+      fs.mkdirSync(path.dirname(path.join(folder, inside)), { recursive: true });
+      fs.writeFileSync(path.join(folder, inside), given(content ?? { value: '' }));
+      const archive = execFileSync('tar', ['-c', '-C', folder, '--owner=0', '--group=0', '--mode=0644', inside]);
+      must(['cp', '-', `${container}:/`], archive);
+      fs.rmSync(folder, { recursive: true });
+    }
+    must(['start', container]);
+    await this.#ready(name, component, given);
+    console.log(`  ${name}: ${component.type === 'JOB' ? 'done' : 'ready'} in ${Math.round((Date.now() - started) / 1000)} s (${workload.source.image.split('@')[0]})`);
   }
 
-  async #ready(name: string, { workload }: Component): Promise<void> {
+  /** Wait until a part passes its readiness check, or until a job has ended well. */
+  async #ready(name: string, { type, workload }: Component, given: (from: Given) => string): Promise<void> {
     const probe = workload?.health?.readiness ?? workload?.health?.startup;
     const container = this.container(name);
     const until = Date.now() + this.#seconds * 1000;
-    const [kind, about] = (['http', 'tcp', 'grpc'] as const).map((each) => [each, probe?.[each]] as const).find(([, found]) => found !== undefined) ?? [];
+    const http = probe?.http;
+    const about = http ?? probe?.tcp ?? probe?.grpc;
     const port = about === undefined ? undefined : workload?.endpoints?.[about.endpoint]?.targetPort;
+    const headers = Object.fromEntries(Object.entries(http?.headers ?? {}).map(([header, from]) => [header, given(from)]));
+    const { bearer, basic } = http?.auth ?? {};
+    if (bearer) headers.authorization = `Bearer ${given(bearer.token)}`;
+    if (basic) headers.authorization = `Basic ${Buffer.from(`${given(basic.username)}:${given(basic.password)}`).toString('base64')}`;
     for (;;) {
-      const [state, restarts, address] = must(['inspect', '-f', '{{.State.Status}} {{.RestartCount}} {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', container]).split(' ');
-      if (state === 'exited' || state === 'dead') throw new Error(`${name}: stopped after ${restarts} restarts\n${this.log(name, 40)}`);
-      if (state === 'running') {
+      const [state, code, restarts, address] = must(['inspect', '-f', '{{.State.Status}} {{.State.ExitCode}} {{.RestartCount}} {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', container]).split(' ');
+      const ended = state === 'exited' || state === 'dead';
+      if (ended && type === 'JOB' && code === '0') return;
+      if (ended) throw new Error(`${name}: ended with ${code} after ${restarts} restarts\n${this.log(name, 40)}`);
+      if (state === 'running' && type !== 'JOB') {
         if (probe?.exec) {
           if (docker(['exec', container, ...probe.exec.command]).ok) return;
-        } else if (kind === undefined) return;
-        else if (await answers(kind, `${address}:${port}`, about?.path)) return;
+        } else if (about === undefined) return;
+        else if (http ? await answers(`http://${address}:${port}${http.path ?? '/'}`, headers, http.expectedStatuses) : opens(address as string, port as number)) return;
       }
-      if (Date.now() > until) throw new Error(`${name}: not ready in ${this.#seconds} s\n${this.log(name, 40)}`);
+      if (Date.now() > until) throw new Error(`${name}: not ${type === 'JOB' ? 'done' : 'ready'} in ${this.#seconds} s\n${this.log(name, 40)}`);
       await sleep(2000);
     }
   }
+
+  /** What the stand-in for the platform and the language model was asked, a line each. */
+  asked = (): string[] => this.log(STUB, 2000).split('\n').filter(Boolean);
 
   /** The last *lines* that a part printed, on either stream. */
   log(node: string, lines: number): string {
@@ -288,13 +335,11 @@ export class Run {
   }
 }
 
-async function answers(kind: 'http' | 'tcp' | 'grpc', address: string, route = '/'): Promise<boolean> {
-  if (kind !== 'http') {
-    const [host, port] = address.split(':') as [string, string];
-    return spawnSync('bash', ['-c', `exec 3<>/dev/tcp/${host}/${port}`], { timeout: 4000 }).status === 0;
-  }
-  return fetch(`http://${address}${route}`, { signal: AbortSignal.timeout(5000), redirect: 'manual' }).then(
-    (response) => response.status < 400,
+const opens = (host: string, port: number): boolean => spawnSync('bash', ['-c', `exec 3<>/dev/tcp/${host}/${port}`], { timeout: 4000 }).status === 0;
+
+async function answers(url: string, headers: Record<string, string>, expected?: number[]): Promise<boolean> {
+  return fetch(url, { headers, signal: AbortSignal.timeout(5000), redirect: 'manual' }).then(
+    ({ status }) => expected?.includes(status) ?? status < 400,
     () => false,
   );
 }

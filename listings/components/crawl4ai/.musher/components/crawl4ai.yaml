@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Crawl4AI server with a bundled headless Chromium, turning web pages into
     clean Markdown and structured JSON over a REST API and MCP, behind a bearer
@@ -10,10 +10,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 0.9.5 is the latest stable release (2026-10-14). Docker Hub tags
-      # carry no `v` prefix; `latest`, `0.9`, `basic` and `all` move with every
-      # release, and `gpu` and `all` add torch and transformer models this
-      # component does not need.
+      # PINNED. Docker Hub tags carry no `v` prefix; `latest`, the tag of a
+      # minor alone, `basic` and `all` move with every release, and `gpu` and
+      # `all` add torch and transformer models this component does not need.
       #
       # The image runs as `appuser` (uid 999) with CMD `bash entrypoint.sh`,
       # which starts supervisord with a loopback-only Redis and gunicorn
@@ -23,7 +22,7 @@ spec:
       # --disable-dev-shm-usage from the baked config.yml, so neither a relaxed
       # seccomp profile nor upstream compose's `shm_size: 1gb` is needed: the
       # browser writes its shared memory to /tmp instead of /dev/shm.
-      image: unclecode/crawl4ai:0.9.5
+      image: unclecode/crawl4ai:0.9.7
     endpoints:
       # 11235 is the port gunicorn binds (deploy/docker/config.yml app.port and
       # entrypoint.sh, v0.9.5). The REST API, the MCP transports at /mcp/sse

@@ -9,7 +9,7 @@ embeddings.
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4` | 8080 | 5 GiB at `/data` |
+| `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1` | 8080 | 5 GiB at `/data` |
 
 <!-- /list -->
 

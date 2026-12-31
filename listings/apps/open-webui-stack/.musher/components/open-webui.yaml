@@ -21,7 +21,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Open WebUI chat interface for any OpenAI-compatible language-model API,
     keeping its data and document embeddings in PostgreSQL with pgvector and
@@ -31,10 +31,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.13.3 is the latest stable release (2026-11-08), the same
-      # tag the `open-webui` item runs. `main` and `latest` move with every
-      # merge or release.
-      image: ghcr.io/open-webui/open-webui:v0.13.3
+      # PINNED to the same tag the `open-webui` item runs. `main` and `latest`
+      # move with every merge or release.
+      image: ghcr.io/open-webui/open-webui:v0.14.3
     # The image has no ENTRYPOINT and its CMD is `bash start.sh`, so this
     # replaces the whole start command. Open WebUI reads its Redis password
     # only from inside REDIS_URL (utils/redis.py, v0.13.3: parse_redis_service_url),

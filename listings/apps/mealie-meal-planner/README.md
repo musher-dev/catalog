@@ -10,7 +10,7 @@ Research's Hermes Agent with a persona and rules of its own.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `mealie` | `ghcr.io/mealie-recipes/mealie:v3.31.0` | 9000 (public) | 5 GiB at `/app/data` | general.standard.small | - |
+| `mealie` | `ghcr.io/mealie-recipes/mealie:v3.33.0` | 9000 (public) | 5 GiB at `/app/data` | general.standard.small | - |
 | `mealie-mcp` | `ghcr.io/musher-dev/mealie-mcp-server:86ebf37` | 8765 | - | general.economy.nano | - |
 | `hermes` | `nousresearch/hermes-agent:v0.23.3` | 9119 (public) | 10 GiB at `/opt/data` | general.standard.small | - |
 

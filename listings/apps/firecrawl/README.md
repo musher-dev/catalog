@@ -9,11 +9,11 @@ gets the page back as markdown.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `db` | `ghcr.io/firecrawl/nuq-postgres:sha-a7a63b4bfabf` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `queue` | `rabbitmq:4.4.0-alpine` | 5672, 15692 | - | general.economy.nano | - |
-| `cache` | `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `browser` | `ghcr.io/firecrawl/playwright-service:sha-8b950c45c8ca` | 3000 | - | general.standard.nano | - |
-| `api` | `ghcr.io/firecrawl/firecrawl:2.11.737` | 3002 | - | general.standard.small | - |
+| `db` | `ghcr.io/firecrawl/nuq-postgres:sha-ec940138f15c` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
+| `queue` | `rabbitmq:4.4.2-alpine` | 5672, 15692 | - | general.economy.nano | - |
+| `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `browser` | `ghcr.io/firecrawl/playwright-service:sha-2728749372ee` | 3000 | - | general.standard.nano | - |
+| `api` | `ghcr.io/firecrawl/firecrawl:2.11.1000` | 3002 | - | general.standard.small | - |
 | `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | - |
 
 <!-- /list -->

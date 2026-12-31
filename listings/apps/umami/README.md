@@ -11,7 +11,7 @@ larger one, with more kinds of report.
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `web` | `ghcr.io/umami-software/umami:3.5.1` | 3000 (public) | - | general.standard.nano | `db` |
-| `set-admin-password` (a job, runs at each rollout) | `curlimages/curl:8.23.0` | - | - | general.economy.nano | `web` |
+| `set-admin-password` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | `web` |
 
 <!-- /list -->
 

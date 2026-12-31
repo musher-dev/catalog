@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 
 import { discoverItems } from '../tests/lib/catalog.ts';
 import { REPO_ROOT, STOREFRONT_DIRS } from '../tests/lib/paths.ts';
-import { type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
+import { type Beside, type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
 
 /**
  * What to write before and look for after, for an item whose data no table shows. Each runs in a
@@ -44,6 +44,11 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: `cypher-shell -u neo4j -p "$graphDBPassword" "CREATE (:Upgrade {kept: 'yes'})"`,
     read: 'cypher-shell -u neo4j -p "$graphDBPassword" "MATCH (u:Upgrade) RETURN u.kept" | grep yes',
   },
+  // The first key had no prefixes before Langfuse 4.108 asked for them.
+  langfuse: {
+    write: 'curl -fsS http://web:3000/api/public/projects -u "$projectPublicKey:$projectSecretKey" || curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
+    read: 'curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
+  },
   meilisearch: {
     write: `curl -fsS -X POST http://web:7700/indexes/upgrade/documents -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '[{"id":1,"word":"kept"}]' && sleep 3`,
     read: 'curl -fsS "http://web:7700/indexes/upgrade/search?q=kept" -H "Authorization: Bearer $masterKey" | grep \'"id":1\'',
@@ -54,6 +59,26 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: `curl -fsS -X PUT http://web:6333/collections/upgrade -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"vectors":{"size":2,"distance":"Dot"}}' && curl -fsS -X PUT 'http://web:6333/collections/upgrade/points?wait=true' -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"points":[{"id":1,"vector":[1,2]}]}'`,
     read: 'curl -fsS http://web:6333/collections/upgrade/points/1 -H "api-key: $apiKey" | grep \'"id":1\'',
   },
+};
+
+/** What an app needs beside its own settings, because the stand-ins here are not what the platform gives it. */
+const BESIDE: Readonly<Record<string, Beside>> = {
+  // It takes the keys that sign Musher's assertions over https, or from this machine.
+  langflow: { web: { LANGFLOW_EXTERNAL_AUTH_JWKS_URL: 'http://localhost:9000/jwks' } },
+  // Hermes signs people in over https alone. Without a way to sign in it opens no dashboard.
+  'mealie-meal-planner': { hermes: { HERMES_DASHBOARD_SESSION_TOKEN: 'upgrade-test' } },
+};
+
+/** What the released version lacks to start at all, where that is what the change here corrects. */
+const RELEASED_LACKS: Readonly<Record<string, Beside>> = {
+  // Up to 0.3.0 the migrations stopped for want of the cache's address.
+  plane: { migrator: { REDIS_URL: 'redis://cache:6379' } },
+};
+
+/** The stores that an app empties itself as it starts, so nothing written there is looked for. */
+const EMPTIED: Readonly<Record<string, readonly string[]>> = {
+  // Its API runs `manage.py clear_cache` first (apps/api/bin/docker-entrypoint-api.sh, v1.5.3).
+  plane: ['cache (valkey)'],
 };
 
 type State = { rows: Map<string, number>; marks: Map<string, string> };
@@ -95,17 +120,24 @@ function databases(run: Run, plan: Plan, write: boolean): State {
     if (component.workload === undefined || component.type === 'JOB') continue;
     const sh = (script: string, input?: string): string => docker(['exec', ...(input === undefined ? [] : ['-i']), run.container(node), 'sh', '-c', script], input).out;
     const has = (program: string): boolean => docker(['exec', run.container(node), 'sh', '-c', `command -v ${program}`]).ok;
+    // Not every released database has a health check, so it may still be starting.
+    const answered = (command: string): string => sh(`for try in $(seq 90); do ${command} > /dev/null 2>&1 && break; sleep 1; done`);
     const add = (found: [string, number][]): void => found.forEach(([table, rows]) => state.rows.set(table, rows));
     if (has('initdb') && has('psql')) {
       const user = sh('echo "${POSTGRES_USER:-postgres}"');
+      answered('pg_isready -q -h 127.0.0.1');
       const query = (database: string, sql: string): string => sh(`psql -U '${user}' -d '${database}' -XAtq`, sql);
       const all = lines(query('postgres', 'SELECT datname FROM pg_database WHERE NOT datistemplate'));
       for (const database of all) add(counted(query(database, ROWS), `${node}/${database}`));
       if (write) query('postgres', 'CREATE TABLE upgrade_mark(v int); INSERT INTO upgrade_mark VALUES (1)');
       state.marks.set(`${node} (PostgreSQL)`, query('postgres', 'SELECT v FROM upgrade_mark'));
+      // An image on another C library sorts text otherwise, and an index made before it misses rows.
+      const resorted = 'SELECT count(*) FROM pg_database WHERE datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)';
+      state.marks.set(`${node} (databases sorted by other rules)`, query('postgres', resorted));
     }
     if (has('mariadbd')) {
       const query = (sql: string): string => sh('mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N', sql);
+      answered('mariadb -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" -e "SELECT 1"');
       const tables = lines(query("SELECT concat(table_schema, '.', table_name) FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys')"));
       add(tables.map((table) => [`${node} ${table}`, Number(query(`SELECT count(*) FROM ${table}`))]));
       if (write) query('CREATE DATABASE upgrade_mark; CREATE TABLE upgrade_mark.m(v int); INSERT INTO upgrade_mark.m VALUES (1)');
@@ -145,7 +177,8 @@ function attempt(run: Run, trial: Trial, script: string, values: Values): void {
     trial.in === undefined
       ? docker(['run', '--rm', '--network', run.name, ...variables, 'curlimages/curl:8.24.0', 'sh', '-c', script])
       : docker(['exec', ...variables, run.container(trial.in), 'sh', '-c', script]);
-  if (!ok) throw new Error(`${script.slice(0, 80)}: ${out.slice(-800)}`);
+  const said = out.split('\n').filter((line) => !/^\s+at /.test(line)).join('\n');
+  if (!ok) throw new Error(`${script.slice(0, 80)}: ${said.slice(-2000)}`);
 }
 
 export function lastRelease(): string {
@@ -171,7 +204,7 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
   try {
     console.log(`${slug} as ${from} released it`);
     const values = valuesFor(before.parameters);
-    await run.start(before, values);
+    await run.start(before, values, { ...BESIDE[slug], ...RELEASED_LACKS[slug] });
     if (trial) attempt(run, trial, trial.write, values);
     const old = databases(run, before, true);
     run.stop();
@@ -179,7 +212,7 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
 
     console.log(`${slug} as it is here, on the same volumes`);
     const kept = valuesFor(after.parameters, values);
-    await run.start(after, kept);
+    await run.start(after, kept, BESIDE[slug]);
     if (trial) attempt(run, trial, trial.read, kept);
     const now = databases(run, after, false);
     run.stop();
@@ -189,7 +222,11 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
     console.log(`${old.rows.size} tables with ${total(old)} rows before, ${now.rows.size} with ${total(now)} after`);
     console.log(`marks: ${[...old.marks.keys()].join(', ') || 'none'}${trial ? ', and its own trial' : ''}`);
     for (const line of fewer(old.rows, now.rows)) console.log(`  fewer rows: ${line}`);
-    return [...old.marks].filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+    const expected = [...old.marks].filter(([where]) => !EMPTIED[slug]?.includes(where));
+    return expected.filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+  } catch (error) {
+    console.error(`the stand-in was asked, last:\n  ${[...new Set(run.asked())].slice(-12).join('\n  ')}`);
+    throw error;
   } finally {
     run.stop(true);
   }

@@ -9,7 +9,7 @@ VS Code in the browser, with a terminal and a home folder that is kept.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `codercom/code-server:4.145.2` | 8080 (public) | 8 GiB at `/home/coder` | general.standard.nano | - |
+| `web` | `codercom/code-server:4.151.0` | 8080 (public) | 8 GiB at `/home/coder` | general.standard.nano | - |
 
 <!-- /list -->
 

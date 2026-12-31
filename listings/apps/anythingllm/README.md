@@ -10,7 +10,7 @@ container, on the organization's model connection.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `anythingllm` | `mintplexlabs/anythingllm:1.19.0` | 3001 (public) | 10 GiB at `/app/server/storage` | general.standard.small | - |
+| `anythingllm` | `mintplexlabs/anythingllm:1.21.0` | 3001 (public) | 10 GiB at `/app/server/storage` | general.standard.small | - |
 
 <!-- /list -->
 

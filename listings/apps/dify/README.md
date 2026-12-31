@@ -10,16 +10,16 @@ with one container each.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `db` | `pgvector/pgvector:0.8.7-pg17` | 5432, 8080 | 20 GiB at `/var/lib/postgresql/data` | general.standard.nano | - |
-| `redis` | `redis:8.10.3-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `blob` | `chrislusf/seaweedfs:4.53` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
+| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 20 GiB at `/var/lib/postgresql/data` | general.standard.nano | - |
+| `redis` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
+| `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
 | `ssrf-proxy` | `ubuntu/squid:latest` | 3128 | - | general.economy.nano | - |
 | `sandbox` | `langgenius/dify-sandbox:0.2.15` | 8194 | - | general.standard.nano | - |
-| `plugin-daemon` | `langgenius/dify-plugin-daemon:0.6.17-local` | 5002 | 10 GiB at `/app/storage` | general.standard.small | `db`, `redis` |
-| `api` | `langgenius/dify-api:1.21.0` | 5001 | - | general.standard.nano | `db`, `redis`, `blob` |
-| `worker` | `langgenius/dify-api:1.21.0` | - | - | general.standard.small | `api` |
-| `beat` | `langgenius/dify-api:1.21.0` | - | - | general.economy.nano | `api` |
-| `web` | `langgenius/dify-web:1.21.0` | 3000 | - | general.standard.nano | - |
+| `plugin-daemon` | `langgenius/dify-plugin-daemon:0.6.20-local` | 5002 | 10 GiB at `/app/storage` | general.standard.small | `db`, `redis` |
+| `api` | `langgenius/dify-api:1.21.1` | 5001 | - | general.standard.nano | `db`, `redis`, `blob` |
+| `worker` | `langgenius/dify-api:1.21.1` | - | - | general.standard.small | `api` |
+| `beat` | `langgenius/dify-api:1.21.1` | - | - | general.economy.nano | `api` |
+| `web` | `langgenius/dify-web:1.21.1` | 3000 | - | general.standard.nano | - |
 | `gateway` | `caddy:2.11.9-alpine` | 8080 (public) | - | general.economy.nano | `api`, `web`, `plugin-daemon` |
 
 <!-- /list -->

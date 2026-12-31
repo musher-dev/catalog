@@ -21,7 +21,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Dify API server: console, web-app, service and file APIs on port 5001,
     keeping its data in PostgreSQL with pgvector, Redis and S3 storage.
@@ -29,12 +29,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.21.0 is the latest Dify release (2026-12-11), the tag
-      # upstream's compose runs; index digest
-      # sha256:9b695216a19781423c88a1498d9e8350139d510e7ec47e74ffc234d242c6300a,
-      # amd64 and arm64. The image runs as `dify` (uid 1001). The worker
-      # component pins the same tag: both run one codebase and one schema.
-      image: langgenius/dify-api:1.21.0
+      # PINNED to the tag upstream's compose runs in that release. amd64 and
+      # arm64. The image runs as `dify` (uid 1001). The worker component pins
+      # the same tag: both run one codebase and one schema.
+      image: langgenius/dify-api:1.21.1
     # No `command`: the image's /entrypoint.sh runs `flask upgrade-db` when
     # MIGRATION_ENABLED is true, then gunicorn on 0.0.0.0:5001 for MODE=api
     # (api/docker/entrypoint.sh, 1.21.0).

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     IBM ContextForge MCP gateway and registry: federates MCP servers, wraps
     REST APIs as MCP tools and serves them behind one authenticated endpoint,
@@ -10,12 +10,11 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.1.1 is the latest stable release (2026-11-10). Release tags
-      # carry a `v` prefix; `latest` follows main, and tags such as
-      # v1.0.7-20260921 are patch rebuilds of older lines. The image runs as
-      # uid 10001 with /app as its working directory and
+      # PINNED. Release tags carry a `v` prefix; `latest` follows main, and
+      # tags such as v1.0.7-20260921 are patch rebuilds of older lines. The
+      # image runs as uid 10001 with /app as its working directory and
       # ./docker-entrypoint.sh as its CMD, with no ENTRYPOINT.
-      image: ghcr.io/ibm/mcp-context-forge:v1.1.1
+      image: ghcr.io/ibm/mcp-context-forge:v1.1.4
     # ContextForge reads its database and cache from one URL each
     # (DATABASE_URL, REDIS_URL in mcpgateway/config.py, v1.1.1), and a URL
     # carries the password. A component template reads only endpoint

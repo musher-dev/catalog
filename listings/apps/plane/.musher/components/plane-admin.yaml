@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane's instance admin app under /god-mode, where the instance admin sets
     sign-in methods, email and workspaces, served by Caddy on port 3000.
@@ -14,11 +14,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.5.2, the API's release; index digest
-      # sha256:738ad7966104582cfc1852ec94980de8bd3a8b92a9ec223556f844e47ac2379d.
-      # Caddy runs as root, the image's default user. No `command`: the CMD
-      # is `caddy run --config /etc/caddy/Caddyfile`.
-      image: makeplane/plane-admin:v1.5.2
+      # PINNED to the API's release. Caddy runs as root, the image's default
+      # user. No `command`: the CMD is `caddy run --config
+      # /etc/caddy/Caddyfile`.
+      image: makeplane/plane-admin:v1.5.3
     endpoints:
       primary:
         targetPort: 3000

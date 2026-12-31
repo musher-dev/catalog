@@ -11,9 +11,9 @@ memories to a knowledge graph that records when each fact was true.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `graph-db` | `neo4j:2026.10.2-community` | 7474, 7687 | 10 GiB at `/data` | general.standard.small | - |
-| `embeddings` | `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4` | 8080 | 5 GiB at `/data` | general.standard.nano | - |
-| `mcp` | `zepai/knowledge-graph-mcp:1.1.3-graphiti-0.31.2-standalone` | 8000 | - | general.standard.nano | - |
+| `graph-db` | `neo4j:2026.11.0-community` | 7474, 7687 | 10 GiB at `/data` | general.standard.small | - |
+| `embeddings` | `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1` | 8080 | 5 GiB at `/data` | general.standard.nano | - |
+| `mcp` | `zepai/knowledge-graph-mcp:2.0.0-graphiti-1.0.1-standalone` | 8000 | - | general.standard.nano | - |
 | `gateway` | `caddy:2.11.9-alpine` | 8080 | - | general.economy.nano | - |
 
 <!-- /list -->
@@ -58,6 +58,8 @@ Graphiti also has an Anthropic client. It fails in this image, because it passes
 
 ## Upgrading
 
+- **From version 1 to 2:** the server no longer has a default graph group. Memories
+  saved without one are in `main`, so tell the agent to use `main` to find them again.
 - Back up the Neo4j volume. It holds the whole graph.
 - Keep the embedding model and the vector length as they are. Old and new vectors cannot
   be compared, so a change means clearing the graph first.

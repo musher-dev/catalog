@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: litellm-stack
-  revision: 9
+  revision: 10
   description: >-
     LiteLLM proxy with its own Postgres for virtual keys, teams and spend, and
     its own password-protected Redis for shared cache and rate limits.
@@ -63,7 +63,10 @@ spec:
         # password shared by both ends: one parameter, so the two always agree.
         databaseHost:
           node: db
-          output: address
+          output: hostname
+        databasePort:
+          node: db
+          output: port
         databaseUsername:
           value: litellm
         databasePassword:

@@ -9,7 +9,7 @@ it runs itself. It works on the CPU, because Musher has no GPU machine to offer 
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `ghcr.io/debpalash/voicestudio:0.5.7` | 3900 (public) | 30 GiB at `/app/omnivoice_data` | general.standard.medium | - |
+| `web` | `ghcr.io/debpalash/voicestudio:0.6.3` | 3900 (public) | 30 GiB at `/app/omnivoice_data` | general.standard.medium | - |
 
 <!-- /list -->
 

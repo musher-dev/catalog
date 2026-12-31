@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Hugging Face Text Embeddings Inference on CPU, serving one embedding model
     behind an API key with an OpenAI-compatible /v1/embeddings route, and
@@ -12,13 +12,12 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. cpu-1.9.4 is the latest stable release (v1.9.4, 2026-09-15).
-      # CPU tags carry a `cpu-` prefix and no `v`. `cpu-1.9` floats to the
-      # next patch, and the `cpu-sha-*` tags are main-branch builds. The
-      # `-grpc` variants serve gRPC instead of HTTP, which this component does
-      # not speak. The image is linux/amd64 only, on debian:bookworm-slim,
-      # and runs as root (Dockerfile, v1.9.4).
-      image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.4
+      # PINNED. CPU tags carry a `cpu-` prefix and no `v`. The tag of a minor
+      # alone floats to its next patch, and the `cpu-sha-*` tags are
+      # main-branch builds. The `-grpc` variants serve gRPC instead of HTTP,
+      # which this component does not speak. The image is linux/amd64 only, on
+      # debian:bookworm-slim, and runs as root (Dockerfile, v1.9.4).
+      image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10.1
     endpoints:
       primary:
         targetPort: 8080

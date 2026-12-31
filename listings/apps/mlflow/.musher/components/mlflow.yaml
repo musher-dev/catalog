@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 15
+  revision: 16
   description: >-
     MLflow tracking server with its own login, its metadata store, user store
     and proxied artifacts on one volume.
@@ -16,7 +16,7 @@ spec:
       # boot. docker/Dockerfile.full installs
       # mlflow[extras,azure,db,gateway,genai,auth] from the same base, for 392 MB
       # compressed against 303 MB (linux/amd64).
-      image: ghcr.io/mlflow/mlflow:v3.18.0-full
+      image: ghcr.io/mlflow/mlflow:v3.19.0-full
     # The official image ships NO ENTRYPOINT/CMD (its Dockerfile is a bare
     # `pip install`); without an explicit server command the container
     # inherits python:slim's `python3`, reads EOF, and exits immediately. The

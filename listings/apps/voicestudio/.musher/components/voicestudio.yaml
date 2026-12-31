@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     VoiceStudio voice cloning, speech synthesis, transcription and dubbing
     server with its web UI, OpenAI-compatible audio API and MCP server, with
@@ -10,10 +10,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 0.5.7 is the latest stable release (2026-10-26). The tag
-      # carries no `v` prefix; `latest` and `main` are rolling previews built
-      # from every push to main, `stable` moves on every release, and `beta`
-      # on every prerelease.
+      # PINNED. The tag carries no `v` prefix; `latest` and `main` are rolling
+      # previews built from every push to main, `stable` moves on every
+      # release, and `beta` on every prerelease.
       #
       # ghcr.io/debpalash/voicestudio is the canonical name since the
       # repository's rename from OmniVoice-Studio. ghcr.io/debpalash/
@@ -24,7 +23,7 @@ spec:
       # compressed), linux/amd64 only. With no GPU attached, torch finds no
       # device and every engine renders on the CPU. The `-rocm` and
       # `-cuda-arm64` tags are the AMD and ARM builds and are of no use here.
-      image: ghcr.io/debpalash/voicestudio:0.5.7
+      image: ghcr.io/debpalash/voicestudio:0.6.3
     # No `command`: the image's ENTRYPOINT (`python3
     # backend/docker_entrypoint.py`) execs `uvicorn backend.main:app` on
     # OMNIVOICE_BIND_HOST and port 3900, with no CMD, so anything set here

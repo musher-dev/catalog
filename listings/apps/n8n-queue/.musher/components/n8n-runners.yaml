@@ -14,7 +14,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     n8n task runners for one queue-mode worker: the launcher with its
     JavaScript and Python runners, which run that worker's Code nodes.
@@ -24,7 +24,7 @@ spec:
     source:
       # PINNED. "The n8nio/runners image version must match that of the
       # n8nio/n8n image" (Set up task runners): the same tag as the worker.
-      image: n8nio/runners:2.46.7
+      image: n8nio/runners:3.8.5
     # No `command`: the image runs `tini -- task-runner-launcher javascript
     # python` (docker/images/runners/Dockerfile, n8n@2.46.7), one runner of
     # each language, configured by /etc/n8n-task-runners.json in the image.

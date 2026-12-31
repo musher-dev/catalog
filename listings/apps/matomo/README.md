@@ -10,7 +10,7 @@ Matomo web analytics with a MariaDB of its own. For something smaller, see
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `mariadb:11.8.10` | 3306 | 10 GiB at `/var/lib/mysql` | general.economy.nano | - |
-| `web` | `matomo:6.0.0-apache` | 8080 (public) | 5 GiB at `/var/www/html` | general.standard.nano | - |
+| `web` | `matomo:6.0.1-apache` | 8080 (public) | 5 GiB at `/var/www/html` | general.standard.nano | - |
 
 <!-- /list -->
 

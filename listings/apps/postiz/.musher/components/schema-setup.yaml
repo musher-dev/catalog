@@ -5,7 +5,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     One-shot job that creates Temporal's two PostgreSQL databases, applies
     their schema migrations, and registers the default namespace once the
@@ -35,14 +35,14 @@ spec:
   type: JOB
   workload:
     source:
-      # PINNED. 1.32.2, the same release as the server: the versioned schema
+      # PINNED to the same release as the server: the versioned schema
       # directories baked into this image are the migrations that server
       # expects. Alpine with busybox sh, USER temporal, CMD `sh -c ... sleep
       # infinity` and no ENTRYPOINT, so the `command` below replaces the CMD
       # outright (docker/targets/admin-tools.Dockerfile, v1.32.2). It carries
-      # temporal-sql-tool, the `temporal` CLI 1.10.0 and the schema files under
+      # temporal-sql-tool, the `temporal` CLI and the schema files under
       # /etc/temporal/schema.
-      image: temporalio/admin-tools:1.32.2
+      image: temporalio/admin-tools:1.33.0
     # temporal-sql-tool reads SQL_PLUGIN, SQL_HOST, SQL_PORT, SQL_USER and
     # SQL_PASSWORD from the environment (tools/sql/main.go, v1.32.2), so the
     # password is never in argv. It exits 1 on any error. The steps and paths

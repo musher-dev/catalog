@@ -10,8 +10,8 @@ model.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `web` | `ghcr.io/openhands/agent-canvas:1.37.0` | 8000 (public) | 5 GiB at `/home/openhands/.openhands`, 20 GiB at `/projects` | general.standard.small | - |
-| `seed-llm` (a job, runs at each rollout) | `curlimages/curl:8.23.0` | - | - | general.economy.nano | - |
+| `web` | `ghcr.io/openhands/agent-canvas:1.60.0` | 8000 (public) | 5 GiB at `/home/openhands/.openhands`, 20 GiB at `/projects` | general.standard.small | - |
+| `seed-llm` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | - |
 
 <!-- /list -->
 

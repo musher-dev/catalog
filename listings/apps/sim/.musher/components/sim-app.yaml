@@ -8,7 +8,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Sim's workflow editor, API and executor (Next.js on Bun), on an external
     PostgreSQL with pgvector and a Redis-compatible store, with a separate
@@ -17,16 +17,16 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.9.56 is the latest stable release (2026-11-13). Upstream
-      # releases several times a week and moves app, realtime and the database
-      # schema together ("app, realtime and migrations share a database schema
-      # and must move together", docker-compose.prod.yml, v0.9.56), so this tag
-      # and components/sim-realtime.yaml's always change in one revision.
-      # `latest` would let the two drift apart. The image runs as `nextjs`
-      # (uid 1001), with ENTRYPOINT /usr/local/bin/docker-entrypoint.sh (Bun's,
-      # which execs its arguments) and CMD `bun apps/sim/bootstrap.js`, in
-      # WORKDIR /app (docker/app.Dockerfile, v0.9.56; crane config).
-      image: ghcr.io/simstudioai/simstudio:v0.9.56
+      # PINNED. Upstream releases several times a week and moves app, realtime
+      # and the database schema together ("app, realtime and migrations share
+      # a database schema and must move together", docker-compose.prod.yml,
+      # v0.9.56), so this tag and components/sim-realtime.yaml's always change
+      # in one revision. `latest` would let the two drift apart. The image
+      # runs as `nextjs` (uid 1001), with ENTRYPOINT
+      # /usr/local/bin/docker-entrypoint.sh (Bun's, which execs its arguments)
+      # and CMD `bun apps/sim/bootstrap.js`, in WORKDIR /app
+      # (docker/app.Dockerfile, v0.9.56; crane config).
+      image: ghcr.io/simstudioai/simstudio:v0.9.92
     # `command` replaces the CMD and keeps the ENTRYPOINT, which execs it.
     #
     # 1. Sim reads its database and Redis only as URLs (DATABASE_URL,

@@ -16,7 +16,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Dify Celery worker or beat scheduler: runs the indexing, workflow,
     trigger and mail tasks the API queues in Redis.
@@ -29,7 +29,7 @@ spec:
   workload:
     source:
       # PINNED. The same tag as the API: one codebase, one schema.
-      image: langgenius/dify-api:1.21.0
+      image: langgenius/dify-api:1.21.1
   contract:
     inputs:
       mode:

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Hindsight agent-memory API with its embedding and reranking models built in,
     keeping memory banks in embedded PostgreSQL on one volume or in a database
@@ -10,15 +10,15 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.2.0 is the latest stable release (2026-11-03). Tags on ghcr
-      # carry no `v` prefix, and `latest` moves on every release.
+      # PINNED. Tags on ghcr carry no `v` prefix, and `latest` moves on every
+      # release.
       #
       # `hindsight-api` is the API and its background worker, without the
       # Control Plane web UI that the combined `hindsight` image adds on 9999.
       # This component has nothing to serve that UI through. The `-slim`
       # variants leave out the local embedding and reranking models, which this
       # component relies on (docker/standalone/Dockerfile, v1.2.0).
-      image: ghcr.io/vectorize-io/hindsight-api:1.2.0
+      image: ghcr.io/vectorize-io/hindsight-api:1.4.1
     endpoints:
       primary:
         targetPort: 8888

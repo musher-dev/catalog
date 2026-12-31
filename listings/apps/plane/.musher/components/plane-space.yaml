@@ -7,7 +7,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane Spaces, the read-only pages of projects published from Plane, served
     by a React Router server on port 3000 under /spaces.
@@ -15,12 +15,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.5.2, the API's release; index digest
-      # sha256:f801ae34a5d79a750fe11ad326385ba5a878912c98b5f5e99f6f67ac0a308b68.
-      # Runs as root, the image's default user. No `command`: the image's
-      # docker-entrypoint.sh runs the CMD,
+      # PINNED to the API's release. Runs as root, the image's default user.
+      # No `command`: the image's docker-entrypoint.sh runs the CMD,
       # `./node_modules/.bin/react-router-serve ./build/server/index.js`.
-      image: makeplane/plane-space:v1.5.2
+      image: makeplane/plane-space:v1.5.3
     endpoints:
       primary:
         targetPort: 3000

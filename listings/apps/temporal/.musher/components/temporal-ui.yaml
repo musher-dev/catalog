@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Temporal Web UI for browsing namespaces, workflows and their event
     histories, and for signalling, cancelling, resetting or terminating
@@ -10,9 +10,8 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 2.58.1 is the latest stable release of temporalio/ui
-      # (2026-11-06). The tag has no `v` prefix. The UI is versioned apart from
-      # the server and talks to it over the stable WorkflowService gRPC API.
+      # PINNED. The tag has no `v` prefix. The UI is versioned apart from the
+      # server and talks to it over the stable WorkflowService gRPC API.
       #
       # Alpine-based, USER temporal, WORKDIR /home/ui-server,
       # `ENTRYPOINT ["./start-ui-server.sh"]`, which runs `ui-server --env
@@ -20,7 +19,7 @@ spec:
       # the environment (server/docker/start-ui-server.sh, server/config/
       # docker.yaml, temporalio/ui v2.58.1). No `command`: the entrypoint
       # already starts the server.
-      image: temporalio/ui:2.58.1
+      image: temporalio/ui:2.61.0
     endpoints:
       # TEMPORAL_UI_PORT default (server/config/docker.yaml); the image
       # EXPOSEs 8080.

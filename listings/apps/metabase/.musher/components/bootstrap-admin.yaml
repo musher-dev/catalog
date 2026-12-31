@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     One-shot job that creates Metabase's first admin account, for the
     deployer, through the server's own setup API over the private network.
@@ -47,7 +47,7 @@ spec:
       # grep and date are present. Its /entrypoint.sh runs `exec "$@"` when
       # the first argument is a command on PATH (etc/entrypoint.sh,
       # curl/curl-container 8.23.0), so the `sh -c` below runs as written.
-      image: curlimages/curl:8.23.0
+      image: curlimages/curl:8.24.0
     # The request body is the one the setup wizard sends: `token`, `user`
     # {email, password, first_name?, last_name?} and `prefs` {site_name}, a
     # closed schema (POST "/", src/metabase/setup_rest/api.clj, v0.65.4.3).

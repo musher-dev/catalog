@@ -13,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     n8n queue-mode worker: runs the executions main queues in Redis, and hosts
     the task broker its own code runner connects to.
@@ -23,7 +23,7 @@ spec:
     source:
       # PINNED. The same tag as main (components/n8n-main.yaml): main and every
       # worker run one n8n version.
-      image: n8nio/n8n:2.46.7
+      image: n8nio/n8n:3.8.5
     # `command` replaces the image's CMD and keeps its ENTRYPOINT,
     # `tini -- /docker-entrypoint.sh`, which runs `n8n "$@"`
     # (docker/images/n8n/docker-entrypoint.sh, n8n@2.46.7): this is the

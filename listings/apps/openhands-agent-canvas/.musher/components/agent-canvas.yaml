@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     OpenHands Agent Canvas all-in-one image (agent server, automation backend,
     web UI and bundled editor) behind one port, with state and project volumes.
@@ -9,15 +9,13 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.37.0 is the latest release (2026-11-06). The standalone
-      # OpenHands/agent-canvas repository is archived. Agent Canvas now lives at
-      # the root of OpenHands/OpenHands, which builds this image from
-      # docker/Dockerfile and pushes it on every `v*` tag
-      # (.github/workflows/docker.yml). Release v1.37.0 is commit 6dad556, and
-      # ghcr's `1.37.0` tag carries `sha-6dad556`. The tag has no `v` prefix.
+      # PINNED. The standalone OpenHands/agent-canvas repository is archived.
+      # Agent Canvas now lives at the root of OpenHands/OpenHands, which
+      # builds this image from docker/Dockerfile and pushes it on every `v*`
+      # tag (.github/workflows/docker.yml). The tag has no `v` prefix.
       #
-      # The image is built FROM ghcr.io/openhands/agent-server:1.60.1-python
-      # (config/defaults.json `versions.agentServer`). Citations below to
+      # The image is built FROM ghcr.io/openhands/agent-server, at the release
+      # in config/defaults.json (`versions.agentServer`). Citations below to
       # openhands-agent-server/... are to OpenHands/software-agent-sdk at
       # v1.60.1.
       #
@@ -25,7 +23,7 @@ spec:
       # injection, telemetry defaults), scripts/static-server.mjs,
       # scripts/bind-host.mjs and the profiles router the seed job calls
       # (components/seed-llm.yaml).
-      image: ghcr.io/openhands/agent-canvas:1.37.0
+      image: ghcr.io/openhands/agent-canvas:1.60.0
     # No `command`. The image's ENTRYPOINT is
     # `tini -- /opt/agent-canvas/entrypoint.sh`, with no CMD, and the script
     # never reads its arguments. Anything here would be ignored, so no boot

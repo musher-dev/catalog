@@ -9,7 +9,7 @@ sign-in.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `langflowai/langflow:1.13.1` | 7860 (public) | 5 GiB at `/app/langflow` | general.standard.nano | - |
+| `web` | `langflowai/langflow:1.14.1` | 7860 (public) | 5 GiB at `/app/langflow` | general.standard.nano | - |
 
 <!-- /list -->
 

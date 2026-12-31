@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     AnythingLLM workspace for chatting with documents and running agents, with
     a built-in local embedder and LanceDB vector store, on any
@@ -10,12 +10,11 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.19.0 is the latest stable release (2026-10-26). The repo also
-      # publishes render-1.19.0 and railway-1.19.0 variants of the same build
-      # for those hosts, and `latest` is rebuilt from master between releases
-      # (its digest already differs from 1.19.0's). The image runs as the
-      # unprivileged `anythingllm` user, uid 1000 (docker/Dockerfile, v1.19.0).
-      image: mintplexlabs/anythingllm:1.19.0
+      # PINNED. `latest` is rebuilt from master between releases. The
+      # `render-` and `railway-` tags are the same build for those hosts. The
+      # image runs as the unprivileged `anythingllm` user, uid 1000
+      # (docker/Dockerfile, v1.19.0).
+      image: mintplexlabs/anythingllm:1.21.0
     # No command: the image's ENTRYPOINT is
     # `/bin/bash /usr/local/bin/docker-entrypoint.sh`, which ignores any
     # arguments. It runs `prisma generate` and `prisma migrate deploy` against

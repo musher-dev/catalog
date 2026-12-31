@@ -1,13 +1,13 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 13
+  revision: 14
   description: n8n workflow automation, with its database and credentials on one volume.
 spec:
   type: SERVICE
   workload:
     source:
-      image: n8nio/n8n:2.46.7
+      image: n8nio/n8n:3.8.5
     endpoints:
       primary:
         targetPort: 5678

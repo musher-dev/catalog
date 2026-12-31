@@ -8,8 +8,8 @@ Uptime Kuma with its admin account already made, behind Musher's sign-in.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `louislam/uptime-kuma:2.5.11` | 3001 (public) | 5 GiB at `/app/data` | general.standard.nano | - |
-| `bootstrap-admin` (a job, runs at each rollout) | `louislam/uptime-kuma:2.5.11` | - | - | general.economy.nano | - |
+| `web` | `louislam/uptime-kuma:2.5.14` | 3001 (public) | 5 GiB at `/app/data` | general.standard.nano | - |
+| `bootstrap-admin` (a job, runs at each rollout) | `louislam/uptime-kuma:2.5.14` | - | - | general.economy.nano | - |
 
 <!-- /list -->
 

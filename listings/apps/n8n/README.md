@@ -9,7 +9,7 @@ container. [`n8n-queue`](../n8n-queue/README.md) hands executions to workers ins
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `n8nio/n8n:2.46.7` | 5678 (public) | 4 GiB at `/home/node/.n8n` | general.economy.nano | - |
+| `web` | `n8nio/n8n:3.8.5` | 5678 (public) | 4 GiB at `/home/node/.n8n` | general.economy.nano | - |
 
 <!-- /list -->
 
@@ -52,6 +52,9 @@ separate, and takes its model, address and key from settings of its own.
 
 ## Upgrading
 
+- **From version 2 to 3:** the Chat section is off. An Execute Sub-workflow node can no
+  longer read a workflow from a file or a URL, and `$evaluateExpression()` is gone from
+  the Code node. Version 2 lists the affected workflows under Settings, Migration report.
 - n8n changes its database when it starts. Back up the volume first.
 - Back up the whole volume, not only the database. The encryption key is on it too, and
   saved credentials cannot be read without that key.

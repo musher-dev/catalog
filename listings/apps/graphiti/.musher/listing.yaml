@@ -44,9 +44,9 @@ spec:
     model `BAAI/bge-small-en-v1.5` (384-dimensional vectors). A 5 GiB volume
     keeps that model, so it is downloaded once.
 
-    Every memory goes into the graph group `main` unless a tool call names
-    another one. Telemetry from Graphiti and usage reporting from Neo4j are
-    off.
+    Memories live in graph groups. Your agent names a group, such as `main`,
+    each time it adds or searches, and finds only what that group holds.
+    Telemetry from Graphiti and usage reporting from Neo4j are off.
 
     The first start pulls a large image and downloads the embedding model,
     so allow several minutes before the deployment reports ready.
@@ -77,8 +77,9 @@ spec:
        deployment's URL followed by `/mcp`, with the header
        `Authorization: Bearer <key>`. In Claude Code, for example:
        `claude mcp add --transport http graphiti https://<deployment-url>/mcp --header "Authorization: Bearer <key>"`.
-    3. Ask your agent to remember something, for example "Remember that our
-       staging database moved to Frankfurt in March". It calls `add_memory`.
+    3. Ask your agent to remember something, for example "Remember in the
+       graph group `main` that our staging database moved to Frankfurt in
+       March". It calls `add_memory`.
     4. After a minute, ask "Where is the staging database?". The agent calls
        `search_memory_facts` and answers from the graph.
   faqs:

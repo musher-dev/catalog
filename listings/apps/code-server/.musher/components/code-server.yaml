@@ -1,13 +1,13 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: code-server, VS Code in the browser, with a persistent home directory.
 spec:
   type: SERVICE
   workload:
     source:
-      image: codercom/code-server:4.145.2
+      image: codercom/code-server:4.151.0
     # code-server's own password screen is turned off: the blueprint exposes
     # `primary` with `access: RESTRICTED`, so the platform signs the viewer
     # in before forwarding, and the container is reachable only through that
