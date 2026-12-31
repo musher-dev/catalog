@@ -6,6 +6,7 @@ own. **These are drafts: nothing offers them to customers yet.**
 | Agent | Its first job |
 | --- | --- |
 | [`content-writer`](content-writer/README.md) | Drafts a post about the change in a release that matters most |
+| [`docs-checker`](docs-checker/README.md) | Reports broken links, contradicting steps and old versions on a docs site |
 | [`growth-analyst`](growth-analyst/README.md) | Reports where new users stop, and suggests one experiment |
 | [`platform-engineer`](platform-engineer/README.md) | Finds slow and flaky checks, and fixes one |
 | [`product-engineer`](product-engineer/README.md) | Turns a bug report into a tested pull request |
