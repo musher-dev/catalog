@@ -15,9 +15,9 @@ spec:
     project, released under Apache-2.0. It puts the tools an agent uses to act
     on a computer into one container. A Chromium browser it can drive over CDP
     or REST, a shell, a file API, Python and Node.js code execution,
-    JupyterLab and code-server all sit behind a single gateway on port 8080.
-    An MCP server at `/mcp` bundles the browser, shell and file tools for any
-    MCP client. A VNC view lets a person watch the desktop and take over.
+    JupyterLab and code-server all sit behind a single gateway. An MCP server
+    bundles the browser, shell and file tools for any MCP client. A VNC view
+    lets a person watch the desktop and take over.
 
     ## When to use
     - Your agent needs to browse, fill in forms or take screenshots in a real
@@ -34,44 +34,36 @@ spec:
       desktop, so this component requires it.
 
     ## Defaults
-    The component runs `ghcr.io/agent-infra/sandbox:1.11.0` on port 8080. The
-    blueprint that uses it chooses whether that port is public. Clients send
-    the key as `Authorization: Bearer <key>` or `X-AIO-API-Key: <key>`, or as
-    `?api_key=<key>` on VNC and WebSocket URLs.
+    The blueprint that uses this component chooses whether the sandbox is
+    public. Clients send the key with every request.
 
-    A volume of at least 10 GiB at `/home/gem` holds the sandbox user's home:
-    the agent's working files, the browser profile and its downloads.
-    Everything else in the container is rebuilt on each restart, including
-    software an agent installs outside that directory. There is no root for
-    agents, so system packages must already be in the image.
+    At least 10 GiB of storage holds the sandbox user's home: the agent's
+    working files, the browser profile and its downloads. Everything else in
+    the container is rebuilt on each restart, including software an agent
+    installs outside that directory. There is no root for agents, so system
+    packages must already be in the image.
 
     Upstream's Kubernetes example limits it to 1 vCPU and 2 GiB, and its
     Compose file to 4 vCPUs and 8 GiB. Give it at least 2 vCPUs and 4 GiB with
     every service on. To save memory, turn off JupyterLab and code-server.
 
-    The time zone is UTC and the API server's OpenTelemetry SDK is off.
-    Coding agents in the sandbox can get a model by setting the optional
-    Anthropic or opencode base URL, key and model inputs. opencode is
-    preinstalled. Claude Code is not, but picks those values up once
-    installed.
+    The time zone is UTC and telemetry is off. Coding agents in the sandbox
+    can get a model from the optional base URL, key and model inputs, for
+    Anthropic or for opencode. opencode is preinstalled. Claude Code is not,
+    but picks those values up once installed.
 
     ## Access and security
-    - The container starts as root and runs its services as the `gem` user.
-      `gem`'s `sudo` fails, because every container runs with
-      no-new-privileges, so the shell, JupyterLab and code-server have no
-      root and can't install system packages. Treat anything with the key
-      as having full control of `gem`: its files, its processes and the
+    - The sandbox's own user has no root, so the shell, JupyterLab and
+      code-server can't install system packages. Treat anything with the key
+      as having full control of that user: its files, its processes and the
       network.
-    - Chromium runs with `--no-sandbox`. Its own process sandbox needs
-      unconfined seccomp, which upstream asks Docker for and a Musher node
-      doesn't grant. A browser exploit therefore lands directly in the
-      container, which is the isolation boundary.
-    - Upstream's key check lets any request whose URL ends like a static file
-      through without the key. That rule also opened file downloads, browser
-      cookies, JupyterLab's files and the VNC desktop. A startup hook narrows
-      it to plain UI assets, and if it can't apply the change it removes the
-      exemption, so every request needs the key. Setting your own
-      `RUN_HOOK_INIT` replaces that hook.
+    - Chromium runs without its own process sandbox, which needs a setting a
+      Musher node doesn't grant. A browser exploit therefore lands directly in
+      the container, which is the isolation boundary.
+    - Upstream's key check lets some requests through without the key. A
+      startup hook narrows that to plain UI assets, and if it can't apply the
+      change, every request needs the key. Setting a hook of your own replaces
+      this one.
     - Model credentials you set are visible to every process in the sandbox.
 
     ## Limitations
@@ -92,13 +84,13 @@ spec:
   faqs:
     - question: Can an agent install system packages in AIO Sandbox?
       answer: >-
-        No. Services run as the `gem` user, and `sudo` fails because every container runs with
-        no-new-privileges. System packages must already be in the image.
+        No. The agent's user has no root, and Musher doesn't let processes gain it. System
+        packages must already be in the image.
     - question: What survives a restart of AIO Sandbox?
       answer: >-
-        Only `/home/gem`, on a volume of at least 10 GiB: the agent's working files, the browser
-        profile and its downloads. Everything else, including software installed outside that
-        directory, is rebuilt on each restart.
+        Only the sandbox user's home, in at least 10 GiB of storage: the agent's working
+        files, the browser profile and its downloads. Everything else, including software
+        installed outside that directory, is rebuilt on each restart.
     - question: How much memory does AIO Sandbox need?
       answer: >-
         At least 2 vCPUs and 4 GiB with every service on. Turning off JupyterLab and code-server

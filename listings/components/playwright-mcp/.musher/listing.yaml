@@ -27,16 +27,15 @@ spec:
       or OpenCode, and want to add browsing to it.
 
     ## Defaults
-    A single container runs `mcr.microsoft.com/playwright/mcp:v0.0.85` with
-    headless Chromium. It listens on port 8931 as a private endpoint, which
-    your other workloads can reach and the public internet can't. MCP clients
-    connect to `/mcp` over streamable HTTP. The legacy SSE transport is
-    available at `/sse` for clients that still need it.
+    Playwright MCP runs in one container with a headless Chromium. Your other
+    workloads can reach it and the public internet can't. MCP clients connect
+    over streamable HTTP. The legacy SSE transport is available for clients
+    that still need it.
 
     Each MCP session gets its own in-memory browser context in one shared
     Chromium, so cookies and logins don't leak between sessions and nothing
     is written to disk. A browser idle for an hour is closed and starts again
-    on the next tool call. There is no volume.
+    on the next tool call. It keeps no storage.
 
     Only the core browser tools are on. Optional tool groups, such as
     coordinate-based `vision` actions and `pdf` export, can be turned on with
@@ -50,11 +49,6 @@ spec:
     endpoint can drive the browser, including opening internal addresses in
     your deployment. Keep the endpoint private. Don't expose it publicly,
     even behind a URL nobody knows.
-
-    The server's DNS-rebinding host check is turned off (`allowedHosts` is
-    `*`), because callers reach it by a private hostname. That check only
-    protects a server on a developer's own machine from web pages in their
-    browser.
 
     The origin allow and block lists only filter what the browser requests.
     Upstream states they are not a security boundary, since redirects
@@ -78,8 +72,8 @@ spec:
   faqs:
     - question: Does Playwright MCP need a key or sign-in?
       answer: >-
-        No. It has no sign-in of its own, so anything that can reach the endpoint can drive the
-        browser. Keep it private, on port 8931.
+        No. It has no sign-in of its own, so anything that can reach the endpoint can
+        drive the browser. Keep it private.
     - question: Which browsers does Playwright MCP run here?
       answer: >-
         Chromium only. The image ships no Firefox or WebKit.
