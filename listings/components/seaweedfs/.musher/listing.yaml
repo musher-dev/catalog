@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: SeaweedFS
+  tagline: S3-style file storage for your apps
   summary: >-
     SeaweedFS as private, S3-compatible object storage for the services beside
     it, with one bucket and an access key created when the container starts
@@ -91,4 +92,5 @@ spec:
   supportURL: https://github.com/seaweedfs/seaweedfs/wiki
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

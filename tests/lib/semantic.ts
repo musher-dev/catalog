@@ -519,19 +519,29 @@ function publicationGap(component: Record<string, unknown>): string | null {
 
 /**
  * LIST-MEDIA-004 — listing spec §5. The size bound of each media role, read
- * from file metadata and never by decoding: 1 MiB for the icon, 300 KiB for
- * the social preview image (`ogImage`), 5 MiB for a screenshot or an overview
- * image. Dimensions are LIST-MEDIA-005, an `admission` rule this suite does not
+ * from file metadata and never by decoding: 1 MiB for the icon, 300 KiB each
+ * for the cover and the social preview image (`ogImage`), 5 MiB for a screenshot
+ * or an overview image. Dimensions are LIST-MEDIA-005, an `admission` rule this suite does not
  * decide.
  */
-export const MEDIA_BYTES = { icon: 1024 * 1024, ogImage: 300 * 1024, screenshot: 5 * 1024 * 1024, image: 5 * 1024 * 1024 } as const;
+export const MEDIA_BYTES = {
+  icon: 1024 * 1024,
+  cover: 300 * 1024,
+  ogImage: 300 * 1024,
+  screenshot: 5 * 1024 * 1024,
+  image: 5 * 1024 * 1024,
+} as const;
 type MediaRole = keyof typeof MEDIA_BYTES;
 const MEDIA_ROLE_NAMES: Record<MediaRole, string> = {
   icon: 'an icon',
+  cover: 'a cover',
   ogImage: 'a social preview image',
   screenshot: 'a screenshot',
   image: 'an overview image',
 };
+
+/** The fields that hold one picture each. Every other declared path is a screenshot. */
+const MEDIA_FIELDS: Record<string, MediaRole> = { '/spec/icon': 'icon', '/spec/cover': 'cover', '/spec/ogImage': 'ogImage' };
 
 /** LIST-MEDIA-001, LIST-MEDIA-002, LIST-MEDIA-003, LIST-MEDIA-004. */
 export function checkMedia(context: SemanticContext): Diagnostic[] {
@@ -543,7 +553,7 @@ export function checkMedia(context: SemanticContext): Diagnostic[] {
   const listingSpec = specOf(listing);
 
   for (const { pointer, value } of declaredMediaPaths(listingSpec)) {
-    const role: MediaRole = pointer === '/spec/icon' ? 'icon' : pointer === '/spec/ogImage' ? 'ogImage' : 'screenshot';
+    const role = MEDIA_FIELDS[pointer] ?? 'screenshot';
     found.push(...checkOneMediaPath(context, `${listing.label} ${pointer}`, value, role));
   }
 

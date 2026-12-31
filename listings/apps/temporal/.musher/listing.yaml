@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Temporal
+  tagline: Long jobs that survive a crash
   summary: >-
     Durable execution for long-running workflows and AI agents: a Temporal
     server on PostgreSQL with the Temporal Web UI behind your organization's
@@ -121,6 +122,7 @@ spec:
   supportURL: https://docs.temporal.io/self-hosted-guide
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-event-history.webp

@@ -1,7 +1,7 @@
 # The vendored specifications release
 
-`specifications-pack-v2.21.0.tar.gz` is release
-[`v2.21.0`](https://github.com/musher-dev/specifications/releases/tag/v2.21.0) of
+`specifications-pack-v2.22.0.tar.gz` is release
+[`v2.22.0`](https://github.com/musher-dev/specifications/releases/tag/v2.22.0) of
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications), byte
 for byte as published. `npm test` validates the catalog against it.
 

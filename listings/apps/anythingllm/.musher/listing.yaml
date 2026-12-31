@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: AnythingLLM
+  tagline: Ask questions of your own documents
   summary: >-
     Chat with your team's own documents in a self-hosted AnythingLLM: answers
     cite their sources, agents run tools, and embeddings stay in the deployment.
@@ -139,6 +140,7 @@ spec:
   supportURL: https://docs.anythingllm.com
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-workspace-chats.webp

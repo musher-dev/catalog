@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LiteLLM
+  tagline: One API for 100+ AI providers
   summary: >-
     LiteLLM, the OpenAI-compatible LLM gateway, in one stateless container in
     front of your organization's model. Deploy LiteLLM Stack for keys and
@@ -93,4 +94,5 @@ spec:
   supportURL: https://docs.litellm.ai
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: AIO Sandbox
+  tagline: A whole computer for an agent to use
   summary: >-
     Self-hosted sandbox computer for AI agents: Chromium, a shell, a file API,
     JupyterLab and code-server in one container, with an MCP server behind an
@@ -116,6 +117,7 @@ spec:
   supportURL: https://sandbox.agent-infra.com/guide/start/introduction
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-home.webp

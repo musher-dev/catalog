@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Grafana
+  tagline: Dashboards and alerts for what you run
   summary: >-
     Self-hosted Grafana dashboards and alerts for engineering teams, with
     Musher sign-in and a PostgreSQL database already connected
@@ -148,6 +149,7 @@ spec:
   supportURL: https://grafana.com/docs/grafana/latest/
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-dashboard.png

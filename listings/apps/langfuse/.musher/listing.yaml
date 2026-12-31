@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Langfuse
+  tagline: See what your AI did, and what it cost
   summary: >-
     LLM observability for teams running agents: Langfuse traces each call and
     manages prompts, evaluations and datasets, self-hosted with ClickHouse and
@@ -158,4 +159,5 @@ spec:
   supportURL: https://langfuse.com/self-hosting
   license: MIT AND LicenseRef-Langfuse-Enterprise
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

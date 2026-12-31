@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Cognee
+  tagline: Memory your agents can search
   summary: >-
     Self-hosted agent memory: Cognee turns documents and conversations into a
     knowledge graph that your agents store into and recall from over a private
@@ -142,4 +143,5 @@ spec:
   supportURL: https://docs.cognee.ai
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

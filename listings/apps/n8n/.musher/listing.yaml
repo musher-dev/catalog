@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: n8n
+  tagline: Automate steps between the tools you use
   summary: >-
     n8n is fair-code workflow automation for technical teams. Self-host its
     node editor, with 400+ integrations, a JavaScript code node and webhooks
@@ -110,4 +111,5 @@ spec:
   supportURL: https://docs.n8n.io
   license: SUL-1.0 AND LicenseRef-n8n-Enterprise
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

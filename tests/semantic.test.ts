@@ -16,7 +16,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { discoverItems, type Item, type ItemDocuments } from './lib/catalog.ts';
-import { COVER_FILE } from './lib/cover.ts';
 import {
   checkApiKeys,
   checkBindings,
@@ -223,11 +222,9 @@ describe('the corpus as a whole', () => {
       const { context, documents } = await contextFor(item);
       if (!documents.listing?.value) continue;
 
-      // No listing can name its cover until a released specification has the field
-      // (musher-dev/specifications#475). Then each declares it, and this goes.
-      const declared = new Set<string>([COVER_FILE]);
+      const declared = new Set<string>();
       const spec = documents.listing.value['spec'] as Record<string, unknown> | undefined;
-      for (const field of ['icon', 'ogImage']) {
+      for (const field of ['icon', 'cover', 'ogImage']) {
         const media = spec?.[field];
         if (typeof media === 'string') declared.add(media);
       }

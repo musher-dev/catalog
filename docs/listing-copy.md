@@ -38,6 +38,20 @@ tells and retired positioning vocabulary.
   a description, a category or a summary. Source: listing v2 §4 ("it is the
   item's own"); the page title appends "hosting", so the name stays bare.
 
+## `tagline`
+
+- **What someone gets, in at most 45 characters**: "Know when one of your sites
+  goes down". It is the one line under the name on a card, where the summary has
+  no room. Source: listing v2 §4, which sets the length and refuses a second line.
+- **Written for a person who has not heard of the tool.** What it is belongs in
+  the summary: "Self-hosted uptime monitor" says less than the line above.
+- **Starts with a capital and has no full stop, and does not repeat the name**,
+  which stands beside it.
+- **Only what the app does today**, and something a neighbour in its category
+  could not say.
+- Check: `storefront.test.ts` (one on every listing, no name, no full stop, no
+  two alike).
+
 ## `summary`
 
 - **Plain text, 120 to 160 characters.** No Markdown: the storefront never

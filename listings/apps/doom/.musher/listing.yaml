@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Doom
+  tagline: The 1993 shooter, in a browser tab
   summary: >-
     Play the 1993 Doom shareware episode in a browser tab, streamed from a
     self-hosted Chocolate Doom over KasmVNC, with no install and no second
@@ -91,4 +92,5 @@ spec:
   supportURL: https://docs.kasm.com
   license: GPL-2.0-or-later AND LicenseRef-Doom-Shareware
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

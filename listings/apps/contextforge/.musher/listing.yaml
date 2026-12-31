@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: ContextForge MCP Gateway
+  tagline: One address for all your agents' tools
   summary: >-
     Self-hosted MCP gateway and registry from IBM. Federate MCP servers and
     REST APIs into virtual servers, so each agent gets one endpoint and one
@@ -137,4 +138,5 @@ spec:
   supportURL: https://ibm.github.io/mcp-context-forge/
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: LLM Endpoint
+  tagline: Connect an app to a language model
   summary: >-
     The building block that brings one language model connection into a
     blueprint: base URL, API key and model name, chosen once on the deploy form.
@@ -82,4 +83,5 @@ spec:
     - inference
     - endpoint
     - openai-compatible
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Metabase
+  tagline: Charts and dashboards from your database
   summary: >-
     Business intelligence for your team's databases: Metabase's dashboards,
     charts and SQL editor, self-hosted, with an MCP server that AI agents can
@@ -144,6 +145,7 @@ spec:
   supportURL: https://www.metabase.com/docs/latest/
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-explore-dimension.png

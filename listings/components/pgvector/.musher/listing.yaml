@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: PostgreSQL with pgvector
+  tagline: A database that also searches by meaning
   summary: >-
     Run PostgreSQL 17 with pgvector enabled as the vector store for RAG and
     agent memory: embeddings in ordinary tables, searched by distance in SQL
@@ -95,4 +96,5 @@ spec:
   supportURL: https://github.com/pgvector/pgvector#getting-started
   license: PostgreSQL
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -39,6 +39,9 @@ export function declaredMediaPaths(listingSpec: Record<string, unknown>): Declar
   const icon = listingSpec['icon'];
   if (typeof icon === 'string') declared.push({ pointer: '/spec/icon', value: icon });
 
+  const cover = listingSpec['cover'];
+  if (typeof cover === 'string') declared.push({ pointer: '/spec/cover', value: cover });
+
   const ogImage = listingSpec['ogImage'];
   if (typeof ogImage === 'string') declared.push({ pointer: '/spec/ogImage', value: ogImage });
 

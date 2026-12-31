@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Matomo
+  tagline: Web analytics, with the data kept by you
   summary: >-
     Self-hosted Matomo web analytics, a Google Analytics alternative that keeps
     visitor data in your own database: visits, campaigns, goals and reports
@@ -96,4 +97,5 @@ spec:
   supportURL: https://matomo.org/help/
   license: GPL-3.0-or-later
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

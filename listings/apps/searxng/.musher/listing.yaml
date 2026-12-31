@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: SearXNG
+  tagline: Web search that hides you from the engines
   summary: >-
     Private metasearch engine for your team, behind Musher sign-in. It queries
     Google, Bing, DuckDuckGo, Wikipedia and dozens more, with no tracking and
@@ -97,4 +98,5 @@ spec:
   supportURL: https://docs.searxng.org
   license: AGPL-3.0-or-later
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

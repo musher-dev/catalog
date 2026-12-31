@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Steel Browser
+  tagline: A browser your agents can drive
   summary: >-
     Self-hosted headless browser for AI agents: Steel Browser runs Chromium
     sessions your agents drive over CDP with Puppeteer or Playwright, or by REST
@@ -131,4 +132,5 @@ spec:
   supportURL: https://docs.steel.dev
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

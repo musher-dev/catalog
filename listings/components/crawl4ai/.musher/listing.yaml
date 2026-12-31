@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: Crawl4AI
+  tagline: Web pages in, clean Markdown out
   summary: >-
     Web crawler and scraper for LLM pipelines, self-hosted. Crawl4AI renders
     pages in headless Chromium and returns Markdown or JSON over a REST API and
@@ -112,4 +113,5 @@ spec:
   supportURL: https://docs.crawl4ai.com/core/self-hosting/
   license: LicenseRef-Crawl4AI
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

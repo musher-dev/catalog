@@ -78,6 +78,5 @@ use, rather than the one in its logo.
   already placed for this, so stay on it.
 - **No two alike.** `npm test` refuses a second copy of a drawing.
 
-The picture is 1200 by 900 pixels and at most 300 KiB, the size the
-[listing specification](https://github.com/musher-dev/specifications/pull/475) sets. The
-drawing itself is in [`tests/lib/cover.ts`](../tests/lib/cover.ts).
+The listing names the picture in `cover`. It is 1200 by 900 pixels and at most
+300 KiB, the size the listing specification sets. The drawing itself is in [`tests/lib/cover.ts`](../tests/lib/cover.ts).

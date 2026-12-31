@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Activepieces
+  tagline: Connect your tools without writing code
   summary: >-
     Self-hosted Activepieces, a no-code automation builder with hundreds of
     integrations, AI agents and an MCP server, for Zapier-style flows you
@@ -142,6 +143,7 @@ spec:
   supportURL: https://www.activepieces.com/docs
   license: MIT AND LicenseRef-Activepieces-Enterprise
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-agents.png

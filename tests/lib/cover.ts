@@ -24,7 +24,7 @@ export const COVER_SOURCE = 'cover.yaml';
 export const COVER_FILE = 'media/cover.png';
 export const COVER_WIDTH = 1200;
 export const COVER_HEIGHT = 900;
-/** What the listing specification allows a cover (musher-dev/specifications#475). */
+/** What the listing specification allows a cover (listing v2 §5). */
 export const COVER_MAX_BYTES = 307_200;
 
 /** The slab everything stands on, in steps, and the tallest a cover may build. */

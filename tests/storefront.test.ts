@@ -16,7 +16,8 @@
  * the summary floor, gettingStarted and supportURL, the banned "one-click",
  * "open source" only for an OSI licence, screenshot captions, the tag
  * vocabulary (tests/data/tags.txt), media provenance in docs/media.md and NOTICE,
- * and the listing 2.2 fields: FAQs, alternatives and the social preview card.
+ * the tagline and the cover a card is drawn from, and the listing 2.2 fields:
+ * FAQs, alternatives and the social preview card.
  * Those that read prose rather than fields apply to every listing, not only to
  * BLUEPRINT ones: a COMPONENT listing is public too.
  */
@@ -27,6 +28,7 @@ import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
 import { discoverItems, MEDIA_DIR } from './lib/catalog.ts';
+import { COVER_FILE, COVER_SOURCE } from './lib/cover.ts';
 import { REPO_ROOT } from './lib/paths.ts';
 
 /** Where Google cuts a desktop snippet, near enough. */
@@ -156,6 +158,9 @@ const RESERVED_SLUGS = new Set(['collections']);
 
 type Spec = {
   itemType?: string;
+  displayName?: string;
+  tagline?: string;
+  cover?: string;
   summary?: string;
   overview?: string;
   gettingStarted?: string;
@@ -241,6 +246,23 @@ describe('storefront quality', () => {
       .map((item) => item.slug)
       .filter((slug) => RESERVED_SLUGS.has(slug));
     assert.deepEqual(taken, [], `slugs the storefront reserves: ${taken.join(', ')}`);
+  });
+
+  it('gives every listing the line and the picture its card needs', () => {
+    // The five without a design leave the marketplace in #257.
+    const carded = listings.filter(({ root }) => fs.existsSync(path.join(path.dirname(root), COVER_SOURCE)));
+    const problems = carded.flatMap(({ slug, spec: { cover, displayName = '', tagline = '' } }) => [
+      ...(tagline === '' ? [`${slug} has no tagline`] : []),
+      ...(cover === COVER_FILE ? [] : [`${slug} does not declare ${COVER_FILE}`]),
+      ...(/^[A-Z0-9]/.test(tagline) ? [] : [`${slug}'s tagline does not start with a capital`]),
+      ...(/[.!]$/.test(tagline) ? [`${slug}'s tagline ends with a full stop`] : []),
+      ...(displayName !== '' && tagline.toLowerCase().includes(displayName.toLowerCase())
+        ? [`${slug}'s tagline repeats its name`]
+        : []),
+    ]);
+    assert.deepEqual(problems, []);
+    const lines = carded.map(({ spec }) => spec.tagline);
+    assert.deepEqual(lines.filter((line, index) => lines.indexOf(line) !== index), [], 'taglines used twice');
   });
 
   it('keeps every summary inside a search snippet', () => {

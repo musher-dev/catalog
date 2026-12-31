@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Open WebUI (full stack)
+  tagline: Private AI chat, ready for a growing team
   summary: >-
     Open WebUI for a growing team, with chats, accounts and RAG embeddings in
     PostgreSQL with pgvector and sessions in Valkey, in a database you can back
@@ -138,4 +139,5 @@ spec:
   supportURL: https://docs.openwebui.com
   license: LicenseRef-Open-WebUI
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Firecrawl
+  tagline: Turn websites into text an AI can read
   summary: >-
     Self-host Firecrawl's scrape, crawl and map API to turn websites into clean
     Markdown for AI agents and RAG, rendered in headless Chromium behind an API
@@ -133,4 +134,5 @@ spec:
   supportURL: https://docs.firecrawl.dev/contributing/self-host
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

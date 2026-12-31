@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: Hindsight
+  tagline: Long-term memory for AI agents
   summary: >-
     A self-hosted memory service for AI agents: Hindsight keeps facts and
     entities in a knowledge graph and recalls them over a REST API or MCP
@@ -95,4 +96,5 @@ spec:
   supportURL: https://hindsight.vectorize.io/developer/installation
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

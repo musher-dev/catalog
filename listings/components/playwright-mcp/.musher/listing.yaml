@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: Playwright MCP
+  tagline: Lets an agent click through websites
   summary: >-
     Give AI agents a headless Chromium browser over MCP. Microsoft's Playwright
     MCP server lets them navigate, read and click pages from accessibility
@@ -100,4 +101,5 @@ spec:
   supportURL: https://playwright.dev/docs/getting-started-mcp
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
