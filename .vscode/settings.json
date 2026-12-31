@@ -5,10 +5,10 @@
   // this repository adopts it. tests/spec.test.ts fails if these URLs and the
   // vendored pack disagree, so adopting a release updates both in one pull request.
   "yaml.schemas": {
-    "https://specifications.musher.dev/releases/v2.20.0/listing/listing.schema.json": "listings/*/*/.musher/listing.yaml",
-    "https://specifications.musher.dev/releases/v2.20.0/blueprint/blueprint.schema.json": "listings/*/*/.musher/blueprint.yaml",
-    "https://specifications.musher.dev/releases/v2.20.0/component/component.schema.json": "listings/*/*/.musher/components/*.yaml",
-    "https://specifications.musher.dev/releases/v2.20.0/model/model.schema.json": "models/*/model.yaml"
+    "https://specifications.musher.dev/releases/v2.21.0/listing/listing.schema.json": "listings/*/*/.musher/listing.yaml",
+    "https://specifications.musher.dev/releases/v2.21.0/blueprint/blueprint.schema.json": "listings/*/*/.musher/blueprint.yaml",
+    "https://specifications.musher.dev/releases/v2.21.0/component/component.schema.json": "listings/*/*/.musher/components/*.yaml",
+    "https://specifications.musher.dev/releases/v2.21.0/model/model.schema.json": "models/*/model.yaml"
   },
 
   // The corpus is authored YAML, not generated. Keep the formatter off it so a

@@ -59,8 +59,8 @@ export const VENDOR_DIR = path.join(REPO_ROOT, 'vendor', 'specifications');
  * nothing about a family's major.
  */
 export const RELEASE = {
-  version: '2.20.0',
-  archiveSha256: '67068873cba4755d057d1b10f0d5033ea993d5bbd08356acf4dcba610866a3b3',
+  version: '2.21.0',
+  archiveSha256: 'bca2125e22f006327a38656f0e7f8058bf3edccc4d7c166536afcd7967bed2a3',
 };
 
 /** The vendored archive. */
