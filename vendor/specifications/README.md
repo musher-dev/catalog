@@ -31,9 +31,7 @@ bytes that differ.
 2. Edit `RELEASE` in `tests/lib/spec-schemas.ts`: the version, and the archive's
    digest as GitHub records it
    (`gh release view v<X.Y.Z> -R musher-dev/specifications --json assets`).
-3. Point the editor at the same release: `yaml.schemas` in
-   [`.vscode/settings.json`](../../.vscode/settings.json).
-4. Run `npm test`, and migrate every item it rejects in the same pull request.
+3. Run `npm test`, and migrate every item it rejects in the same pull request.
 
 `changedIn`, for each family in the pack's `specification.json`, is the release that
 last changed it. The pack's version does not say a family's major: `major` in the

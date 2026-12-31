@@ -1,17 +1,17 @@
 /**
  * `npm run og:build` (`task og:build`): draw every listing's social preview
  * card to `<folder>/<slug>/media/og.png`, under `listings/` and `harnesses/templates/`, from its icon, `displayName` and
- * `summary` (lib/og-card.ts). Run it after changing any of the three;
- * `og-cards.test.ts` fails while a committed card is stale or missing.
+ * `summary` (tests/lib/og-card.ts). Run it after changing any of the three;
+ * `tests/og-cards.test.ts` fails while a committed card is stale or missing.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 import YAML from 'yaml';
 
-import { discoverItems } from './lib/catalog.ts';
-import { OG_FILE, OG_MAX_BYTES, cardFor } from './lib/og-card.ts';
-import { rel } from './lib/paths.ts';
+import { discoverItems } from '../tests/lib/catalog.ts';
+import { OG_FILE, OG_MAX_BYTES, cardFor } from '../tests/lib/og-card.ts';
+import { rel } from '../tests/lib/paths.ts';
 
 let written = 0;
 for (const item of discoverItems()) {

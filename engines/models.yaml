@@ -9,7 +9,7 @@
 # below. `testedOn` lists the engines that have served it on a Musher GPU. Offer a
 # model on an engine only once it is listed there.
 #
-# tests/musher-engines.test.ts holds the shape.
+# tests/engine-templates.test.ts holds the shape.
 models:
   - id: qwen3-4b
     name: Qwen3 4B

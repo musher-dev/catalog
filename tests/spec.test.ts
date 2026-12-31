@@ -10,10 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import ts from 'typescript';
-
-import { REPO_ROOT } from './lib/paths.ts';
-import { ARCHIVE, FAMILIES, KIND_OF, RELEASE, VENDOR_DIR, externalRefs, loadAllSchemas, loadSchema, packRoot } from './lib/spec-schemas.ts';
+import { ARCHIVE, FAMILIES, KIND_OF, RELEASE, VENDOR_DIR, externalRefs, loadSchema, packRoot } from './lib/spec-schemas.ts';
 
 describe('musher-dev/specifications', () => {
   it('vendors exactly the pinned pack, and nothing else', () => {
@@ -56,33 +53,4 @@ describe('musher-dev/specifications', () => {
       });
     });
   }
-});
-
-/**
- * The editor's schemas are the suite's. `.vscode/settings.json` points the YAML
- * extension at a schema for each family, and it has to be the one in the pinned
- * pack: an alias or an older release lets the editor accept, or flag, a document
- * that `npm test` judges the other way. A bundle's `$id` is the exact URL it is
- * served at, so the URL is read from the pack.
- */
-describe('editor settings', () => {
-  const GLOBS: Record<string, string> = {
-    listing: 'listings/*/*/.musher/listing.yaml',
-    blueprint: 'listings/*/*/.musher/blueprint.yaml',
-    component: 'listings/*/*/.musher/components/*.yaml',
-    model: 'models/*/model.yaml',
-    agent: 'listings/agents/*/.musher/agent.yaml',
-  };
-
-  it('points the editor at every family of the pinned pack', async () => {
-    // JSON with comments, which JSON.parse refuses. TypeScript's tsconfig
-    // reader is the JSONC parser already in this repository's toolchain.
-    const file = path.join(REPO_ROOT, '.vscode', 'settings.json');
-    const { config, error } = ts.parseConfigFileTextToJson(file, fs.readFileSync(file, 'utf8'));
-    assert.equal(error, undefined, '.vscode/settings.json does not parse');
-
-    const bundles = await loadAllSchemas();
-    const schemas = config?.['yaml.schemas'];
-    assert.deepEqual(schemas, Object.fromEntries(bundles.map(({ family, schema }) => [schema['$id'], GLOBS[family]])));
-  });
 });

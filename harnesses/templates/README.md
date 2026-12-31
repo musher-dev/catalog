@@ -18,7 +18,7 @@ The images they are to run in are built in [`images/`](../images/README.md).
 [#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets [every contract](../../docs/item-contracts.md), and `npm test`, Vale and typos read
 it as they read `listings/`. On top of that,
-[`tests/musher-agents.test.ts`](../../tests/musher-agents.test.ts) holds what is particular to it:
+[`tests/harness-templates.test.ts`](../../tests/harness-templates.test.ts) holds what is particular to it:
 
 - its slug is `musher-agent-<harness>`, a prefix no item under
   `listings/` takes, and no slug appears in two folders;

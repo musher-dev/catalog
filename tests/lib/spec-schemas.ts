@@ -188,8 +188,6 @@ export function loadSchema(family: Family): Promise<FetchedSchema> {
   return pending;
 }
 
-export const loadAllSchemas = (): Promise<FetchedSchema[]> => Promise.all(FAMILIES.map(loadSchema));
-
 async function resolveSchema(family: Family): Promise<FetchedSchema> {
   const file = path.join(specificationDir(family), `${family}.schema.json`);
   const origin = `${path.relative(REPO_ROOT, ARCHIVE)}:${path.relative(packRoot(), file)}`;
