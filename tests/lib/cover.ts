@@ -8,11 +8,10 @@
  * `covers.test.ts` fails when the two differ. As with og-card.ts, nothing here
  * reads the system, so the same design is the same bytes on every machine.
  *
- * The plane is the one `@musher-dev/isometric` gives every Musher figure (a 2:1
- * projection, lit from the top left), and the colours are the design system's
- * chart colours. Both are copied, because that package is private and this
- * repository's dependencies are public ones. `covers.test.ts` pins the plane's
- * points to the package's.
+ * The plane is the one every Musher figure stands on (a 2:1 projection, lit from
+ * the top left), and the colours are the design system's chart colours. Both are
+ * copied here, because this repository's dependencies are public ones.
+ * `covers.test.ts` pins the plane's points.
  */
 import fs from 'node:fs';
 import path from 'node:path';

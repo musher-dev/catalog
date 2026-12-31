@@ -1,6 +1,6 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
 color: gold
-shows: One question goes to six search engines, and none of them sees who asked.
+shows: One question goes to six search engines, and their answers come back as one.
 draw:
   - wire: [[4, 3], [1.3, 1.1]]
     dashed: true

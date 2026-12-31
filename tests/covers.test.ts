@@ -34,7 +34,7 @@ const sound = { color: 'teal', shows: 'A block that stands for one thing.', draw
 
 describe('covers', () => {
   it('stand on the plane every Musher figure uses', () => {
-    // What createPlane({ x: 548, y: 84 }, 25.8).project(…) of @musher-dev/isometric 1.1.0 answers.
+    // Where our other figures put these points, at this origin and size.
     assert.deepEqual(project(0, 0), { x: 548, y: 84 });
     const { x, y } = project(8, 6, 1);
     assert.deepEqual([Math.round(x * 10) / 10, Math.round(y * 10) / 10], [651.2, 393.6]);
