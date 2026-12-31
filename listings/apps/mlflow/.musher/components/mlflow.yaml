@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 16
+  revision: 17
   description: >-
     MLflow tracking server with its own login, its metadata store, user store
     and proxied artifacts on one volume.
@@ -33,6 +33,15 @@ spec:
     # come from MLFLOW_AUTH_ADMIN_*, which take precedence over the file.
     # The printf format is one single-quoted shell word; folding it would put
     # a space inside the file it writes.
+    #
+    # Then, once per volume, it moves the provider keys that MLflow's gateway
+    # saved to this deployment's own passphrase. Without one MLflow encrypts
+    # them with a passphrase that is in its source (DEFAULT_KEK_PASSPHRASE,
+    # utils/crypto.py, v3.19.0), as this item did before revision 17.
+    # rotate_kek changes only keys at the old version, so a second run changes
+    # nothing. It is called in Python, because its command line would show the
+    # passphrase to whoever lists the processes. If it fails, the server starts
+    # all the same, without the old keys, and the next start tries again.
     # yamllint disable rule:line-length
     command:
       - sh
@@ -41,6 +50,13 @@ spec:
         set -eu;
         printf '[mlflow]\ndefault_permission = %s\ndatabase_uri = %s\nauthorization_function = mlflow.server.auth:authenticate_request_basic_auth\n'
         "$MLFLOW_AUTH_DEFAULT_PERMISSION" "$MLFLOW_AUTH_DATABASE_URI" > "$MLFLOW_AUTH_CONFIG_PATH";
+        [ -e /mlflow/.keys-moved ] || {
+        MLFLOW_CRYPTO_KEK_VERSION=1 python3 -c 'import os; from mlflow.cli.crypto import rotate_kek; from mlflow.utils import crypto;
+        new = os.environ["MLFLOW_CRYPTO_KEK_PASSPHRASE"];
+        os.environ["MLFLOW_CRYPTO_KEK_PASSPHRASE"] = crypto.DEFAULT_KEK_PASSPHRASE;
+        rotate_kek.callback(new, os.environ["MLFLOW_BACKEND_STORE_URI"], True)'
+        > /tmp/keys-moved.log 2>&1 && touch /mlflow/.keys-moved ||
+        { tail -n 3 /tmp/keys-moved.log; echo "saved provider keys were not moved to the new passphrase"; }; };
         exec mlflow server --app-name basic-auth
     # yamllint enable rule:line-length
     endpoints:
@@ -233,6 +249,28 @@ spec:
         target:
           envVar: MLFLOW_FLASK_SERVER_SECRET_KEY
         description: Key the MLflow server signs its CSRF tokens with.
+      # MLflow warns at every start without it, and then encrypts with a
+      # passphrase that anyone can read in its source.
+      keyPassphrase:
+        schema:
+          type: string
+          minLength: 32
+        sensitive: true
+        required: true
+        target:
+          envVar: MLFLOW_CRYPTO_KEK_PASSPHRASE
+        description: >-
+          Passphrase MLflow encrypts saved provider keys with. Never change it
+          once a key is saved.
+      # Part of the encryption, not a label: version 1 is what MLflow's own
+      # passphrase wrote, and the start script moves those keys to version 2.
+      keyPassphraseVersion:
+        schema:
+          type: string
+        default: '2'
+        target:
+          envVar: MLFLOW_CRYPTO_KEK_VERSION
+        description: Version of the passphrase above, which each saved key records.
       authConfigPath:
         schema:
           type: string

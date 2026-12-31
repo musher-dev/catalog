@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: mlflow
-  revision: 16
+  revision: 17
   description: >-
     MLflow tracking server behind the platform's sign-in and its own login, on
     local SQLite and volume-backed artifacts, both overridable at deploy.
@@ -31,6 +31,8 @@ spec:
           parameter: authAdminPassword
         flaskSecretKey:
           parameter: flaskSecretKey
+        keyPassphrase:
+          parameter: keyPassphrase
         backendStoreURI:
           parameter: backendStoreURI
         artifactsDestination:
@@ -100,3 +102,10 @@ spec:
       ui:
         label: Server secret key
         order: 4
+    keyPassphrase:
+      generator:
+        byteLength: 32
+        encoding: HEX
+      ui:
+        label: Provider key passphrase
+        order: 6
