@@ -29,17 +29,15 @@ spec:
       The bucket is created when SeaweedFS starts, if it doesn't exist yet.
 
     ## Defaults
-    A single container runs `chrislusf/seaweedfs:4.53` in its all-in-one
-    `mini` mode, with the S3 API on port 8333 as a private endpoint, reachable
-    by your other workloads and not by the public internet. Objects and
-    metadata live on a 10 GiB persistent volume at `/data`. WebDAV, the admin
-    web UI, the Iceberg catalog, the Lance namespace and upstream's anonymous
-    telemetry are turned off. The component sets no compute size: the
-    blueprint or deployment that runs it chooses one.
+    SeaweedFS runs at a private address, reachable by your other workloads
+    and not by the public internet. Objects and metadata live on a 10 GiB
+    volume. WebDAV, the admin web UI, the Iceberg catalog, the Lance
+    namespace and upstream's anonymous telemetry are turned off. The
+    component sets no compute size: the blueprint or deployment that runs it
+    chooses one.
 
-    The component hands other nodes the endpoint URL, bucket, region
-    (`us-east-1`), access key ID and secret access key. Clients must use
-    path-style addressing (`forcePathStyle: true` in the AWS SDKs).
+    Clients use the region `us-east-1` and must use path-style addressing
+    (`forcePathStyle: true` in the AWS SDKs).
 
     ## Access and security
     The S3 endpoint refuses any request that isn't signed with the access
@@ -48,9 +46,8 @@ spec:
     are read each time the container starts, so changing them replaces the
     old key.
 
-    The signature check covers the S3 port only. SeaweedFS's master (9333),
-    volume server (9340) and filer (8888) also listen inside the container,
-    without authentication. They aren't declared endpoints, so nothing routes
+    The signature check covers the S3 API only. SeaweedFS's other servers
+    also listen inside the container, without authentication. Nothing routes
     to them, but don't treat the key as the only barrier around the data.
 
     ## Limitations
@@ -69,12 +66,11 @@ spec:
   faqs:
     - question: Does SeaweedFS replicate my data?
       answer: >-
-        No. It runs as one node on one 10 GiB volume at `/data`, so losing the volume loses the
-        data.
+        No. It runs as one node on one 10 GiB volume, so losing the volume loses the data.
     - question: Which S3 settings does a client need for SeaweedFS?
       answer: >-
-        The endpoint URL on port 8333, the bucket, the region `us-east-1`, the access key ID and
-        secret, and path-style addressing (`forcePathStyle: true` in the AWS SDKs).
+        The endpoint URL, the bucket, the region `us-east-1`, the access key ID and secret, and
+        path-style addressing (`forcePathStyle: true` in the AWS SDKs).
     - question: Does SeaweedFS have a web console?
       answer: >-
         No. The admin web UI is off. Manage objects with any S3 client.

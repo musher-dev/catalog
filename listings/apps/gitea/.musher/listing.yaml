@@ -60,15 +60,11 @@ spec:
       `Authorization: token <token>` or `Bearer`, or with Basic auth.
 
     ## Defaults
-    Two containers and a one-time setup job. The first container runs
-    `docker.gitea.com/gitea:28.3.0-rootless` on 1 vCPU and 2 GiB, with the web
-    UI, Git over HTTPS and the API on port 3000 behind the platform's HTTPS
-    edge and sign-in. Repositories, attachments, packages and Gitea's app.ini
-    live on a 20 GiB volume at `/var/lib/gitea`. The second container is a
-    private PostgreSQL 17 server (1 vCPU, 1 GiB) on a 10 GiB volume that only
-    Gitea can reach. The database password is generated, and you can reveal
-    it on the Deployment tab. The setup job uses Gitea's own CLI to create
-    the admin account and register Musher as a sign-in source, then exits.
+    Gitea runs on 1 vCPU and 2 GiB of memory, with a 20 GiB volume for
+    repositories, attachments, packages and its settings file. A private
+    PostgreSQL 17 database (1 vCPU, 1 GiB) that only Gitea can reach has a
+    10 GiB volume of its own. The database password is generated, and you
+    can reveal it on the Deployment tab.
 
     Every page and API read requires a signed-in user. Gitea's check for new
     releases is turned off.
@@ -119,8 +115,8 @@ spec:
         so a workflow fetches the repository with a bearer header instead.
     - question: How much storage does Gitea get?
       answer: >-
-        A 20 GiB volume at `/var/lib/gitea` for repositories, attachments, packages and `app.ini`,
-        and a private PostgreSQL 17 database on its own 10 GiB volume.
+        A 20 GiB volume for repositories, attachments, packages and its settings file, and a private
+        PostgreSQL 17 database on its own 10 GiB volume.
     - question: How do I update Gitea?
       answer: >-
         Gitea migrates its database schema when it starts on a newer version. The move is one-way,

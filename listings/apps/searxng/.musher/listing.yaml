@@ -33,25 +33,21 @@ spec:
     - Preferences that stay in your own browser
 
     ## Defaults
-    One node runs `searxng/searxng:2026.11.12-de722ab1b` on port 8080 behind
-    the platform's HTTPS edge, on 1 vCPU and 1 GiB. It keeps no volume:
-    settings come from the environment on every start, preferences live in
-    each browser's cookie, and SearXNG keeps no search history. The secret key
-    that signs image-proxy links is generated at deploy. Result images load
-    through the deployment (the image proxy), so the sites that host them
-    never see your team's browsers.
+    SearXNG runs on 1 vCPU and 1 GiB of memory. It keeps no volume:
+    preferences live in each browser's cookie, and SearXNG keeps no search
+    history. Result images load through the deployment (the image proxy), so
+    the sites that host them never see your team's browsers.
 
     ## Access and security
     The deployment's URL is behind Musher sign-in: only members of your
     organization reach the search page. SearXNG has no accounts of its own,
     so there is no second password. Because only signed-in members can reach
-    it, SearXNG's bot-protection limiter is off, and no Valkey server runs
-    beside it.
+    it, SearXNG's bot-protection limiter is off.
 
     ## Limitations
     - Results come back as HTML pages only. SearXNG enables its JSON, CSV and
-      RSS formats only through a settings file, and this deployment configures
-      SearXNG from environment variables alone. Agents and tools that call
+      RSS formats only through a settings file, which this deployment does
+      not have. Agents and tools that call
       `/search?format=json`, including Open WebUI's web search, get `403`.
     - Some engines rate-limit or challenge requests from cloud IP addresses.
       SearXNG suspends an engine for a while after errors and serves results
@@ -68,8 +64,8 @@ spec:
     - question: Does SearXNG on Musher return JSON results?
       answer: >-
         No. Results come back as HTML pages only, because SearXNG enables JSON, CSV and RSS only
-        through a settings file and this deployment configures it from environment variables.
-        Tools that call `/search?format=json`, Open WebUI's web search included, get `403`.
+        through a settings file, which this deployment does not have. Tools that call
+        `/search?format=json`, Open WebUI's web search included, get `403`.
     - question: Does SearXNG keep a search history?
       answer: >-
         No. The deployment has no volume, SearXNG keeps no search history, and preferences live

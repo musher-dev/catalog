@@ -14,10 +14,9 @@ spec:
     [Firecrawl](https://www.firecrawl.dev) is an open-source API, licensed
     under AGPL-3.0, that turns websites into LLM-ready data. Give it a URL and
     it returns the page as clean markdown, HTML, links or metadata; give it a
-    site and it crawls the pages under it. This item runs the whole
-    self-hosted stack upstream ships in its Docker Compose file, as six nodes
-    in one deployment, and puts an API-key check in front of it, because
-    self-hosted Firecrawl has none of its own.
+    site and it crawls the pages under it. This listing runs the self-hosted
+    stack that upstream ships, and puts an API-key check in front of it,
+    because self-hosted Firecrawl has none of its own.
 
     ## When to use
     - Your agents, RAG pipelines or MCP clients need web pages as markdown,
@@ -35,38 +34,24 @@ spec:
     - Headless Chromium, for pages that need a browser
 
     ## Defaults
-    - **`gateway`**: `caddy:2.11.9-alpine` on port 8080, the deployment's
-      public HTTPS endpoint. It forwards a request only when it carries
-      `Authorization: Bearer <API key>` and answers `401` to anything else.
-      1 vCPU / 1 GiB.
-    - **`api`**: `ghcr.io/firecrawl/firecrawl:2.11.737` on port 3002,
-      private. Upstream's harness runs the API, the queue worker, the extract
-      worker, two NuQ scrape workers, the NuQ prefetch worker and the NuQ
-      reconciler in this one container. 2 vCPU / 4 GiB.
-    - **`browser`**: Firecrawl's Playwright service
-      (`ghcr.io/firecrawl/playwright-service:sha-8b950c45c8ca`) on port 3000,
-      private, rendering up to four pages at once in headless Chromium. 1 vCPU
-      / 2 GiB.
-    - **`db`**: Firecrawl's NuQ PostgreSQL image
-      (`ghcr.io/firecrawl/nuq-postgres:sha-a7a63b4bfabf`, PostgreSQL 17 with
-      pg_cron), holding the job queue and crawl results on a 10 GiB volume.
-      1 vCPU / 1 GiB.
-    - **`queue`**: `rabbitmq:4.4.0-alpine`, private, behind a generated
-      password. 1 vCPU / 1 GiB, no volume.
-    - **`cache`**: `redis:8.10.3-alpine` with append-only persistence on a
-      5 GiB volume, behind a generated password. 1 vCPU / 1 GiB.
+    The job queue and the crawl results are in PostgreSQL, on a 10 GiB
+    volume. Crawl state is in Redis, on a 5 GiB volume. Up to four pages
+    render at once in headless Chromium. The whole deployment takes 7 vCPU
+    and 10 GiB of memory, of which the scraping workers have 2 vCPU and
+    4 GiB.
 
-    Every address and credential is wired between the nodes, so nothing is
-    typed at deploy. The API key and the three internal passwords are
-    generated; copy the API key from the deployment's Deployment tab.
+    There is nothing to type at deploy. The API key and the internal
+    passwords are generated; copy the API key from the deployment's
+    Deployment tab.
 
     ## Access and security
-    Only the `gateway` node is public. The Firecrawl API behind it serves
-    every request it receives as one team with no usage limits, which is how
-    upstream runs self-hosted, so the gateway's key check is the only thing between it
-    and the internet. Treat the API key like a password: anyone holding it
-    can make this deployment fetch any public URL. The Playwright service
-    refuses to load private network addresses. The queue's admin UI is off.
+    Firecrawl serves every request it receives as one team with no usage
+    limits, which is how upstream runs self-hosted. So every request must
+    carry `Authorization: Bearer <API key>`, and anything else is answered
+    with `401`. That key check is the only thing between Firecrawl and the
+    internet. Treat the API key like a password: anyone holding it can make
+    this deployment fetch any public URL. The browser refuses to load
+    private network addresses.
 
     ## Limitations
     - **No LLM features.** `/extract`, JSON-format scrapes, summaries and
@@ -82,11 +67,6 @@ spec:
     - **One key.** Self-hosted Firecrawl has no accounts, teams or credits,
       so there is one API key for every client. Rotating it means
       redeploying with a new value.
-
-    ## Upgrades
-    Upstream builds a new `2.11.<n>` image from every merge to its main
-    branch. Moving the `api` and `browser` images forward together is a
-    redeploy; the queue schema in `db` is created once, on first boot.
   gettingStarted: |
     1. Copy the **API key** from the deployment's Deployment tab and set
        it as `FIRECRAWL_API_KEY` in your shell.
@@ -110,9 +90,10 @@ spec:
   faqs:
     - question: Does self-hosted Firecrawl on Musher need an API key?
       answer: >-
-        Yes. Self-hosted Firecrawl has no key check of its own, so a gateway in front of it forwards
-        only requests that carry `Authorization: Bearer <API key>`. Copy the **API key** from the
-        Deployment tab. There is one key for every client, and rotating it means redeploying.
+        Yes. Self-hosted Firecrawl has no key check of its own, so one stands in front of it and
+        passes on only requests that carry `Authorization: Bearer <API key>`. Copy the **API key**
+        from the Deployment tab. There is one key for every client, and rotating it means
+        redeploying.
     - question: Does Firecrawl's /extract work when self-hosted on Musher?
       answer: >-
         No. `/extract`, JSON-format scrapes and summaries call OpenAI's Responses API, which the
@@ -124,13 +105,12 @@ spec:
         server) and the API key to the key from the Deployment tab.
     - question: Does self-hosted Firecrawl render JavaScript?
       answer: >-
-        Yes. Requests go through Firecrawl's Playwright service in headless Chromium first, up to
-        four pages at once, with a plain HTTP fetch as the fallback. Fire-engine, the cloud-only
-        anti-bot engine, is not included.
+        Yes. Requests go through headless Chromium first, up to four pages at once, with a plain
+        HTTP fetch as the fallback. Fire-engine, the cloud-only anti-bot engine, is not included.
     - question: Where does Firecrawl keep its crawl results?
       answer: >-
-        In Firecrawl's NuQ PostgreSQL 17 database on a 10 GiB volume, beside a Redis cache on a
-        5 GiB volume and a RabbitMQ queue with no volume.
+        In a private PostgreSQL 17 database on a 10 GiB volume, beside a Redis cache on a 5 GiB
+        volume.
   alternatives:
     - listingRef: crawl4ai
     - name: Apify

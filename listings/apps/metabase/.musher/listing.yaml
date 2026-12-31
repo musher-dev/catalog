@@ -45,13 +45,10 @@ spec:
     **Admin > People**. They also need to be able to sign in to Musher.
 
     ## Defaults
-    Two containers and a one-time setup job. The first container runs
-    `metabase/metabase:v0.65.4.3`, the open-source edition, on 2 vCPU and
-    4 GiB, with the web UI and API on port 3000 behind the platform's HTTPS
-    edge and sign-in. The second container is a private PostgreSQL 17 server,
-    on 1 vCPU and 1 GiB, that only Metabase can reach. It holds all of
-    Metabase's own data (people, questions, dashboards, saved connections) on
-    a 10 GiB volume. Metabase itself keeps nothing on disk.
+    Metabase's open-source edition runs on 2 vCPU and 4 GiB of memory. All
+    of its own data (people, questions, dashboards, saved connections) is in
+    a private PostgreSQL 17 database that only Metabase can reach, on 1 vCPU
+    and 1 GiB with a 10 GiB volume.
 
     Metabase encrypts saved database credentials with a generated encryption
     key, signs sessions with a generated session key, and requires passwords
@@ -106,18 +103,18 @@ spec:
         in when the client opens your browser.
     - question: Where does Metabase keep its dashboards and questions?
       answer: >-
-        In a private PostgreSQL 17 server on a 10 GiB volume that only Metabase can reach.
-        Metabase itself keeps nothing on disk. Keep the **Encryption key** with any database
-        backup, because saved connections can't be read without it.
+        In a private PostgreSQL 17 database on a 10 GiB volume that only Metabase can reach. Keep
+        the **Encryption key** with any database backup, because saved connections can't be read
+        without it.
     - question: Do Metabase public links and embeds work on Musher?
       answer: >-
         No. Public sharing links are off, and embedding pages are served behind Musher's
         sign-in, so embeds don't load on outside sites.
     - question: Which edition of Metabase does Musher run?
       answer: >-
-        The open-source edition, `metabase/metabase:v0.65.4.3`, under AGPL-3.0. Single sign-on
-        with OIDC, SAML or JWT is a paid Metabase feature, and Metabot needs an AI provider you
-        add with your own key in **Admin > AI**.
+        The open-source edition, under AGPL-3.0. Single sign-on with OIDC, SAML or JWT is a paid
+        Metabase feature, and Metabot needs an AI provider you add with your own key in **Admin >
+        AI**.
   alternatives:
     - name: Apache Superset
       url: https://superset.apache.org

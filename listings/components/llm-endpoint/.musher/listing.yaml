@@ -21,16 +21,14 @@ spec:
     calls.
 
     ## How it is used
-    An application that calls a language model declares three ordinary
-    inputs, a base URL, a credential and a model name, and the blueprint
-    wires them to this node's three outputs: `baseURL`, `apiKey` (marked
-    sensitive) and `model`. The deploy form asks for a language model
-    **once**, and defaults to the one your organization already configured,
-    so a fresh deployment works without pasting a key into it.
+    The deploy form asks for a language model **once**, and defaults to the
+    one your organization already configured, so a fresh deployment works
+    without pasting a key into it. The blueprint then gives the address, the
+    key and the model name to every part that calls the model.
 
-    Because all three values come from one node, and that node takes the
-    connection whole, they can never disagree. Replacing the model later
-    replaces the endpoint and the credential with it.
+    Because all three values come from one connection, they can never
+    disagree. Replacing the model later replaces the endpoint and the
+    credential with it.
 
     ## When to use
     - You already pay for a hosted model API and want a chat UI or agent
