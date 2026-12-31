@@ -224,6 +224,9 @@ export async function validatorFor(family: Family): Promise<ValidateFunction> {
   return validate;
 }
 
+/** A validator for a schema that is not one of the pack's. */
+export const validatorOf = (schema: Record<string, unknown>): ValidateFunction => ajv.compile(schema);
+
 /** Ajv errors as one readable block, deepest instance path first so the specific cause leads. */
 export function formatAjvErrors(errors: ErrorObject[] | null | undefined): string {
   return (errors ?? [])

@@ -22,11 +22,12 @@ location = "ghcr.io/musher-dev/musher-agent-openclaw"
 docs = "harnesses/images/README.md"
 
 # Gated: `contracts:breaking` fails when an item released before is gone, changes
-# kind or goes back a revision, unless a commit marks the break.
+# kind, goes back a revision, loses a parameter or a volume, or asks a new
+# question, unless a commit marks the break.
 [[interfaces]]
 id = "items"
 format = "data"
-description = "Each item's documents and images, the models an engine is offered with, and index.json, which describes every item."
+description = "Each item's documents and images, the models an engine is offered with, index.json, which describes every item, and changes.json, which says how each differs from the last release."
 definitions = [
   "listings/apps/**",
   "listings/components/**",
@@ -34,6 +35,7 @@ definitions = [
   "engines/templates/**",
   "engines/models.yaml",
   "models/**",
+  "contracts/*.schema.json",
 ]
 delivered_by = "content"
 compatibility = "gated"

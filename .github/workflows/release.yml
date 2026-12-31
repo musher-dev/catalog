@@ -104,6 +104,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0  # the earlier releases' tags, which this one is compared with
           persist-credentials: false
 
       # mise-action trusts the checkout's config for its own step only, and the
@@ -181,19 +182,31 @@ jobs:
           path: dist
 
       - name: Check the assets against their checksums
-        run: (cd dist && sha256sum --check --strict SHA256SUMS)
+        run: (cd dist/assets && sha256sum --check --strict SHA256SUMS)
 
       - name: Attest the release assets' build provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
         with:
-          subject-checksums: dist/SHA256SUMS
+          subject-checksums: dist/assets/SHA256SUMS
 
       # No --clobber: an asset already on the draft is never replaced, so a
       # retry after a partial upload fails loudly rather than swapping bytes.
       - name: Upload the assets to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" dist/assets/* --repo "$GITHUB_REPOSITORY"
+
+      # release-please wrote the notes from the commits. What an operator has to
+      # do goes above them, once: a re-run finds its heading there.
+      - name: Record what to import in the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > commits.md
+          if grep -qxF "$(head -n 1 dist/notes.md)" commits.md; then exit 0; fi
+          { cat dist/notes.md; echo; cat commits.md; } > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
       - name: Summarize the release assets
         run: |
@@ -202,7 +215,7 @@ jobs:
             echo "## Assets for $TAG"
             echo
             echo '```'
-            cat dist/SHA256SUMS
+            cat dist/assets/SHA256SUMS
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

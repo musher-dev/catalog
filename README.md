@@ -13,6 +13,7 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | [`harnesses/`](harnesses/README.md) | The harnesses Musher hosts agents on, their images and their scripts. **Live configuration** |
 | [`engines/`](engines/README.md) | The engines behind **Run a model** |
 | [`models/`](models/README.md) | One document for each AI model |
+| [`contracts/`](docs/revisions-and-releases.md#releases) | The JSON Schemas of what a release says about itself |
 | [`docs/`](docs/README.md) | The guides and the rules |
 
 An item is a folder with everything it needs in `.musher/`: a **listing** (its page

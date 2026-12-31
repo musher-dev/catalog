@@ -81,15 +81,19 @@ revision and is upserted on every import.
 
 ## Releases
 
-Each [release](https://github.com/musher-dev/catalog-content/releases) carries
-all of the content as one ZIP, `catalog-content-<version>.zip`. Use a release
-rather than a commit: its bytes never change, and each file's digest is on
-record.
+A [release](https://github.com/musher-dev/catalog-content/releases) is the
+contract with whoever uses this content: what it holds, what changed, and what to
+do about it. Use a release rather than a commit, because its bytes never change.
+
+It carries all of the content as one ZIP, `catalog-content-<version>.zip`, and
+its two records as files of their own, so reading them needs no large download.
 
 | In the ZIP | What it is |
 | --- | --- |
 | `listings/`, `harnesses/templates/`, `engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
-| `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
+| `changes.json` | How each item differs from the last release, whether that breaks anything, and what an operator does: import it or withdraw it |
+| `index.json` | Each item's name, kind, stage, revisions and container images, the release that last changed it, and a digest that changes when any of its files does |
+| `contracts/` | The JSON Schemas of those two records |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
 | `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |
 
@@ -103,10 +107,18 @@ gh attestation verify catalog-content-*.zip --repo musher-dev/catalog-content
 
 One version covers the whole repository, while each item keeps its own
 revisions. Before 1.0, a minor release may break something you rely on, and a
-patch never does. A break is an item that is gone, that changed kind, or whose
-document went back a revision. `task contracts:breaking` compares the content
-with the last release and fails unless a commit, or the pull request's title, is
-marked breaking, as `feat(listings)!: remove x` is.
+patch never does. `task contracts:breaking` compares the content with the last
+release and fails unless a commit, or the pull request's title, is marked
+breaking, as `feat(listings)!: remove x` is. A break is:
+
+- an item that is gone, changed kind, or whose document went back a revision;
+- a deploy parameter that is gone or renamed, because a deployment has a value
+  under the old name;
+- a parameter that now needs a value;
+- a volume that is gone or renamed, because a deployment's data is in it.
+
+`task contracts:changes` shows what the next release would ask of an operator. The
+same table opens the notes of every release.
 
 To release, merge the open `chore(release)` pull request, which
 [release-please](https://github.com/googleapis/release-please) keeps up to date.

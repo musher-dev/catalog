@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/musher-dev/catalog-content/blob/main/contracts/index.schema.json",
+  "title": "index.json",
+  "description": "Every item a release of catalog-content holds, in slug order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "kind",
+          "name",
+          "type",
+          "stage",
+          "path",
+          "digest",
+          "revisions",
+          "images",
+          "changed_in"
+        ],
+        "properties": {
+          "slug": {
+            "description": "The item's name, unique in the catalog. It never changes.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$"
+          },
+          "kind": {
+            "description": "What the item is for: `listing` is offered in the marketplace, `hosted-agent-template` is what hosted agents run on, and `model-engine-template` is what Run a model deploys.",
+            "enum": [
+              "listing",
+              "hosted-agent-template",
+              "model-engine-template"
+            ]
+          },
+          "name": {
+            "description": "The listing's displayName.",
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "description": "The listing's itemType: an app with all its parts, or one component.",
+            "enum": [
+              "BLUEPRINT",
+              "COMPONENT"
+            ]
+          },
+          "stage": {
+            "description": "The listing's lifecycleStage.",
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "description": "The item's root in the bundle.",
+            "type": "string",
+            "pattern": "/\\.musher$"
+          },
+          "digest": {
+            "description": "Changes when any file of the item does, its listing and images included. Moving the item does not change it.",
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "revisions": {
+            "description": "Each component and blueprint document's revision, by its path in the item.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "images": {
+            "description": "The container image each component runs, as it is pinned, by the component's path in the item. A component built from source has none.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "changed_in": {
+            "description": "The release that last changed any file of the item.",
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          }
+        }
+      }
+    }
+  }
+}

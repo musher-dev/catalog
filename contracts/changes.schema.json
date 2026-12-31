@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/musher-dev/catalog-content/blob/main/contracts/changes.schema.json",
+  "title": "changes.json",
+  "description": "How each item of a catalog-content release differs from the release before it, and what an operator does about it. An item that is the same is counted and not listed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "previous",
+    "items",
+    "unchanged",
+    "models"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "version": {
+      "description": "This release.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "previous": {
+      "description": "The release this one is compared with, or null for the first.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "unchanged": {
+      "description": "How many items are the same in both releases.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "description": "The items that differ, in slug order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "change",
+          "action",
+          "breaks",
+          "files",
+          "revisions",
+          "images",
+          "parameters",
+          "readme"
+        ],
+        "properties": {
+          "slug": {
+            "description": "The item's name, unique in the catalog. It never changes.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,61}[a-z0-9]$"
+          },
+          "name": {
+            "description": "The listing's displayName, from the last release that held the item.",
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "description": "What the item is for: `listing` is offered in the marketplace, `hosted-agent-template` is what hosted agents run on, and `model-engine-template` is what Run a model deploys.",
+            "enum": [
+              "listing",
+              "hosted-agent-template",
+              "model-engine-template"
+            ]
+          },
+          "change": {
+            "enum": [
+              "ADDED",
+              "CHANGED",
+              "REMOVED"
+            ]
+          },
+          "action": {
+            "description": "What an operator does in Backstage: import the item, or withdraw its listing.",
+            "enum": [
+              "IMPORT",
+              "WITHDRAW"
+            ]
+          },
+          "breaks": {
+            "description": "Why the change cannot be taken unread, one sentence each: an item, parameter or volume that is gone, or a parameter that now needs a value. Empty when nothing breaks.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "files": {
+            "description": "The files that differ, by their path in the item.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "revisions": {
+            "description": "The documents whose revision differs.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "document",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "document": {
+                  "type": "string"
+                },
+                "from": {
+                  "description": "The value in the previous release, or null when it had none.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "description": "The value in this release, or null when it has none.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "images": {
+            "description": "The components whose container image differs.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "component",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "from": {
+                  "description": "The value in the previous release, or null when it had none.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "to": {
+                  "description": "The value in this release, or null when it has none.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "parameters": {
+            "description": "The deploy parameters that came and went, by name.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "added",
+              "removed"
+            ],
+            "properties": {
+              "added": {
+                "description": "New in this release.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "removed": {
+                "description": "Gone since the previous release.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "readme": {
+            "description": "The item's README for engineers at this release, or null when it has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "models": {
+      "description": "The model documents under models/ that differ. They are no items, so nobody imports one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "change"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change": {
+            "enum": [
+              "ADDED",
+              "CHANGED",
+              "REMOVED"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

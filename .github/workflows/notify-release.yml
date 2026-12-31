@@ -1,0 +1,71 @@
+name: Notify Release
+
+# Tells platform-api that a release of this content exists, with the
+# `dependency-released` dispatch its maintain-dependency-badges.yml answers
+# (engineering-conventions EC-0033), as musher-dev/specifications does. Its badge
+# then changes at once. It also looks on a schedule, so a notice lost here is
+# late, not missed.
+#
+# release.yml publishes as the release GitHub App, so `release: published` starts
+# this. A run by hand sends the notice for a tag again.
+#
+# Dispatching to another repository needs a token with contents:write there, the
+# DEPENDENCY_DISPATCH_TOKEN secret. Without it the job says so and stops, green.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The published release to announce, such as v1.2.3.
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Dispatch dependency-released
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read  # read the release
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      # Whether the secret is set, never the secret: a condition cannot read `secrets`.
+      HAS_DISPATCH_TOKEN: ${{ secrets.DEPENDENCY_DISPATCH_TOKEN != '' }}
+    steps:
+      - name: Check the release is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release version (vX.Y.Z)"
+            exit 1
+          fi
+          draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          if [[ "$draft" != "false" ]]; then
+            echo "::error::$TAG is a draft, so nobody can download it yet"
+            exit 1
+          fi
+
+      - name: Report that no dispatch token is configured
+        if: env.HAS_DISPATCH_TOKEN != 'true'
+        run: echo "::notice::DEPENDENCY_DISPATCH_TOKEN is not set, so platform-api finds $TAG on its own schedule."
+
+      - name: Notify platform-api
+        if: env.HAS_DISPATCH_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDENCY_DISPATCH_TOKEN }}
+        run: |
+          gh api --method POST repos/musher-dev/platform-api/dispatches \
+            -f event_type=dependency-released \
+            -f 'client_payload[repository]=catalog-content' \
+            -f 'client_payload[output]=content' \
+            -f "client_payload[version]=${TAG#v}"

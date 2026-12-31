@@ -28,7 +28,7 @@ vars:
   # so they keep upstream's formatting (.config/prose/README.md). release-please
   # writes the changelog, and OpenClaw its third-party notices.
   MD_IGNORE: >-
-    "#node_modules" "#.config/prose/styles" "#CHANGELOG.md"
+    "#node_modules" "#dist" "#.config/prose/styles" "#CHANGELOG.md"
     "#harnesses/images/licenses/*/THIRD_PARTY_NOTICES.md"
   VALE_CONFIG: .config/prose/vale.ini
   TYPOS_CONFIG: .config/spelling/typos.toml
@@ -112,12 +112,17 @@ tasks:
       - task: test
 
   contracts:breaking:
-    desc: Fail when an item the last release held is gone or went back, and no commit marks the break
+    desc: Fail when the content breaks what the last release held, and no commit marks the break
     cmds:
       - node --disable-warning=ExperimentalWarning scripts/contracts.ts breaking
 
+  contracts:changes:
+    desc: Show what the next release would ask an operator to import or withdraw
+    cmds:
+      - node --disable-warning=ExperimentalWarning scripts/contracts.ts changes
+
   contracts:bundle:
-    desc: Build the release bundle of the committed content, and its SHA256SUMS, into dist/
+    desc: Build the release's assets and notes from the committed content, into dist/
     cmds:
       - node --disable-warning=ExperimentalWarning scripts/contracts.ts bundle
 
