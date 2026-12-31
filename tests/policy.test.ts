@@ -30,12 +30,21 @@ import {
   POLICY_CHECKS,
   runPolicyChecks,
 } from './lib/policy.ts';
+import { rel } from './lib/paths.ts';
 import { contextForItem, type Diagnostic, type SemanticContext } from './lib/semantic.ts';
+import { copies } from '../scripts/shared-components.ts';
 import { POLICY_EXCEPTIONS } from './policy-exceptions.ts';
 
 const items = discoverItems();
 
-const excused = (diagnostic: Diagnostic): boolean => POLICY_EXCEPTIONS[diagnostic.where]?.rule === diagnostic.code;
+/** The source of each app's copy of a shared component, by path: its exceptions hold for its copies too. */
+const SOURCES = new Map(copies().map(({ file, source }) => [rel(file), rel(source)]));
+const sourceOf = (where: string): string => {
+  const [file = '', ...pointer] = where.split('#');
+  return [SOURCES.get(file) ?? file, ...pointer].join('#');
+};
+
+const excused = ({ where, code }: Diagnostic): boolean => POLICY_EXCEPTIONS[sourceOf(where)]?.rule === code;
 
 const report = (diagnostics: Diagnostic[]): string[] =>
   diagnostics.filter((diagnostic) => !excused(diagnostic)).map((d) => `${d.code} at ${d.where}: ${d.message}`);

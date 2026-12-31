@@ -1,6 +1,6 @@
 # What this repository publishes, and what a consumer may rely on
-# (engineering-conventions EC-0007 and EC-0030). README.md, "Releases", says how
-# to use it.
+# (engineering-conventions EC-0007 and EC-0030). docs/revisions-and-releases.md
+# says how to use it.
 schema_version = 2
 
 [[outputs]]
@@ -10,7 +10,7 @@ description = "Every catalog listing, hosted-agent template and inference engine
 source = "catalog/"
 publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/catalog-content/releases"
-docs = "README.md#releases"
+docs = "docs/revisions-and-releases.md#releases"
 
 [[outputs]]
 id = "musher-agent-openclaw-image"
@@ -37,4 +37,4 @@ definitions = [
 delivered_by = "content"
 compatibility = "gated"
 audience = "public"
-docs = "README.md#releases"
+docs = "docs/revisions-and-releases.md#releases"

@@ -7,6 +7,9 @@
  * finding, so an exception cannot outlive its reason: fix the item, and the
  * stale entry has to go in the same change.
  *
+ * A shared component is excused once, at its source under `catalog/components/`,
+ * and its copies in the apps with it.
+ *
  * The groups below are the findings on `main` when the policy layer landed.
  * Each fix is a component text change, so a revision bump, and goes in its own
  * pull request; the list only shrinks.
@@ -47,7 +50,6 @@ const RUN_IDS = [
   'catalog/apps/firecrawl/.musher/components/firecrawl.yaml#',
   'catalog/apps/graphiti/.musher/components/graphiti-mcp.yaml#',
   'catalog/apps/graphiti/.musher/components/llm.yaml#',
-  'catalog/apps/graphiti/.musher/components/text-embeddings-inference.yaml#',
   'catalog/apps/metabase/.musher/components/bootstrap-admin.yaml#',
   'catalog/apps/metabase/.musher/components/metabase.yaml#',
   'catalog/apps/sim/.musher/blueprint.yaml#',

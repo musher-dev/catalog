@@ -100,7 +100,7 @@ tasks:
       - npm test
 
   # ===========================================================================
-  # Releases (README.md, "Releases")
+  # Releases (docs/revisions-and-releases.md, "Releases")
   #
   # The names are engineering-conventions' (IFACE-11): every repository others
   # build on answers to the same ones.
@@ -143,6 +143,22 @@ tasks:
     aliases: [check:types]
     cmds:
       - npm run typecheck
+
+  # ===========================================================================
+  # Writing listings (README.md)
+  # ===========================================================================
+
+  listing:new:
+    desc: Start an app, with the parts it needs connected — task listing:new -- my-app (README.md shows the rest)
+    cmds:
+      - node --disable-warning=ExperimentalWarning scripts/new-listing.ts {{.CLI_ARGS}}
+
+  sync:
+    desc: Write what is made from the items — preview cards, README lists, shared components, revisions.json
+    cmds:
+      - npm run -s og:build
+      - npm run -s lists:build
+      - npm run -s components:sync
 
   # ===========================================================================
   # Shared components (scripts/shared-components.ts): `npm test` fails when an

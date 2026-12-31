@@ -17,6 +17,11 @@ let written = 0;
 for (const item of discoverItems()) {
   if (item.listingPath === null) continue;
   const spec = (YAML.parse(fs.readFileSync(item.listingPath, 'utf8')) as { spec: Record<string, string> }).spec;
+  if (spec.icon !== undefined && !fs.existsSync(path.join(item.root, spec.icon))) {
+    console.error(`${item.slug}: no ${spec.icon} to draw the card from (ICONS.md)`);
+    process.exitCode = 1;
+    continue;
+  }
   const card = cardFor(item.root, spec);
   if (card.length > OG_MAX_BYTES) {
     console.error(`${item.slug}: card is ${card.length} bytes, over the ${OG_MAX_BYTES} LIST-MEDIA-004 allows`);
