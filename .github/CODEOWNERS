@@ -33,4 +33,8 @@
 /vendor/       @musher-dev/engineering
 /agents/       @musher-dev/engineering
 /hosting/images/  @musher-dev/engineering
+# The daily pin move (maintain-agent-images.yml) changes these alone. They have no
+# owner, so it merges on green checks. The lines name no one, so they win.
+/hosting/images/versions.env
+/hosting/images/licenses/
 /package.json  @musher-dev/engineering
