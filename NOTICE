@@ -71,6 +71,7 @@ Marks reproduced in this repository:
   - Steel Browser (Steel) (catalog/apps/steel-browser/.musher/media/)
   - Temporal (catalog/apps/temporal/.musher/media/)
   - SGLang (model-engines/templates/musher-engine-sglang/.musher/media/)
+  - Umami (catalog/apps/umami/.musher/media/)
   - Uptime Kuma (catalog/apps/uptime-kuma/.musher/media/)
   - Valkey (catalog/components/valkey/.musher/media/)
   - Vane, formerly Perplexica (catalog/apps/vane/.musher/media/)

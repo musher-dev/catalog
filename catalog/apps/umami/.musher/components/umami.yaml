@@ -1,0 +1,152 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    Umami web and product analytics (dashboard, tracker, collection endpoints
+    and MCP server in one Node.js process), on an external PostgreSQL database.
+spec:
+  type: SERVICE
+  workload:
+    source:
+      # PINNED. v3.5.1 is the latest release, 2 December 2026. Its command,
+      # scripts/start-docker.sh, checks the database, runs the migrations and
+      # then starts the server, on every interface whatever HOSTNAME holds.
+      image: ghcr.io/umami-software/umami:3.5.1
+    endpoints:
+      primary:
+        targetPort: 3000
+        protocol: HTTP
+        # Requests that carry no platform session. Umami's own sign-in,
+        # /api/auth, is not among them, so nobody outside the organization can
+        # try a password.
+        exemptibleRequests:
+          paths:
+            # What a visitor's browser loads and sends from a measured site: the
+            # tracker, the replay and heatmap recorder, and what each reports to
+            # (src/tracker/index.ts, src/recorder/index.js, v3.5.1).
+            - exact: /script.js
+            - exact: /recorder.js
+            - exact: /api/send
+            - exact: /api/record
+            # The same collection for servers, many events in a request.
+            - exact: /api/batch
+            # Tracking pixels and short links, which are made to be shared.
+            - /p
+            - /q
+            # Umami's MCP server, which takes an API key and nothing else
+            # (src/lib/mcp/auth.ts).
+            - exact: /mcp
+            # The recorder asks /api/websites/<id>/recorder for its settings, and
+            # an exempt path can't leave the id open. Every other route below
+            # /api/websites checks a session, a share token or an API key.
+            - /api/websites
+    # No volume: Umami keeps nothing on disk.
+    health:
+      # /api/heartbeat answers without the database (src/app/api/heartbeat/
+      # route.ts). The server only starts once the migrations have run, so a
+      # first answer also means that the database was reached. A first start has
+      # 300 s for them.
+      startup:
+        http:
+          endpoint: primary
+          path: /api/heartbeat
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 60
+      readiness:
+        http:
+          endpoint: primary
+          path: /api/heartbeat
+        timeoutSeconds: 5
+        failureThreshold: 3
+  contract:
+    inputs:
+      databaseURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: DATABASE_URL
+        description: PostgreSQL connection URL, with the role and its password.
+      # Required since 3.5.0. Umami refuses to work with an empty one.
+      appSecret:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: APP_SECRET
+        description: Key that signs sessions and derives anonymous visitor ids. Changing it signs everyone out.
+      twoFactorEncryptionKey:
+        schema:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        sensitive: true
+        required: true
+        target:
+          envVar: TWO_FACTOR_ENCRYPTION_KEY
+        description: Key that encrypts two-factor secrets, as 64 hexadecimal characters.
+      # A visit is counted and placed by the visitor's address. On Musher that
+      # address arrives in CF-Connecting-IP. X-Forwarded-For names the edge, so
+      # every visitor behind one edge server would look like the same person
+      # (host-config docs/viewer-access.md, "Forwarded headers").
+      clientIPHeader:
+        schema:
+          type: string
+        default: cf-connecting-ip
+        target:
+          envVar: CLIENT_IP_HEADER
+        description: Request header Umami reads a visitor's address from.
+      # The edge may name the country alone, and Umami then looks no further.
+      # Without it, Umami finds the region and the city too, in the GeoLite2
+      # database its image carries (src/lib/detect.ts, v3.5.1).
+      skipLocationHeaders:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: SKIP_LOCATION_HEADERS
+        description: Any value makes Umami find a visitor's location itself rather than from the edge's headers.
+      # Only '1' turns it on (src/app/mcp/route.ts, v3.5.1).
+      mcpEnabled:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: MCP_ENABLED
+        description: Whether Umami serves its MCP server at /mcp, as the literal string Umami parses.
+      disableTelemetry:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: DISABLE_TELEMETRY
+        description: Any value stops Umami from sending anonymous usage data upstream.
+      # The version is this item's to raise, so a notice in Umami helps nobody.
+      disableUpdates:
+        schema:
+          type: string
+        default: '1'
+        target:
+          envVar: DISABLE_UPDATES
+        description: Any value stops Umami from looking for a newer version.
+    outputs:
+      publicURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        description: Public https URL this deployment answers at.
+        from:
+          endpoint: primary
+          property: publicURL
+      address:
+        schema:
+          type: string
+        description: >-
+          Mesh-internal `host:port` of the Umami server, reachable only by
+          workloads in the same deployment, which the password job calls.
+        from:
+          endpoint: primary
+          property: privateAddress
