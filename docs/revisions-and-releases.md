@@ -74,9 +74,10 @@ copy of it, byte for byte.
    A comment above the image may hold it at a version on purpose.
 2. Change the tag, and the digest where there is one. Raise the revisions.
 3. Open the pull request. [`Validate Listing Upgrades`](../.github/workflows/validate-listing-upgrades.yml)
-   starts each changed item as the last release had it, writes something, and
-   starts the new version on the same volumes. `task test:upgrade -- <slug>` does the
-   same on your machine.
+   starts each item that the pull request changes as the last release had it, writes
+   something, and starts the new version on the same volumes. `task test:upgrade -- <slug>`
+   does the same on your machine. After a change to the test itself, run the workflow by
+   hand: it then tries every item that changed since the release.
 4. Read each job's log. It fails when a part does not start, or when something it
    wrote is gone. It prints the tables that have fewer rows, for you to judge.
 

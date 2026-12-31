@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       items:
-        description: Items to try, as a JSON list such as ["n8n"]. Empty tries those that changed.
+        description: Items to try, as a JSON list such as ["n8n"]. Empty tries all that changed since the release.
         type: string
         default: ""
 
@@ -62,8 +62,10 @@ jobs:
         id: pick
         env:
           ASKED: ${{ inputs.items }}
+          # A pull request tries what it changes itself. The rest was tried where it changed.
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          items="${ASKED:-$(npm run -s upgrade:test -- --changed)}"
+          items="${ASKED:-$(npm run -s upgrade:test -- --changed ${BASE:+--since "$BASE"})}"
           echo "items=$(jq -c . <<< "${items}")" >> "$GITHUB_OUTPUT"
           echo "Items: ${items}" >> "$GITHUB_STEP_SUMMARY"
 

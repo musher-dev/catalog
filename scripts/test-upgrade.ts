@@ -2,7 +2,8 @@
  * Tries an item's new version on the data of the last released one.
  *
  *   task test:upgrade -- n8n             start the released version, then this one on its volumes
- *   task test:upgrade -- --changed       the items whose images or parts differ from that release, as JSON
+ *   task test:upgrade -- --changed       the items that run differently from that release, as JSON
+ *   task test:upgrade -- --changed --since main   of those, the ones that main does not have yet
  *
  * Start the item as the last release had it, write something, note every table and its rows, replace
  * each container with the one the working tree describes, and look again. It fails when a part does
@@ -232,17 +233,26 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
   }
 }
 
-/** The items under `listings/` that a customer already runs, and whose parts are not what *from* released. */
-export function changed(from: string): string[] {
-  const parts = (root: string): string => {
-    const { nodes } = planOf(root);
-    return JSON.stringify(Object.entries(nodes).map(([name, { component }]) => [name, component.workload]));
-  };
+/** Everything about the item at *root* that a deployment runs on: not its comments, revisions and descriptions. */
+export const asRun = (root: string): string =>
+  JSON.stringify(planOf(root), (key, value: unknown) => (key === 'description' && typeof value === 'string' ? undefined : value));
+
+/**
+ * The items under `listings/` that a customer already runs, and that no longer run as *from* released
+ * them. With *since*, only those that differ from that commit too: the rest had their test there.
+ */
+export function changed(from: string, since?: string): string[] {
   return discoverItems(STOREFRONT_DIRS)
     .filter(({ root }) => {
       const item = path.relative(REPO_ROOT, root);
-      const listed = execFileSync('git', ['ls-tree', '-d', '--name-only', from, item], { encoding: 'utf8' });
-      return listed !== '' && parts(released(from, item)) !== parts(root);
+      const at = (reference: string): string | undefined => {
+        const listed = execFileSync('git', ['ls-tree', '-d', '--name-only', reference, item], { encoding: 'utf8' });
+        return listed === '' ? undefined : asRun(released(reference, item));
+      };
+      const now = asRun(root);
+      if (since !== undefined && at(since) === now) return false;
+      const before = at(from);
+      return before !== undefined && before !== now;
     })
     .map(({ slug }) => slug);
 }
@@ -250,10 +260,10 @@ export function changed(from: string): string[] {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values: options, positionals } = parseArgs({
     allowPositionals: true,
-    options: { from: { type: 'string' }, changed: { type: 'boolean' }, memory: { type: 'string', default: '3g' } },
+    options: { from: { type: 'string' }, since: { type: 'string' }, changed: { type: 'boolean' }, memory: { type: 'string', default: '3g' } },
   });
   const from = options.from ?? lastRelease();
-  if (options.changed) console.log(JSON.stringify(changed(from)));
+  if (options.changed) console.log(JSON.stringify(changed(from, options.since)));
   else {
     if (positionals.length === 0) throw new Error('name an item, such as `task test:upgrade -- n8n`');
     for (const slug of positionals) {
