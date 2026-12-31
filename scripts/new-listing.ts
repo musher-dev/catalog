@@ -86,7 +86,7 @@ const cache = (password: string): Part => ({
   ],
 });
 
-/** What `--with` takes: a component under `catalog/components/`, or `llm`. */
+/** What `--with` takes: a component under `listings/components/`, or `llm`. */
 export const PARTS: Readonly<Record<string, (slug: string) => Part>> = {
   postgres: sql,
   pgvector: sql,

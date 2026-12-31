@@ -12,10 +12,10 @@ export const REPO_ROOT: string = path.resolve(
 export const PROJECT_DIR = '.musher';
 
 /** The items that deploy a Blueprint: an app with all that it needs. */
-export const APPS_DIR: string = path.join(REPO_ROOT, 'catalog', 'apps');
+export const APPS_DIR: string = path.join(REPO_ROOT, 'listings', 'apps');
 
 /** The items that are one component, such as a database. */
-export const COMPONENTS_DIR: string = path.join(REPO_ROOT, 'catalog', 'components');
+export const COMPONENTS_DIR: string = path.join(REPO_ROOT, 'listings', 'components');
 
 /** The folders of what the storefront offers. The listing's `itemType` decides between them. */
 export const STOREFRONT_DIRS: readonly string[] = [APPS_DIR, COMPONENTS_DIR];
@@ -23,7 +23,7 @@ export const STOREFRONT_DIRS: readonly string[] = [APPS_DIR, COMPONENTS_DIR];
 /**
  * The listings kept for agent templates (pelorus ADR 0215, catalog#155): the
  * Blueprints behind Musher's hosted agents. Each is an item like any under
- * `catalog/` and is held to every rule an item is. The folder is what the
+ * `listings/` and is held to every rule an item is. The folder is what the
  * platform's import reads as "kept for agent templates", so an item never
  * moves between the two.
  */
@@ -34,7 +34,7 @@ export const MUSHER_AGENTS_DIR: string = path.join(REPO_ROOT, 'hosting', 'harnes
  * person picks from on the Console's Models page. Kept as `hosting/harnesses/` is,
  * and held to `tests/musher-engines.test.ts`.
  */
-export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'model-engines', 'templates');
+export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'engines', 'templates');
 
 /** Every folder that holds catalog items, one item directory per entry. */
 export const ITEM_DIRS: readonly string[] = [...STOREFRONT_DIRS, MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR];

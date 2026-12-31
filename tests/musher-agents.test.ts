@@ -8,7 +8,7 @@
  * holds these items to what any item is held to; this one holds what is
  * particular to them:
  *
- * - the slug is `musher-agent-<harness>`, and nothing under `catalog/` takes
+ * - the slug is `musher-agent-<harness>`, and nothing under `listings/` takes
  *   that prefix, so the folder and the name never disagree;
  * - the listing is a BLUEPRINT whose `agentParts` are exactly `HARNESS`,
  *   which is what a template revision may pin (platform-api#2377);
@@ -50,7 +50,7 @@ const keptSlugs = new Set(kept.map((item) => item.slug));
 describe('listings kept for agent templates', () => {
   it(`leaves the ${PREFIX} prefix to hosting/harnesses/`, () => {
     const taken = catalog.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
-    assert.deepEqual(taken, [], `catalog/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under hosting/harnesses/`);
+    assert.deepEqual(taken, [], `listings/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under hosting/harnesses/`);
   });
 
   it('is never named as an alternative', () => {

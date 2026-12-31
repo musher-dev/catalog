@@ -45,8 +45,8 @@ jobs:
             --max-retries 2
             --timeout 20
             --
-            'catalog/apps/*/.musher/listing.yaml'
-            'catalog/components/*/.musher/listing.yaml'
+            'listings/apps/*/.musher/listing.yaml'
+            'listings/components/*/.musher/listing.yaml'
             'hosting/harnesses/*/.musher/listing.yaml'
-            'model-engines/templates/*/.musher/listing.yaml'
+            'engines/templates/*/.musher/listing.yaml'
           fail: true

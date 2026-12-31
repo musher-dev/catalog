@@ -1,6 +1,6 @@
 /**
  * The model documents under `models/`: each is valid as the pinned release
- * says, and none disagrees with `model-engines/models.yaml`, which the platform
+ * says, and none disagrees with `engines/models.yaml`, which the platform
  * reads until it reads these.
  */
 import assert from 'node:assert/strict';
@@ -56,8 +56,8 @@ describe('model documents', () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it('agrees with model-engines/models.yaml', () => {
-    const file = path.join(REPO_ROOT, 'model-engines', 'models.yaml');
+  it('agrees with engines/models.yaml', () => {
+    const file = path.join(REPO_ROOT, 'engines', 'models.yaml');
     const { models } = YAML.parse(fs.readFileSync(file, 'utf8')) as { models: Preset[] };
     for (const preset of models) {
       const spec = specs.get(preset.id);

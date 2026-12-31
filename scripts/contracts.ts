@@ -33,10 +33,10 @@ export const INTERFACE = 'items';
 
 /** Each folder of items, and the kind of item it holds. */
 export const KINDS = {
-  'catalog/apps': 'listing',
-  'catalog/components': 'listing',
+  'listings/apps': 'listing',
+  'listings/components': 'listing',
   'hosting/harnesses': 'hosted-agent-template',
-  'model-engines/templates': 'model-engine-template',
+  'engines/templates': 'model-engine-template',
 } as const;
 export type Kind = (typeof KINDS)[keyof typeof KINDS];
 
@@ -46,12 +46,15 @@ export type Kind = (typeof KINDS)[keyof typeof KINDS];
  */
 const FORMER_FOLDERS: Readonly<Record<string, Kind>> = {
   'catalog/listings': 'listing',
+  'catalog/apps': 'listing',
+  'catalog/components': 'listing',
   'hosted-agents/templates': 'hosted-agent-template',
+  'model-engines/templates': 'model-engine-template',
 };
 const KIND_OF: Readonly<Record<string, Kind>> = { ...FORMER_FOLDERS, ...KINDS };
 
 /** What ships beside the items. */
-export const EXTRA_FILES = ['ICONS.md', 'LICENSE', 'NOTICE', 'model-engines/models.yaml'] as const;
+export const EXTRA_FILES = ['ICONS.md', 'LICENSE', 'NOTICE', 'engines/models.yaml'] as const;
 
 /** Committed files by their path in the repository. */
 export type Files = Map<string, Uint8Array>;

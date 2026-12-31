@@ -10,7 +10,7 @@ writes these files.
 ## Layout
 
 ```text
-catalog/<apps or components>/
+listings/<apps or components>/
 └── <slug>/                     # ONE self-contained item per directory
     └── .musher/
         ├── config.yaml         # marks the project and states its slug
@@ -25,11 +25,13 @@ catalog/<apps or components>/
             └── screenshots/*.png
 ```
 
-A listing's `itemType` decides its folder: `BLUEPRINT` in `catalog/apps/`,
-`COMPONENT` in `catalog/components/`. Agents that come configured will get
-`catalog/agents/`, with the first one.
+A listing's `itemType` decides its folder: `BLUEPRINT` in `listings/apps/`,
+`COMPONENT` in `listings/components/`.
 
-`hosting/harnesses/` and `model-engines/templates/` have the same layout. The directory name **is** the slug,
+Beside `.musher/`, an item's directory may hold a `README.md` for engineers and
+a `docker/` folder for an image we build. Neither is imported or released.
+
+`hosting/harnesses/` and `engines/templates/` have the same layout. The directory name **is** the slug,
 so slug uniqueness is structural, and `config.yaml` is the same five lines in
 every item, with that slug.
 

@@ -5,7 +5,7 @@
  *
  * A repo-local `componentRef` cannot leave its item's directory (blueprint spec
  * §4.1), so an app that runs PostgreSQL holds the file itself. Written by hand,
- * the copies drift apart. So the item under `catalog/components/` is the source,
+ * the copies drift apart. So the item under `listings/components/` is the source,
  * and an app's component of the same name is a copy of it, byte for byte, unless
  * `OWN_VERSIONS` says why that app has its own.
  *
@@ -44,7 +44,7 @@ export type Copy = {
 const named = (blueprint: string): string[] =>
   [...blueprint.matchAll(/^\s*componentRef:\s*["']?\.\/components\/([a-z0-9-]+)\.yaml/gm)].map((match) => match[1] as string);
 
-/** Each app's copy of a component under `catalog/components/`, those in *own* left out. */
+/** Each app's copy of a component under `listings/components/`, those in *own* left out. */
 export function copies(apps = discoverItems(APPS_DIR), sources = COMPONENTS_DIR, own = OWN_VERSIONS): Copy[] {
   const found: Copy[] = [];
   for (const app of apps) {

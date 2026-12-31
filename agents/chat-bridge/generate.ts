@@ -218,8 +218,8 @@ export type Stale = { file: string; problem: string };
 
 /** The folders holding items: the catalog's, and the listings kept for agent templates (catalog#155). */
 const ITEM_DIRS = [
-  path.join(REPO, 'catalog', 'apps'),
-  path.join(REPO, 'catalog', 'components'),
+  path.join(REPO, 'listings', 'apps'),
+  path.join(REPO, 'listings', 'components'),
   path.join(REPO, 'hosting', 'harnesses'),
 ];
 

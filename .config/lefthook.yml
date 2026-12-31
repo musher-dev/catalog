@@ -70,10 +70,10 @@ pre-commit:
       # A style or the view changes what every listing is held to, so the
       # whole corpus is linted, not only the staged files.
       glob:
-        - 'catalog/apps/*/.musher/listing.yaml'
-        - 'catalog/components/*/.musher/listing.yaml'
+        - 'listings/apps/*/.musher/listing.yaml'
+        - 'listings/components/*/.musher/listing.yaml'
         - 'hosting/harnesses/*/.musher/listing.yaml'
-        - 'model-engines/templates/*/.musher/listing.yaml'
+        - 'engines/templates/*/.musher/listing.yaml'
         - '.config/prose/**'
       run: task lint:prose
       fail_text: >-
@@ -82,10 +82,10 @@ pre-commit:
 
     - name: spelling
       glob:
-        - 'catalog/apps/*/.musher/listing.yaml'
-        - 'catalog/components/*/.musher/listing.yaml'
+        - 'listings/apps/*/.musher/listing.yaml'
+        - 'listings/components/*/.musher/listing.yaml'
         - 'hosting/harnesses/*/.musher/listing.yaml'
-        - 'model-engines/templates/*/.musher/listing.yaml'
+        - 'engines/templates/*/.musher/listing.yaml'
       run: typos --config .config/spelling/typos.toml {staged_files}
       fail_text: >-
         typos found a misspelling in a listing. Fix it, or allow a product

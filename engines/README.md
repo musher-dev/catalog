@@ -12,7 +12,7 @@ What a model *is* has its own document, in [`models/`](../models/README.md).
 
 ## Rules of this folder
 
-`model-engines/templates/` holds the engines behind **Run a model** on the
+`engines/templates/` holds the engines behind **Run a model** on the
 Console's Models page: vLLM, the default, SGLang and llama.cpp. They are kept as
 the agents' listings are: same layout, same contracts, and never offered in the
 catalog. [`tests/musher-engines.test.ts`](../tests/musher-engines.test.ts) holds what is particular to them:
@@ -26,7 +26,7 @@ catalog. [`tests/musher-engines.test.ts`](../tests/musher-engines.test.ts) holds
 - only `/v1` passes the platform's sign-in, or for SGLang the three paths under it
   the gateway calls, and the key is required and at least 16 characters.
 
-`model-engines/models.yaml` lists the models offered by name, with what each
+`engines/models.yaml` lists the models offered by name, with what each
 engine needs to serve them and which engines have served them on a Musher GPU.
 
 platform-api hides a kept listing by its slug's prefix, `musher-engine-` as well

@@ -5,7 +5,7 @@ One folder for each app in the marketplace.
 - **To add one**, run `task listing:new`. The
   [front page](../../README.md#add-an-app) shows the whole path.
 - **A shared component** in an app's `components/` is a copy. Change it in
-  [`catalog/components/`](../components/README.md), not here.
+  [`listings/components/`](../components/README.md), not here.
 - **To change a released app**, read
   [what breaks a running deployment](../../docs/authoring.md#changing-a-released-item)
   first.

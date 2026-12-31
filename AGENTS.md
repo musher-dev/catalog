@@ -21,8 +21,8 @@ being told.
 - **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
   and all that `task sync` writes: every `media/og.png`, the lists in the READMEs of
-  `catalog/apps/` and `catalog/components/`, an app's copy of a component under
-  `catalog/components/`, and `revisions.json`.
+  `listings/apps/` and `listings/components/`, an app's copy of a component under
+  `listings/components/`, and `revisions.json`.
 - **Start an app with `task listing:new`,** not from a copy of another one.
 - **Vendored, never hand-edited:** `vendor/specifications/` and the styles
   `.config/prose/vendor.lock` and `copied.lock` record.

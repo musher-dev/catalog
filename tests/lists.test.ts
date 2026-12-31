@@ -1,4 +1,4 @@
-/** The lists in the READMEs of `catalog/apps/` and `catalog/components/` (`scripts/catalog-lists.ts`). */
+/** The lists in the READMEs of `listings/apps/` and `listings/components/` (`scripts/catalog-lists.ts`). */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { describe, it } from 'node:test';

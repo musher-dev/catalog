@@ -1,7 +1,7 @@
 /**
  * Storefront quality — what a BLUEPRINT listing needs to be a good landing page.
  *
- * Every BLUEPRINT item becomes an indexed page at `musher.dev/catalog/<slug>`:
+ * Every BLUEPRINT item becomes an indexed page at `musher.dev/listings/<slug>`:
  * `summary` is its meta description and search snippet, `overview` its body,
  * and the project links its "Project" facts. None of this is a specification
  * rule — a listing that breaks it is still valid — so it lives here, as the

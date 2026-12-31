@@ -6,7 +6,7 @@ what it is, what it can do, its limits, its terms and, for an open model, its fi
 and the engines that have served them. It holds no price and no provider. Take each
 fact from the maker's own pages, and list an engine only once it has served the
 model on a Musher GPU. [`tests/models.test.ts`](../tests/models.test.ts) checks each document, and that none
-disagrees with [`model-engines/models.yaml`](../model-engines/models.yaml).
+disagrees with [`engines/models.yaml`](../engines/models.yaml).
 
 ## Add a model
 

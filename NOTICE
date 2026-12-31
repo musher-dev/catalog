@@ -7,8 +7,8 @@ This product includes software developed at Musher (https://musher.dev).
 Third-party trademarks and logos
 --------------------------------------------------------------------------------
 
-The image files under `catalog/*/*/.musher/media/`, `hosting/harnesses/*/.musher/media/` and
-`model-engines/templates/*/.musher/media/` are the
+The image files under `listings/*/*/.musher/media/`, `hosting/harnesses/*/.musher/media/` and
+`engines/templates/*/.musher/media/` are the
 official marks of the upstream projects they identify. They are NOT covered by
 the Apache License, Version 2.0 that governs the remainder of this repository.
 
@@ -20,72 +20,72 @@ grant any right to use the mark.
 
 Marks reproduced in this repository:
 
-  - Activepieces (catalog/apps/activepieces/.musher/media/)
-  - Agent Zero (catalog/apps/agent-zero/.musher/media/)
-  - AIO Sandbox (agent-infra) (catalog/components/aio-sandbox/.musher/media/)
-  - AnythingLLM (catalog/apps/anythingllm/.musher/media/)
-  - Chocolate Doom (catalog/apps/doom/.musher/media/)
-  - code-server (catalog/apps/code-server/.musher/media/)
-  - Coder (catalog/apps/coder/.musher/media/)
-  - Cognee (catalog/apps/cognee/.musher/media/)
-  - ContextForge (catalog/apps/contextforge/.musher/media/)
-  - Crawl4AI (catalog/components/crawl4ai/.musher/media/)
-  - Dify (LangGenius, Inc.) (catalog/apps/dify/.musher/media/)
-  - Docling (catalog/components/docling-serve/.musher/media/)
-  - Firecrawl (catalog/apps/firecrawl/.musher/media/)
-  - Flowise (catalog/apps/flowise/.musher/media/)
-  - Gitea (catalog/apps/gitea/.musher/media/)
-  - Grafana (catalog/apps/grafana/.musher/media/)
-  - Hermes Agent (catalog/apps/hermes-agent/.musher/media/, hosting/harnesses/musher-agent-hermes/.musher/media/)
-  - Hindsight (catalog/components/hindsight/.musher/media/)
-  - Hugging Face (catalog/components/text-embeddings-inference/.musher/media/)
-  - Label Studio (catalog/apps/label-studio/.musher/media/)
-  - Langflow (catalog/apps/langflow/.musher/media/)
-  - Langfuse (catalog/apps/langfuse/.musher/media/)
-  - LibreChat (catalog/apps/librechat/.musher/media/)
-  - LiteLLM (catalog/apps/litellm/.musher/media/, catalog/apps/litellm-stack/.musher/media/)
-  - LobeHub (catalog/apps/lobehub/.musher/media/)
-  - llama.cpp (catalog/components/llama-cpp/.musher/media/, model-engines/templates/musher-engine-llama-cpp/.musher/media/)
-  - Matomo (catalog/apps/matomo/.musher/media/)
-  - Mealie (catalog/apps/mealie-meal-planner/.musher/media/)
-  - Meilisearch (catalog/apps/meilisearch/.musher/media/)
-  - Metabase (catalog/apps/metabase/.musher/media/)
-  - MLflow (catalog/apps/mlflow/.musher/media/)
-  - n8n (catalog/apps/n8n/.musher/media/, catalog/apps/n8n-queue/.musher/media/)
-  - Ollama (catalog/apps/ollama/.musher/media/)
-  - Open WebUI (catalog/apps/open-webui/.musher/media/, catalog/apps/open-webui-stack/.musher/media/, catalog/apps/open-webui-vllm/.musher/media/)
-  - OpenBot (catalog/apps/openbot/.musher/media/)
-  - OpenClaw (catalog/apps/openclaw/.musher/media/, hosting/harnesses/musher-agent-openclaw/.musher/media/)
-  - OpenCode (catalog/apps/opencode/.musher/media/)
-  - OpenHands (catalog/apps/openhands-agent-canvas/.musher/media/)
-  - Paperclip (catalog/apps/paperclip/.musher/media/)
-  - Plane (catalog/apps/plane/.musher/media/)
-  - Playwright (catalog/components/playwright-mcp/.musher/media/)
-  - PostgreSQL (catalog/components/postgres/.musher/media/, catalog/components/pgvector/.musher/media/)
-  - Postiz (catalog/apps/postiz/.musher/media/)
-  - Qdrant (catalog/apps/qdrant/.musher/media/)
-  - Redis (catalog/components/redis/.musher/media/)
-  - SearXNG (catalog/apps/searxng/.musher/media/)
-  - SeaweedFS (catalog/components/seaweedfs/.musher/media/)
-  - Sim (catalog/apps/sim/.musher/media/)
-  - Steel Browser (Steel) (catalog/apps/steel-browser/.musher/media/)
-  - Temporal (catalog/apps/temporal/.musher/media/)
-  - SGLang (model-engines/templates/musher-engine-sglang/.musher/media/)
-  - Umami (catalog/apps/umami/.musher/media/)
-  - Uptime Kuma (catalog/apps/uptime-kuma/.musher/media/)
-  - Valkey (catalog/components/valkey/.musher/media/)
-  - Vane, formerly Perplexica (catalog/apps/vane/.musher/media/)
-  - VoiceStudio (catalog/apps/voicestudio/.musher/media/)
-  - Zep (Graphiti) (catalog/apps/graphiti/.musher/media/)
-  - ZeroClaw (catalog/apps/zeroclaw/.musher/media/)
+  - Activepieces (listings/apps/activepieces/.musher/media/)
+  - Agent Zero (listings/apps/agent-zero/.musher/media/)
+  - AIO Sandbox (agent-infra) (listings/components/aio-sandbox/.musher/media/)
+  - AnythingLLM (listings/apps/anythingllm/.musher/media/)
+  - Chocolate Doom (listings/apps/doom/.musher/media/)
+  - code-server (listings/apps/code-server/.musher/media/)
+  - Coder (listings/apps/coder/.musher/media/)
+  - Cognee (listings/apps/cognee/.musher/media/)
+  - ContextForge (listings/apps/contextforge/.musher/media/)
+  - Crawl4AI (listings/components/crawl4ai/.musher/media/)
+  - Dify (LangGenius, Inc.) (listings/apps/dify/.musher/media/)
+  - Docling (listings/components/docling-serve/.musher/media/)
+  - Firecrawl (listings/apps/firecrawl/.musher/media/)
+  - Flowise (listings/apps/flowise/.musher/media/)
+  - Gitea (listings/apps/gitea/.musher/media/)
+  - Grafana (listings/apps/grafana/.musher/media/)
+  - Hermes Agent (listings/apps/hermes-agent/.musher/media/, hosting/harnesses/musher-agent-hermes/.musher/media/)
+  - Hindsight (listings/components/hindsight/.musher/media/)
+  - Hugging Face (listings/components/text-embeddings-inference/.musher/media/)
+  - Label Studio (listings/apps/label-studio/.musher/media/)
+  - Langflow (listings/apps/langflow/.musher/media/)
+  - Langfuse (listings/apps/langfuse/.musher/media/)
+  - LibreChat (listings/apps/librechat/.musher/media/)
+  - LiteLLM (listings/apps/litellm/.musher/media/, listings/apps/litellm-stack/.musher/media/)
+  - LobeHub (listings/apps/lobehub/.musher/media/)
+  - llama.cpp (listings/components/llama-cpp/.musher/media/, engines/templates/musher-engine-llama-cpp/.musher/media/)
+  - Matomo (listings/apps/matomo/.musher/media/)
+  - Mealie (listings/apps/mealie-meal-planner/.musher/media/)
+  - Meilisearch (listings/apps/meilisearch/.musher/media/)
+  - Metabase (listings/apps/metabase/.musher/media/)
+  - MLflow (listings/apps/mlflow/.musher/media/)
+  - n8n (listings/apps/n8n/.musher/media/, listings/apps/n8n-queue/.musher/media/)
+  - Ollama (listings/apps/ollama/.musher/media/)
+  - Open WebUI (listings/apps/open-webui/.musher/media/, listings/apps/open-webui-stack/.musher/media/, listings/apps/open-webui-vllm/.musher/media/)
+  - OpenBot (listings/apps/openbot/.musher/media/)
+  - OpenClaw (listings/apps/openclaw/.musher/media/, hosting/harnesses/musher-agent-openclaw/.musher/media/)
+  - OpenCode (listings/apps/opencode/.musher/media/)
+  - OpenHands (listings/apps/openhands-agent-canvas/.musher/media/)
+  - Paperclip (listings/apps/paperclip/.musher/media/)
+  - Plane (listings/apps/plane/.musher/media/)
+  - Playwright (listings/components/playwright-mcp/.musher/media/)
+  - PostgreSQL (listings/components/postgres/.musher/media/, listings/components/pgvector/.musher/media/)
+  - Postiz (listings/apps/postiz/.musher/media/)
+  - Qdrant (listings/apps/qdrant/.musher/media/)
+  - Redis (listings/components/redis/.musher/media/)
+  - SearXNG (listings/apps/searxng/.musher/media/)
+  - SeaweedFS (listings/components/seaweedfs/.musher/media/)
+  - Sim (listings/apps/sim/.musher/media/)
+  - Steel Browser (Steel) (listings/apps/steel-browser/.musher/media/)
+  - Temporal (listings/apps/temporal/.musher/media/)
+  - SGLang (engines/templates/musher-engine-sglang/.musher/media/)
+  - Umami (listings/apps/umami/.musher/media/)
+  - Uptime Kuma (listings/apps/uptime-kuma/.musher/media/)
+  - Valkey (listings/components/valkey/.musher/media/)
+  - Vane, formerly Perplexica (listings/apps/vane/.musher/media/)
+  - VoiceStudio (listings/apps/voicestudio/.musher/media/)
+  - Zep (Graphiti) (listings/apps/graphiti/.musher/media/)
+  - ZeroClaw (listings/apps/zeroclaw/.musher/media/)
 
 Per-item provenance — the exact source URL, retrieval method, and license note
 for every mark — is recorded in ICONS.md.
 
-Each `catalog/*/*/.musher/media/og.png` is a social preview card generated by this
+Each `listings/*/*/.musher/media/og.png` is a social preview card generated by this
 repository from the listing's own icon, name and summary (`task og:build`). The
 card's only third-party element is that item's mark, listed above under the same
-terms. `catalog/components/llm-endpoint/.musher/media/og.png` carries no mark and is covered by the
+terms. `listings/components/llm-endpoint/.musher/media/og.png` carries no mark and is covered by the
 Apache License, Version 2.0 with the rest of this repository. The cards set text
 in Inter, licensed under the SIL Open Font License 1.1.
 
@@ -93,7 +93,7 @@ in Inter, licensed under the SIL Open Font License 1.1.
 Third-party screenshots
 --------------------------------------------------------------------------------
 
-Some files under `catalog/*/*/.musher/media/screenshots/` are screenshots reproduced from
+Some files under `listings/*/*/.musher/media/screenshots/` are screenshots reproduced from
 the upstream projects' own repositories. They are NOT covered by the Apache
 License, Version 2.0 that governs the remainder of this repository: each remains
 under the license of the repository it was taken from, and the copyright of its
@@ -104,22 +104,22 @@ from the projects or their owners.
 
 Screenshots reproduced in this repository:
 
-  - Activepieces, MIT License (catalog/apps/activepieces/.musher/media/screenshots/)
-  - Agent Zero, MIT License (catalog/apps/agent-zero/.musher/media/screenshots/)
-  - AIO Sandbox (agent-infra), Apache License 2.0 (catalog/components/aio-sandbox/.musher/media/screenshots/)
-  - AnythingLLM documentation, MIT License (catalog/apps/anythingllm/.musher/media/screenshots/)
-  - code-server, MIT License (catalog/apps/code-server/.musher/media/screenshots/)
-  - Docling Serve, MIT License (catalog/components/docling-serve/.musher/media/screenshots/)
-  - Flowise documentation, Apache License 2.0 (catalog/apps/flowise/.musher/media/screenshots/)
-  - Gitea documentation, Apache License 2.0 (catalog/apps/gitea/.musher/media/screenshots/)
-  - Hermes Agent, MIT License (catalog/apps/hermes-agent/.musher/media/screenshots/)
-  - Label Studio, Apache License 2.0 (catalog/apps/label-studio/.musher/media/screenshots/)
-  - LibreChat documentation, MIT License (catalog/apps/librechat/.musher/media/screenshots/)
-  - MLflow, Apache License 2.0 (catalog/apps/mlflow/.musher/media/screenshots/)
-  - Paperclip, MIT License (catalog/apps/paperclip/.musher/media/screenshots/)
-  - Sim, Apache License 2.0 (catalog/apps/sim/.musher/media/screenshots/)
-  - Temporal documentation, MIT License (catalog/apps/temporal/.musher/media/screenshots/)
-  - vLLM (model-engines/templates/musher-engine-vllm/.musher/media/)
+  - Activepieces, MIT License (listings/apps/activepieces/.musher/media/screenshots/)
+  - Agent Zero, MIT License (listings/apps/agent-zero/.musher/media/screenshots/)
+  - AIO Sandbox (agent-infra), Apache License 2.0 (listings/components/aio-sandbox/.musher/media/screenshots/)
+  - AnythingLLM documentation, MIT License (listings/apps/anythingllm/.musher/media/screenshots/)
+  - code-server, MIT License (listings/apps/code-server/.musher/media/screenshots/)
+  - Docling Serve, MIT License (listings/components/docling-serve/.musher/media/screenshots/)
+  - Flowise documentation, Apache License 2.0 (listings/apps/flowise/.musher/media/screenshots/)
+  - Gitea documentation, Apache License 2.0 (listings/apps/gitea/.musher/media/screenshots/)
+  - Hermes Agent, MIT License (listings/apps/hermes-agent/.musher/media/screenshots/)
+  - Label Studio, Apache License 2.0 (listings/apps/label-studio/.musher/media/screenshots/)
+  - LibreChat documentation, MIT License (listings/apps/librechat/.musher/media/screenshots/)
+  - MLflow, Apache License 2.0 (listings/apps/mlflow/.musher/media/screenshots/)
+  - Paperclip, MIT License (listings/apps/paperclip/.musher/media/screenshots/)
+  - Sim, Apache License 2.0 (listings/apps/sim/.musher/media/screenshots/)
+  - Temporal documentation, MIT License (listings/apps/temporal/.musher/media/screenshots/)
+  - vLLM (engines/templates/musher-engine-vllm/.musher/media/)
 
 The following screenshots are reproduced under their upstream license, the GNU
 Affero General Public License, version 3.0 only (AGPL-3.0-only). They are
@@ -128,12 +128,12 @@ repository's Apache License, Version 2.0. Their corresponding source is the
 upstream repository named, at the commit recorded for each file in ICONS.md:
 
   - Coder, AGPL-3.0-only, from github.com/coder/coder
-    (catalog/apps/coder/.musher/media/screenshots/01-template-editor.webp)
+    (listings/apps/coder/.musher/media/screenshots/01-template-editor.webp)
   - Mealie, AGPL-3.0-only, from github.com/mealie-recipes/mealie
-    (catalog/apps/mealie-meal-planner/.musher/media/screenshots/01-recipe-search.webp,
+    (listings/apps/mealie-meal-planner/.musher/media/screenshots/01-recipe-search.webp,
     02-recipe.webp, 03-meal-planner.webp)
   - Metabase, AGPL-3.0-only, from github.com/metabase/metabase
-    (catalog/apps/metabase/.musher/media/screenshots/01-explore-dimension.png)
+    (listings/apps/metabase/.musher/media/screenshots/01-explore-dimension.png)
 
 The screenshots of `grafana`, `openclaw` and `langflow` were captured from
 deployments on Musher and are not among them. Per-file provenance, with each
