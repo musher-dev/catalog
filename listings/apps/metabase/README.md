@@ -51,8 +51,8 @@ type for vLLM takes any address, key and model name. The model has to speak chat
 completions with tool calls, and take at least 16,384 tokens. Nobody has tried this here
 yet.
 
-Metabase's OpenAI type does not fit. It accepts only the models on its own list, and
-calls OpenAI's Responses API.
+Metabase's OpenAI type does not fit. It calls OpenAI's Responses API, and its screens
+offer only the models on its own list.
 
 ## Upgrading
 
