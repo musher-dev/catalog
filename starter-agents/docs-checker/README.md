@@ -5,6 +5,6 @@ A draft for the staging test planned in
 reads this folder, and nothing here is offered to customers.
 
 - `agent.yaml` says who the agent is.
-- `playbook.md` says how it works, with four lines to fill in at the top.
+- `playbook.md` says how it works, with four settings at the top.
 - `test-site/` is a made-up docs site with planted faults. The dead links in it
   are deliberate.
