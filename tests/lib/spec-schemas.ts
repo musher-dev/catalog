@@ -34,7 +34,7 @@ import { REPO_ROOT } from './paths.ts';
 // itself. Re-point the binding at the constructor the namespace declares.
 const Ajv2020 = ajvModule as unknown as typeof ajvModule.default;
 
-export const FAMILIES = ['listing', 'blueprint', 'component', 'model'] as const;
+export const FAMILIES = ['listing', 'blueprint', 'component', 'model', 'agent'] as const;
 export type Family = (typeof FAMILIES)[number];
 
 /** What this suite reads from the pack: core, and the document families. */
@@ -47,6 +47,7 @@ export const KIND_OF: Record<Family, string> = {
   blueprint: 'BLUEPRINT',
   component: 'COMPONENT',
   model: 'MODEL',
+  agent: 'AGENT',
 };
 
 /** Where the pack is vendored. */

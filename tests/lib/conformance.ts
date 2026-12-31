@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { agentDocumentCodes } from './agent-document.ts';
 import { readItem } from './catalog.ts';
 import { modelDocumentCodes } from './model-document.ts';
 import { contextForItem, runSemanticChecks } from './semantic.ts';
@@ -57,6 +58,7 @@ const CASE_FILE: Record<Family, string> = {
   blueprint: 'blueprint.yaml',
   listing: 'listing.yaml',
   model: 'model.yaml',
+  agent: 'agent.yaml',
 };
 
 type Phase = 'parser' | 'structural' | 'semantic';
@@ -152,6 +154,12 @@ export async function runCase(testCase: Case, workspace: string): Promise<Outcom
 
   if (family === 'model') {
     const found = modelDocumentCodes(parsed.value as Record<string, unknown>, path.basename(root));
+    return found.length > 0 ? { failedAt: 'semantic', codes: [...new Set(found)] } : { failedAt: null, codes: [] };
+  }
+
+  if (family === 'agent') {
+    const inItem = metadata.document !== undefined;
+    const found = await agentDocumentCodes(parsed.value as Record<string, unknown>, inItem ? path.basename(root) : null, inItem ? root : null);
     return found.length > 0 ? { failedAt: 'semantic', codes: [...new Set(found)] } : { failedAt: null, codes: [] };
   }
 

@@ -71,6 +71,7 @@ describe('editor settings', () => {
     blueprint: 'listings/*/*/.musher/blueprint.yaml',
     component: 'listings/*/*/.musher/components/*.yaml',
     model: 'models/*/model.yaml',
+    agent: 'listings/agents/*/.musher/agent.yaml',
   };
 
   it('points the editor at every family of the pinned pack', async () => {

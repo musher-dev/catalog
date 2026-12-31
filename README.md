@@ -9,6 +9,7 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | --- | --- |
 | [`listings/apps/`](listings/apps/README.md) | The apps in the marketplace, each with all that it needs |
 | [`listings/components/`](listings/components/README.md) | Single building blocks, such as a database |
+| [`listings/agents/`](listings/agents/README.md) | Starter agents, each ready for one job. Drafts, not offered yet |
 | [`harnesses/`](harnesses/README.md) | The harnesses Musher hosts agents on, their images and their scripts. **Live configuration** |
 | [`engines/`](engines/README.md) | The engines behind **Run a model** |
 | [`models/`](models/README.md) | One document for each AI model |
