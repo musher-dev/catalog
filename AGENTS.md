@@ -2,8 +2,13 @@
 
 @README.md
 
-The README is the contract for an item and for this repository. This file holds
-only what an agent gets wrong without being told.
+@docs/item-contracts.md
+
+The README says how to work here, and
+[docs/item-contracts.md](docs/item-contracts.md) is the contract for an item.
+[docs/item-format.md](docs/item-format.md) shows each file, and each folder's README
+holds that folder's rules. This file holds only what an agent gets wrong without
+being told.
 
 - **Never edit a released document without raising its `metadata.revision`**, a
   comment included. Then run `npm run revisions:lock`. The platform refuses
@@ -15,14 +20,18 @@ only what an agent gets wrong without being told.
   Backstage's Catalog Sync. Never say a change is live because it merged.
 - **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
-  every `media/og.png` (`task og:build`), `revisions.json`, and an app's copy of
-  a component under `catalog/components/` (`task components:sync`).
+  and all that `task sync` writes: every `media/og.png`, the lists in the READMEs of
+  `catalog/apps/` and `catalog/components/`, an app's copy of a component under
+  `catalog/components/`, and `revisions.json`.
+- **Start an app with `task listing:new`,** not from a copy of another one.
 - **Vendored, never hand-edited:** `vendor/specifications/` and the styles
   `.config/prose/vendor.lock` and `copied.lock` record.
 - **`feat` or `fix` for any change to an item.** No other type opens a release.
   Removing an item is breaking: mark the title with `!`.
 - **Written by release-please, never hand-edited:** `CHANGELOG.md`, the version in
   `package.json` and `.github/release-please/manifest.json`.
-- **One item per pull request**, with the exceptions the README names.
+- **One item per pull request**, with the exceptions
+  [docs/revisions-and-releases.md](docs/revisions-and-releases.md#one-item-per-pull-request)
+  names.
 - `task check` runs every check CI runs. The commit types and scopes are in
   [`.config/commits/committed.toml`](.config/commits/committed.toml).

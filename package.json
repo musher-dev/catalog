@@ -12,6 +12,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\" \"agents/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "revisions:lock": "node --disable-warning=ExperimentalWarning tests/lock-revisions.ts",
+    "listing:new": "node --disable-warning=ExperimentalWarning scripts/new-listing.ts",
+    "lists:build": "node --disable-warning=ExperimentalWarning scripts/catalog-lists.ts",
     "components:sync": "node --disable-warning=ExperimentalWarning scripts/shared-components.ts",
     "bridge:build": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts build",
     "bridge:check": "node --disable-warning=ExperimentalWarning agents/chat-bridge/generate.ts check",

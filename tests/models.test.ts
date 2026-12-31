@@ -16,7 +16,7 @@ import { formatAjvErrors, validatorFor } from './lib/spec-schemas.ts';
 import { parseDocument } from './lib/yaml-profile.ts';
 
 const MODELS_DIR = path.join(REPO_ROOT, 'models');
-const slugs = fs.readdirSync(MODELS_DIR).sort();
+const slugs = fs.readdirSync(MODELS_DIR).filter((name) => name !== 'README.md').sort();
 
 type Engine = { contextTokens: number; minAcceleratorMemoryGiB: number; toolCallParser?: string; reasoningParser?: string };
 type Spec = {

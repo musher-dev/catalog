@@ -1,9 +1,11 @@
 # Authoring guide
 
 How to meet the catalog's contracts, and the lessons its reviews kept
-repeating. The [README](../README.md) states the contracts themselves and the
-revision and copy rules; [listing-copy.md](listing-copy.md) is the standard for
-listing copy, category and tags included. This page does not restate either.
+repeating. This page does not restate what the others hold:
+
+- [item-contracts.md](item-contracts.md): the contracts themselves
+- [revisions-and-releases.md](revisions-and-releases.md): the revision and copy rules
+- [listing-copy.md](listing-copy.md): listing copy, category and tags included
 
 A rule with a `CATALOG_*` code is enforced by the policy suite
 ([`tests/lib/policy.ts`](../tests/lib/policy.ts)). A deliberate exception goes
@@ -115,9 +117,9 @@ asks for the existing account's password once.
 
 - Check the upstream feature flags that gate the AI feature you wire, and
   claim in the listing only what is switched on.
-- A model is one connection entering through an `EXTERNAL` node (README,
-  Adding an item). A `COMPONENT` item cannot carry that node, so its model
-  inputs are plain optional inputs (`required: false`), and the overview says
+- A model is one connection entering through an `EXTERNAL` node
+  ([item-format.md](item-format.md)). A `COMPONENT` item cannot carry that node, so
+  its model inputs are plain optional inputs (`required: false`), and the overview says
   how to wire them from a blueprint. Never present them as wired.
 - An app that validates model ids against its own list cannot take an
   organization's connection, which names any model. Metabase's Metabot is the

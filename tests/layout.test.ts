@@ -5,7 +5,7 @@
  * `blueprint.yaml`; listing spec §3.1 anchors it on `listing.yaml` for an item
  * that holds no blueprint. Only three names in the tree are fixed —
  * `blueprint.yaml`, `listing.yaml`, and `media/` — so this file tests those and
- * the catalog's own additions on top of them, which the repository README states
+ * the catalog's own additions on top of them, which docs/item-contracts.md states
  * as hard requirements for a platform sync.
  *
  * Which items hold a blueprint is not tested here. LIST-ITEM-001 binds it to
@@ -55,7 +55,7 @@ describe('catalog layout', () => {
       const strays = fs.existsSync(dir)
         ? fs
             .readdirSync(dir, { withFileTypes: true })
-            .filter((entry) => !entry.isDirectory())
+            .filter((entry) => !entry.isDirectory() && entry.name !== 'README.md')
             .map((entry) => entry.name)
         : [];
       assert.deepEqual(strays, [], `${rel(dir)}/ holds entries that are not item directories: ${strays.join(', ')}`);
@@ -146,6 +146,18 @@ for (const item of items) {
         [],
         `media/ may hold only ${[...MEDIA_EXTENSIONS].join(', ')} files`,
       );
+    });
+
+    it('has nothing left to fill in', () => {
+      // `task listing:new` marks what a person has to write with TODO.
+      const documents = [item.listingPath, item.blueprintPath, ...item.componentPaths].filter((file) => file !== null);
+      const left = documents.flatMap((file) =>
+        fs
+          .readFileSync(file, 'utf8')
+          .split('\n')
+          .flatMap((line, at) => (/\bTODO\b/.test(line) ? [`${rel(file)}:${at + 1}`] : [])),
+      );
+      assert.deepEqual(left, [], 'write what each TODO asks for, and take the TODO out');
     });
 
     it('contains no symbolic links', () => {
