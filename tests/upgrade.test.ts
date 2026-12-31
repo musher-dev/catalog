@@ -1,10 +1,12 @@
 /** The upgrade test (`scripts/test-upgrade.ts`): what it can say of the documents without starting anything. */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { type Plan, environmentOf, planOf, startOrder, valuesFor } from '../scripts/run-item.ts';
-import { counted, fewer } from '../scripts/test-upgrade.ts';
+import { asRun, counted, fewer } from '../scripts/test-upgrade.ts';
 import { discoverItems } from './lib/catalog.ts';
 import { STOREFRONT_DIRS } from './lib/paths.ts';
 
@@ -39,6 +41,23 @@ describe('upgrade test', () => {
     const second = valuesFor({ ...parameters, added: { generator } }, first, hash);
     assert.deepEqual({ ...second, added: undefined }, { ...first, added: undefined });
     assert.ok(second.added);
+  });
+
+  it('tries an item again when something it runs on changes, and not for its text', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'as-run-'));
+    const written = (blueprint: string, component: string): string => {
+      fs.mkdirSync(path.join(folder, 'components'), { recursive: true });
+      fs.writeFileSync(path.join(folder, 'blueprint.yaml'), blueprint);
+      fs.writeFileSync(path.join(folder, 'components/web.yaml'), component);
+      return asRun(folder);
+    };
+    const blueprint = 'metadata: {revision: 1}\nspec: {parameters: {key: {generator: {byteLength: 32, encoding: HEX}}}, nodes: {web: {componentRef: ./components/web.yaml}}}\n';
+    const component = 'metadata: {revision: 1}\nspec: {type: SERVICE, workload: {source: {image: "web:1"}}, contract: {inputs: {key: {description: A key}}}}\n';
+    const first = written(blueprint, component);
+    assert.equal(written(`# Why.\n${blueprint.replace('revision: 1', 'revision: 2')}`, component.replace('A key', 'The key')), first);
+    assert.notEqual(written(blueprint.replace('HEX', 'BASE64URL'), component), first);
+    assert.notEqual(written(blueprint, component.replace('web:1', 'web:2')), first);
+    fs.rmSync(folder, { recursive: true });
   });
 
   it('names the tables that lost rows', () => {
