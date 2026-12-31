@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: n8n-queue
-  revision: 4
+  revision: 5
   description: >-
     n8n in queue mode behind the platform's sign-in: a main instance, two
     workers each with its own task runners, PostgreSQL and Redis, owned by
@@ -81,8 +81,7 @@ spec:
       # exits, and a node's private hostname does not resolve until it runs:
       # a test deployment's workers restarted four times on "getaddrinfo
       # ENOTFOUND" before `queue` was up. So main and the workers wait for
-      # both (BP-ORDER-004). PostgreSQL and Redis declare no readiness probe,
-      # so READY here means started.
+      # both (BP-ORDER-004), and READY means that PostgreSQL and Redis answer.
       startAfter:
         - node: db
           condition: READY

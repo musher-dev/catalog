@@ -34,8 +34,11 @@ and the issue that would remove it.
 ## Probes
 
 - Every `SERVICE` has a readiness probe (`CATALOG_SERVICE_WITHOUT_READINESS`).
-  Without one a service is ready the moment it starts, and everything that
-  depends on it races its first boot.
+  Without one a host takes a service for ready as soon as its port opens, gives
+  up when that takes over 15 s, and never looks again. PostgreSQL opens its port
+  long before it answers a query, when it recovers from a crash.
+- A check orders nothing by itself. A node that has to wait for another says so
+  with `startAfter` (blueprint spec §4.6).
 - A service that answers no HTTP, such as PostgreSQL, Redis or Valkey, uses a
   `tcp` or `exec` probe (component spec §5.4).
 - A slow first boot is carried by a `startup` probe, never by the readiness

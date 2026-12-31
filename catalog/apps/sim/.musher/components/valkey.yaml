@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Valkey in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -52,6 +52,20 @@ spec:
       primary:
         targetPort: 6379
         protocol: TCP
+    health:
+      # The port opens before the data is read from the volume, and until then
+      # Valkey answers every command with LOADING. So this asks for the PONG. The
+      # password goes through the environment, never through argv.
+      readiness:
+        exec:
+          command:
+            - sh
+            - -c
+            - VALKEYCLI_AUTH="$VALKEY_PASSWORD" valkey-cli ping | grep -q PONG
+        initialDelaySeconds: 1
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
     # The image's WORKDIR, and Valkey's `dir` defaults to the working
     # directory, so the RDB file and the `appendonlydir/` AOF directory land
     # on this volume.

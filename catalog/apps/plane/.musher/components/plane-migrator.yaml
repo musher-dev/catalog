@@ -12,15 +12,14 @@
 # WHY THE LOOP. Upstream's ./bin/docker-entrypoint-migrator.sh calls
 # `manage.py wait_for_db` first, but that command only looks the connection up
 # and never opens it (apps/api/plane/db/management/commands/wait_for_db.py,
-# v1.5.2), and the `db` node has no readiness probe. A job that ran before
-# PostgreSQL accepted connections would fail and not run again until the next
-# rollout, leaving the API waiting. So the command retries `migrate` until it
-# succeeds, for at most READY_TIMEOUT_SECONDS, which upstream's on-failure
-# restart does in its own way.
+# v1.5.2). The job waits for `db` to be ready. If a connection still failed, it
+# would not run again until the next rollout, leaving the API waiting. So the
+# command retries `migrate` until it succeeds, for at most
+# READY_TIMEOUT_SECONDS, which upstream's on-failure restart does in its own way.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     One-shot job that applies Plane's Django migrations to PostgreSQL,
     retrying until the database accepts connections.
