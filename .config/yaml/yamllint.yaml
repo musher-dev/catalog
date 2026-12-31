@@ -25,11 +25,11 @@ rules:
     # yamllint comment, and a break would change the boot script. npm test checks
     # that each one inflates to exactly what src/bridge.ts builds.
     # Matched by component name, so a new item or agent template that copies one
-    # of these components needs no entry here. Anchored to catalog/apps/ and
+    # of these components needs no entry here. Anchored to listings/apps/ and
     # hosting/harnesses/ so the bridge's test fixtures are still linted.
     ignore: |
-      /catalog/apps/*/.musher/components/openclaw.yaml
-      /catalog/apps/*/.musher/components/hermes-agent.yaml
+      /listings/apps/*/.musher/components/openclaw.yaml
+      /listings/apps/*/.musher/components/hermes-agent.yaml
       /hosting/harnesses/*/.musher/components/openclaw.yaml
       /hosting/harnesses/*/.musher/components/hermes-agent.yaml
 

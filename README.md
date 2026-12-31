@@ -7,11 +7,11 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 
 | Folder | What it holds |
 | --- | --- |
-| [`catalog/apps/`](catalog/apps/README.md) | The apps in the marketplace, each with all that it needs |
-| [`catalog/components/`](catalog/components/README.md) | Single building blocks, such as a database |
+| [`listings/apps/`](listings/apps/README.md) | The apps in the marketplace, each with all that it needs |
+| [`listings/components/`](listings/components/README.md) | Single building blocks, such as a database |
 | [`hosting/harnesses/`](hosting/harnesses/README.md) | The harnesses Musher hosts agents on. **Live configuration** |
 | [`hosting/images/`](hosting/images/README.md) | The public images those harnesses are to run in |
-| [`model-engines/`](model-engines/README.md) | The engines behind **Run a model** |
+| [`engines/`](engines/README.md) | The engines behind **Run a model** |
 | [`models/`](models/README.md) | One document for each AI model |
 | [`agents/`](agents/README.md) | Scripts that some components carry |
 | [`docs/`](docs/README.md) | The guides and the rules |
@@ -45,7 +45,7 @@ to apply.
 task listing:new -- my-app --image ghcr.io/example/my-app:1.2.3 --port 3000 --with postgres,redis
 ```
 
-It writes `catalog/apps/my-app/` with the database and the cache connected, and
+It writes `listings/apps/my-app/` with the database and the cache connected, and
 marks with `TODO` what only a person can write. Then:
 
 1. Fill in each `TODO`, and add an icon, with its lines in [ICONS.md](ICONS.md) and
@@ -59,7 +59,7 @@ marks with `TODO` what only a person can write. Then:
 | --- | --- |
 | A listing's words or icon | Edit it, then run `task sync` |
 | A blueprint, or a component of one app | Edit it, raise its `metadata.revision` and the blueprint's, then run `task sync` |
-| A database or cache that apps share | Edit it in [`catalog/components/`](catalog/components/README.md), then run `task sync`. It updates each app and raises the revisions |
+| A database or cache that apps share | Edit it in [`listings/components/`](listings/components/README.md), then run `task sync`. It updates each app and raises the revisions |
 
 `task sync` writes the preview cards, the lists in the READMEs, the copies of
 shared components and `revisions.json`. Before you change a released item, read
@@ -94,6 +94,6 @@ rebrand, a clearer summary — are welcome as pull requests.
 ## License
 
 [`LICENSE`](./LICENSE) covers the YAML and prose in this repository. It does not
-cover the icons under `catalog/*/*/.musher/media/`. Those are the marks of the
+cover the icons under `listings/*/*/.musher/media/`. Those are the marks of the
 upstream projects, which remain their owners' property and are here only to
 identify them. See [`NOTICE`](./NOTICE) and [`ICONS.md`](./ICONS.md).

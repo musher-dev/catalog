@@ -4,7 +4,7 @@
  * A suite that passes on a clean corpus proves nothing on its own — it passes
  * just as readily when a rule is silently unreachable. Each case here breaks one
  * thing in a synthetic item and asserts the normative diagnostic fires, so the
- * checks that guard `catalog/` are themselves guarded.
+ * checks that guard `listings/` are themselves guarded.
  *
  * These are not conformance fixtures. `musher-dev/specifications` publishes
  * those, and its corpora are the authority on what an implementation must

@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import { REPO_ROOT } from './lib/paths.ts';
 
 /** Hindsight components whose `llm` connection is a Musher inference gateway's. */
-const GATEWAY_HINDSIGHT: readonly string[] = ['catalog/apps/hermes-agent/.musher/components/hindsight.yaml'];
+const GATEWAY_HINDSIGHT: readonly string[] = ['listings/apps/hermes-agent/.musher/components/hindsight.yaml'];
 
 const OMIT = /export HINDSIGHT_API_LLM_TEMPERATURE=none;/;
 

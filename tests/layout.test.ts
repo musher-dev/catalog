@@ -25,10 +25,13 @@ import {
   SLUG_PATTERN,
   discoverItems,
 } from './lib/catalog.ts';
-import { APPS_DIR, ITEM_DIRS, STOREFRONT_DIRS, rel } from './lib/paths.ts';
+import { APPS_DIR, ITEM_DIRS, PROJECT_DIR, STOREFRONT_DIRS, rel } from './lib/paths.ts';
 
 /** Extensions listing spec §5 permits for a media path. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+
+/** What may stand beside `.musher/`: notes for engineers, and the images we build. The import reads neither. */
+const PERMITTED_SIBLINGS = new Set([PROJECT_DIR, 'README.md', 'docker']);
 
 /** What a catalog item directory is allowed to hold at its top level. */
 const PERMITTED_ENTRIES = new Set([CONFIG_FILE, LISTING_FILE, BLUEPRINT_FILE, COMPONENTS_DIR, MEDIA_DIR]);
@@ -47,7 +50,7 @@ describe('catalog layout', () => {
     const misplaced = discoverItems(STOREFRONT_DIRS)
       .filter((item) => (item.blueprintPath !== null) !== item.root.startsWith(APPS_DIR + path.sep))
       .map((item) => item.label);
-    assert.deepEqual(misplaced, [], 'an item with a blueprint.yaml belongs in catalog/apps/, any other in catalog/components/');
+    assert.deepEqual(misplaced, [], 'an item with a blueprint.yaml belongs in listings/apps/, any other in listings/components/');
   });
 
   for (const dir of ITEM_DIRS) {
@@ -125,6 +128,12 @@ for (const item of items) {
         [],
         `${rel(item.root)} holds ${unexpected.join(', ')}; permitted: ${[...PERMITTED_ENTRIES].join(', ')}`,
       );
+    });
+
+    it(`holds only ${[...PERMITTED_SIBLINGS].join(', ')} beside its documents`, () => {
+      const directory = path.dirname(item.root);
+      const unexpected = fs.readdirSync(directory).filter((name) => !PERMITTED_SIBLINGS.has(name));
+      assert.deepEqual(unexpected, [], `${rel(directory)} holds ${unexpected.join(', ')}`);
     });
 
     it('uses the .yaml spelling for the two fixed names', () => {

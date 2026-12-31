@@ -1,6 +1,6 @@
 /**
  * Shared components (`scripts/shared-components.ts`): an app's component with the
- * name of an item under `catalog/components/` is a copy of that item's, byte for
+ * name of an item under `listings/components/` is a copy of that item's, byte for
  * byte, unless the app is listed with a reason for a version of its own.
  */
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ describe('shared components', () => {
 
   it('every copy equals its source, byte for byte', () => {
     const drifted = stale(all).map(({ name }) => name);
-    assert.deepEqual(drifted, [], 'change the source under catalog/components/, then run `task components:sync`');
+    assert.deepEqual(drifted, [], 'change the source under listings/components/, then run `task components:sync`');
   });
 
   it('every version of its own is still one, and says why', () => {

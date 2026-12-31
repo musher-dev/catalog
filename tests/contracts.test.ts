@@ -20,12 +20,14 @@ import { ITEM_DIRS, rel } from './lib/paths.ts';
 const text = (value: string): Uint8Array => new TextEncoder().encode(value);
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 const document = (revision: number): Uint8Array => text(`metadata:\n  revision: ${revision}\n`);
-const demo = 'catalog/apps/demo/.musher';
+const demo = 'listings/apps/demo/.musher';
 const files = (changes: Record<string, Uint8Array | null> = {}): Files => {
   const all: Record<string, Uint8Array | null> = {
     ...Object.fromEntries(EXTRA_FILES.map((file) => [file, text(file)])),
     'README.md': text('not shipped'),
-    'catalog/README.md': text('not shipped'),
+    'listings/README.md': text('not shipped'),
+    'listings/apps/demo/README.md': text('not shipped'),
+    'listings/apps/demo/docker/web/Dockerfile': text('not shipped'),
     [`${demo}/listing.yaml`]: text('kind: LISTING\n'),
     [`${demo}/config.yaml`]: text('kind: PROJECT\n'),
     [`${demo}/blueprint.yaml`]: document(3),
@@ -53,7 +55,7 @@ describe('release index', () => {
   });
 
   it('refuses one slug in two folders', () => {
-    const clash = files({ 'model-engines/templates/demo/.musher/listing.yaml': text('x') });
+    const clash = files({ 'engines/templates/demo/.musher/listing.yaml': text('x') });
     assert.throws(() => buildIndex(clash), /one slug/);
   });
 });
@@ -81,7 +83,7 @@ describe('breaks', () => {
   });
 
   it('accepts a raised revision, a new item and a dropped component', () => {
-    const added = 'catalog/apps/other/.musher/blueprint.yaml';
+    const added = 'listings/apps/other/.musher/blueprint.yaml';
     assert.deepEqual(after({ [`${demo}/blueprint.yaml`]: document(4), [added]: document(1) }), []);
     const had = buildIndex(files({ [`${demo}/components/web.yaml`]: document(1) }));
     assert.deepEqual(breaks(had, released), []);
@@ -100,7 +102,8 @@ describe('breaks', () => {
 describe('release bundle', () => {
   it('holds the content and nothing else, with every file in the release record', () => {
     const bundled = bundleFiles(files(), release);
-    assert.ok(!bundled.has('README.md') && !bundled.has('catalog/README.md'));
+    const kept = [...bundled.keys()].filter((file) => /README\.md$|Dockerfile$/.test(file));
+    assert.deepEqual(kept, [], 'notes for engineers and image sources are not released');
     const record = JSON.parse(new TextDecoder().decode(bundled.get('release.json')));
     assert.deepEqual([record.version, record.tag, record.commit], ['1.2.3', 'v1.2.3', release.commit]);
     const recorded = Object.fromEntries(

@@ -36,6 +36,10 @@ updates:
       npm-security:
         applies-to: security-updates
         patterns: ['*']
+    ignore:
+      # TypeScript 7 has no parseConfigFileTextToJson, which tests/spec.test.ts calls.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
       prefix-development: build

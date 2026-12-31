@@ -1,6 +1,6 @@
 # Listing copy standard
 
-Every `catalog/<kind>/<slug>/.musher/listing.yaml` is public. A `BLUEPRINT` listing becomes a
+Every `listings/<kind>/<slug>/.musher/listing.yaml` is public. A `BLUEPRINT` listing becomes a
 page titled "{displayName} hosting | Musher", with `summary` as its meta
 description and search snippet and `overview` as its body. These rules are the
 catalog's editorial bar for that copy. They are not specification rules: a
@@ -131,7 +131,7 @@ tells and retired positioning vocabulary.
 - **Third-party names are used nominatively** and imply no endorsement,
   affiliation or sponsorship: "Musher runs Gitea", never "Gitea's
   recommended host". Source: [`NOTICE`](../NOTICE), [`ICONS.md`](../ICONS.md).
-  Check: `storefront.test.ts` requires every file under `catalog/*/*/.musher/media/` to
+  Check: `storefront.test.ts` requires every file under `listings/*/*/.musher/media/` to
   have its item named in both.
 - **Spelling**: typos, with product names it would misread allowlisted in
   [`.config/spelling/typos.toml`](../.config/spelling/typos.toml).

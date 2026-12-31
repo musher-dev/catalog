@@ -1,5 +1,5 @@
 /**
- * The lists in the READMEs of `catalog/apps/` and `catalog/components/`, from the
+ * The lists in the READMEs of `listings/apps/` and `listings/components/`, from the
  * items themselves.
  *
  *   npm run lists:build    (part of `task sync`)

@@ -34,10 +34,10 @@ vars:
   TYPOS_CONFIG: .config/spelling/typos.toml
   # Every listing, as the shell expands it.
   LISTINGS: >-
-    catalog/apps/*/.musher/listing.yaml
-    catalog/components/*/.musher/listing.yaml
+    listings/apps/*/.musher/listing.yaml
+    listings/components/*/.musher/listing.yaml
     hosting/harnesses/*/.musher/listing.yaml
-    model-engines/templates/*/.musher/listing.yaml
+    engines/templates/*/.musher/listing.yaml
 
 tasks:
   default:
@@ -127,7 +127,7 @@ tasks:
       Runs only the suites for a single item.
 
       Every per-item suite is named by the item's folder, such as
-      `catalog/apps/<slug>/.musher`, so the runner's name filter is
+      `listings/apps/<slug>/.musher`, so the runner's name filter is
       anchored: an unanchored `redis` would also pull in a future
       `redis-stack`.
 
@@ -135,7 +135,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(catalog/apps|catalog/components|hosting/harnesses|model-engines/templates)/{{.CLI_ARGS}}/\.musher$'
+        --test-name-pattern='^(listings/apps|listings/components|hosting/harnesses|engines/templates)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -162,11 +162,11 @@ tasks:
 
   # ===========================================================================
   # Shared components (scripts/shared-components.ts): `npm test` fails when an
-  # app's copy differs from its source under catalog/components/.
+  # app's copy differs from its source under listings/components/.
   # ===========================================================================
 
   components:sync:
-    desc: Write each app's copies of the components under catalog/components/, and raise the revisions that need it
+    desc: Write each app's copies of the components under listings/components/, and raise the revisions that need it
     cmds:
       - npm run components:sync
 
@@ -226,7 +226,7 @@ tasks:
   # ===========================================================================
 
   og:build:
-    desc: Redraw every listing's social preview card, catalog/<kind>/<slug>/.musher/media/og.png
+    desc: Redraw every listing's social preview card, listings/<kind>/<slug>/.musher/media/og.png
     cmds:
       - npm run og:build
 

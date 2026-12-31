@@ -55,10 +55,10 @@ with, so such a change would be imported and never deployed.
 
 An app that runs PostgreSQL holds the component file itself, because a repo-local
 `componentRef` cannot leave its item directory. Its text is written once, in the
-item under `catalog/components/`, and an app's component of the same name is a
+item under `listings/components/`, and an app's component of the same name is a
 copy of it, byte for byte.
 
-- **To change one**, such as its image tag, edit it under `catalog/components/`
+- **To change one**, such as its image tag, edit it under `listings/components/`
   and run `task components:sync`. That writes the copies and raises the revision
   of the component and of each app that runs it.
 - **To use one in an app**, name it in the blueprint, as
@@ -88,7 +88,7 @@ record.
 
 | In the ZIP | What it is |
 | --- | --- |
-| `catalog/`, `hosting/harnesses/`, `model-engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
+| `listings/`, `hosting/harnesses/`, `engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
 | `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
 | `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |

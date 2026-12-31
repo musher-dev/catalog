@@ -41,8 +41,8 @@ describe('revision ledger rules', () => {
   it('keys a document by its item, so a move to another folder changes no entry', () => {
     const before = documentKey({ slug: 'demo', root: '/r/items/demo' }, '/r/items/demo/components/web.yaml');
     const after = documentKey(
-      { slug: 'demo', root: '/r/catalog/apps/demo/.musher' },
-      '/r/catalog/apps/demo/.musher/components/web.yaml',
+      { slug: 'demo', root: '/r/listings/apps/demo/.musher' },
+      '/r/listings/apps/demo/.musher/components/web.yaml',
     );
     assert.deepEqual([before, after], ['demo/components/web.yaml', 'demo/components/web.yaml']);
   });

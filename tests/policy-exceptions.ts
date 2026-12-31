@@ -1,13 +1,13 @@
 /**
  * Deliberate exceptions to the catalog policy (lib/policy.ts).
  *
- * Each entry is keyed by the finding's anchor, `catalog/<kind>/<slug>/.musher/<file>#<JSON
+ * Each entry is keyed by the finding's anchor, `listings/<kind>/<slug>/.musher/<file>#<JSON
  * pointer>`, and names the rule it excuses, why, and the issue whose fix
  * would retire it. policy.test.ts fails when an entry no longer matches a
  * finding, so an exception cannot outlive its reason: fix the item, and the
  * stale entry has to go in the same change.
  *
- * A shared component is excused once, at its source under `catalog/components/`,
+ * A shared component is excused once, at its source under `listings/components/`,
  * and its copies in the apps with it.
  *
  * The groups below are the findings on `main` when the policy layer landed.
@@ -28,48 +28,48 @@ const each = (anchors: readonly string[], exception: PolicyException): [string, 
 
 /** SERVICEs with no readiness probe, all of them databases or caches that answer no HTTP. */
 const NO_READINESS = [
-  'catalog/apps/firecrawl/.musher/components/nuq-postgres.yaml#/spec/workload/health/readiness',
-  'catalog/apps/hermes-agent/.musher/components/pgvector.yaml#/spec/workload/health/readiness',
-  'catalog/apps/matomo/.musher/components/mariadb.yaml#/spec/workload/health/readiness',
+  'listings/apps/firecrawl/.musher/components/nuq-postgres.yaml#/spec/workload/health/readiness',
+  'listings/apps/hermes-agent/.musher/components/pgvector.yaml#/spec/workload/health/readiness',
+  'listings/apps/matomo/.musher/components/mariadb.yaml#/spec/workload/health/readiness',
 ];
 
 /** Readiness delays that outlast the start they wait for. One with a startup probe already just drops it; the others need the probe first. */
 const READINESS_DELAY = [
-  'catalog/apps/open-webui-vllm/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'catalog/apps/flowise/.musher/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'catalog/apps/n8n-queue/.musher/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'catalog/apps/n8n/.musher/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'catalog/apps/voicestudio/.musher/components/voicestudio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'listings/apps/open-webui-vllm/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'listings/apps/flowise/.musher/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'listings/apps/n8n-queue/.musher/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'listings/apps/n8n/.musher/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+  'listings/apps/voicestudio/.musher/components/voicestudio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
 ];
 
 /** Comments citing an internal deploy-test run id. */
 const RUN_IDS = [
-  'catalog/apps/activepieces/.musher/blueprint.yaml#',
-  'catalog/apps/activepieces/.musher/components/activepieces-app.yaml#',
-  'catalog/components/docling-serve/.musher/components/docling-serve.yaml#',
-  'catalog/apps/firecrawl/.musher/components/firecrawl.yaml#',
-  'catalog/apps/graphiti/.musher/components/graphiti-mcp.yaml#',
-  'catalog/apps/graphiti/.musher/components/llm.yaml#',
-  'catalog/apps/metabase/.musher/components/bootstrap-admin.yaml#',
-  'catalog/apps/metabase/.musher/components/metabase.yaml#',
-  'catalog/apps/sim/.musher/blueprint.yaml#',
-  'catalog/apps/sim/.musher/components/sim-app.yaml#',
-  'catalog/apps/sim/.musher/components/sim-realtime.yaml#',
-  'catalog/components/text-embeddings-inference/.musher/components/text-embeddings-inference.yaml#',
+  'listings/apps/activepieces/.musher/blueprint.yaml#',
+  'listings/apps/activepieces/.musher/components/activepieces-app.yaml#',
+  'listings/components/docling-serve/.musher/components/docling-serve.yaml#',
+  'listings/apps/firecrawl/.musher/components/firecrawl.yaml#',
+  'listings/apps/graphiti/.musher/components/graphiti-mcp.yaml#',
+  'listings/apps/graphiti/.musher/components/llm.yaml#',
+  'listings/apps/metabase/.musher/components/bootstrap-admin.yaml#',
+  'listings/apps/metabase/.musher/components/metabase.yaml#',
+  'listings/apps/sim/.musher/blueprint.yaml#',
+  'listings/apps/sim/.musher/components/sim-app.yaml#',
+  'listings/apps/sim/.musher/components/sim-realtime.yaml#',
+  'listings/components/text-embeddings-inference/.musher/components/text-embeddings-inference.yaml#',
 ];
 
 /** Passwords a wrapper writes into a URL, each bound to a HEX generator in its blueprint. */
 const URL_SECRETS = [
-  'catalog/apps/firecrawl/.musher/components/firecrawl.yaml#/spec/contract/inputs/redisPassword/schema',
-  'catalog/apps/hermes-agent/.musher/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
-  'catalog/apps/librechat/.musher/components/librechat.yaml#/spec/contract/inputs/mongoPassword/schema',
-  'catalog/apps/open-webui-stack/.musher/components/open-webui.yaml#/spec/contract/inputs/redisPassword/schema',
-  'catalog/apps/paperclip/.musher/components/paperclip.yaml#/spec/contract/inputs/pgPassword/schema',
-  'catalog/apps/postiz/.musher/components/postiz.yaml#/spec/contract/inputs/redisPassword/schema',
-  'catalog/apps/sim/.musher/components/sim-app.yaml#/spec/contract/inputs/postgresPassword/schema',
-  'catalog/apps/sim/.musher/components/sim-app.yaml#/spec/contract/inputs/redisPassword/schema',
-  'catalog/apps/sim/.musher/components/sim-realtime.yaml#/spec/contract/inputs/postgresPassword/schema',
-  'catalog/apps/sim/.musher/components/sim-realtime.yaml#/spec/contract/inputs/redisPassword/schema',
+  'listings/apps/firecrawl/.musher/components/firecrawl.yaml#/spec/contract/inputs/redisPassword/schema',
+  'listings/apps/hermes-agent/.musher/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
+  'listings/apps/librechat/.musher/components/librechat.yaml#/spec/contract/inputs/mongoPassword/schema',
+  'listings/apps/open-webui-stack/.musher/components/open-webui.yaml#/spec/contract/inputs/redisPassword/schema',
+  'listings/apps/paperclip/.musher/components/paperclip.yaml#/spec/contract/inputs/pgPassword/schema',
+  'listings/apps/postiz/.musher/components/postiz.yaml#/spec/contract/inputs/redisPassword/schema',
+  'listings/apps/sim/.musher/components/sim-app.yaml#/spec/contract/inputs/postgresPassword/schema',
+  'listings/apps/sim/.musher/components/sim-app.yaml#/spec/contract/inputs/redisPassword/schema',
+  'listings/apps/sim/.musher/components/sim-realtime.yaml#/spec/contract/inputs/postgresPassword/schema',
+  'listings/apps/sim/.musher/components/sim-realtime.yaml#/spec/contract/inputs/redisPassword/schema',
 ];
 
 export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Object.fromEntries([

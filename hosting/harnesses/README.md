@@ -17,11 +17,11 @@ The images they are to run in are built in [`hosting/images/`](../images/README.
 ([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
 [#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets [every contract](../../docs/item-contracts.md), and `npm test`, Vale and typos read
-it as they read `catalog/`. On top of that,
+it as they read `listings/`. On top of that,
 [`tests/musher-agents.test.ts`](../../tests/musher-agents.test.ts) holds what is particular to it:
 
 - its slug is `musher-agent-<harness>`, a prefix no item under
-  `catalog/` takes, and no slug appears in two folders;
+  `listings/` takes, and no slug appears in two folders;
 - its listing is a `BLUEPRINT` whose `agentParts` are exactly `HARNESS`, and
   its summary says it is a hosted agent's;
 - its Blueprint declares `mcpServers` and `mcpCredential1`, the parameters an
