@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Umami web and product analytics (dashboard, tracker, collection endpoints
     and MCP server in one Node.js process), on an external PostgreSQL database.
@@ -90,8 +90,7 @@ spec:
         description: Key that encrypts two-factor secrets, as 64 hexadecimal characters.
       # A visit is counted and placed by the visitor's address. On Musher that
       # address arrives in CF-Connecting-IP. X-Forwarded-For names the edge, so
-      # every visitor behind one edge server would look like the same person
-      # (host-config docs/viewer-access.md, "Forwarded headers").
+      # every visitor behind one edge server would look like the same person.
       clientIPHeader:
         schema:
           type: string

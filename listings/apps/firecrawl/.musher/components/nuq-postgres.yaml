@@ -1,7 +1,6 @@
 # The PostgreSQL server Firecrawl's NuQ job queue lives in. Built on the
-# `postgres` item's component (items/postgres/components/postgres.yaml,
-# revision 8): the same data volume, PGDATA subdirectory and first-boot
-# inputs. Keep the two in step. It differs in three ways:
+# `postgres` item's component: the same data volume, PGDATA subdirectory and
+# first-boot inputs. Keep the two in step. It differs in three ways:
 #
 # - The image is upstream's own nuq-postgres, not the official one. It is
 #   postgres:17 with pg_cron preloaded and the queue schema, its indexes and
@@ -14,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     PostgreSQL 17 with pg_cron and Firecrawl's NuQ queue schema, on a single
     persistent data volume.

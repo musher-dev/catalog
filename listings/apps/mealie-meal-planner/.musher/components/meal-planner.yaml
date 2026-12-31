@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 5
+  revision: 6
   description: >-
     Hermes Agent as a household meal planner: Mealie's MCP server wired in,
     every model the connection lists offered, and the dashboard signed in
@@ -17,8 +17,8 @@ spec:
       # /auth/callback route are unchanged, and the MCP server keys written
       # below are still documented. stage2-hook.sh only seeds .env and
       # auth.json owner-only. The process model and OIDC sign-in are the ones
-      # items/hermes-agent/components/hermes-agent.yaml documents; re-read the
-      # files it lists there when bumping.
+      # harnesses/templates/musher-agent-hermes documents in its hermes-agent.yaml;
+      # re-read the files it lists there when bumping.
       image: nousresearch/hermes-agent:v0.23.3
     # `command` replaces the image's empty CMD and keeps its ENTRYPOINT, so
     # s6-overlay runs the cont-init hooks (UID remap, volume chown, first-boot

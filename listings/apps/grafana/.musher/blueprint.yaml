@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: grafana
-  revision: 2
+  revision: 3
   description: >-
     Grafana behind the platform's sign-in, on its own PostgreSQL, with an empty
     `data` database already connected as a data source and offered to other

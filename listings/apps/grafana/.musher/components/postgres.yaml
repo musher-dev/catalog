@@ -3,9 +3,8 @@
 # alert rules, encrypted data source credentials), and `data`, an empty one for
 # the numbers the dashboards show.
 #
-# Adapted from the `postgres` item's component (items/postgres/components/
-# postgres.yaml, revision 9), which cannot be referenced across item
-# directories. It keeps the canonical image and data directory, and adds the
+# Adapted from the `postgres` item's component, which cannot be referenced
+# across item directories. It keeps the canonical image and data directory, and adds the
 # databases and roles below and a readiness probe, so it is not a declared copy
 # (tests/copies.test.ts). Move the image with the canonical item.
 #
@@ -14,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     PostgreSQL holding Grafana's own database and an empty `data` database for
     the numbers dashboards show, with one role that writes there and one that

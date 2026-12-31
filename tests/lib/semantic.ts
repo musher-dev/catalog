@@ -1944,7 +1944,7 @@ export function checkExports(context: SemanticContext): Diagnostic[] {
  *
  * This is a `semantic` rule the specification has carried since v1.0.0, and
  * this suite did not implement it until a downstream consumer found an item
- * that violated it (musher-dev/catalog#39). It had been filed under logical
+ * that violated it (musher-dev/catalog-content#39). It had been filed under logical
  * value validation, beside `ERR_VALUE_CONSTRAINT` and
  * `ERR_INVALID_VALUE_SCHEMA`, and skipped with them — but those two need a
  * validator for the bounded 2020-12 value profile, and this one needs only two

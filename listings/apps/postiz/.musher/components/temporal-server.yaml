@@ -1,12 +1,11 @@
 # The Temporal server Postiz runs its scheduling workflows on. A copy of the
-# `temporal` item's component (items/temporal/components/temporal-server.yaml,
-# revision 1): a repo-local componentRef cannot leave its item directory. Keep
-# the copies, and schema-setup.yaml beside this one, in step when bumping the
-# release.
+# `temporal` item's component, because a repo-local componentRef cannot leave
+# its item directory. Keep the copies, and schema-setup.yaml beside this one, in
+# step when bumping the release.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Temporal server running its frontend, history, matching and internal worker
     services in one process, on an external PostgreSQL whose schema is set up

@@ -2,14 +2,13 @@
 # deployments/cli/community/docker-compose.yml at v1.5.2. Plane takes its
 # broker only as an AMQP URL (CELERY_BROKER_URL = AMQP_URL, apps/api/plane/
 # settings/common.py, v1.5.2), so this is RabbitMQ rather than the Valkey
-# node. Adapted from the `firecrawl` item's broker (items/firecrawl/
-# components/rabbitmq.yaml), not a copy of it: Plane's queues hold work that
-# has not run yet, so this one keeps its data on a volume and has a vhost of
-# its own, as upstream's does.
+# node. Adapted from the `firecrawl` item's broker, not a copy of it: Plane's
+# queues hold work that has not run yet, so this one keeps its data on a volume
+# and has a vhost of its own, as upstream's does.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     RabbitMQ message broker with one password-protected user and vhost,
     carrying Plane's Celery task queue, with its data on one volume.

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Matomo web analytics (web UI, reporting and the tracking endpoint in one
     Apache and PHP container), on an external MariaDB database.
@@ -16,11 +16,11 @@ spec:
     # The image's entrypoint and CMD, after two changes. Apache moves from port
     # 80 to 8080, because the runtime cannot bind a port below 1024. And
     # common.config.ini.php is written, the file Matomo reads between its
-    # defaults and the config its installer writes (core/Config.php, 6.0.0). Behind the platform's HTTPS edge,
-    # Matomo has to be told to build https links and where the visitor's address
-    # is. On Musher that is CF-Connecting-IP. X-Forwarded-For names the edge, so
-    # visitors behind one edge server would share an address (host-config
-    # docs/viewer-access.md, "Forwarded headers").
+    # defaults and the config its installer writes (core/Config.php, 6.0.0).
+    # Behind the platform's HTTPS edge, Matomo has to be told to build https
+    # links and where the visitor's address is. On Musher that is
+    # CF-Connecting-IP. X-Forwarded-For names the edge, so visitors behind one
+    # edge server would share an address.
     # Extraction keeps the file: upstream's archive does not carry it.
     command:
       - sh

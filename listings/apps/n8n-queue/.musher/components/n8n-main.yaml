@@ -3,14 +3,14 @@
 # execution and queues it in Redis; the workers run it (docs.n8n.io, Enable
 # queue mode, "How it works").
 #
-# Adapted from the `n8n` item's component (items/n8n/components/n8n.yaml,
-# revision 13), whose sign-in, owner and URL inputs it keeps word for word.
+# Adapted from the `n8n` item's component, whose sign-in, owner and URL inputs
+# it keeps word for word.
 # What differs is queue mode: PostgreSQL instead of SQLite, Redis, a shared
 # encryption key, and manual executions sent to the workers too.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     n8n main instance in queue mode: editor, APIs and webhooks, handing every
     execution to workers through Redis and keeping its data in PostgreSQL.
