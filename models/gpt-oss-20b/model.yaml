@@ -1,4 +1,4 @@
-# No engine is listed: it has answered through catalog/listings/open-webui-vllm,
+# No engine is listed: it has answered through catalog/apps/open-webui-vllm,
 # but not on an engine under model-engines/templates/.
 # Limits and knowledge cutoff are from models.dev, which cites OpenAI for both.
 specVersion: v2

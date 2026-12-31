@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
 import { discoverItems, isRecord } from './lib/catalog.ts';
-import { ITEMS_DIR, MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR, REPO_ROOT } from './lib/paths.ts';
+import { MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR, REPO_ROOT, STOREFRONT_DIRS } from './lib/paths.ts';
 
 const PREFIX = 'musher-engine-';
 const SLUG = /^musher-engine-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -52,7 +52,7 @@ const read = (file: string | null): unknown =>
   file === null ? undefined : YAML.parse(fs.readFileSync(file, 'utf8'));
 
 const engines = discoverItems(MUSHER_ENGINES_DIR);
-const others = [...discoverItems(ITEMS_DIR), ...discoverItems(MUSHER_AGENTS_DIR)];
+const others = [...discoverItems(STOREFRONT_DIRS), ...discoverItems(MUSHER_AGENTS_DIR)];
 const engineSlugs = new Set(engines.map((item) => item.slug));
 
 describe('listings kept for running a model', () => {

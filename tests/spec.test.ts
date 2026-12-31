@@ -67,9 +67,9 @@ describe('musher-dev/specifications', () => {
  */
 describe('editor settings', () => {
   const GLOBS: Record<string, string> = {
-    listing: 'catalog/listings/*/.musher/listing.yaml',
-    blueprint: 'catalog/listings/*/.musher/blueprint.yaml',
-    component: 'catalog/listings/*/.musher/components/*.yaml',
+    listing: 'catalog/*/*/.musher/listing.yaml',
+    blueprint: 'catalog/*/*/.musher/blueprint.yaml',
+    component: 'catalog/*/*/.musher/components/*.yaml',
     model: 'models/*/model.yaml',
   };
 

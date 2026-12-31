@@ -1,6 +1,6 @@
 /**
  * `npm run og:build` (`task og:build`): draw every listing's social preview
- * card to `<folder>/<slug>/media/og.png`, under `catalog/listings/` and `hosting/harnesses/`, from its icon, `displayName` and
+ * card to `<folder>/<slug>/media/og.png`, under `catalog/` and `hosting/harnesses/`, from its icon, `displayName` and
  * `summary` (lib/og-card.ts). Run it after changing any of the three;
  * `og-cards.test.ts` fails while a committed card is stale or missing.
  */

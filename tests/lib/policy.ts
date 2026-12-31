@@ -13,7 +13,7 @@
  * class of defect it has already shipped once cannot ship again.
  *
  * Codes are `CATALOG_*`, so a failure can never be mistaken for a normative
- * diagnostic. A finding is anchored at `catalog/listings/<slug>/.musher/<file>#<JSON pointer>`,
+ * diagnostic. A finding is anchored at `catalog/<kind>/<slug>/.musher/<file>#<JSON pointer>`,
  * which is also the key a deliberate exception is recorded under
  * (`tests/policy-exceptions.ts`).
  */
@@ -384,7 +384,7 @@ export function checkLineEndings(context: SemanticContext): Diagnostic[] {
     const cr = bytes.indexOf(0x0d);
     if (cr === -1) continue;
     const line = bytes.subarray(0, cr).toString('utf8').split('\n').length;
-    found.push(diag('CATALOG_LINE_ENDINGS', at(file, ''), `line ${line} ends in a carriage return; text files under catalog/listings/ use LF only`));
+    found.push(diag('CATALOG_LINE_ENDINGS', at(file, ''), `line ${line} ends in a carriage return; text files under catalog/ use LF only`));
   }
   return found;
 }

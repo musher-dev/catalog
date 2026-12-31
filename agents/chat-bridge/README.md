@@ -207,7 +207,7 @@ It takes about four minutes once the images are pulled. It is not in CI: the two
 
 For each harness component:
 
-1. Run `npm run bridge:inline -- catalog/listings/<item>/.musher/components/<component>.yaml`.
+1. Run `npm run bridge:inline -- catalog/apps/<item>/.musher/components/<component>.yaml`.
 2. Add two optional inputs: `chatRelayURL` (to `MUSHER_CHAT_RELAY_URL`) and `chatKey` (sensitive, to
    `MUSHER_CHAT_KEY`, or to `HERMES_CUSTOM_MUSHER_CHAT_API_KEY` in a Hermes component).
 3. In the blueprint, bind both to parameters of the same names that carry no default and no `ui`.

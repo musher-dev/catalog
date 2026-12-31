@@ -25,7 +25,7 @@ import {
   SLUG_PATTERN,
   discoverItems,
 } from './lib/catalog.ts';
-import { ITEM_DIRS, ITEMS_DIR, rel } from './lib/paths.ts';
+import { APPS_DIR, ITEM_DIRS, STOREFRONT_DIRS, rel } from './lib/paths.ts';
 
 /** Extensions listing spec §5 permits for a media path. */
 const MEDIA_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
@@ -36,8 +36,18 @@ const PERMITTED_ENTRIES = new Set([CONFIG_FILE, LISTING_FILE, BLUEPRINT_FILE, CO
 const items = discoverItems();
 
 describe('catalog layout', () => {
-  it('holds at least one item', () => {
-    assert.ok(items.length > 0, `no item directories found under ${rel(ITEMS_DIR)}`);
+  for (const dir of ITEM_DIRS) {
+    it(`finds an item under ${rel(dir)}/`, () => {
+      assert.ok(discoverItems(dir).length > 0, `no item directories found under ${rel(dir)}`);
+    });
+  }
+
+  it('keeps apps and components in a folder each', () => {
+    // LIST-ITEM-001 binds a listing's itemType to whether the item has a Blueprint.
+    const misplaced = discoverItems(STOREFRONT_DIRS)
+      .filter((item) => (item.blueprintPath !== null) !== item.root.startsWith(APPS_DIR + path.sep))
+      .map((item) => item.label);
+    assert.deepEqual(misplaced, [], 'an item with a blueprint.yaml belongs in catalog/apps/, any other in catalog/components/');
   });
 
   for (const dir of ITEM_DIRS) {
@@ -52,9 +62,9 @@ describe('catalog layout', () => {
     });
   }
 
-  it('gives no two items one slug, across catalog/listings/ and hosting/harnesses/', () => {
+  it('gives no two items one slug, in any folder', () => {
     // Within one folder the directory name *is* the slug, so uniqueness is
-    // structural. Across the two folders it is not: the platform keys a
+    // structural. Across folders it is not: the platform keys a
     // listing by slug alone, so the same name in both would be one listing.
     const seen = new Map<string, string>();
     const clashes: string[] = [];

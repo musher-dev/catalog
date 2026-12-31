@@ -6,7 +6,7 @@
 # within 180 days.
 schema_version = 1
 
-# No product directory: what this repository publishes is data, in catalog/listings/,
+# No product directory: what this repository publishes is data, in catalog/,
 # hosting/harnesses/ and model-engines/templates/.
 [layout]
 product = ""

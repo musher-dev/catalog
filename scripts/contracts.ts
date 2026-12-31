@@ -33,7 +33,8 @@ export const INTERFACE = 'items';
 
 /** Each folder of items, and the kind of item it holds. */
 export const KINDS = {
-  'catalog/listings': 'listing',
+  'catalog/apps': 'listing',
+  'catalog/components': 'listing',
   'hosting/harnesses': 'hosted-agent-template',
   'model-engines/templates': 'model-engine-template',
 } as const;
@@ -44,6 +45,7 @@ export type Kind = (typeof KINDS)[keyof typeof KINDS];
  * reads it, so an item that is gone since then is found. Nothing ships from these.
  */
 const FORMER_FOLDERS: Readonly<Record<string, Kind>> = {
+  'catalog/listings': 'listing',
   'hosted-agents/templates': 'hosted-agent-template',
 };
 const KIND_OF: Readonly<Record<string, Kind>> = { ...FORMER_FOLDERS, ...KINDS };

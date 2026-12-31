@@ -7,7 +7,7 @@
  * because that phase also replays the specification's conformance corpus,
  * which is right to accept every document these rules reject.
  *
- * Per-item suites are named `catalog/listings/<slug>/.musher`, like the others, so
+ * Per-item suites are named `catalog/apps/<slug>/.musher`, like the others, so
  * `task test:item -- <slug>` runs them. A deliberate exception lives in
  * policy-exceptions.ts with its reason and issue, and an exception that no
  * longer matches a finding fails here as stale.
@@ -75,7 +75,7 @@ describe('catalog policy', () => {
   it('each exception names a CATALOG_ rule, a reason and an issue', () => {
     const malformed = Object.entries(POLICY_EXCEPTIONS)
       .filter(([where, entry]) => {
-        const anchored = /^(catalog\/listings|hosting\/harnesses|model-engines\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
+        const anchored = /^(catalog\/(?:apps|components)|hosting\/harnesses|model-engines\/templates)\/[a-z0-9-]+\/\.musher\/\S+#(\/\S*)?$/.test(where);
         return !anchored || !/^CATALOG_[A-Z_]+$/.test(entry.rule) || entry.reason.trim().length < 20 || !/^musher-dev\/[a-z0-9-]+#[0-9]+$/.test(entry.issue);
       })
       .map(([where]) => where);
