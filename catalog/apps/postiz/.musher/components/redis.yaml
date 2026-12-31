@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: >-
     Redis in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -46,6 +46,20 @@ spec:
       primary:
         targetPort: 6379
         protocol: TCP
+    health:
+      # The port opens before the data is read from the volume, and until then
+      # Redis answers every command with LOADING. So this asks for the PONG. The
+      # password goes through the environment, never through argv.
+      readiness:
+        exec:
+          command:
+            - sh
+            - -c
+            - REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli ping | grep -q PONG
+        initialDelaySeconds: 1
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
     volumes:
       data:
         minSizeGiB: 5

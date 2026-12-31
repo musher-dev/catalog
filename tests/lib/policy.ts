@@ -178,8 +178,8 @@ export function checkPortInputMismatch(context: SemanticContext): Diagnostic[] {
  * CATALOG_SERVICE_WITHOUT_READINESS.
  *
  * The spec demands a readiness probe only where an HTTP endpoint is public
- * (COMP-EP-003). A private SERVICE without one is reported ready the moment it
- * starts, so every consumer races its first boot. A service that answers no
+ * (COMP-EP-003). A private SERVICE without one is reported ready as soon as its
+ * port opens, which can be long before it answers. A service that answers no
  * HTTP still has one to declare: component §5.4 offers `tcp` and `exec` probes.
  */
 export function checkServiceReadiness(context: SemanticContext): Diagnostic[] {
@@ -192,7 +192,7 @@ export function checkServiceReadiness(context: SemanticContext): Diagnostic[] {
       diag(
         'CATALOG_SERVICE_WITHOUT_READINESS',
         at(doc.path, '/spec/workload/health/readiness'),
-        'a SERVICE with no readiness probe is ready the moment it starts, so whatever depends on it races its boot',
+        'a SERVICE with no readiness probe is ready as soon as its port opens, which can be long before it answers',
       ),
     );
   }
