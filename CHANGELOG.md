@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.3](https://github.com/musher-dev/catalog-content/compare/v0.2.2...v0.2.3) (2026-12-31)
+
+
+### Features
+
+* **listings:** check that databases and caches answer before they are ready ([#238](https://github.com/musher-dev/catalog-content/issues/238)) ([c5c0734](https://github.com/musher-dev/catalog-content/commit/c5c07342e2252eed26f6ec727564d44f15324815))
+* **listings:** write each shared component once ([#237](https://github.com/musher-dev/catalog-content/issues/237)) ([f54103b](https://github.com/musher-dev/catalog-content/commit/f54103b90deb416598068797e9e28299b18c06ad))
+
 ## [0.2.2](https://github.com/musher-dev/catalog-content/compare/v0.2.1...v0.2.2) (2026-12-30)
 
 
