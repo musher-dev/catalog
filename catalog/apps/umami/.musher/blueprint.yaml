@@ -1,0 +1,98 @@
+specVersion: v2
+kind: BLUEPRINT
+metadata:
+  slug: umami
+  revision: 1
+  description: >-
+    Umami web analytics behind the platform's sign-in, with its tracking and
+    API-key paths open, on its own PostgreSQL database. A job replaces the
+    password Umami ships its admin account with.
+spec:
+  nodes:
+    db:
+      # Everything Umami keeps: websites, visits, events, replays and accounts.
+      # PostgreSQL is the only database Umami 3 runs on, 12.14 or newer
+      # (README.md, v3.5.1).
+      componentRef: ./components/postgres.yaml
+      compute:
+        profile: general.economy.nano
+      volumes:
+        data:
+          sizeGiB: 10
+      bindings:
+        postgresPassword:
+          parameter: databasePassword
+        postgresUser:
+          value: umami
+        postgresDb:
+          value: umami
+    web:
+      componentRef: ./components/umami.yaml
+      # Umami's first act is to check the database and migrate it, and it exits
+      # when it can't connect (scripts/check-db.js, v3.5.1).
+      startAfter:
+        - node: db
+          condition: READY
+      # Upstream publishes no minimum. One Node.js server, plus the Prisma
+      # process that migrates the database at each start: 2 GiB leaves room for
+      # both and for the city database Umami reads into memory.
+      compute:
+        profile: general.standard.nano
+      # Umami has accounts of its own and no way to take the platform's viewer
+      # identity, so there is none to hand it. The paths that visitors' browsers
+      # and API keys use are open (components/umami.yaml).
+      exposure:
+        primary:
+          visibility: PUBLIC
+          access: RESTRICTED
+          viewerIdentity: NONE
+          accessExemptions:
+            - PATHS
+      bindings:
+        databaseURL:
+          template: "postgresql://umami:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/umami"
+          format: URL
+        appSecret:
+          parameter: appSecret
+        twoFactorEncryptionKey:
+          parameter: twoFactorEncryptionKey
+    set-admin-password:
+      componentRef: ./components/set-admin-password.yaml
+      startAfter:
+        - node: web
+          condition: READY
+      # Two short requests.
+      compute:
+        profile: general.economy.nano
+      bindings:
+        umamiAddress:
+          node: web
+          output: address
+        adminPassword:
+          parameter: adminPassword
+  parameters:
+    # BASE64URL needs no escaping in the JSON the job sends.
+    adminPassword:
+      generator:
+        byteLength: 24
+        encoding: BASE64URL
+      ui:
+        label: Admin password
+        order: 1
+    databasePassword:
+      generator:
+        byteLength: 24
+        encoding: HEX
+      ui:
+        label: Database password
+        order: 2
+    appSecret:
+      generator:
+        byteLength: 32
+        encoding: HEX
+    # Umami takes exactly 64 hexadecimal characters here
+    # (src/lib/two-factor/crypto.ts, v3.5.1).
+    twoFactorEncryptionKey:
+      generator:
+        byteLength: 32
+        encoding: HEX

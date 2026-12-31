@@ -851,6 +851,22 @@
     "revision": 2,
     "sha256": "7e65312690664672b9f040f8700928fd0caff33f729d674a4c089494cee5dfce"
   },
+  "umami/blueprint.yaml": {
+    "revision": 1,
+    "sha256": "13d694b68599560398cde24f479300243050d9536f97caf73c63ffd66decceef"
+  },
+  "umami/components/postgres.yaml": {
+    "revision": 12,
+    "sha256": "f42c44e8d3661ba18fe608d34ad52c67870dba69d5c54d5774ec6f43c71cb1f7"
+  },
+  "umami/components/set-admin-password.yaml": {
+    "revision": 1,
+    "sha256": "78e7fd0220107a7914273ed9489c1fabd9b96a7048d1eb857fb51122bb400111"
+  },
+  "umami/components/umami.yaml": {
+    "revision": 1,
+    "sha256": "3884e1e7fa93e52bbe5cd6a90787b35246129f1b29ec412668fbad24d9e3ceb1"
+  },
   "uptime-kuma/blueprint.yaml": {
     "revision": 2,
     "sha256": "9e7117f7971fcb3b8d6a5a7e91da06ffaf735829f190429be5c3713c386f2c4f"

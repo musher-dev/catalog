@@ -1,0 +1,126 @@
+specVersion: v2
+kind: LISTING
+metadata:
+  slug: umami
+spec:
+  itemType: BLUEPRINT
+  displayName: Umami
+  summary: >-
+    Self-hosted Umami web analytics without cookies, for site owners who want
+    visits, funnels and session replays in a database of their own
+  overview: |
+    ## What it is
+    Umami is an open-source web and product analytics tool, licensed under MIT.
+    You add one script tag to a site, and Umami shows how many people visit,
+    where they come from, which pages they read and what they do next. It sets no
+    cookies. Funnels, goals, retention, session replays, heatmaps and browser
+    error tracking are part of it, and AI agents can read the numbers through
+    its MCP server.
+
+    ## When to use
+    - You want website analytics without cookies and without handing your
+      visitors' data to an analytics company.
+    - You run several sites and want them in one dashboard, with teams that see
+      only their own.
+    - You want to ask Claude Code or another agent how a launch went, and have
+      it read the numbers itself.
+    - You want something smaller than Matomo: one container and a PostgreSQL
+      database.
+
+    ## What you get
+    - The Umami dashboard, behind your Musher sign-in
+    - An admin account, with a password Musher creates
+    - 10 GiB of storage for visits, events and replays
+    - An MCP server that AI agents can query
+
+    ## Signing in
+    Opening the deployment's URL asks you to sign in to Musher first, and then
+    Umami asks for its own account. Sign in as `admin`, with the password from
+    the deployment's Deployment tab. Invite others from Umami's **Admin** pages.
+    They also need to be able to sign in to Musher.
+
+    ## Defaults
+    Two containers and a short setup job. The first container runs
+    `ghcr.io/umami-software/umami:3.5.1` on 1 vCPU and 2 GiB, with the dashboard
+    and API on port 3000 behind the platform's HTTPS edge. The second is a
+    private PostgreSQL 17 server, on 1 vCPU and 1 GiB, that only Umami can
+    reach. It holds everything on a 10 GiB volume. The setup job replaces the
+    password that Umami ships its admin account with.
+
+    The database password and the keys that sign sessions and encrypt
+    two-factor secrets are generated. Telemetry and update checks are off.
+    Umami finds a visitor's country, region and city from the address of the
+    visit, in a database its image carries.
+
+    ## Access and security
+    These paths skip Musher's sign-in, because your visitors' browsers and your
+    own programs call them:
+
+    - `/script.js` and `/recorder.js`: the tracking scripts.
+    - `/api/send`, `/api/record` and `/api/batch`: where visits, replays and
+      events are recorded. Like any analytics endpoint, they take what anyone
+      sends.
+    - `/p` and `/q`: tracking pixels and short links.
+    - `/mcp` and `/api/websites`: the MCP server and the statistics API. Umami
+      checks the API key or session on each request. The one thing it answers
+      without either is a site's recording settings, which the recorder reads.
+
+    ## Limitations
+    - Share links to a dashboard open only for people who can sign in to your
+      organization on Musher.
+    - Some ad blockers block requests to `/script.js` and `/api/send`, so their
+      users aren't counted.
+  gettingStarted: |
+    1. Copy the **Admin password** from the deployment's Deployment tab.
+    2. Open the deployment's URL, sign in to Musher, then sign in to Umami as
+       `admin` with that password.
+    3. Add your site under **Websites**, then copy its tracking code into the
+       `<head>` of your pages.
+    4. Open one of those pages, and look for your visit in Umami.
+    5. To ask an AI agent about your numbers, create a key in **Settings > API
+       keys**, then add `<deployment URL>/mcp` to the agent as an HTTP MCP
+       server with the header `Authorization: Bearer <key>`.
+  faqs:
+    - question: How do I sign in to Umami on Musher?
+      answer: >-
+        Sign in to Musher, then to Umami as `admin` with the **Admin password** from the
+        Deployment tab. Umami's published default password is replaced when the deployment
+        first starts.
+    - question: Can visitors' browsers reach Umami's tracking script on Musher?
+      answer: >-
+        Yes. `/script.js` and the endpoint it reports to, `/api/send`, skip Musher's sign-in, and
+        so do the session replay recorder, tracking pixels and short links. The dashboard is behind
+        it.
+    - question: Can AI agents read Umami's analytics on Musher?
+      answer: >-
+        Yes. Umami's MCP server is on at `/mcp` and takes an API key, which you create in
+        **Settings > API keys**. The statistics API under `/api/websites` takes the same key.
+    - question: Which database does Umami use on Musher?
+      answer: >-
+        A private PostgreSQL 17 server on a 10 GiB volume, which only Umami can reach. Umami itself
+        keeps nothing on disk.
+    - question: What licence is Umami under?
+      answer: >-
+        MIT. Musher runs upstream's own image, `ghcr.io/umami-software/umami:3.5.1`, unmodified.
+  alternatives:
+    - listingRef: matomo
+    - name: Google Analytics
+      url: https://marketingplatform.google.com/about/analytics/
+    - name: Plausible Analytics
+      url: https://plausible.io
+  category: OBSERVABILITY
+  # BETA once it has been deployed on Musher and used.
+  lifecycleStage: EXPERIMENTAL
+  tags:
+    - web-analytics
+    - analytics
+    - google-analytics-alternative
+    - privacy
+    - postgres
+    - mcp
+  homepageURL: https://umami.is
+  sourceRepositoryURL: https://github.com/umami-software/umami
+  supportURL: https://docs.umami.is
+  license: MIT
+  icon: media/icon.png
+  ogImage: media/og.png

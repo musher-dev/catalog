@@ -61,6 +61,7 @@ One folder for each app in the marketplace.
 | [Sim](sim/.musher) | Agents | [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
 | [Steel Browser](steel-browser/.musher) | Developer tools | None |
 | [Temporal](temporal/.musher) | Automation | [postgres](../components/postgres/.musher) |
+| [Umami](umami/.musher) | Observability | [postgres](../components/postgres/.musher) |
 | [Uptime Kuma](uptime-kuma/.musher) | Observability | None |
 | [Vane](vane/.musher) | Agents | None |
 | [VoiceStudio](voicestudio/.musher) | Models | None |
