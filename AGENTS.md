@@ -15,7 +15,8 @@ only what an agent gets wrong without being told.
   Backstage's Catalog Sync. Never say a change is live because it merged.
 - **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
-  every `media/og.png` (`task og:build`) and `revisions.json`.
+  every `media/og.png` (`task og:build`), `revisions.json`, and an app's copy of
+  a component under `catalog/components/` (`task components:sync`).
 - **Vendored, never hand-edited:** `vendor/specifications/` and the styles
   `.config/prose/vendor.lock` and `copied.lock` record.
 - **`feat` or `fix` for any change to an item.** No other type opens a release.

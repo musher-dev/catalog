@@ -1,14 +1,9 @@
-# The PostgreSQL server Langfuse keeps its transactional data in: users,
-# organizations, projects, API keys, prompts, datasets, evaluator and LLM
-# connection settings. Traces, observations and scores live in ClickHouse
-# (components/clickhouse.yaml), not here. A copy of the `postgres` item's
-# component (items/postgres/components/postgres.yaml, revision 9): a repo-local
-# componentRef cannot leave its item directory, so a blueprint that needs one
-# carries its own. Keep the two in step.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `postgres` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: PostgreSQL relational database with a single persistent data volume.
 spec:
   type: SERVICE
@@ -83,3 +78,19 @@ spec:
         from:
           endpoint: primary
           property: privateAddress
+      hostname:
+        schema:
+          type: string
+        description: >-
+          Mesh-internal hostname of the database endpoint, resolvable only by
+          workloads in the same deployment.
+        from:
+          endpoint: primary
+          property: privateHostname
+      port:
+        schema:
+          type: integer
+        description: Port of the database endpoint on that hostname.
+        from:
+          endpoint: primary
+          property: privatePort

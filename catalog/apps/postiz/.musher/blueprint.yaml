@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: postiz
-  revision: 4
+  revision: 5
   description: >-
     Postiz social media scheduler behind the platform's sign-in, on its own
     PostgreSQL and Redis, with a Temporal server (and its schema setup job)
@@ -22,6 +22,16 @@ metadata:
 spec:
   nodes:
     db:
+      # The one PostgreSQL server here: Postiz keeps its records in the
+      # `postiz` database, and the setup job creates Temporal's `temporal` and
+      # `temporal_visibility` beside it. Upstream's compose runs two,
+      # postgres:17-alpine for Postiz and postgres:16 for Temporal. One is
+      # enough for a trial deployment, and Temporal's `postgres12` persistence
+      # plugin covers PostgreSQL 12 and later.
+      #
+      # Temporal and temporal-sql-tool take the host and the port separately
+      # (POSTGRES_SEEDS / DB_PORT and SQL_HOST / SQL_PORT); Postiz takes
+      # `address` inside its connection string.
       componentRef: ./components/postgres.yaml
       compute:
         profile: general.economy.nano
@@ -38,6 +48,7 @@ spec:
         postgresDb:
           value: postiz
     redis:
+      # Postiz's cache (ioredis, REDIS_URL).
       componentRef: ./components/redis.yaml
       compute:
         profile: general.economy.nano

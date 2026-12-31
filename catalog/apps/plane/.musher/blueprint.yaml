@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: plane
-  revision: 2
+  revision: 3
   description: >-
     Plane v1.5.2 community edition: API, Celery worker and beat, web, admin,
     Spaces and live servers on PostgreSQL, Valkey, RabbitMQ and SeaweedFS,
@@ -40,11 +40,9 @@ metadata:
 spec:
   nodes:
     db:
-      # A byte-for-byte copy of the `postgres` item's component, declared in
-      # tests/copies.test.ts. Upstream runs postgres:15.7-alpine with
-      # max_connections=1000; the defaults stand here, as 100 connections
-      # cover one gunicorn worker, the Celery worker's pool, beat and the
-      # migrator.
+      # Upstream runs postgres:15.7-alpine with max_connections=1000; the
+      # defaults stand here, as 100 connections cover one gunicorn worker, the
+      # Celery worker's pool, beat and the migrator.
       componentRef: ./components/postgres.yaml
       compute:
         profile: general.standard.nano
@@ -60,10 +58,9 @@ spec:
         postgresDb:
           value: plane
     cache:
-      # A byte-for-byte copy of the `valkey` item's component, declared in
-      # tests/copies.test.ts. Upstream runs valkey/valkey:7.2.11-alpine; this
-      # is Valkey 9, the catalog's version, which speaks the same protocol to
-      # django-redis and ioredis.
+      # Upstream runs valkey/valkey:7.2.11-alpine; this is Valkey 9, the
+      # catalog's version, which speaks the same protocol to django-redis and
+      # ioredis.
       componentRef: ./components/valkey.yaml
       compute:
         profile: general.economy.nano
@@ -89,10 +86,9 @@ spec:
         defaultPassword:
           parameter: queuePassword
     blob:
-      # A byte-for-byte copy of the `seaweedfs` item's component, declared in
-      # tests/copies.test.ts. The API signs upload and download URLs for the
-      # gateway's /uploads route, so the browser reaches the bucket only
-      # through the gateway, and the worker reads the same bucket for exports.
+      # The API signs upload and download URLs for the gateway's /uploads
+      # route, so the browser reaches the bucket only through the gateway, and
+      # the worker reads the same bucket for exports.
       componentRef: ./components/seaweedfs.yaml
       compute:
         profile: general.standard.nano

@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: sim
-  revision: 2
+  revision: 3
   description: >-
     Sim's AI-agent workflow builder behind the platform's sign-in, with its
     realtime collaboration server on a second public address, PostgreSQL with
@@ -42,6 +42,15 @@ spec:
         llm:
           parameter: llm
     db:
+      # Accounts, workspaces, workflows and their deployed versions, execution
+      # logs, encrypted credentials, tables, and knowledge-base chunks with
+      # their embeddings.
+      #
+      # pgvector rather than plain postgres, because upstream's own compose
+      # runs pgvector/pgvector:pg17 (docker-compose.prod.yml, v0.9.56) and
+      # Sim's schema declares `vector` columns for knowledge-base embeddings
+      # (packages/db/schema.ts, v0.9.56), so its migrations fail without the
+      # extension.
       componentRef: ./components/pgvector.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, and Sim's pools are small: at most 37 connections from
@@ -62,6 +71,13 @@ spec:
         postgresDb:
           value: sim
     cache:
+      # Pub/sub (live execution and table events), the Socket.IO adapter
+      # between the app and the realtime server, and shared caches. Valkey
+      # rather than Redis: upstream's compose runs redis:7-alpine, and Sim
+      # talks to it through the `redis` client with plain commands and pub/sub
+      # (docker-compose.prod.yml, v0.9.56), which Valkey serves unchanged.
+      # Valkey is BSD-3-Clause, where Redis 8 is offered under AGPL-3.0,
+      # RSALv2 or SSPLv1.
       componentRef: ./components/valkey.yaml
       # Pub/sub channels, the Socket.IO adapter and small caches; a few
       # megabytes for one team.

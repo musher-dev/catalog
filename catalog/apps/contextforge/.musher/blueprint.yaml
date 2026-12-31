@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: contextforge
-  revision: 4
+  revision: 5
   description: >-
     IBM ContextForge MCP gateway behind the platform's sign-in, with its own
     Postgres for the registry and a password-protected Valkey cache.
@@ -11,6 +11,10 @@ metadata:
 spec:
   nodes:
     db:
+      # The registry, users, teams, tokens and metrics. Upstream's compose
+      # runs the gateway beside postgres:18 (docker-compose.yml, v1.1.1) and
+      # installs the psycopg 3 driver for any PostgreSQL the driver supports
+      # (pyproject.toml, `postgres` extra), so the catalog's 17 serves it.
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, so one gateway's registry fits in 1 GiB.
@@ -28,6 +32,12 @@ spec:
         postgresDb:
           value: contextforge
     cache:
+      # The shared cache, session registry and cross-worker events. Valkey
+      # rather than Redis: upstream documents a Redis server reached through
+      # REDIS_URL with CACHE_TYPE=redis (docker-compose.yml, v1.1.1), and
+      # speaks only the Redis protocol to it through redis-py. Valkey is
+      # BSD-3-Clause, where Redis 8 is offered under AGPL-3.0, RSALv2 or
+      # SSPLv1.
       componentRef: ./components/valkey.yaml
       # Single-threaded, a few megabytes when empty, and holding only cached
       # registry lookups, sessions and auth results.

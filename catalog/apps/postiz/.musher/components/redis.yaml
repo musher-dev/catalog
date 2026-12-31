@@ -1,11 +1,9 @@
-# A copy of the `redis` item's component (items/redis/components/redis.yaml,
-# revision 8): a repo-local componentRef cannot leave its item directory, so a
-# blueprint that needs one carries its own. Keep the two in step when bumping
-# the image. Postiz uses it as its cache (ioredis, REDIS_URL).
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `redis` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 9
+  revision: 10
   description: >-
     Redis in-memory data store behind a password, with append-only persistence
     on one volume.

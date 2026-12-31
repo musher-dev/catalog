@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: coder
-  revision: 6
+  revision: 7
   description: >-
     Coder control plane behind the platform's sign-in, on its own PostgreSQL,
     with an Owner account created for the deployer and members signing in
@@ -10,6 +10,10 @@ metadata:
 spec:
   nodes:
     db:
+      # Upstream's compose (compose.yaml, coder v2.38.10) runs Coder beside
+      # postgres:17 and names 13 as the minimum. Coder reaches the database
+      # through libpq environment variables, which take the host and the port
+      # separately (components/coder.yaml).
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, and Coder opens at most 10 connections

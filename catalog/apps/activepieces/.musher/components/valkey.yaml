@@ -1,18 +1,9 @@
-# The Valkey server Activepieces runs its BullMQ job queue, locks and caches
-# on. A copy of the `valkey` item's component (items/valkey/components/
-# valkey.yaml, revision 1): a repo-local componentRef cannot leave its item
-# directory, so a blueprint that needs one carries its own. Keep the two in
-# step.
-#
-# Valkey rather than Redis: upstream documents only a Redis-compatible server
-# (AP_REDIS_* in docs/install/reference/environment-variables.mdx, 0.93.0),
-# and BullMQ needs no eviction, which is Valkey's default (`maxmemory-policy
-# noeviction`). Valkey is BSD-3-Clause, where Redis 8 is offered under
-# AGPL-3.0, RSALv2 or SSPLv1.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `valkey` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Valkey in-memory data store behind a password, with append-only persistence
     on one volume.

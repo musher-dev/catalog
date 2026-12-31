@@ -519,18 +519,32 @@ under each revision and refuses different text at that revision
 add or remove a document, run `npm run revisions:lock`. It refuses to record
 changed text at a revision that is already recorded.
 
-Some items carry a copy of another item's component, because a repo-local
-`componentRef` cannot leave its item directory: `n8n-queue` runs the same Redis
-component as `redis`. Each such pair is declared in `COPIES` in
-[`tests/copies.test.ts`](tests/copies.test.ts), and the test fails when a copy
-and its source differ by a byte, naming the file to copy where. Add a pair when
-an item copies a component it means to keep identical.
+It refuses as well when a component changed and its blueprint kept its revision.
+A listing deploys the components that its blueprint's revision was published
+with, so such a change would be imported and never deployed.
+
+### Shared components
+
+An app that runs PostgreSQL holds the component file itself, because a repo-local
+`componentRef` cannot leave its item directory. Its text is written once, in the
+item under `catalog/components/`, and an app's component of the same name is a
+copy of it, byte for byte.
+
+- **To change one**, such as its image tag, edit it under `catalog/components/`
+  and run `task components:sync`. That writes the copies and raises the revision
+  of the component and of each app that runs it.
+- **To use one in an app**, name it in the blueprint, as
+  `componentRef: ./components/postgres.yaml`, and run the same command.
+- **What is particular to an app**, such as why it needs this database, goes in a
+  comment on the blueprint's node.
+- **An app that needs a version of its own** is listed in `OWN_VERSIONS` in
+  [`scripts/shared-components.ts`](scripts/shared-components.ts), with the reason.
 
 Keep changes to one item per pull request, so a rejection that only the platform
 can raise is easy to attribute. There are three standing exceptions. Adopting a
 new specification release is one: a release that narrows what validates makes
 every unmigrated item fail at once, so the pins and the documents move
-together. A declared copy is another: its source and its copy change in the
+together. A shared component is another: its source and every copy change in the
 same pull request, at the same revision. The third is listing-only copy and
 media edits, which may be batched across items, because a listing carries no
 revision and is upserted on every import.

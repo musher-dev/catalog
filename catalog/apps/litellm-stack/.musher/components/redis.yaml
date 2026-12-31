@@ -1,10 +1,12 @@
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `redis` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 10
   description: >-
     Redis in-memory data store behind a password, with append-only persistence
-    on one volume, publishing its private address, hostname and port.
+    on one volume.
 spec:
   type: SERVICE
   workload:
@@ -63,8 +65,9 @@ spec:
         target:
           envVar: REDIS_PASSWORD
         description: >-
-          Password a client must present (AUTH) before Redis serves it. At
-          least 16 letters, digits or `._~+/=-`, with no spaces or quotes.
+          Password a client must present (AUTH) before Redis serves it; copy it
+          from the deployment's Deployment tab. At least 16 letters, digits or
+          `._~+/=-`, with no spaces or quotes.
     outputs:
       address:
         schema:
@@ -76,10 +79,6 @@ spec:
         from:
           endpoint: primary
           property: privateAddress
-      # No redis:// URL output. A component template reads only endpoint
-      # properties (COMP-PLACEHOLDER-001), so no URL can carry the password, and one
-      # without it would be refused. A consumer takes the hostname and the port,
-      # and the blueprint binds the same password to both ends.
       hostname:
         schema:
           type: string

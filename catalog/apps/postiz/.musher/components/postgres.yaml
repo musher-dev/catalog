@@ -1,23 +1,9 @@
-# The one PostgreSQL server this item runs: Postiz keeps its records in the
-# `postiz` database, and the setup job creates Temporal's `temporal` and
-# `temporal_visibility` beside it. A copy of the `temporal` item's component
-# (items/temporal/components/postgres.yaml, itself a copy of the `postgres`
-# item's, revision 9): a repo-local componentRef cannot leave its item
-# directory, so a blueprint that needs one carries its own. Keep the copies in
-# step when bumping the image.
-#
-# Upstream's compose runs two servers, postgres:17-alpine for Postiz and
-# postgres:16 for Temporal. One server is enough for a trial deployment, and
-# Temporal's `postgres12` persistence plugin covers PostgreSQL 12 and later.
-#
-# One addition to the `postgres` item's original: `hostname` and `port` beside
-# `address`. Temporal and temporal-sql-tool take the host and the port
-# separately (POSTGRES_SEEDS / DB_PORT and SQL_HOST / SQL_PORT); Postiz takes
-# `address` inside its connection string.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `postgres` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 11
   description: PostgreSQL relational database with a single persistent data volume.
 spec:
   type: SERVICE

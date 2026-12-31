@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: paperclip
-  revision: 6
+  revision: 7
   description: >-
     Paperclip agent orchestration behind the platform's sign-in, on its own
     PostgreSQL, with Claude Code agents on the deployer's language-model
@@ -18,6 +18,9 @@ spec:
         llm:
           parameter: llm
     db:
+      # Upstream's full-stack compose (docker/docker-compose.yml,
+      # v2026.1001.0) runs Paperclip beside postgres:17-alpine, the same
+      # major.
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, so one trial deployment's database fits in 1 GiB.
