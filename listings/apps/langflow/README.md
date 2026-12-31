@@ -54,7 +54,10 @@ then lists the models that address serves. A person still picks the model in a f
 
 - Back up the volume before you move the version. Langflow migrates its database when it
   starts, and going back needs the old copy.
-- Keep the **Secret key**. It encrypts the provider keys people save.
+- Keep the **Encryption key**. It encrypts the provider keys people save.
+- **Up to release 0.3.0 nobody could save a provider key,** because the generated key had
+  the wrong form. An update makes a new one, and people sign in once more. Somebody who
+  had set a working **Secret key** by hand sets the same value as the **Encryption key**.
 - **1.13 moved local knowledge bases from Chroma to SQLite.** Earlier revisions of this
   item kept them off the volume, so a base from before does not survive the move.
 - **1.13 stops at startup** if two usernames differ only by letter case.

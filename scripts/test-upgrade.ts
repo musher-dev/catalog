@@ -50,6 +50,12 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: 'curl -fsS http://web:3000/api/public/projects -u "$projectPublicKey:$projectSecretKey" || curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
     read: 'curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
   },
+  // Up to 0.3.0 the key could not encrypt, so there is nothing to keep: the new one has to work.
+  langflow: {
+    write: 'curl -fsS http://web:7860/health_check',
+    read: `token=$(curl -fsS http://web:7860/api/v1/login -d "username=$superuser" -d "password=$superuserPassword" | sed 's/.*"access_token":"\\([^"]*\\)".*/\\1/') &&
+      curl -sS --fail-with-body http://web:7860/api/v1/variables/ -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d '{"name":"UPGRADE_KEY","type":"Credential","value":"kept","default_fields":[]}' | grep UPGRADE_KEY`,
+  },
   meilisearch: {
     write: `curl -fsS -X POST http://web:7700/indexes/upgrade/documents -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '[{"id":1,"word":"kept"}]' && sleep 3`,
     read: 'curl -fsS "http://web:7700/indexes/upgrade/search?q=kept" -H "Authorization: Bearer $masterKey" | grep \'"id":1\'',
