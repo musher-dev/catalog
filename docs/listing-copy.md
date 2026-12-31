@@ -69,10 +69,11 @@ tells and retired positioning vocabulary.
 - **`##` and deeper headings only, never `#`.** The page renders the display
   name as its one `h1`. Headings are sentence case. Check: Vale
   (`Catalog.HeadingCase`).
-- **States the facts a searcher needs**: the image and version it runs, the
-  port, the volumes and their sizes, the licence, and how sign-in works. These
-  are what make a page specific rather than the same page with the noun
-  swapped (Google's
+- **States the facts a customer decides on**: what they are asked for, how
+  sign-in works, how much it keeps, the machine it needs, the licence and the
+  limits. An image tag, a port, a mount path or how the parts connect is for an
+  engineer, and goes in the item's [README](authoring.md#the-readme). These facts
+  make a page specific rather than the same page with the noun swapped (Google's
   [scaled content abuse policy](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content),
   #121).
 

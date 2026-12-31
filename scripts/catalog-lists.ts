@@ -1,11 +1,12 @@
 /**
- * The lists in the READMEs of `listings/apps/` and `listings/components/`, from the
- * items themselves.
+ * The lists in the READMEs under `listings/`, from the items themselves.
  *
  *   npm run lists:build    (part of `task sync`)
  *
- * They say what is there and which apps run which shared component, the first thing
- * to know before changing one. `tests/lists.test.ts` fails while one is out of date.
+ * Those of `listings/apps/` and `listings/components/` say what is there and which apps run
+ * which shared component, the first thing to know before changing one. An item's own says what
+ * it runs, so a new version cannot make its README wrong. `tests/lists.test.ts` fails while one
+ * is out of date.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,8 +18,8 @@ import { discoverItems, type Item } from '../tests/lib/catalog.ts';
 import { APPS_DIR, COMPONENTS_DIR, rel } from '../tests/lib/paths.ts';
 import { copies } from './shared-components.ts';
 
-const START = '<!-- list: written by `task sync` -->';
-const END = '<!-- /list -->';
+export const START = '<!-- list: written by `task sync` -->';
+export const END = '<!-- /list -->';
 
 type Listing = { displayName: string; category: string };
 const listingOf = (item: Item): Listing =>
@@ -31,7 +32,62 @@ const shelf = (category: string): string => {
   const words = category.toLowerCase().replaceAll('_', ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
-const link = (item: Item): string => `[${listingOf(item).displayName}](${item.slug}/.musher)`;
+const link = (item: Item): string => `[${listingOf(item).displayName}](${readmeOf(item) === null ? `${item.slug}/.musher` : `${item.slug}/README.md`})`;
+
+/** An item's README for engineers, or null when it has none. */
+export function readmeOf(item: Item): string | null {
+  const file = path.join(path.dirname(item.root), 'README.md');
+  return fs.existsSync(file) ? file : null;
+}
+
+type Component = {
+  type: string;
+  workload?: {
+    source?: { image?: string };
+    endpoints?: Record<string, { targetPort: number }>;
+    volumes?: Record<string, { minSizeGiB?: number; mountPath?: string }>;
+  };
+};
+type Node = {
+  componentRef: string;
+  compute?: { profile?: string };
+  volumes?: Record<string, { sizeGiB?: number }>;
+  exposure?: Record<string, { visibility?: string }>;
+  startAfter?: { node: string }[];
+};
+const specOf = <T>(file: string): T => (YAML.parse(fs.readFileSync(file, 'utf8')) as { spec: T }).spec;
+const code = (text: string): string => `\`${text}\``;
+const cell = (parts: string[]): string => parts.join(', ') || '-';
+
+/** The image, ports and storage of *component*, as the node that runs it sizes them. */
+function runs({ workload }: Component, node?: Node): [image: string, ports: string, storage: string] {
+  const image = workload?.source?.image?.replace(/@sha256:[0-9a-f]+$/, '');
+  const ports = Object.entries(workload?.endpoints ?? {}).map(
+    ([name, { targetPort }]) => `${targetPort}${node?.exposure?.[name]?.visibility === 'PUBLIC' ? ' (public)' : ''}`,
+  );
+  const storage = Object.entries(workload?.volumes ?? {}).map(
+    ([name, { minSizeGiB, mountPath }]) => `${node?.volumes?.[name]?.sizeGiB ?? minSizeGiB} GiB at ${code(mountPath ?? name)}`,
+  );
+  return [image === undefined ? '-' : code(image), cell(ports), cell(storage)];
+}
+
+/** What an item deploys: a row for each part of an app, in the order its blueprint gives them, or the one part of a component. */
+export function parts(item: Item): string {
+  if (item.blueprintPath === null) {
+    const component = specOf<Component>(item.componentPaths[0] as string);
+    return table(['Image', 'Port', 'Storage, at least'], [runs(component)]);
+  }
+  const { nodes } = specOf<{ nodes: Record<string, Node> }>(item.blueprintPath);
+  return table(
+    ['Part', 'Image', 'Port', 'Storage', 'Machine', 'Waits for'],
+    Object.entries(nodes).map(([name, node]) => {
+      const component = specOf<Component>(path.resolve(item.root, node.componentRef));
+      const kind = component.type === 'JOB' ? ' (a job, runs at each rollout)' : component.type === 'EXTERNAL' ? ' (a connection, runs nothing)' : '';
+      return [code(name) + kind, ...runs(component, node), node.compute?.profile ?? '-', cell((node.startAfter ?? []).map((after) => code(after.node)))];
+    }),
+  );
+}
+
 const byName = (a: Item, b: Item): number => listingOf(a).displayName.localeCompare(listingOf(b).displayName, 'en');
 
 /** Each README that holds a list, and the list it has to hold now. */
@@ -71,6 +127,10 @@ export function lists(): Map<string, string> {
           ]),
       ),
     ],
+    ...discoverItems([APPS_DIR, COMPONENTS_DIR]).flatMap((item): [string, string][] => {
+      const file = readmeOf(item);
+      return file === null ? [] : [[file, parts(item)]];
+    }),
   ]);
 }
 
