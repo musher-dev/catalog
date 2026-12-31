@@ -14,8 +14,9 @@
 #   /scripts/      what the checks run
 #   /tests/        the rules every item is held to, and their exceptions
 #   /vendor/       the specification release those rules come from
-#   /agents/       the scripts that run inside every hosted agent
-#   /hosting/images/  the images they run in
+#   /harnesses/chat-bridge/, /harnesses/cdp-relay/  the scripts that run inside
+#                  every hosted agent
+#   /harnesses/images/  the images they run in
 #   /package.json  the test suite's packages and commands
 #
 # revisions.json is not owned: every component change rewrites it, so owning it
@@ -31,10 +32,11 @@
 /scripts/      @musher-dev/engineering
 /tests/        @musher-dev/engineering
 /vendor/       @musher-dev/engineering
-/agents/       @musher-dev/engineering
-/hosting/images/  @musher-dev/engineering
+/harnesses/chat-bridge/  @musher-dev/engineering
+/harnesses/cdp-relay/    @musher-dev/engineering
+/harnesses/images/  @musher-dev/engineering
 # The daily pin move (maintain-agent-images.yml) changes these alone. They have no
 # owner, so it merges on green checks. The lines name no one, so they win.
-/hosting/images/versions.env
-/hosting/images/licenses/
+/harnesses/images/versions.env
+/harnesses/images/licenses/
 /package.json  @musher-dev/engineering

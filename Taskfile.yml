@@ -6,7 +6,7 @@
 # there: `--taskfile` would work but would break bare `task <name>`.
 #
 # Validating the corpus is this file's. The images hosted agents run in are the
-# second surface, and their tasks are beside them, in hosting/images/.
+# second surface, and their tasks are beside them, in harnesses/images/.
 #
 # The tasks wrap npm scripts rather than replacing them. `npm test` stays the
 # thing CI runs and the thing that works in a bare checkout with no Task
@@ -15,9 +15,9 @@
 version: '3'
 
 includes:
-  # The images hosted agents run in (hosting/images/README.md).
+  # The images hosted agents run in (harnesses/images/README.md).
   images:
-    taskfile: hosting/images/Taskfile.yml
+    taskfile: harnesses/images/Taskfile.yml
     dir: .
 
 vars:
@@ -29,14 +29,14 @@ vars:
   # writes the changelog, and OpenClaw its third-party notices.
   MD_IGNORE: >-
     "#node_modules" "#.config/prose/styles" "#CHANGELOG.md"
-    "#hosting/images/licenses/*/THIRD_PARTY_NOTICES.md"
+    "#harnesses/images/licenses/*/THIRD_PARTY_NOTICES.md"
   VALE_CONFIG: .config/prose/vale.ini
   TYPOS_CONFIG: .config/spelling/typos.toml
   # Every listing, as the shell expands it.
   LISTINGS: >-
     listings/apps/*/.musher/listing.yaml
     listings/components/*/.musher/listing.yaml
-    hosting/harnesses/*/.musher/listing.yaml
+    harnesses/templates/*/.musher/listing.yaml
     engines/templates/*/.musher/listing.yaml
 
 tasks:
@@ -135,7 +135,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(listings/apps|listings/components|hosting/harnesses|engines/templates)/{{.CLI_ARGS}}/\.musher$'
+        --test-name-pattern='^(listings/apps|listings/components|harnesses/templates|engines/templates)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -171,7 +171,7 @@ tasks:
       - npm run components:sync
 
   # ===========================================================================
-  # Chat bridge (agents/chat-bridge/README.md)
+  # Chat bridge (harnesses/chat-bridge/README.md)
   #
   # `npm test` already fails when dist/bridge.mjs, or a component carrying the
   # bridge, is stale. bridge:smoke is not part of `check`: it needs Docker and
@@ -180,7 +180,7 @@ tasks:
   # ===========================================================================
 
   bridge:build:
-    desc: Rebuild agents/chat-bridge/dist/bridge.mjs from its source
+    desc: Rebuild harnesses/chat-bridge/dist/bridge.mjs from its source
     cmds:
       - npm run bridge:build
 
@@ -192,10 +192,10 @@ tasks:
   bridge:smoke:
     desc: Run the chat bridge against the pinned OpenClaw and Hermes images (Docker, stub model, stub relay)
     cmds:
-      - agents/chat-bridge/smoke/smoke.sh
+      - harnesses/chat-bridge/smoke/smoke.sh
 
   # ===========================================================================
-  # CDP relay (agents/cdp-relay/relay.mjs)
+  # CDP relay (harnesses/cdp-relay/relay.mjs)
   #
   # `npm test` fails when a component's inlined relay is stale. The smoke
   # tasks need Docker and the pinned images (OpenClaw or Hermes, and the AIO
@@ -211,12 +211,12 @@ tasks:
   cdp-relay:smoke:
     desc: Drive OpenClaw's browser through the relay against the pinned AIO Sandbox (Docker)
     cmds:
-      - agents/cdp-relay/smoke/smoke.sh
+      - harnesses/cdp-relay/smoke/smoke.sh
 
   cdp-relay:smoke:hermes:
     desc: Drive Hermes's browser_exec through the relay against the pinned AIO Sandbox (Docker)
     cmds:
-      - agents/cdp-relay/smoke/hermes.sh
+      - harnesses/cdp-relay/smoke/hermes.sh
 
   # ===========================================================================
   # Social preview cards (tests/lib/og-card.ts)
@@ -241,8 +241,8 @@ tasks:
   check:shell:
     desc: Lint the prose lint's copy check and the images' scripts with shellcheck
     cmds:
-      - shellcheck -x -S style scripts/check-prose-styles.sh hosting/images/build.sh
-      - shellcheck -x -S style -e SC2329 hosting/images/launcher/*.sh hosting/images/docker/install-chromium.sh
+      - shellcheck -x -S style scripts/check-prose-styles.sh harnesses/images/build.sh
+      - shellcheck -x -S style -e SC2329 harnesses/images/launcher/*.sh harnesses/images/docker/install-chromium.sh
 
   check:docker:
     desc: Lint the Dockerfiles against .config/docker/hadolint.yaml

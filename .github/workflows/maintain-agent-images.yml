@@ -1,12 +1,12 @@
 name: Maintain Agent Images
 
-# Moves the pins of the images hosted agents run in (hosting/images/versions.env)
+# Moves the pins of the images hosted agents run in (harnesses/images/versions.env)
 # to their newest releases, once a day, in one pull request that merges itself
 # once the required checks pass. Merging it runs publish-agent-images.yml, which
 # tests an image again before it is published.
 #
 # To hold the pins, make the pull request a draft. A new major of Hermes or of
-# the musher CLI always waits for a person (hosting/images/README.md, "Moving
+# the musher CLI always waits for a person (harnesses/images/README.md, "Moving
 # the pins"); the weekly report names it.
 #
 # Two jobs, as in engineering-conventions' reusable-maintain-dependencies.yml:
@@ -70,7 +70,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/pins"
           git rev-parse HEAD > "$out/base"
-          git diff --binary --full-index -- hosting/images/versions.env hosting/images/licenses > "$out/pins.patch"
+          git diff --binary --full-index -- harnesses/images/versions.env harnesses/images/licenses > "$out/pins.patch"
           if [[ ! -s "$out/pins.patch" ]]; then
             echo "Every pin is current." >> "$GITHUB_STEP_SUMMARY"
             echo "moved=false" >> "$GITHUB_OUTPUT"
@@ -145,7 +145,7 @@ jobs:
           git switch -q --detach "$(cat "$RUNNER_TEMP/pins/base")"
           git apply --index --binary "$RUNNER_TEMP/pins/pins.patch"
           others="$(git diff --cached --name-only -- . \
-            ':!hosting/images/versions.env' ':!hosting/images/licenses')"
+            ':!harnesses/images/versions.env' ':!harnesses/images/licenses')"
           if [[ -n "$others" ]]; then
             echo "::error title=Not a pin::The patch changes ${others}"
             exit 1

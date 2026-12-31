@@ -5,7 +5,7 @@ node_modules/
 # The release bundle (`task contracts:bundle`).
 /dist/
 
-# The images' scripts (hosting/images/).
+# The images' scripts (harnesses/images/).
 .venv/
 __pycache__/
 .pytest_cache/

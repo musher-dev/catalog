@@ -3,8 +3,8 @@ name: Publish Agent Images
 # Builds, tests, scans and (on main) publishes the images of the agents that
 # Musher hosts. PUBLISHED below names the ones that may leave this repository:
 # Hermes is held until the owner says that its image without Google Chrome may be
-# public (hosting/images/README.md, "Hermes without Chrome" and "Licences").
-# hosting/images/README.md is the reference; every version is hosting/images/versions.env's, and
+# public (harnesses/images/README.md, "Hermes without Chrome" and "Licences").
+# harnesses/images/README.md is the reference; every version is harnesses/images/versions.env's, and
 # this file restates none.
 #
 #   plan     refuses a change to what an image holds under a tag that exists, and
@@ -26,16 +26,16 @@ name: Publish Agent Images
 # two registries and on images of several gigabytes. So a pull request that moves
 # a pin can merge before this is green. Nothing is lost by that: a pin that
 # fails here is never published, and the run on main is red. Whoever owns the
-# images' security updates (hosting/images/README.md) owns a red run.
+# images' security updates (harnesses/images/README.md) owns a red run.
 
 on:
   pull_request:
     paths: &paths
-      - hosting/images/**
+      - harnesses/images/**
       # The smoke test runs these items' own commands.
-      - hosting/harnesses/musher-agent-hermes/.musher/components/hermes-agent.yaml
-      - hosting/harnesses/musher-agent-openclaw/.musher/components/openclaw.yaml
-      - agents/chat-bridge/contract/**
+      - harnesses/templates/musher-agent-hermes/.musher/components/hermes-agent.yaml
+      - harnesses/templates/musher-agent-openclaw/.musher/components/openclaw.yaml
+      - harnesses/chat-bridge/contract/**
       - .github/actions/check-agent-image/**
       - .github/workflows/publish-agent-images.yml
   push:
@@ -81,7 +81,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             BASE="$(git merge-base "$BASE" HEAD)"
           fi
-          python3 hosting/images/scripts/pins.py check --base "$BASE"
+          python3 harnesses/images/scripts/pins.py check --base "$BASE"
       - name: Install uv and Task
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
         with:
@@ -105,7 +105,7 @@ jobs:
           new=()
           read -ra published <<< "$PUBLISHED"
           for harness in "${published[@]}"; do
-            image="$(python3 hosting/images/scripts/pins.py tag "$harness")"
+            image="$(python3 harnesses/images/scripts/pins.py tag "$harness")"
             if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
               echo "- \`${image}\` is published" >> "$GITHUB_STEP_SUMMARY"
             else
@@ -202,9 +202,9 @@ jobs:
         id: push
         run: |
           set -euo pipefail
-          image="$(python3 hosting/images/scripts/pins.py tag "$HARNESS")"
+          image="$(python3 harnesses/images/scripts/pins.py tag "$HARNESS")"
           mkdir -p dist/images
-          bash hosting/images/build.sh "$PWD" "$HARNESS" amd64 "$image" dist/images/digest
+          bash harnesses/images/build.sh "$PWD" "$HARNESS" amd64 "$image" dist/images/digest
           digest="$(cat dist/images/digest)"
           # The build's own copy of the layers would fill the disk.
           docker buildx prune --all --force >/dev/null

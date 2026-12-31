@@ -47,6 +47,6 @@ jobs:
             --
             'listings/apps/*/.musher/listing.yaml'
             'listings/components/*/.musher/listing.yaml'
-            'hosting/harnesses/*/.musher/listing.yaml'
+            'harnesses/templates/*/.musher/listing.yaml'
             'engines/templates/*/.musher/listing.yaml'
           fail: true
