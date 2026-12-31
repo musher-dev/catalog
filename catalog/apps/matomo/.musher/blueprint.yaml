@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: matomo
-  revision: 1
+  revision: 2
   description: >-
     Matomo web analytics behind the platform's sign-in, with its tracking
     script and endpoint public, on its own MariaDB database.
