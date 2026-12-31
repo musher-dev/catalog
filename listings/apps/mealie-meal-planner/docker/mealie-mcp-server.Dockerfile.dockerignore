@@ -1,0 +1,3 @@
+# The image needs one file from here. Upstream's source comes from Git.
+*
+!mealie-mcp-server/bootstrap.py

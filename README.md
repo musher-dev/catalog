@@ -67,6 +67,7 @@ shared components and `tests/data/revisions.json`. Before you change a released 
 | --- | --- | --- |
 | The content, as one versioned ZIP | [Releases](https://github.com/musher-dev/catalog-content/releases) | Merging the open `chore(release)` pull request |
 | `musher-agent-openclaw`, the image a hosted OpenClaw is to run in | [Packages](https://github.com/orgs/musher-dev/packages?repo_name=catalog-content) | [`harnesses/images/`](harnesses/images/README.md) |
+| `mealie-mcp-server`, an image for the Mealie app | Packages, as above | [`docker/`](listings/apps/mealie-meal-planner/docker) in the app's folder |
 
 **Merging changes nothing on Musher.** An operator imports the items in Backstage,
 under **Catalog Sync**, and publishes them there.

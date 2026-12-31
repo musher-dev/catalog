@@ -1,0 +1,227 @@
+name: Publish Listing Images
+
+# Builds, tests, scans and (on main) publishes the images that we build for
+# listings: one for each listings/<kind>/<slug>/docker/<image>.Dockerfile.
+# docs/authoring.md, "When we build an image", is the reference.
+#
+#   plan     finds the images, and refuses a change to one whose tag is published
+#   check    a pull request: builds, tests and scans each changed image
+#   publish  main: pushes each unpublished image under no tag, tests and scans
+#            that digest, and only then gives it its tag
+#
+# The test starts the item's own parts and runs the image's check.sh against
+# them (scripts/listing-images.ts). The scan stops an image for any high or
+# critical finding that has a fix, because every layer is ours to build again.
+#
+# Not part of `Validate / Required`, because it depends on two registries and on
+# upstream's source. An image that fails here is never published, and nothing
+# can pin it.
+
+on:
+  pull_request:
+    paths: &paths
+      - listings/*/*/docker/**
+      - scripts/listing-images.ts
+      - scripts/run-item.ts
+      - .github/workflows/publish-listing-images.yml
+  push:
+    branches: [main]
+    paths: *paths
+  # Publishes a tag that a failed run left out.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Only the tools a job names, never the rest of .config/mise/config.toml.
+  MISE_AUTO_INSTALL: "false"
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read  # check out the repository
+      packages: read  # ask GHCR which tags exist
+    outputs:
+      images: ${{ steps.find.outputs.images }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # mise-action trusts the checkout's config for its own step only.
+      - &trust
+        name: Record the tool config as trusted
+        run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
+      - name: Install Node
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        with:
+          version: 2026.12.10
+          install_args: node
+          cache: false
+      - name: Install the npm packages
+        run: npm ci
+      - &login
+        name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Find the images to build
+        id: find
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [ -z "$BASE" ] || BASE="$(git merge-base "$BASE" HEAD)"
+          chosen='[]'
+          while read -r image; do
+            dockerfile="$(jq -r .dockerfile <<< "$image")"
+            mapfile -t paths < <(jq -r '.paths[]' <<< "$image")
+            reference="$(jq -r .reference <<< "$image")"
+            published=false
+            if docker buildx imagetools inspect "$reference" >/dev/null 2>&1; then published=true; fi
+            changed=true
+            if [ -n "$BASE" ] && git diff --quiet "$BASE" HEAD -- "${paths[@]}"; then changed=false; fi
+            if [ -n "$BASE" ] && $changed && $published; then
+              echo "::error file=${dockerfile}::${reference} is published and is never replaced:" \
+                "raise the number after musher." >&2
+              exit 1
+            fi
+            echo "- \`${reference}\`: published ${published}" >> "$GITHUB_STEP_SUMMARY"
+            if ! $published; then chosen="$(jq -c --argjson image "$image" '. + [$image]' <<< "$chosen")"; fi
+          done < <(npm run -s image -- list | jq -c '.[]')
+          echo "images=${chosen}" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Check (${{ matrix.image.name }})
+    needs: plan
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success'
+      && github.event_name == 'pull_request' && needs.plan.outputs.images != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read  # check out the repository
+    strategy:
+      fail-fast: false
+      matrix: &images
+        image: ${{ fromJSON(needs.plan.outputs.images) }}
+    env:
+      NAME: ${{ matrix.image.name }}
+      CONTEXT: ${{ matrix.image.context }}
+      DOCKERFILE: ${{ matrix.image.dockerfile }}
+      BUILT: ${{ matrix.image.name }}:ci
+    steps:
+      - &checkout
+        name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - *trust
+      - &tools
+        name: Install the pinned tools
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        with:
+          version: 2026.12.10
+          install_args: node aqua:aquasecurity/trivy
+          cache: false
+      - &packages
+        name: Install the npm packages
+        run: npm ci
+      - name: Build the image
+        run: docker build --platform linux/amd64 --file "$DOCKERFILE" --tag "$BUILT" "$CONTEXT"
+      - &test
+        name: Test it with the item's own parts
+        run: npm run -s image -- test "$NAME" "$BUILT"
+      # The database comes from a public registry that refuses a runner now and
+      # then, so a failed download is tried once more.
+      - &scan
+        name: Scan it
+        run: |
+          set -euo pipefail
+          trivy image --quiet --download-db-only || { sleep 20; trivy image --quiet --download-db-only; }
+          trivy image --quiet --skip-db-update --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --exit-code 1 "$BUILT"
+
+  publish:
+    name: Publish (${{ matrix.image.name }})
+    needs: plan
+    # main alone, whatever a dispatched run names.
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main' && needs.plan.outputs.images != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read  # check out the repository
+      packages: write  # push the image and its tag
+      id-token: write  # sign the provenance attestation
+      attestations: write  # store the provenance attestation
+    strategy:
+      fail-fast: false
+      matrix: *images
+    env:
+      NAME: ${{ matrix.image.name }}
+      CONTEXT: ${{ matrix.image.context }}
+      DOCKERFILE: ${{ matrix.image.dockerfile }}
+      REFERENCE: ${{ matrix.image.reference }}
+    steps:
+      - *checkout
+      - *trust
+      - *tools
+      - *packages
+      - *login
+      # The runner's docker driver cannot push an SBOM or provenance.
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+      - name: Build the image and push it under no tag
+        id: push
+        run: |
+          set -euo pipefail
+          repository="${REFERENCE%:*}"
+          docker buildx build --platform linux/amd64 --sbom=true --provenance=mode=max \
+            --output "type=image,name=${repository},push-by-digest=true,name-canonical=true,push=true" \
+            --metadata-file metadata.json --file "$DOCKERFILE" "$CONTEXT"
+          digest="$(jq -r '."containerimage.digest"' metadata.json)"
+          docker pull --quiet "${repository}@${digest}"
+          {
+            echo "repository=${repository}"
+            echo "digest=${digest}"
+          } >> "$GITHUB_OUTPUT"
+          echo "BUILT=${repository}@${digest}" >> "$GITHUB_ENV"
+      - *test
+      - *scan
+      - name: Tag the image
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "$REFERENCE" >/dev/null 2>&1; then
+            echo "::error::${REFERENCE} exists, and a published tag is never replaced" >&2
+            exit 1
+          fi
+          docker buildx imagetools create --tag "$REFERENCE" "$BUILT"
+          tagged="$(docker buildx imagetools inspect "$REFERENCE" --format '{{.Manifest.Digest}}')"
+          if [ "$tagged" != "$DIGEST" ]; then
+            echo "::error::${REFERENCE} is ${tagged}, not the ${DIGEST} that was tested" >&2
+            exit 1
+          fi
+          {
+            echo "### Published"
+            echo ""
+            echo "\`${REFERENCE}@${DIGEST}\` (linux/amd64). The component pins it in this form."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Attest the published digest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-name: ${{ steps.push.outputs.repository }}
+          subject-digest: ${{ steps.push.outputs.digest }}
