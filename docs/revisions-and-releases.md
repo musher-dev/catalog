@@ -68,16 +68,36 @@ copy of it, byte for byte.
 - **An app that needs a version of its own** is listed in `OWN_VERSIONS` in
   [`scripts/shared-components.ts`](../scripts/shared-components.ts), with the reason.
 
+## Moving an image to a new version
+
+1. Read what upstream says changed, and what our README says under **Upgrading**.
+   A comment above the image may hold it at a version on purpose.
+2. Change the tag, and the digest where there is one. Raise the revisions.
+3. Open the pull request. [`Validate Listing Upgrades`](../.github/workflows/validate-listing-upgrades.yml)
+   starts each changed item as the last release had it, writes something, and
+   starts the new version on the same volumes. `task test:upgrade -- <slug>` does the
+   same on your machine.
+4. Read each job's log. It fails when a part does not start, or when something it
+   wrote is gone. It prints the tables that have fewer rows, for you to judge.
+
+The test has no edge, no real model and no GPU, so it says nothing of sign-in. Where a
+database holds data that no table shows, or an app needs a write of its own, add it to
+`TRIALS` in [`scripts/test-upgrade.ts`](../scripts/test-upgrade.ts).
+
+A new major version of PostgreSQL or MariaDB does not open the old one's files. Leave
+those on their major.
+
 ## One item per pull request
 
 Keep changes to one item per pull request, so a rejection that only the platform
-can raise is easy to attribute. There are three standing exceptions. Adopting a
+can raise is easy to attribute. There are four standing exceptions. Adopting a
 new specification release is one: a release that narrows what validates makes
 every unmigrated item fail at once, so the pins and the documents move
 together. A shared component is another: its source and every copy change in the
 same pull request, at the same revision. The third is listing-only copy and
 media edits, which may be batched across items, because a listing carries no
-revision and is upserted on every import.
+revision and is upserted on every import. The fourth is a round of version updates,
+where every item has passed its upgrade test.
 
 ## Releases
 

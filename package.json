@@ -12,6 +12,7 @@
     "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\" \"harnesses/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "revisions:lock": "node --disable-warning=ExperimentalWarning scripts/lock-revisions.ts",
+    "upgrade:test": "node --disable-warning=ExperimentalWarning scripts/test-upgrade.ts",
     "listing:new": "node --disable-warning=ExperimentalWarning scripts/new-listing.ts",
     "lists:build": "node --disable-warning=ExperimentalWarning scripts/catalog-lists.ts",
     "components:sync": "node --disable-warning=ExperimentalWarning scripts/shared-components.ts",

@@ -1,0 +1,230 @@
+/**
+ * Tries an item's new version on the data of the last released one.
+ *
+ *   task test:upgrade -- n8n             start the released version, then this one on its volumes
+ *   task test:upgrade -- --changed       the items whose images or parts differ from that release, as JSON
+ *
+ * Start the item as the last release had it, write something, note every table and its rows, replace
+ * each container with the one the working tree describes, and look again. It fails when a part does
+ * not start, or when something written before is gone. Fewer rows in a table are printed for a person
+ * to judge, because an upgrade may drop a table on purpose.
+ *
+ * It needs Docker and downloads both versions, so a pull request runs it on GitHub's machines
+ * (`.github/workflows/validate-listing-upgrades.yml`).
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { discoverItems } from '../tests/lib/catalog.ts';
+import { REPO_ROOT, STOREFRONT_DIRS } from '../tests/lib/paths.ts';
+import { type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
+
+/**
+ * What to write before and look for after, for an item whose data no table shows. Each runs in a
+ * shell inside the part *in*, or beside the parts in a container with curl when it names none.
+ * The item's parameters are variables, and a part's name is its host.
+ */
+type Trial = { in?: string; write: string; read: string };
+const n8n = (part: string): Trial => ({
+  in: part,
+  write: `echo '[{"id":"upgradetest00001","name":"Upgrade test","active":false,"nodes":[],"connections":{},"settings":{}}]' > /tmp/one.json && n8n import:workflow --input=/tmp/one.json`,
+  read: 'n8n export:workflow --id=upgradetest00001 | grep "Upgrade test"',
+});
+const TRIALS: Readonly<Record<string, Trial>> = {
+  gitea: {
+    in: 'web',
+    write: 'gitea admin user create --username upgrade --password Upgrade-test-1 --email upgrade@example.com',
+    read: 'gitea admin user list | grep upgrade@example.com',
+  },
+  graphiti: {
+    in: 'graph-db',
+    write: `cypher-shell -u neo4j -p "$graphDBPassword" "CREATE (:Upgrade {kept: 'yes'})"`,
+    read: 'cypher-shell -u neo4j -p "$graphDBPassword" "MATCH (u:Upgrade) RETURN u.kept" | grep yes',
+  },
+  meilisearch: {
+    write: `curl -fsS -X POST http://web:7700/indexes/upgrade/documents -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '[{"id":1,"word":"kept"}]' && sleep 3`,
+    read: 'curl -fsS "http://web:7700/indexes/upgrade/search?q=kept" -H "Authorization: Bearer $masterKey" | grep \'"id":1\'',
+  },
+  n8n: n8n('web'),
+  'n8n-queue': n8n('main'),
+  qdrant: {
+    write: `curl -fsS -X PUT http://web:6333/collections/upgrade -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"vectors":{"size":2,"distance":"Dot"}}' && curl -fsS -X PUT 'http://web:6333/collections/upgrade/points?wait=true' -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"points":[{"id":1,"vector":[1,2]}]}'`,
+    read: 'curl -fsS http://web:6333/collections/upgrade/points/1 -H "api-key: $apiKey" | grep \'"id":1\'',
+  },
+};
+
+type State = { rows: Map<string, number>; marks: Map<string, string> };
+
+const ROWS = `SELECT format('%s.%s', table_schema, table_name) || '=' ||
+  (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', table_schema, table_name), false, true, '')))[1]::text
+  FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('pg_catalog', 'information_schema')`;
+
+/** Prints `<file>:<table>=<rows>` for each table of each SQLite file under /volume. */
+const SQLITE = `
+import pathlib, sqlite3
+for file in pathlib.Path('/volume').rglob('*'):
+    try:
+        if not file.is_file() or file.open('rb').read(15) != b'SQLite format 3': continue
+        database = sqlite3.connect(file)
+        for (table,) in database.execute("select name from sqlite_master where type = 'table'").fetchall():
+            try: rows = database.execute(f'select count(*) from "{table}"').fetchone()[0]
+            except sqlite3.Error: continue
+            print(f"{file.relative_to('/volume')}:{table}={rows}")
+    except (OSError, sqlite3.Error): pass
+`;
+
+const lines = (text: string): string[] => text.split('\n').filter(Boolean);
+/** `<table>=<rows>` lines as a map, each table named with *of* in front. */
+export const counted = (text: string, of: string): [string, number][] =>
+  lines(text).flatMap((line): [string, number][] => {
+    const [, table, rows] = /^(.+)=(\d+)$/.exec(line) ?? [];
+    return table === undefined ? [] : [[`${of} ${table}`, Number(rows)]];
+  });
+
+/** The tables that had rows *before* and have fewer *after*, or are not there. */
+export const fewer = (before: ReadonlyMap<string, number>, after: ReadonlyMap<string, number>): string[] =>
+  [...before].filter(([table, rows]) => rows > (after.get(table) ?? 0)).map(([table, rows]) => `${table}: ${rows} -> ${after.get(table) ?? 'gone'}`);
+
+/** What the running databases hold. With *write*, leave a mark in each first. */
+function databases(run: Run, plan: Plan, write: boolean): State {
+  const state: State = { rows: new Map(), marks: new Map() };
+  for (const [node, { component }] of Object.entries(plan.nodes)) {
+    if (component.workload === undefined || component.type === 'JOB') continue;
+    const sh = (script: string, input?: string): string => docker(['exec', ...(input === undefined ? [] : ['-i']), run.container(node), 'sh', '-c', script], input).out;
+    const has = (program: string): boolean => docker(['exec', run.container(node), 'sh', '-c', `command -v ${program}`]).ok;
+    const add = (found: [string, number][]): void => found.forEach(([table, rows]) => state.rows.set(table, rows));
+    if (has('initdb') && has('psql')) {
+      const user = sh('echo "${POSTGRES_USER:-postgres}"');
+      const query = (database: string, sql: string): string => sh(`psql -U '${user}' -d '${database}' -XAtq`, sql);
+      const all = lines(query('postgres', 'SELECT datname FROM pg_database WHERE NOT datistemplate'));
+      for (const database of all) add(counted(query(database, ROWS), `${node}/${database}`));
+      if (write) query('postgres', 'CREATE TABLE upgrade_mark(v int); INSERT INTO upgrade_mark VALUES (1)');
+      state.marks.set(`${node} (PostgreSQL)`, query('postgres', 'SELECT v FROM upgrade_mark'));
+    }
+    if (has('mariadbd')) {
+      const query = (sql: string): string => sh('mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N', sql);
+      const tables = lines(query("SELECT concat(table_schema, '.', table_name) FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys')"));
+      add(tables.map((table) => [`${node} ${table}`, Number(query(`SELECT count(*) FROM ${table}`))]));
+      if (write) query('CREATE DATABASE upgrade_mark; CREATE TABLE upgrade_mark.m(v int); INSERT INTO upgrade_mark.m VALUES (1)');
+      state.marks.set(`${node} (MariaDB)`, query('SELECT v FROM upgrade_mark.m'));
+    }
+    const cache = ['valkey', 'redis'].find((program) => has(`${program}-server`));
+    if (cache !== undefined) {
+      const query = (command: string): string => sh(`REDISCLI_AUTH="$REDIS_PASSWORD$VALKEY_PASSWORD" ${cache}-cli ${command}`);
+      if (write) query('SET upgrade:mark 1');
+      state.marks.set(`${node} (${cache})`, query('GET upgrade:mark'));
+    }
+    if (has('clickhouse-client')) {
+      const query = (sql: string): string => sh('clickhouse-client --user "${CLICKHOUSE_USER:-default}" --password "$CLICKHOUSE_PASSWORD"', sql);
+      add(counted(query("SELECT concat(database, '.', name, '=', toString(total_rows)) FROM system.tables WHERE total_rows > 0 AND database NOT IN ('system') FORMAT TSVRaw"), node));
+      if (write) query('CREATE TABLE default.upgrade_mark(v Int8) ENGINE = MergeTree ORDER BY v; INSERT INTO default.upgrade_mark VALUES (1)');
+      state.marks.set(`${node} (ClickHouse)`, query('SELECT v FROM default.upgrade_mark'));
+    }
+    if (has('weed')) {
+      if (write) sh('echo kept > /tmp/upgrade-mark && curl -fsS -F file=@/tmp/upgrade-mark http://localhost:8888/upgrade/');
+      state.marks.set(`${node} (SeaweedFS)`, sh('curl -fsS http://localhost:8888/upgrade/upgrade-mark'));
+    }
+  }
+  return state;
+}
+
+/** The rows of every SQLite file on the volumes. Read while nothing runs, so none is being written. */
+function files(run: Run): [string, number][] {
+  return run.volumes().flatMap((volume) => {
+    const { out } = docker(['run', '--rm', '-i', '-v', `${volume}:/volume`, 'python:3.14-alpine', 'python', '-'], SQLITE);
+    return counted(out, volume.slice(run.name.length + 1));
+  });
+}
+
+function attempt(run: Run, trial: Trial, script: string, values: Values): void {
+  const variables = Object.entries(values).flatMap(([name, value]) => ['-e', `${name}=${String(value)}`]);
+  const { ok, out } =
+    trial.in === undefined
+      ? docker(['run', '--rm', '--network', run.name, ...variables, 'curlimages/curl:8.24.0', 'sh', '-c', script])
+      : docker(['exec', ...variables, run.container(trial.in), 'sh', '-c', script]);
+  if (!ok) throw new Error(`${script.slice(0, 80)}: ${out.slice(-800)}`);
+}
+
+export function lastRelease(): string {
+  const tags = execFileSync('git', ['tag', '--list', 'v*', '--merged', 'HEAD', '--sort=-version:refname'], { encoding: 'utf8' });
+  const [tag] = lines(tags);
+  if (tag === undefined) throw new Error('no release tag here: run `git fetch --tags`');
+  return tag;
+}
+
+const itemOf = (slug: string): string => {
+  const found = discoverItems(STOREFRONT_DIRS).find((item) => item.slug === slug);
+  if (found === undefined) throw new Error(`no item ${slug} under listings/`);
+  return path.relative(REPO_ROOT, found.root);
+};
+
+async function upgrade(slug: string, from: string, memory: string): Promise<string[]> {
+  const item = itemOf(slug);
+  const before = planOf(released(from, item));
+  const after = planOf(path.join(REPO_ROOT, item));
+  const run = new Run(`upgrade-${slug}`, memory);
+  const trial = TRIALS[slug];
+  run.stop(true);
+  try {
+    console.log(`${slug} as ${from} released it`);
+    const values = valuesFor(before.parameters);
+    await run.start(before, values);
+    if (trial) attempt(run, trial, trial.write, values);
+    const old = databases(run, before, true);
+    run.stop();
+    for (const [table, rows] of files(run)) old.rows.set(table, rows);
+
+    console.log(`${slug} as it is here, on the same volumes`);
+    const kept = valuesFor(after.parameters, values);
+    await run.start(after, kept);
+    if (trial) attempt(run, trial, trial.read, kept);
+    const now = databases(run, after, false);
+    run.stop();
+    for (const [table, rows] of files(run)) now.rows.set(table, rows);
+
+    const total = (state: State): number => [...state.rows.values()].reduce((sum, rows) => sum + rows, 0);
+    console.log(`${old.rows.size} tables with ${total(old)} rows before, ${now.rows.size} with ${total(now)} after`);
+    console.log(`marks: ${[...old.marks.keys()].join(', ') || 'none'}${trial ? ', and its own trial' : ''}`);
+    for (const line of fewer(old.rows, now.rows)) console.log(`  fewer rows: ${line}`);
+    return [...old.marks].filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+  } finally {
+    run.stop(true);
+  }
+}
+
+/** The items under `listings/` that a customer already runs, and whose parts are not what *from* released. */
+export function changed(from: string): string[] {
+  const parts = (root: string): string => {
+    const { nodes } = planOf(root);
+    return JSON.stringify(Object.entries(nodes).map(([name, { component }]) => [name, component.workload]));
+  };
+  return discoverItems(STOREFRONT_DIRS)
+    .filter(({ root }) => {
+      const item = path.relative(REPO_ROOT, root);
+      const listed = execFileSync('git', ['ls-tree', '-d', '--name-only', from, item], { encoding: 'utf8' });
+      return listed !== '' && parts(released(from, item)) !== parts(root);
+    })
+    .map(({ slug }) => slug);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { values: options, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { from: { type: 'string' }, changed: { type: 'boolean' }, memory: { type: 'string', default: '3g' } },
+  });
+  const from = options.from ?? lastRelease();
+  if (options.changed) console.log(JSON.stringify(changed(from)));
+  else {
+    if (positionals.length === 0) throw new Error('name an item, such as `task test:upgrade -- n8n`');
+    for (const slug of positionals) {
+      const lost = await upgrade(slug, from, options.memory);
+      if (lost.length > 0) {
+        console.error(`${slug}: lost\n  ${lost.join('\n  ')}`);
+        process.exitCode = 1;
+      } else console.log(`${slug}: the upgrade holds`);
+    }
+  }
+}
