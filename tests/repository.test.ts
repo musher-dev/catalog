@@ -1,11 +1,11 @@
 /** The repository around the items: what its root holds, and that the paths it names are there. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
+import { output } from './lib/hang.ts';
 import { REPO_ROOT } from './lib/paths.ts';
 
 /** What the root holds. A person meets this list first, so a new entry has to earn its place. */
@@ -26,7 +26,7 @@ const RENAMED = ['agents', 'catalog', 'hosted-agents', 'hosting', 'items', 'mode
 /** Text this repository did not write, or that records the past. */
 const NOT_OURS = /^CHANGELOG\.md$|^\.config\/prose\/styles\/|\/licenses\/|\/fixtures\/|^contracts\/vendor\//;
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: REPO_ROOT, encoding: 'utf8' })
+const files = output('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: REPO_ROOT })
   .split('\n').filter((file) => file !== '' && fs.existsSync(path.join(REPO_ROOT, file)));
 const read = (file: string): string => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
 

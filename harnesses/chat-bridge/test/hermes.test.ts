@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
+import { within } from '../../../tests/lib/hang.ts';
 import {
   HermesAdapter, MAX_SSE_BUFFER, OpenClawAdapter, hermesApiKey, hermesCompleted, hermesMessages, hermesSessionRow, hermesThread,
   mapHermesEvent, type CommandError, type Config, type Draft,
@@ -124,7 +125,7 @@ async function turn(state: object | undefined, streams: { after?: number; text?:
     }, fetcher);
     void adapter.send('t', 'a', crypto.randomUUID());
   });
-  await Promise.race([over, new Promise((_, no) => setTimeout(() => no(new Error('the turn has no end')), 5_000).unref())]);
+  await within(over, 'the end of the turn');
   await new Promise((ok) => setTimeout(ok, 20)); // a second end would come now
   return { events: asSent(emitted), calls };
 }

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { within } from '../../../tests/lib/hang.ts';
 import {
   CommandError, GatewayStarting, OPENCLAW_DECISION_OF, OpenClawAdapter, OpenClawMapper, openClawChoices, openClawMessages, openClawRefusal, openClawThread,
   openClawSignaturePayload, openClawUsage, type Config, type Draft,
@@ -207,13 +208,13 @@ describe('harnesses/chat-bridge OpenClaw adapter', () => {
       ['keeps its own text when the history cannot be read', { content: 'told' }, null, 'told'],
     ] as const) {
       it(name, async () => {
-        const events = await new Promise<Draft[]>((ok) => {
+        const events = await within(new Promise<Draft[]>((ok) => {
           const { adapter } = adapterWith(['mine'], () => {
             if (!history) throw new Error('no history');
             return { messages: history };
           }, (d) => ok([d]));
           (adapter as any).onEvent('chat', { sessionKey: 'mine', runId: 'run-1', state: 'final', message });
-        });
+        }), 'the end of the turn');
         assert.deepEqual(asSent(events).map((e) => [e.type, e.text]), [['turn.completed', text]]);
       });
     }

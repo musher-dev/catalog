@@ -19,7 +19,6 @@
  * a local checkout would each be a second answer to "what is the contract",
  * which is the thing this module exists to have only one of.
  */
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,6 +26,7 @@ import path from 'node:path';
 
 import ajvModule, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 
+import { output } from './hang.ts';
 import { REPO_ROOT } from './paths.ts';
 
 // Ajv 8 ships CommonJS with no `exports` map, so under module:nodenext TypeScript
@@ -89,7 +89,7 @@ export function packRoot(): string {
 
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'musher-catalog-specifications-'));
   process.on('exit', () => fs.rmSync(into, { recursive: true, force: true }));
-  execFileSync('tar', ['-xzf', ARCHIVE, '-C', into]);
+  output('tar', ['-xzf', ARCHIVE, '-C', into]);
 
   unpacked = into;
   return into;
