@@ -28,8 +28,8 @@ import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
 import { discoverItems, MEDIA_DIR } from './lib/catalog.ts';
-import { COVER_FILE, COVER_SOURCE } from './lib/cover.ts';
-import { REPO_ROOT } from './lib/paths.ts';
+import { COVER_FILE } from './lib/cover.ts';
+import { REPO_ROOT, STOREFRONT_DIRS } from './lib/paths.ts';
 
 /** Where Google cuts a desktop snippet, near enough. */
 const SUMMARY_MAX = 160;
@@ -249,8 +249,8 @@ describe('storefront quality', () => {
   });
 
   it('gives every listing the line and the picture its card needs', () => {
-    // The five without a design leave the marketplace in #257.
-    const carded = listings.filter(({ root }) => fs.existsSync(path.join(path.dirname(root), COVER_SOURCE)));
+    const offered = new Set(discoverItems(STOREFRONT_DIRS).map(({ slug }) => slug));
+    const carded = listings.filter(({ slug }) => offered.has(slug));
     const problems = carded.flatMap(({ slug, spec: { cover, displayName = '', tagline = '' } }) => [
       ...(tagline === '' ? [`${slug} has no tagline`] : []),
       ...(cover === COVER_FILE ? [] : [`${slug} does not declare ${COVER_FILE}`]),
