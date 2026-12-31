@@ -18,7 +18,7 @@ for (const item of discoverItems()) {
   if (item.listingPath === null) continue;
   const spec = (YAML.parse(fs.readFileSync(item.listingPath, 'utf8')) as { spec: Record<string, string> }).spec;
   if (spec.icon !== undefined && !fs.existsSync(path.join(item.root, spec.icon))) {
-    console.error(`${item.slug}: no ${spec.icon} to draw the card from (ICONS.md)`);
+    console.error(`${item.slug}: no ${spec.icon} to draw the card from (docs/media.md)`);
     process.exitCode = 1;
     continue;
   }

@@ -1,12 +1,12 @@
 /**
- * The lists in the READMEs under `listings/`, from the items themselves.
+ * The lists in the READMEs under `listings/` and `engines/`, from the documents themselves.
  *
  *   npm run lists:build    (part of `task sync`)
  *
  * Those of `listings/apps/` and `listings/components/` say what is there and which apps run
- * which shared component, the first thing to know before changing one. An item's own says what
- * it runs, so a new version cannot make its README wrong. `tests/lists.test.ts` fails while one
- * is out of date.
+ * which shared component, the first thing to know before changing one. That of `engines/` says
+ * which models each engine has served, from `models/`. An item's own says what it runs, so a new
+ * version cannot make its README wrong. `tests/lists.test.ts` fails while one is out of date.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
 import { discoverItems, type Item } from '../tests/lib/catalog.ts';
-import { APPS_DIR, COMPONENTS_DIR, rel } from '../tests/lib/paths.ts';
+import { APPS_DIR, COMPONENTS_DIR, MODELS_DIR, MUSHER_ENGINES_DIR, rel } from '../tests/lib/paths.ts';
 import { copies, itemOf } from './shared-components.ts';
 
 export const START = '<!-- list: written by `task sync` -->';
@@ -88,6 +88,26 @@ export function parts(item: Item): string {
   );
 }
 
+type Served = { contextTokens: number; minAcceleratorMemoryGiB: number };
+type Model = { name: string; license?: string; weights?: { downloadGB: number; engines?: Record<string, Served> }[] };
+
+/** The open models, and the engines that have served each one: a row for each pair. */
+function servedModels(): string {
+  const names: Record<string, string> = { vllm: 'vLLM', sglang: 'SGLang' };
+  const slugs = fs.readdirSync(MODELS_DIR).filter((name) => fs.existsSync(path.join(MODELS_DIR, name, 'model.yaml'))).sort();
+  return table(
+    ['Model', 'Licence', 'Download', 'Served by', 'Context, in tokens', 'Smallest card'],
+    slugs.flatMap((slug) => {
+      const { name, license, weights } = specOf<Model>(path.join(MODELS_DIR, slug, 'model.yaml'));
+      return (weights ?? []).flatMap(({ downloadGB, engines }) =>
+        Object.entries(engines ?? {}).map(([engine, { contextTokens, minAcceleratorMemoryGiB }]) => [
+          `[${name}](../models/${slug}/model.yaml)`, license ?? '-', `${downloadGB} GB`, names[engine] ?? engine, contextTokens.toLocaleString('en'), `${minAcceleratorMemoryGiB} GiB`,
+        ]),
+      );
+    }),
+  );
+}
+
 const byName = (a: Item, b: Item): number => listingOf(a).displayName.localeCompare(listingOf(b).displayName, 'en');
 
 /** Each README that holds a list, and the list it has to hold now. */
@@ -127,7 +147,8 @@ export function lists(): Map<string, string> {
           ]),
       ),
     ],
-    ...discoverItems([APPS_DIR, COMPONENTS_DIR]).flatMap((item): [string, string][] => {
+    [path.join(MUSHER_ENGINES_DIR, 'README.md'), servedModels()],
+    ...discoverItems([APPS_DIR, COMPONENTS_DIR, MUSHER_ENGINES_DIR]).flatMap((item): [string, string][] => {
       const file = readmeOf(item);
       return file === null ? [] : [[file, parts(item)]];
     }),

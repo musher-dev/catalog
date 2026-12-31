@@ -6,7 +6,7 @@ schema_version = 2
 [[outputs]]
 id = "content"
 kind = "bundle"
-description = "Every catalog listing, hosted-agent template and inference engine template, as one ZIP."
+description = "Every catalog listing, hosted-agent template, engine template and model document, as one ZIP."
 source = "listings/"
 publish_workflow = "release.yml"
 location = "https://github.com/musher-dev/catalog-content/releases"
@@ -27,13 +27,12 @@ docs = "harnesses/images/README.md"
 [[interfaces]]
 id = "items"
 format = "data"
-description = "Each item's documents and images, the models an engine is offered with, index.json, which describes every item, and changes.json, which says how each differs from the last release."
+description = "Each item's documents and images, a document for each AI model, index.json, which describes every item, and changes.json, which says how each differs from the last release."
 definitions = [
   "listings/apps/**",
   "listings/components/**",
   "harnesses/templates/**",
-  "engines/templates/**",
-  "engines/models.yaml",
+  "engines/**",
   "models/**",
   "contracts/*.schema.json",
 ]

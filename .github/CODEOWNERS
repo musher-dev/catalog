@@ -13,14 +13,11 @@
 #   /.repo/        how the repository adopts the engineering conventions
 #   /scripts/      what the checks run
 #   /tests/        the rules every item is held to, and their exceptions
-#   /vendor/       the specification release those rules come from
+#   /contracts/vendor/  the specification release those rules come from
 #   /harnesses/chat-bridge/, /harnesses/cdp-relay/  the scripts that run inside
 #                  every hosted agent
 #   /harnesses/images/  the images they run in
 #   /package.json  the test suite's packages and commands
-#
-# revisions.json is not owned: every component change rewrites it, so owning it
-# would make every item wait for a review.
 #
 # Never add a `*` catch-all (COMM-09), and every root-anchored path must exist
 # (COMM-10). The common paths are desired state in musher-dev/.github-private.
@@ -31,7 +28,10 @@
 /.repo/        @musher-dev/engineering
 /scripts/      @musher-dev/engineering
 /tests/        @musher-dev/engineering
-/vendor/       @musher-dev/engineering
+# Every component change rewrites it, so owning it would make every item wait for a
+# review. The line names no one, so it wins.
+/tests/data/revisions.json
+/contracts/vendor/  @musher-dev/engineering
 /harnesses/chat-bridge/  @musher-dev/engineering
 /harnesses/cdp-relay/    @musher-dev/engineering
 /harnesses/images/  @musher-dev/engineering

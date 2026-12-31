@@ -4,7 +4,7 @@
  *
  * The catalog is not the authority on what a valid item looks like; the spec is.
  * What this repository holds is the release itself: its archive, the pack,
- * vendored byte for byte under `vendor/specifications/`. A pack carries core and
+ * vendored byte for byte under `contracts/vendor/specifications/`. A pack carries core and
  * every family, each with its bundle, specification, examples and conformance
  * corpus, so the suite needs no network at all.
  *
@@ -12,7 +12,7 @@
  * trusted for being present. The archive's SHA-256 must equal the digest GitHub
  * records for that immutable release asset. It is copied into `RELEASE`, never
  * computed: a digest taken from the bytes it is meant to check would check
- * nothing. vendor/specifications/README.md shows how to verify an archive
+ * nothing. contracts/vendor/specifications/README.md shows how to verify an archive
  * against GitHub before adopting it.
  *
  * Nothing about the source is configurable. A knob for the version, a mirror, or
@@ -51,7 +51,7 @@ export const KIND_OF: Record<Family, string> = {
 };
 
 /** Where the pack is vendored. */
-export const VENDOR_DIR = path.join(REPO_ROOT, 'vendor', 'specifications');
+export const VENDOR_DIR = path.join(REPO_ROOT, 'contracts', 'vendor', 'specifications');
 
 /**
  * The identity of the contract: one released pack, with the digest GitHub

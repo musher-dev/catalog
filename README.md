@@ -12,8 +12,8 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 | [`listings/agents/`](listings/agents/README.md) | Starter agents, each ready for one job. Drafts, not offered yet |
 | [`harnesses/`](harnesses/README.md) | The harnesses Musher hosts agents on, their images and their scripts. **Live configuration** |
 | [`engines/`](engines/README.md) | The engines behind **Run a model** |
-| [`models/`](models/README.md) | One document for each AI model |
-| [`contracts/`](docs/revisions-and-releases.md#releases) | The JSON Schemas of what a release says about itself |
+| [`models/`](models/README.md) | The facts about each AI model. A record, not an offer |
+| [`contracts/`](contracts/README.md) | What a release promises, and the specifications every item is held to |
 | [`docs/`](docs/README.md) | The guides and the rules |
 
 An item is a folder with everything it needs in `.musher/`: a **listing** (its page
@@ -43,7 +43,7 @@ task listing:new -- my-app --image ghcr.io/example/my-app:1.2.3 --port 3000 --wi
 It writes `listings/apps/my-app/` with the database and the cache connected, and
 marks with `TODO` what only a person can write. Then:
 
-1. Fill in each `TODO`, and add an icon, with its lines in [ICONS.md](ICONS.md) and
+1. Fill in each `TODO`, and add an icon, with its lines in [docs/media.md](docs/media.md) and
    [NOTICE](NOTICE).
 2. Design its [cover](docs/covers.md) in `cover.yaml`, and run `task covers:build -- my-app`.
 3. Run `task og:build`, then `task test:item -- my-app` until it passes.
@@ -58,19 +58,21 @@ marks with `TODO` what only a person can write. Then:
 | A database or cache that apps share | Edit it in [`listings/components/`](listings/components/README.md), then run `task sync`. It updates each app and raises the revisions |
 
 `task sync` writes the covers, the preview cards, the lists in the READMEs, the copies of
-shared components and `revisions.json`. Before you change a released item, read
+shared components and `tests/data/revisions.json`. Before you change a released item, read
 [what breaks a running deployment](docs/authoring.md#changing-a-released-item).
 
-## Releases
+## What this repository publishes
+
+| What | Where | Made by |
+| --- | --- | --- |
+| The content, as one versioned ZIP | [Releases](https://github.com/musher-dev/catalog-content/releases) | Merging the open `chore(release)` pull request |
+| `musher-agent-openclaw`, the image a hosted OpenClaw is to run in | [Packages](https://github.com/orgs/musher-dev/packages?repo_name=catalog-content) | [`harnesses/images/`](harnesses/images/README.md) |
 
 **Merging changes nothing on Musher.** An operator imports the items in Backstage,
 under **Catalog Sync**, and publishes them there.
 
-Each [release](https://github.com/musher-dev/catalog-content/releases) carries all
-of the content as one ZIP, for anyone who builds on it. To make one, merge the
-open `chore(release)` pull request.
-[Checks, revisions and releases](docs/revisions-and-releases.md#releases) says what
-is in it.
+[Checks, revisions and releases](docs/revisions-and-releases.md#releases) says what is
+in a release.
 
 ## Contributing
 
@@ -92,4 +94,4 @@ rebrand, a clearer summary — are welcome as pull requests.
 [`LICENSE`](./LICENSE) covers the YAML and prose in this repository. It does not
 cover the icons under `listings/*/*/.musher/media/`. Those are the marks of the
 upstream projects, which remain their owners' property and are here only to
-identify them. See [`NOTICE`](./NOTICE) and [`ICONS.md`](./ICONS.md).
+identify them. See [`NOTICE`](./NOTICE) and [`docs/media.md`](docs/media.md).

@@ -37,7 +37,7 @@ vars:
     listings/apps/*/.musher/listing.yaml
     listings/components/*/.musher/listing.yaml
     harnesses/templates/*/.musher/listing.yaml
-    engines/templates/*/.musher/listing.yaml
+    engines/*/.musher/listing.yaml
 
 tasks:
   default:
@@ -140,7 +140,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(listings/apps|listings/components|harnesses/templates|engines/templates)/{{.CLI_ARGS}}/\.musher$'
+        --test-name-pattern='^(listings/apps|listings/components|harnesses/templates|engines)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
   test:upgrade:

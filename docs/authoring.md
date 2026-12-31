@@ -14,7 +14,7 @@ and the issue that would remove it.
 
 ## The README
 
-Each item in `listings/` has a `README.md` for the next engineer who changes it, about
+Each item in `listings/` and `engines/` has a `README.md` for the next engineer who changes it, about
 a page long. The listing is for a customer and stays free of this. The headings are
 always these, in this order:
 
@@ -163,7 +163,7 @@ after it has run live over time.
 
 ## Media
 
-Icons and screenshots follow [ICONS.md](../ICONS.md), which covers provenance
+Icons and screenshots follow [media.md](media.md), which covers provenance
 and an item that publishes no logo of its own. Sync rejects an icon that is
 not square or is under 256 px a side, and a screenshot over 4096 px a side
 (`CATALOG_ICON_SIZE`, `CATALOG_SCREENSHOT_SIZE`).

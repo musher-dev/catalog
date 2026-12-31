@@ -162,8 +162,8 @@ for (const item of items) {
       );
     });
 
-    // The templates of hosted agents and engines have one between them, in their folder.
-    it('has a README with the sections an engineer looks for', { skip: !item.label.startsWith('listings/') }, () => {
+    // The templates of hosted agents have one between them, in their folder.
+    it('has a README with the sections an engineer looks for', { skip: item.label.startsWith('harnesses/') }, () => {
       const readme = readmeOf(item);
       assert.ok(readme !== null, `${path.dirname(item.label)}/README.md is missing: docs/authoring.md#the-readme`);
       const sections = [...fs.readFileSync(readme, 'utf8').matchAll(/^## (.+)$/gm)].map((match) => match[1]);
