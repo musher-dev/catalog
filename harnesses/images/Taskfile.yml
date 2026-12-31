@@ -1,0 +1,113 @@
+version: '3'
+
+output: prefixed
+
+set: [errexit, pipefail]
+
+# The images of the agents that Musher hosts: each harness's own image with the
+# slim musher CLI and a launcher (harnesses/images/README.md).
+#
+#   task images:build HARNESS=hermes      # into the local Docker store
+#   task images:test HARNESS=hermes       # the scenario and the key test (5 GB of memory)
+#   task images:scan HARNESS=hermes       # trivy: a gate on our part, a report on the whole
+#
+# Every version is harnesses/images/versions.env's; nothing here restates one.
+
+vars:
+  # Prefixed: an included file's variables reach every other file.
+  IMAGES_DIR: '{{.ROOT_DIR}}/harnesses/images'
+  IMAGES_PY: uv run --quiet --project {{.IMAGES_DIR}} --locked python
+  IMAGES_RUN: uv run --quiet --project {{.IMAGES_DIR}} --locked
+  IMAGES_DIST: '{{.ROOT_DIR}}/dist/images'
+  HARNESS: '{{.HARNESS | default "hermes"}}'
+  # The architecture of this machine, as Docker names it. The published images
+  # are amd64 alone.
+  ARCH: '{{.ARCH | default ARCH}}'
+  IMAGE: '{{.IMAGE | default (printf "musher-agent-%s:local" .HARNESS)}}'
+
+tasks:
+  tag:
+    prefix: images
+    desc: "Print the name and tag that the pins give HARNESS's image"
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/pins.py tag {{.HARNESS}}'
+
+  build:
+    desc: "Build HARNESS's image (hermes | openclaw) for ARCH as IMAGE (Docker; pulls up to 1.5 GB)"
+    prefix: images
+    cmds:
+      - bash {{.IMAGES_DIR}}/build.sh "{{.ROOT_DIR}}" "{{.HARNESS}}" "{{.ARCH}}" "{{.IMAGE}}"
+
+  test:
+    desc: "Run IMAGE as the platform does and drive its bridge; then look for the relay's key as the agent would"
+    prefix: images
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/smoke/smoke.py {{.HARNESS}} "{{.IMAGE}}"'
+
+  scan:
+    desc: "Scan IMAGE with trivy: fail on what Musher adds, report the whole (dist/images/)"
+    prefix: images
+    preconditions:
+      - sh: test -x "{{.IMAGES_DIST}}/inputs-{{.ARCH}}/musher"
+        msg: "What Musher adds is not staged. Run 'task images:build' first."
+    cmds:
+      # The report first, so a finding in our part still leaves it.
+      - task: report
+        vars: {HARNESS: '{{.HARNESS}}', IMAGE: '{{.IMAGE}}'}
+      - >-
+        trivy rootfs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+        --ignorefile "{{.IMAGES_DIR}}/trivyignore.yaml" "{{.IMAGES_DIST}}/inputs-{{.ARCH}}"
+
+  report:
+    desc: "Write trivy's findings in the whole IMAGE to dist/images/, whole and in short; never fails on one"
+    prefix: images
+    vars:
+      REPORT: '{{.IMAGES_DIST}}/trivy-{{.HARNESS}}.json'
+    cmds:
+      - mkdir -p "{{.IMAGES_DIST}}"
+      - >-
+        trivy image --quiet --timeout 30m --scanners vuln --format json --output "{{.REPORT}}" "{{.IMAGE}}"
+      - >-
+        {{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/scan_report.py {{.HARNESS}} "{{.IMAGE}}" "{{.REPORT}}"
+        | tee "{{.IMAGES_DIST}}/scan-{{.HARNESS}}.md"
+
+  pins:move:
+    desc: "Move the pins in harnesses/images/versions.env to their newest releases (needs gh)"
+    prefix: images
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/pins.py move'
+
+  pins:check:
+    desc: "Fail when a change since BASE to what an image holds keeps the image's tag"
+    prefix: images
+    requires:
+      vars: [BASE]
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/pins.py check --base "{{.BASE}}"'
+
+  behind:
+    prefix: images
+    desc: "List the pins that a newer release exists for, as Markdown (needs gh)"
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/pins.py behind'
+
+  drift:
+    prefix: images
+    desc: "List where a harness's item and the pins name different versions, as Markdown"
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/template.py drift'
+
+  policy:
+    prefix: images
+    desc: "Check that every pin is exact and the relay's key stays sealed"
+    cmds:
+      - '{{.IMAGES_PY}} {{.IMAGES_DIR}}/scripts/policy.py'
+
+  check:
+    prefix: images
+    desc: "Lint and test the images' own scripts (no Docker)"
+    cmds:
+      - task: policy
+      - '{{.IMAGES_RUN}} ruff check {{.IMAGES_DIR}}'
+      - '{{.IMAGES_RUN}} ruff format --check {{.IMAGES_DIR}}'
+      - '{{.IMAGES_RUN}} pytest -q -c {{.IMAGES_DIR}}/pyproject.toml {{.IMAGES_DIR}}/scripts/tests'

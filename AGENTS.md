@@ -13,12 +13,12 @@ being told.
 - **Never edit a released document without raising its `metadata.revision`**, a
   comment included. Then run `npm run revisions:lock`. The platform refuses
   different text at a revision it already holds.
-- **A listing under `hosting/harnesses/` is live configuration.**
+- **A listing under `harnesses/templates/` is live configuration.**
   Importing one changes what new hosted agents run. Change it only when asked
   to.
 - **Merging here changes nothing on Musher,** and neither does a release. An operator imports items through
   Backstage's Catalog Sync. Never say a change is live because it merged.
-- **Generated, never hand-edited:** `agents/chat-bridge/dist/`, the scripts
+- **Generated, never hand-edited:** `harnesses/chat-bridge/dist/`, the scripts
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
   and all that `task sync` writes: every `media/og.png`, the lists in the READMEs of
   `listings/apps/` and `listings/components/`, an app's copy of a component under

@@ -35,7 +35,7 @@ export const INTERFACE = 'items';
 export const KINDS = {
   'listings/apps': 'listing',
   'listings/components': 'listing',
-  'hosting/harnesses': 'hosted-agent-template',
+  'harnesses/templates': 'hosted-agent-template',
   'engines/templates': 'model-engine-template',
 } as const;
 export type Kind = (typeof KINDS)[keyof typeof KINDS];
@@ -49,6 +49,7 @@ const FORMER_FOLDERS: Readonly<Record<string, Kind>> = {
   'catalog/apps': 'listing',
   'catalog/components': 'listing',
   'hosted-agents/templates': 'hosted-agent-template',
+  'hosting/harnesses': 'hosted-agent-template',
   'model-engines/templates': 'model-engine-template',
 };
 const KIND_OF: Readonly<Record<string, Kind>> = { ...FORMER_FOLDERS, ...KINDS };

@@ -1,7 +1,7 @@
 /**
  * The listings kept for agent templates (pelorus ADR 0215, catalog#155).
  *
- * Each item under `hosting/harnesses/` is the Blueprint behind one of Musher's
+ * Each item under `harnesses/templates/` is the Blueprint behind one of Musher's
  * hosted agents. An agent template follows it by slug, and the platform's
  * import marks it kept for agent templates because of the folder it came
  * from, so no customer browses or deploys it as an app. Every other suite
@@ -48,9 +48,9 @@ const catalog = discoverItems(STOREFRONT_DIRS);
 const keptSlugs = new Set(kept.map((item) => item.slug));
 
 describe('listings kept for agent templates', () => {
-  it(`leaves the ${PREFIX} prefix to hosting/harnesses/`, () => {
+  it(`leaves the ${PREFIX} prefix to harnesses/templates/`, () => {
     const taken = catalog.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
-    assert.deepEqual(taken, [], `listings/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under hosting/harnesses/`);
+    assert.deepEqual(taken, [], `listings/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under harnesses/templates/`);
   });
 
   it('is never named as an alternative', () => {

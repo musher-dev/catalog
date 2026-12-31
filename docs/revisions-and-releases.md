@@ -88,7 +88,7 @@ record.
 
 | In the ZIP | What it is |
 | --- | --- |
-| `listings/`, `hosting/harnesses/`, `engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
+| `listings/`, `harnesses/templates/`, `engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
 | `index.json` | Each item's slug, kind, path, document revisions, and a digest that changes when any of its files does, images included |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
 | `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |

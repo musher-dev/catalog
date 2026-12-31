@@ -1,9 +1,9 @@
 name: Monitor Agent Images
 
 # Once a week, one issue that says what nobody would see otherwise about the
-# published agent images (hosting/images/README.md):
+# published agent images (harnesses/images/README.md):
 #
-#   - where a harness's item and hosting/images/versions.env name different
+#   - where a harness's item and harnesses/images/versions.env name different
 #     versions;
 #   - which pin has a newer release;
 #   - what trivy finds today in the images that are published, upstream's part
@@ -65,7 +65,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          python() { uv run --quiet --project hosting/images --locked python "$@"; }
+          python() { uv run --quiet --project harnesses/images --locked python "$@"; }
           section() {
             local lines
             printf '## %s\n\n' "$1"
@@ -76,14 +76,14 @@ jobs:
           mkdir -p dist
           {
             echo "Written by [this run](${RUN_URL}); the next one replaces it."
-            echo "hosting/images/README.md says what to do about each part."
+            echo "harnesses/images/README.md says what to do about each part."
             echo
-            section "The items and the pins" python hosting/images/scripts/template.py drift
-            section "Pins with a newer release" python hosting/images/scripts/pins.py behind
+            section "The items and the pins" python harnesses/images/scripts/template.py drift
+            section "Pins with a newer release" python harnesses/images/scripts/pins.py behind
             printf '## What trivy finds in the published images\n\n'
           } > dist/report.md
           for harness in hermes openclaw; do
-            image="$(python3 hosting/images/scripts/pins.py tag "$harness")"
+            image="$(python3 harnesses/images/scripts/pins.py tag "$harness")"
             if docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
               task images:report HARNESS="$harness" IMAGE="$image"
               cat "dist/images/scan-${harness}.md" >> dist/report.md

@@ -29,7 +29,7 @@ const isYamlFile = (name: string): boolean => name.endsWith('.yaml') || name.end
 
 export type Item = {
   slug: string;
-  /** The item root, repo-relative: `listings/apps/<slug>/.musher` or `hosting/harnesses/<slug>/.musher`. Names its suites. */
+  /** The item root, repo-relative: `listings/apps/<slug>/.musher` or `harnesses/templates/<slug>/.musher`. Names its suites. */
   label: string;
   /** The item root — absolute. */
   root: string;

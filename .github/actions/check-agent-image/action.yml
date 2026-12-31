@@ -21,7 +21,7 @@ runs:
       shell: bash
       env:
         IMAGE: ${{ inputs.image }}
-      run: python3 hosting/images/scripts/without_chrome.py check "$IMAGE" dist/images/hermes-amd64/removed.json
+      run: python3 harnesses/images/scripts/without_chrome.py check "$IMAGE" dist/images/hermes-amd64/removed.json
 
     - name: Test the image
       shell: bash

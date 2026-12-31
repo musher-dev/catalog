@@ -7,14 +7,14 @@
 schema_version = 1
 
 # No product directory: what this repository publishes is data, in listings/,
-# hosting/harnesses/ and engines/templates/.
+# harnesses/templates/ and engines/templates/.
 [layout]
 product = ""
 
 [layout.root_exceptions]
 "package.json" = "The test suite's packages and commands. What this repository publishes is YAML and images, which need no manifest, so there is no product directory for it to move into."
 "package-lock.json" = "The lockfile npm writes beside the root package.json."
-"tsconfig.json" = "The TypeScript settings for tests/ and agents/, which tsc reads from the root."
+"tsconfig.json" = "The TypeScript settings for tests/ and harnesses/, which tsc reads from the root."
 "tests" = "The suite that holds every item to the specifications. It reads the whole corpus, not one product."
 
 [[waivers]]

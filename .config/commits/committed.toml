@@ -12,10 +12,10 @@ no_wip = true
 allowed_types = ["feat", "fix", "docs", "chore", "refactor", "test", "ci", "build"]
 allowed_scopes = [
   "listings",      # listings/ -- the curated catalog items
-  "hosted-agents", # hosting/ -- the harnesses Musher hosts agents on
+  "harnesses",     # harnesses/ -- the harnesses Musher hosts agents on, and their images
   "engines",       # engines/ -- the engines behind a model someone runs
   "models",        # models/ -- one document per AI model
-  "agents",        # agents/ -- the agent bundles
+  "agents",        # listings/agents/ -- the starter agents
   "tests",         # tests/ -- the corpus suite
   "vendor",        # vendor/ -- the vendored specifications
   "docs",          # docs/ and the READMEs

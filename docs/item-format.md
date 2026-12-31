@@ -31,7 +31,7 @@ A listing's `itemType` decides its folder: `BLUEPRINT` in `listings/apps/`,
 Beside `.musher/`, an item's directory may hold a `README.md` for engineers and
 a `docker/` folder for an image we build. Neither is imported or released.
 
-`hosting/harnesses/` and `engines/templates/` have the same layout. The directory name **is** the slug,
+`harnesses/templates/` and `engines/templates/` have the same layout. The directory name **is** the slug,
 so slug uniqueness is structural, and `config.yaml` is the same five lines in
 every item, with that slug.
 

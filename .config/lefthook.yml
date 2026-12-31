@@ -27,7 +27,7 @@ pre-commit:
       fail_text: "The TypeScript does not typecheck. Run 'task typecheck'."
 
     - name: shell
-      glob: '{scripts,hosting/images}/**/*.sh'
+      glob: '{scripts,harnesses/images}/**/*.sh'
       run: task check:shell
       fail_text: "ShellCheck found a problem. Run 'task check:shell'."
 
@@ -72,7 +72,7 @@ pre-commit:
       glob:
         - 'listings/apps/*/.musher/listing.yaml'
         - 'listings/components/*/.musher/listing.yaml'
-        - 'hosting/harnesses/*/.musher/listing.yaml'
+        - 'harnesses/templates/*/.musher/listing.yaml'
         - 'engines/templates/*/.musher/listing.yaml'
         - '.config/prose/**'
       run: task lint:prose
@@ -84,7 +84,7 @@ pre-commit:
       glob:
         - 'listings/apps/*/.musher/listing.yaml'
         - 'listings/components/*/.musher/listing.yaml'
-        - 'hosting/harnesses/*/.musher/listing.yaml'
+        - 'harnesses/templates/*/.musher/listing.yaml'
         - 'engines/templates/*/.musher/listing.yaml'
       run: typos --config .config/spelling/typos.toml {staged_files}
       fail_text: >-
