@@ -53,6 +53,15 @@ describe('listings kept for agent templates', () => {
     assert.deepEqual(taken, [], `listings/ holds ${taken.join(', ')}; a ${PREFIX}* item belongs under harnesses/templates/`);
   });
 
+  // A harness is started from Agents in the Console, not deployed as an app (#231).
+  it('leaves the HARNESS part to harnesses/templates/', () => {
+    const harnesses = catalog.filter((item) => {
+      const parts = get(read(item.listingPath), 'spec', 'agentParts');
+      return Array.isArray(parts) && parts.includes('HARNESS');
+    });
+    assert.deepEqual(harnesses.map((item) => item.label), [], 'a harness belongs under harnesses/templates/ (harnesses/README.md)');
+  });
+
   it('is never named as an alternative', () => {
     const links = [...catalog, ...kept].flatMap((item) => {
       const alternatives = get(read(item.listingPath), 'spec', 'alternatives');

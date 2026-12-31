@@ -17,7 +17,6 @@ One folder for each app in the marketplace.
 | App | Category | Shared components |
 | --- | --- | --- |
 | [Activepieces](activepieces/README.md) | Automation | [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
-| [Agent Zero](agent-zero/.musher) | Agents | None |
 | [AnythingLLM](anythingllm/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [code-server](code-server/README.md) | Developer tools | None |
 | [Coder](coder/README.md) | Developer tools | [postgres](../components/postgres/.musher) |
@@ -30,7 +29,6 @@ One folder for each app in the marketplace.
 | [Gitea](gitea/README.md) | Developer tools | [postgres](../components/postgres/.musher) |
 | [Grafana](grafana/README.md) | Observability | None |
 | [Graphiti](graphiti/README.md) | Databases | [text-embeddings-inference](../components/text-embeddings-inference/.musher) |
-| [Hermes Agent](hermes-agent/.musher) | Agents | None |
 | [Label Studio](label-studio/README.md) | Models | None |
 | [Langflow](langflow/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Langfuse](langfuse/README.md) | Observability | [llm-endpoint](../components/llm-endpoint/.musher), [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
@@ -48,8 +46,6 @@ One folder for each app in the marketplace.
 | [Open WebUI](open-webui/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Open WebUI (full stack)](open-webui-stack/README.md) | Models | [llm-endpoint](../components/llm-endpoint/.musher), [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
 | [OpenBot](openbot/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |
-| [OpenClaw](openclaw/.musher) | Agents | None |
-| [OpenCode](opencode/.musher) | Agents | None |
 | [OpenHands Agent Canvas](openhands-agent-canvas/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Paperclip](paperclip/README.md) | Agents | [postgres](../components/postgres/.musher) |
 | [Plane](plane/README.md) | Productivity | [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
@@ -63,6 +59,5 @@ One folder for each app in the marketplace.
 | [Uptime Kuma](uptime-kuma/README.md) | Observability | None |
 | [Vane](vane/README.md) | Agents | None |
 | [VoiceStudio](voicestudio/README.md) | Models | None |
-| [ZeroClaw](zeroclaw/.musher) | Agents | None |
 
 <!-- /list -->

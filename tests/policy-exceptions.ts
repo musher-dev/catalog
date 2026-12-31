@@ -26,11 +26,6 @@ export type PolicyException = {
 const each = (anchors: readonly string[], exception: PolicyException): [string, PolicyException][] =>
   anchors.map((anchor) => [anchor, exception]);
 
-/** SERVICEs with no readiness probe, all of them databases or caches that answer no HTTP. */
-const NO_READINESS = [
-  'listings/apps/hermes-agent/.musher/components/pgvector.yaml#/spec/workload/health/readiness',
-];
-
 /** Jobs that set up a server's database and then need the server: neither can wait for all of the other. */
 const SETUP_JOBS = [
   'listings/apps/postiz/.musher/blueprint.yaml#/spec/nodes/temporal-setup/startAfter',
@@ -41,13 +36,11 @@ const SETUP_JOBS = [
 const LATE_CALLS = [
   'harnesses/templates/musher-agent-hermes/.musher/blueprint.yaml#/spec/nodes/web/startAfter',
   'harnesses/templates/musher-agent-openclaw/.musher/blueprint.yaml#/spec/nodes/web/startAfter',
-  'listings/apps/agent-zero/.musher/blueprint.yaml#/spec/nodes/agent-zero/startAfter',
 ];
 
 /** Passwords a wrapper writes into a URL, each bound to a HEX generator in its blueprint. */
 const URL_SECRETS = [
   'listings/apps/firecrawl/.musher/components/firecrawl.yaml#/spec/contract/inputs/redisPassword/schema',
-  'listings/apps/hermes-agent/.musher/components/hindsight.yaml#/spec/contract/inputs/pgPassword/schema',
   'listings/apps/librechat/.musher/components/librechat.yaml#/spec/contract/inputs/mongoPassword/schema',
   'listings/apps/open-webui-stack/.musher/components/open-webui.yaml#/spec/contract/inputs/redisPassword/schema',
   'listings/apps/paperclip/.musher/components/paperclip.yaml#/spec/contract/inputs/pgPassword/schema',
@@ -59,11 +52,6 @@ const URL_SECRETS = [
 ];
 
 export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Object.fromEntries([
-  ...each(NO_READINESS, {
-    rule: 'CATALOG_SERVICE_WITHOUT_READINESS',
-    reason: 'Speaks no HTTP and predates tcp and exec probes (component §5.4); adding one is a revision of its own.',
-    issue: 'musher-dev/catalog-content#142',
-  }),
   ...each(SETUP_JOBS, {
     rule: 'CATALOG_START_ORDER',
     reason: 'One job makes the schema the server needs and then a namespace on that server; splitting it in two gives each half an order.',
@@ -72,12 +60,7 @@ export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Obje
   ...each(LATE_CALLS, {
     rule: 'CATALOG_START_ORDER',
     reason: 'The agent calls it only when a task needs it, so a start beside it fails nothing.',
-    issue: 'musher-dev/catalog-content#231',
-  }),
-  ...each(['listings/apps/hermes-agent/.musher/blueprint.yaml#/spec/nodes/memory/startAfter'], {
-    rule: 'CATALOG_START_ORDER',
-    reason: 'The app leaves the catalog, so its text stays as it was released.',
-    issue: 'musher-dev/catalog-content#231',
+    issue: 'musher-dev/catalog-content#225',
   }),
   ...each(URL_SECRETS, {
     rule: 'CATALOG_URL_UNSAFE_SECRET',

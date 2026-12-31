@@ -21,7 +21,6 @@ grant any right to use the mark.
 Marks reproduced in this repository:
 
   - Activepieces (listings/apps/activepieces/.musher/media/)
-  - Agent Zero (listings/apps/agent-zero/.musher/media/)
   - AIO Sandbox (agent-infra) (listings/components/aio-sandbox/.musher/media/)
   - AnythingLLM (listings/apps/anythingllm/.musher/media/)
   - Chocolate Doom (listings/apps/doom/.musher/media/)
@@ -36,7 +35,7 @@ Marks reproduced in this repository:
   - Flowise (listings/apps/flowise/.musher/media/)
   - Gitea (listings/apps/gitea/.musher/media/)
   - Grafana (listings/apps/grafana/.musher/media/)
-  - Hermes Agent (listings/apps/hermes-agent/.musher/media/, harnesses/templates/musher-agent-hermes/.musher/media/)
+  - Hermes Agent (harnesses/templates/musher-agent-hermes/.musher/media/)
   - Hindsight (listings/components/hindsight/.musher/media/)
   - Hugging Face (listings/components/text-embeddings-inference/.musher/media/)
   - Label Studio (listings/apps/label-studio/.musher/media/)
@@ -54,8 +53,7 @@ Marks reproduced in this repository:
   - n8n (listings/apps/n8n/.musher/media/, listings/apps/n8n-queue/.musher/media/)
   - Open WebUI (listings/apps/open-webui/.musher/media/, listings/apps/open-webui-stack/.musher/media/)
   - OpenBot (listings/apps/openbot/.musher/media/)
-  - OpenClaw (listings/apps/openclaw/.musher/media/, harnesses/templates/musher-agent-openclaw/.musher/media/)
-  - OpenCode (listings/apps/opencode/.musher/media/)
+  - OpenClaw (harnesses/templates/musher-agent-openclaw/.musher/media/)
   - OpenHands (listings/apps/openhands-agent-canvas/.musher/media/)
   - Paperclip (listings/apps/paperclip/.musher/media/)
   - Plane (listings/apps/plane/.musher/media/)
@@ -76,7 +74,6 @@ Marks reproduced in this repository:
   - Vane, formerly Perplexica (listings/apps/vane/.musher/media/)
   - VoiceStudio (listings/apps/voicestudio/.musher/media/)
   - Zep (Graphiti) (listings/apps/graphiti/.musher/media/)
-  - ZeroClaw (listings/apps/zeroclaw/.musher/media/)
 
 Per-item provenance — the exact source URL, retrieval method, and license note
 for every mark — is recorded in ICONS.md.
@@ -95,7 +92,7 @@ in Inter, licensed under the SIL Open Font License 1.1.
 Third-party screenshots
 --------------------------------------------------------------------------------
 
-Some files under `listings/*/*/.musher/media/screenshots/` are screenshots reproduced from
+Some files under `.musher/media/screenshots/` of an item are screenshots reproduced from
 the upstream projects' own repositories. They are NOT covered by the Apache
 License, Version 2.0 that governs the remainder of this repository: each remains
 under the license of the repository it was taken from, and the copyright of its
@@ -107,14 +104,13 @@ from the projects or their owners.
 Screenshots reproduced in this repository:
 
   - Activepieces, MIT License (listings/apps/activepieces/.musher/media/screenshots/)
-  - Agent Zero, MIT License (listings/apps/agent-zero/.musher/media/screenshots/)
   - AIO Sandbox (agent-infra), Apache License 2.0 (listings/components/aio-sandbox/.musher/media/screenshots/)
   - AnythingLLM documentation, MIT License (listings/apps/anythingllm/.musher/media/screenshots/)
   - code-server, MIT License (listings/apps/code-server/.musher/media/screenshots/)
   - Docling Serve, MIT License (listings/components/docling-serve/.musher/media/screenshots/)
   - Flowise documentation, Apache License 2.0 (listings/apps/flowise/.musher/media/screenshots/)
   - Gitea documentation, Apache License 2.0 (listings/apps/gitea/.musher/media/screenshots/)
-  - Hermes Agent, MIT License (listings/apps/hermes-agent/.musher/media/screenshots/)
+  - Hermes Agent, MIT License (harnesses/templates/musher-agent-hermes/.musher/media/screenshots/)
   - Label Studio, Apache License 2.0 (listings/apps/label-studio/.musher/media/screenshots/)
   - LibreChat documentation, MIT License (listings/apps/librechat/.musher/media/screenshots/)
   - MLflow, Apache License 2.0 (listings/apps/mlflow/.musher/media/screenshots/)
@@ -137,7 +133,7 @@ upstream repository named, at the commit recorded for each file in ICONS.md:
   - Metabase, AGPL-3.0-only, from github.com/metabase/metabase
     (listings/apps/metabase/.musher/media/screenshots/01-explore-dimension.png)
 
-The screenshots of `grafana`, `openclaw` and `langflow` were captured from
+The screenshots of `grafana`, `musher-agent-openclaw` and `langflow` were captured from
 deployments on Musher and are not among them. Per-file provenance, with each
 source URL pinned to its upstream commit, is recorded in ICONS.md.
 

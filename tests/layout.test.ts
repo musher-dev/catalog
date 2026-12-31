@@ -162,9 +162,10 @@ for (const item of items) {
       );
     });
 
-    it('has a README with the sections an engineer looks for', (test) => {
+    // The templates of hosted agents and engines have one between them, in their folder.
+    it('has a README with the sections an engineer looks for', { skip: !item.label.startsWith('listings/') }, () => {
       const readme = readmeOf(item);
-      if (readme === null) return test.skip('no README yet');
+      assert.ok(readme !== null, `${path.dirname(item.label)}/README.md is missing: docs/authoring.md#the-readme`);
       const sections = [...fs.readFileSync(readme, 'utf8').matchAll(/^## (.+)$/gm)].map((match) => match[1]);
       const wanted = README_SECTIONS.filter((section) => section !== 'Model access' || sections.includes(section));
       assert.deepEqual(sections, wanted, `${rel(readme)}: docs/authoring.md#the-readme`);

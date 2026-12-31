@@ -97,8 +97,7 @@ spec:
         start CLIs, git and build tools inside the same container.
   alternatives:
     - listingRef: openhands-agent-canvas
-    - listingRef: openclaw
-    - listingRef: hermes-agent
+    - listingRef: openbot
     - name: CrewAI
       url: https://www.crewai.com
   category: AGENTS

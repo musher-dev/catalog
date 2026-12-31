@@ -12,7 +12,6 @@ analytics
 annotation
 assistant
 automation
-autonomous-agent
 background-jobs
 browser
 browser-automation
@@ -31,7 +30,6 @@ content-calendar
 dashboards
 data-visualization
 database
-developer-tools
 document-parsing
 documents
 doom
@@ -102,7 +100,6 @@ registry
 relational
 remote-development
 retro
-rust
 s3
 sandbox
 scheduling
@@ -115,7 +112,6 @@ social-media
 speech
 sql
 status-page
-terminal
 terraform
 tracing
 training-data

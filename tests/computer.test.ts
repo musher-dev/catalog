@@ -29,8 +29,8 @@ import { rel } from './lib/paths.ts';
 const SANDBOX_IMAGE = /(^|\/)agent-infra\/sandbox(:|@|$)/;
 const KEY_IN_URL =
   /[?&#;](api[_-]?key|apikey|x-aio-api-key|access[_-]?token|auth[_-]?token|id[_-]?token|token|key|secret|password|bearer|jwt[_-]?token)=/i;
-/** Harness inputs that may carry the computer's key: #102's wired server, and agent-zero's own. */
-const HARNESS_KEY_INPUTS = new Set(['mcpServerCredential', 'sandboxAPIKey']);
+/** Harness inputs that may carry the computer's key: #102's wired server. */
+const HARNESS_KEY_INPUTS = new Set(['mcpServerCredential']);
 
 type Doc = Record<string, unknown>;
 const get = (value: unknown, ...keys: string[]): unknown =>

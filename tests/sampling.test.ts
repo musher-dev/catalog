@@ -1,35 +1,26 @@
 /**
- * A memory node that runs on a Musher inference gateway sends no sampling
- * temperature (platform-api#2450).
+ * Hindsight sends no sampling temperature unless someone sets one
+ * (platform-api#2450).
  *
- * Hindsight sends a temperature on every model call by default, and every
- * Claude 5 model refuses a non-default one with a 400 that Hindsight retries.
- * On staging that turned each retained turn into four refused calls, a hundred
- * a minute at the peak. The component omits the field with Hindsight's own
- * sentinel; this test fails if a bump or an edit drops it.
+ * It sends one on every model call by default, and every Claude 5 model refuses
+ * it with a 400 that Hindsight retries. On staging that turned each retained turn
+ * into four refused calls, a hundred a minute at the peak. The component omits the
+ * field with Hindsight's own sentinel; this test fails if a bump or an edit drops it.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import path from 'node:path';
+import { it } from 'node:test';
+import fs from 'node:fs';
 
-import { REPO_ROOT } from './lib/paths.ts';
+import YAML from 'yaml';
 
-/** Hindsight components whose `llm` connection is a Musher inference gateway's. */
-const GATEWAY_HINDSIGHT: readonly string[] = ['listings/apps/hermes-agent/.musher/components/hindsight.yaml'];
+import { COMPONENTS_DIR } from './lib/paths.ts';
 
-const OMIT = /export HINDSIGHT_API_LLM_TEMPERATURE=none;/;
-
-describe('a gateway-backed Hindsight omits the sampling temperature', () => {
-  for (const file of GATEWAY_HINDSIGHT) {
-    it(file, () => {
-      const text = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-      assert.match(
-        text,
-        OMIT,
-        `${file} must export HINDSIGHT_API_LLM_TEMPERATURE=none before it starts Hindsight: ` +
-          'the Claude 5 models refuse a sampling temperature (platform-api#2450)',
-      );
-    });
-  }
+it('Hindsight leaves the sampling temperature out by default', () => {
+  const file = path.join(COMPONENTS_DIR, 'hindsight', '.musher', 'components', 'hindsight.yaml');
+  const { spec } = YAML.parse(fs.readFileSync(file, 'utf8')) as {
+    spec: { contract: { inputs: Record<string, { default?: string; target?: { envVar?: string } }> } };
+  };
+  const temperature = Object.values(spec.contract.inputs).find(({ target }) => target?.envVar === 'HINDSIGHT_API_LLM_TEMPERATURE');
+  assert.equal(temperature?.default, 'none', 'the Claude 5 models refuse a sampling temperature (platform-api#2450)');
 });

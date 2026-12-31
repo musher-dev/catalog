@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Hindsight agent-memory API with its embedding and reranking models built in,
     keeping memory banks in embedded PostgreSQL on one volume or in a database
@@ -170,6 +170,20 @@ spec:
         target:
           envVar: HINDSIGHT_API_LLM_MODEL
         description: Model Hindsight processes memories with. It must support JSON-schema structured output.
+      # Hindsight sends a temperature on every call by default, and the Claude 5
+      # models refuse one with a 400, which Hindsight then retries: every memory
+      # became four refused calls (platform-api#2450). `none` is Hindsight's own
+      # way to leave the field out, for every operation that names none of its own
+      # (hindsight_api/config.py, v1.2.0). A model that takes one uses its default.
+      llmTemperature:
+        schema:
+          type: string
+        default: none
+        target:
+          envVar: HINDSIGHT_API_LLM_TEMPERATURE
+        description: >-
+          Sampling temperature for every model call, or `none` to send none, which
+          models that refuse the setting need.
     outputs:
       apiURL:
         schema:

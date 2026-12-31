@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 6
+  revision: 7
   description: >-
     Hermes Agent as a household meal planner: Mealie's MCP server wired in,
     every model the connection lists offered, and the dashboard signed in
@@ -26,7 +26,7 @@ spec:
     # program as the `hermes` user. It converges config.yaml on every boot and
     # execs `hermes gateway run`, which hands the gateway to s6.
     #
-    # 1. THE LANGUAGE MODEL. Unlike the hermes-agent item, which offers only
+    # 1. THE LANGUAGE MODEL. Unlike the hosted Hermes Agent, which offers only
     #    the connection's model, this offers every model the endpoint lists
     #    for the key, so the household can switch models in the dashboard and
     #    keep the choice across restarts while it stays listed. Hermes's own

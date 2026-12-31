@@ -31,17 +31,10 @@ const NAMED_APART: Readonly<Record<string, readonly [item: string, file: string]
 
 /** Apps with a version of their own, by `<app>/<component>`, and why. */
 export const OWN_VERSIONS: Readonly<Record<string, string>> = {
-  'agent-zero/aio-sandbox': 'It leaves the marketplace with the other harnesses (#231).',
-  'agent-zero/llm': 'It leaves the marketplace with the other harnesses (#231).',
   'cognee/llm': 'It asks a model for neither streaming nor tool calls, so more models can serve it.',
   'graphiti/llm': 'It asks a model for neither streaming nor tool calls, so more models can serve it.',
   'grafana/postgres': 'It creates a database for measurements and a role for each program that uses it.',
-  'hermes-agent/hindsight': 'It leaves the marketplace with the other harnesses (#231).',
-  'hermes-agent/llm': 'It leaves the marketplace with the other harnesses (#231).',
-  'hermes-agent/pgvector': 'It leaves the marketplace with the other harnesses (#231).',
   'lobehub/seaweedfs': 'Browsers upload to it directly, so it has a public address.',
-  'openclaw/llm': 'It leaves the marketplace with the other harnesses (#231).',
-  'opencode/llm': 'It leaves the marketplace with the other harnesses (#231).',
   'paperclip/llm': 'Its agents run Claude Code, which speaks the Anthropic Messages API.',
   'vane/llm': 'Vane reads no model name from its settings, so this one passes none on.',
 };

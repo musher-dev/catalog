@@ -11,22 +11,17 @@ spec:
   overview: |
     ## What it is
     This is the Blueprint Musher runs when someone starts a Hermes Agent from
-    the Agents page. The plain Hermes Agent template, `hermes-agent-plain`,
-    follows this listing, so a curator moves every new hosted agent of that
-    kind by releasing it. It is kept for agent templates: Musher does not
-    offer it in the catalog, and it cannot be deployed as a tool. Hermes
-    Agent itself, Nous Research's agent under the MIT licence, is in the
-    catalog as `hermes-agent`, and that is the item to deploy by hand.
+    the Agents page. The `hermes-agent` agent template follows this listing,
+    so a curator moves every new hosted Hermes Agent by releasing it. It is
+    kept for agent templates: Musher does not offer it in the catalog, and it
+    cannot be deployed as a tool. Hermes Agent itself is Nous Research's agent
+    under the MIT licence.
 
     ## When to use
-    - You curate the hosted agents and want to change what a new plain Hermes
-      Agent runs: its version, its compute or its defaults.
+    - You curate the hosted agents and want to change what a new Hermes Agent
+      runs: its version, its compute or its defaults.
     - You are reading which Blueprint revision an agent template pins, from
       Backstage or from an agent's page.
-
-    It is `hermes-agent` at Blueprint revision 14 without Hindsight. A
-    Blueprint has no optional node, so memory is left out here instead of
-    being switched off, and nothing runs or bills for it.
 
     ## What a hosted agent gets
     One container runs `nousresearch/hermes-agent:v1.1.0`, the gateway and
@@ -74,13 +69,11 @@ spec:
       answer: >-
         It is kept for agent templates. Musher refuses an app deploy of it and
         leaves it out of the catalog, the public lists and MCP. Start a Hermes
-        Agent from the Agents page, or deploy the `hermes-agent` tool to run
-        Hermes Agent yourself.
-    - question: Where does the plain hosted Hermes Agent keep its memory?
+        Agent from the Agents page.
+    - question: Where does the hosted Hermes Agent keep its memory?
       answer: >-
         In Hermes's built-in memory, on the agent's 10 GiB volume at
-        `/opt/data`. There is no Hindsight; start a Hermes Agent with memory
-        for long-term memory in its own database.
+        `/opt/data`. No separate memory service runs beside it.
     - question: Where does the hosted Hermes Agent get its Musher MCP key?
       answer: >-
         From Musher, at commission, when the agent template names the tools
@@ -93,8 +86,10 @@ spec:
         new agents start on; an agent stays on the revision it was
         commissioned or last upgraded on.
   alternatives:
-    - listingRef: hermes-agent
-    - listingRef: openclaw
+    - name: OpenClaw
+      url: https://openclaw.ai
+    - name: Agent Zero
+      url: https://agent-zero.ai
   category: AGENTS
   agentParts:
     - HARNESS

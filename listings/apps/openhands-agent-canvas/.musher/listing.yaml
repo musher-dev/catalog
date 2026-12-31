@@ -121,9 +121,10 @@ spec:
         update and redeploy, so edits to that profile are reset then. Profiles you create under
         other names are left alone.
   alternatives:
-    - listingRef: opencode
-    - listingRef: agent-zero
     - listingRef: coder
+    - listingRef: paperclip
+    - name: OpenCode
+      url: https://opencode.ai
     - name: Devin
       url: https://devin.ai
   category: AGENTS
