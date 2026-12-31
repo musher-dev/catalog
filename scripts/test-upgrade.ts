@@ -60,6 +60,12 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: `curl -fsS -X POST http://web:7700/indexes/upgrade/documents -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '[{"id":1,"word":"kept"}]' && sleep 3`,
     read: 'curl -fsS "http://web:7700/indexes/upgrade/search?q=kept" -H "Authorization: Bearer $masterKey" | grep \'"id":1\'',
   },
+  // The key was saved under MLflow's own passphrase, and has to be readable under the deployment's.
+  mlflow: {
+    in: 'web',
+    write: `python3 -c 'import os, requests; requests.post("http://localhost:5000/api/3.0/mlflow/gateway/secrets/create", auth=("admin", os.environ["MLFLOW_AUTH_ADMIN_PASSWORD"]), json={"secret_name": "upgrade", "secret_value": {"api_key": "sk-kept"}, "provider": "openai"}).raise_for_status()'`,
+    read: `python3 -c 'import os, sqlite3; from mlflow.utils.crypto import KEKManager, _decrypt_secret; row = sqlite3.connect("/mlflow/mlflow.db").execute("select encrypted_value, wrapped_dek, secret_id, secret_name, kek_version from secrets").fetchone(); keys = KEKManager(); assert row[4] == keys.kek_version and not keys.using_default_passphrase, row[4]; print(_decrypt_secret(row[0], row[1], keys, row[2], row[3]))' | grep sk-kept`,
+  },
   n8n: n8n('web'),
   'n8n-queue': n8n('main'),
   qdrant: {
