@@ -47,7 +47,7 @@ min_version = "2026.12.10"
 "github:crate-ci/committed" = "1.1.11"
 "aqua:mikefarah/yq" = "4.53.6"
 # The conventions release this repository is checked against (`task conventions`).
-"github:musher-dev/engineering-conventions" = "0.11.0"
+"github:musher-dev/engineering-conventions" = "0.11.11"
 
 [settings]
 # pipx tools install through uv rather than a system pipx.

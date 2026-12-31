@@ -637,50 +637,50 @@ url = "https://github.com/google/go-containerregistry/releases/download/v0.22.1/
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/543544437"
 
 [[tools."github:musher-dev/engineering-conventions"]]
-version = "0.11.0"
+version = "0.11.11"
 backend = "github:musher-dev/engineering-conventions"
-specifiers = ["0.11.0"]
+specifiers = ["0.11.11"]
 
 [tools."github:musher-dev/engineering-conventions"."platforms.linux-arm64"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.linux-arm64-musl"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.linux-x64"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.linux-x64-musl"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.macos-arm64"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.macos-x64"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [tools."github:musher-dev/engineering-conventions"."platforms.windows-x64"]
-checksum = "sha256:7713a68a2aa1cd12d53135059bef887a293ea2a0c2d8fa6cb152094dc1be4e40"
-url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.0/engineering-conventions-0.11.0.tar.gz"
-url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/922750715"
+checksum = "sha256:1191b05079036ebef973d7b6a4760ab025a3a058d317fd429bb5b6c68b11017f"
+url = "https://github.com/musher-dev/engineering-conventions/releases/download/v0.11.11/engineering-conventions-0.11.11.tar.gz"
+url_api = "https://api.github.com/repos/musher-dev/engineering-conventions/releases/assets/971397277"
 provenance = "github-attestations"
 
 [[tools.node]]
