@@ -7,7 +7,8 @@ Dependencies: [![engineering-conventions](https://github.com/musher-dev/catalog-
 
 | Folder | What it holds |
 | --- | --- |
-| `catalog/listings/` | The items the storefront offers |
+| `catalog/apps/` | What a person deploys from the storefront: an app with all that it needs |
+| `catalog/components/` | Single building blocks, such as a database, that the storefront offers too |
 | `hosting/harnesses/` | The harnesses Musher hosts agents on, one item each: its name, icon, version and Blueprint |
 | [`hosting/images/`](hosting/images/README.md) | The public images those harnesses are to run in, built from each one's own |
 | `model-engines/templates/` | The engines behind **Run a model**, with `model-engines/models.yaml` |
@@ -30,7 +31,7 @@ normatively in
 ## Layout
 
 ```text
-catalog/listings/
+catalog/<apps or components>/
 └── <slug>/                     # ONE self-contained item per directory
     └── .musher/
         ├── config.yaml         # marks the project and states its slug
@@ -45,7 +46,11 @@ catalog/listings/
             └── screenshots/*.png
 ```
 
-The other two folders have the same layout. The directory name **is** the slug,
+A listing's `itemType` decides its folder: `BLUEPRINT` in `catalog/apps/`,
+`COMPONENT` in `catalog/components/`. Agents that come configured will get
+`catalog/agents/`, with the first one.
+
+`hosting/harnesses/` and `model-engines/templates/` have the same layout. The directory name **is** the slug,
 so slug uniqueness is structural, and `config.yaml` is the same five lines in
 every item, with that slug.
 
@@ -59,11 +64,11 @@ comment needs a new revision, so each goes when its document next changes.
 ([pelorus ADR 0215](https://github.com/musher-dev/pelorus/pull/913),
 [#155](https://github.com/musher-dev/catalog-content/issues/155)). An item there has the
 same layout and meets every contract below, and `npm test`, Vale and typos read
-it as they read `catalog/listings/`. On top of that,
+it as they read `catalog/`. On top of that,
 `tests/musher-agents.test.ts` holds what is particular to it:
 
 - its slug is `musher-agent-<harness>`, a prefix no item under
-  `catalog/listings/` takes, and no slug appears in both folders;
+  `catalog/` takes, and no slug appears in two folders;
 - its listing is a `BLUEPRINT` whose `agentParts` are exactly `HARNESS`, and
   its summary says it is a hosted agent's;
 - its Blueprint declares `mcpServers` and `mcpCredential1`, the parameters an
@@ -199,7 +204,7 @@ and `task lint:prose` (Vale) and `task lint:spelling` (typos) check the prose.
 
 ## Adding an item
 
-Create `catalog/listings/<slug>/.musher/` with a component file per building block. The
+Create `catalog/apps/<slug>/.musher/` with a component file per building block. The
 [authoring guide](docs/authoring.md) says how to meet the contracts above, and
 what to check before changing an item that is already released.
 
@@ -584,5 +589,5 @@ rebrand, a clearer summary — are welcome as pull requests.
 ## License
 
 The YAML and prose in this repository are covered by [`LICENSE`](./LICENSE).
-The third-party marks under `catalog/listings/*/.musher/media/` are **not** — see
+The third-party marks under `catalog/*/*/.musher/media/` are **not** — see
 [`NOTICE`](./NOTICE).

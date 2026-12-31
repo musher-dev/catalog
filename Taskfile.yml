@@ -34,7 +34,8 @@ vars:
   TYPOS_CONFIG: .config/spelling/typos.toml
   # Every listing, as the shell expands it.
   LISTINGS: >-
-    catalog/listings/*/.musher/listing.yaml
+    catalog/apps/*/.musher/listing.yaml
+    catalog/components/*/.musher/listing.yaml
     hosting/harnesses/*/.musher/listing.yaml
     model-engines/templates/*/.musher/listing.yaml
 
@@ -126,7 +127,7 @@ tasks:
       Runs only the suites for a single item.
 
       Every per-item suite is named by the item's folder, such as
-      `catalog/listings/<slug>/.musher`, so the runner's name filter is
+      `catalog/apps/<slug>/.musher`, so the runner's name filter is
       anchored: an unanchored `redis` would also pull in a future
       `redis-stack`.
 
@@ -134,7 +135,7 @@ tasks:
     cmds:
       - >-
         node --disable-warning=ExperimentalWarning --test
-        --test-name-pattern='^(catalog/listings|hosting/harnesses|model-engines/templates)/{{.CLI_ARGS}}/\.musher$'
+        --test-name-pattern='^(catalog/apps|catalog/components|hosting/harnesses|model-engines/templates)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
   typecheck:
@@ -199,7 +200,7 @@ tasks:
   # ===========================================================================
 
   og:build:
-    desc: Redraw every listing's social preview card, catalog/listings/<slug>/.musher/media/og.png
+    desc: Redraw every listing's social preview card, catalog/<kind>/<slug>/.musher/media/og.png
     cmds:
       - npm run og:build
 

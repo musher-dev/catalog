@@ -11,7 +11,7 @@
 
 [default.extend-words]
 # Product and project names, one per line:
-#   <name> = "<name>"  # catalog/listings/<slug>
+#   <name> = "<name>"  # catalog/apps/<slug>
 
 [default.extend-identifiers]
 # Whole identifiers typos splits wrongly (an image name, a CLI flag), if any.

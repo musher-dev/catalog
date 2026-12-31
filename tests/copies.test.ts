@@ -25,15 +25,15 @@ export type CopyPair = { copy: string; of: string };
 
 /** `copy` must equal `of`, byte for byte. Paths are relative to the repository root. */
 export const COPIES: readonly CopyPair[] = [
-  { copy: 'catalog/listings/n8n-queue/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/listings/dify/.musher/components/pgvector.yaml', of: 'catalog/listings/pgvector/.musher/components/pgvector.yaml' },
-  { copy: 'catalog/listings/dify/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/listings/dify/.musher/components/seaweedfs.yaml', of: 'catalog/listings/seaweedfs/.musher/components/seaweedfs.yaml' },
-  { copy: 'catalog/listings/lobehub/.musher/components/pgvector.yaml', of: 'catalog/listings/pgvector/.musher/components/pgvector.yaml' },
-  { copy: 'catalog/listings/lobehub/.musher/components/redis.yaml', of: 'catalog/listings/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/listings/plane/.musher/components/postgres.yaml', of: 'catalog/listings/postgres/.musher/components/postgres.yaml' },
-  { copy: 'catalog/listings/plane/.musher/components/valkey.yaml', of: 'catalog/listings/valkey/.musher/components/valkey.yaml' },
-  { copy: 'catalog/listings/plane/.musher/components/seaweedfs.yaml', of: 'catalog/listings/seaweedfs/.musher/components/seaweedfs.yaml' },
+  { copy: 'catalog/apps/n8n-queue/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/apps/dify/.musher/components/pgvector.yaml', of: 'catalog/components/pgvector/.musher/components/pgvector.yaml' },
+  { copy: 'catalog/apps/dify/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/apps/dify/.musher/components/seaweedfs.yaml', of: 'catalog/components/seaweedfs/.musher/components/seaweedfs.yaml' },
+  { copy: 'catalog/apps/lobehub/.musher/components/pgvector.yaml', of: 'catalog/components/pgvector/.musher/components/pgvector.yaml' },
+  { copy: 'catalog/apps/lobehub/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
+  { copy: 'catalog/apps/plane/.musher/components/postgres.yaml', of: 'catalog/components/postgres/.musher/components/postgres.yaml' },
+  { copy: 'catalog/apps/plane/.musher/components/valkey.yaml', of: 'catalog/components/valkey/.musher/components/valkey.yaml' },
+  { copy: 'catalog/apps/plane/.musher/components/seaweedfs.yaml', of: 'catalog/components/seaweedfs/.musher/components/seaweedfs.yaml' },
 ];
 
 /** One problem per pair that does not hold, each saying what to do about it. */

@@ -29,7 +29,7 @@ const isYamlFile = (name: string): boolean => name.endsWith('.yaml') || name.end
 
 export type Item = {
   slug: string;
-  /** The item root, repo-relative: `catalog/listings/<slug>/.musher` or `hosting/harnesses/<slug>/.musher`. Names its suites. */
+  /** The item root, repo-relative: `catalog/apps/<slug>/.musher` or `hosting/harnesses/<slug>/.musher`. Names its suites. */
   label: string;
   /** The item root — absolute. */
   root: string;
@@ -70,7 +70,7 @@ function walk(dir: string, onSymlink: (absolute: string) => void): string[] {
   return found;
 }
 
-/** Every item under the given folders, `catalog/listings/` and `hosting/harnesses/` by default, folder by folder. */
+/** Every item under the given folders, `ITEM_DIRS` by default, folder by folder. */
 export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS): Item[] {
   return (typeof itemDirs === 'string' ? [itemDirs] : itemDirs).flatMap((itemsDir) =>
     fs.existsSync(itemsDir)
@@ -87,7 +87,7 @@ export function discoverItems(itemDirs: string | readonly string[] = ITEM_DIRS):
 /**
  * The item model for one item root: a project's `.musher/`, named by the directory
  * holding it, or a directory named for its slug, as the conformance corpus has them.
- * It need not live under `catalog/listings/`.
+ * It need not live under `catalog/`.
  */
 export function readItem(root: string): Item {
   const symlinkPaths: string[] = [];

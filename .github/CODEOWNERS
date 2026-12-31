@@ -2,7 +2,7 @@
 #
 # A pull request that touches no path below merges on green checks alone
 # (`Validate / Required` and `Validate Pull Request / Title`), by whoever opened
-# it. That includes curated items under catalog/listings/ and package-lock.json bumps. One
+# it. That includes curated items under catalog/ and package-lock.json bumps. One
 # that touches a listed path also waits for @musher-dev/engineering.
 #
 # Owned, and why: the organization's common critical paths, which hold the gate

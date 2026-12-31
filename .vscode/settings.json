@@ -5,9 +5,9 @@
   // this repository adopts it. tests/spec.test.ts fails if these URLs and the
   // vendored pack disagree, so adopting a release updates both in one pull request.
   "yaml.schemas": {
-    "https://specifications.musher.dev/releases/v2.20.0/listing/listing.schema.json": "catalog/listings/*/.musher/listing.yaml",
-    "https://specifications.musher.dev/releases/v2.20.0/blueprint/blueprint.schema.json": "catalog/listings/*/.musher/blueprint.yaml",
-    "https://specifications.musher.dev/releases/v2.20.0/component/component.schema.json": "catalog/listings/*/.musher/components/*.yaml",
+    "https://specifications.musher.dev/releases/v2.20.0/listing/listing.schema.json": "catalog/*/*/.musher/listing.yaml",
+    "https://specifications.musher.dev/releases/v2.20.0/blueprint/blueprint.schema.json": "catalog/*/*/.musher/blueprint.yaml",
+    "https://specifications.musher.dev/releases/v2.20.0/component/component.schema.json": "catalog/*/*/.musher/components/*.yaml",
     "https://specifications.musher.dev/releases/v2.20.0/model/model.schema.json": "models/*/model.yaml"
   },
 
