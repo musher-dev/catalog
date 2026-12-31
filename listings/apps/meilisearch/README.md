@@ -46,7 +46,7 @@ the API as well.
 
 Meilisearch refuses to call a private address unless the network is allowed in its
 settings. An embedder on the private network, such as
-[`text-embeddings-inference`](../../components/text-embeddings-inference/.musher), would
+[`text-embeddings-inference`](../../components/text-embeddings-inference/README.md), would
 need that first.
 
 ## Upgrading

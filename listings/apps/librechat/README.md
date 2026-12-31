@@ -62,5 +62,5 @@ does not ask the API for a list. The setting can hold several names.
   then an `ALTER EXTENSION` in the database. Nothing here runs that step.
 - `search` upgrades its index in place, and cannot go back. LibreChat can fill an empty
   index again from `docdb`.
-- `search` is a copy of the [`meilisearch`](../meilisearch) app's component, with one
+- `search` is a copy of the [`meilisearch`](../meilisearch/README.md) app's component, with one
   output added. Keep the two in step.

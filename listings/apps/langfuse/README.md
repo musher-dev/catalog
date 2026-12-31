@@ -69,4 +69,4 @@ script can through Langfuse's public API once `web` answers.
 - `db`, `cache` and `blob` are copies of the
   [`postgres`](../../components/postgres/README.md),
   [`valkey`](../../components/valkey/README.md) and
-  [`seaweedfs`](../../components/seaweedfs) components. Change them there.
+  [`seaweedfs`](../../components/seaweedfs/README.md) components. Change them there.

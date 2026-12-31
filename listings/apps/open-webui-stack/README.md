@@ -59,5 +59,5 @@ The API must list its models at `/models`, or a chat fails because its model is 
 - Move the image together with `open-webui`. The component here is that one with a few
   additions, so carry a change to sign-in over too.
 - Never change the vector width of a running deployment. Open WebUI refuses to start.
-- `db` and `cache` are copies of the [`pgvector`](../../components/pgvector) and
+- `db` and `cache` are copies of the [`pgvector`](../../components/pgvector/README.md) and
   [`valkey`](../../components/valkey/README.md) components. Change them there.

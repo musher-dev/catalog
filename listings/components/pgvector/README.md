@@ -1,7 +1,7 @@
 # PostgreSQL with pgvector
 
 PostgreSQL with the `vector` extension turned on, for a deployment that keeps embeddings
-beside its tables. [`postgres`](../postgres/.musher) is the same without the extension.
+beside its tables. [`postgres`](../postgres/README.md) is the same without the extension.
 
 ## What runs
 

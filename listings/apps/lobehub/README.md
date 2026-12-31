@@ -60,7 +60,7 @@ files. LobeHub has a setting for another one, which this item does not use yet.
 - Back up `db` and `blob` together, since the first points at files in the second. Keep
   the secret that encrypts saved provider keys, or they cannot be read.
 - LobeHub changes its database when it starts, before it answers.
-- `db` and `cache` are copies of the [`pgvector`](../../components/pgvector) and
+- `db` and `cache` are copies of the [`pgvector`](../../components/pgvector/README.md) and
   [`redis`](../../components/redis/README.md) components. `blob` is a version of
-  [`seaweedfs`](../../components/seaweedfs) that knows its public address, so carry
+  [`seaweedfs`](../../components/seaweedfs/README.md) that knows its public address, so carry
   changes over by hand.

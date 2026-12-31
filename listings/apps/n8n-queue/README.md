@@ -1,7 +1,7 @@
 # n8n (queue mode)
 
 n8n with its executions handed to workers, for more load than one instance takes.
-The [`n8n`](../n8n/.musher) app is the version with one instance.
+The [`n8n`](../n8n/README.md) app is the version with one instance.
 
 ## What runs
 

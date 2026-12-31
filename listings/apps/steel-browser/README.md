@@ -1,7 +1,7 @@
 # Steel Browser
 
 One headless Chromium behind a REST API, for agents that drive a browser with code.
-[`playwright-mcp`](../../components/playwright-mcp/.musher) is for an agent that browses
+[`playwright-mcp`](../../components/playwright-mcp/README.md) is for an agent that browses
 through MCP tools.
 
 ## What runs

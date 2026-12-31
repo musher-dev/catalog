@@ -1,7 +1,7 @@
 # PostgreSQL
 
 PostgreSQL as a part to build with: one server, one database and one role. For vectors,
-use [`pgvector`](../pgvector).
+use [`pgvector`](../pgvector/README.md).
 
 ## What runs
 
