@@ -22,10 +22,10 @@ being told.
   inlined into components (`task bridge:inline`, `task cdp-relay:inline`),
   and all that `task sync` writes: every `media/og.png` and `media/cover.png` (edit the
   item's `cover.yaml`), the lists in the READMEs of
-  `listings/apps/` and `listings/components/`, an app's copy of a component under
-  `listings/components/`, and `revisions.json`.
+  `listings/apps/`, `listings/components/` and `engines/`, an app's copy of a component under
+  `listings/components/`, and `tests/data/revisions.json`.
 - **Start an app with `task listing:new`,** not from a copy of another one.
-- **Vendored, never hand-edited:** `vendor/specifications/` and the styles that
+- **Vendored, never hand-edited:** `contracts/vendor/specifications/` and the styles that
   `.config/prose/styles.lock` records.
 - **`feat` or `fix` for any change to an item.** No other type opens a release.
   Removing an item is breaking: mark the title with `!`.

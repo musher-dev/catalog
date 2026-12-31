@@ -51,7 +51,7 @@ describe('release index', () => {
   });
 
   it('refuses one slug in two folders', () => {
-    const clash = files({ 'engines/templates/demo/.musher/listing.yaml': text('x') });
+    const clash = files({ 'engines/demo/.musher/listing.yaml': text('x') });
     assert.throws(() => readItems(clash), /one slug/);
   });
 });

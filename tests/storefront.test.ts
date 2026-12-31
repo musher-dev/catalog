@@ -15,7 +15,7 @@
  * The copy rules from docs/listing-copy.md that a test can decide live here too:
  * the summary floor, gettingStarted and supportURL, the banned "one-click",
  * "open source" only for an OSI licence, screenshot captions, the tag
- * vocabulary (tests/data/tags.txt), media provenance in ICONS.md and NOTICE,
+ * vocabulary (tests/data/tags.txt), media provenance in docs/media.md and NOTICE,
  * and the listing 2.2 fields: FAQs, alternatives and the social preview card.
  * Those that read prose rather than fields apply to every listing, not only to
  * BLUEPRINT ones: a COMPONENT listing is public too.
@@ -120,7 +120,7 @@ const TAGS_FILE = path.join(REPO_ROOT, 'tests', 'data', 'tags.txt');
 /** Kebab-case, the grammar LIST-TAG-001 also states. */
 const TAG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Items with media but no row in ICONS.md and NOTICE today: none. */
+/** Items with media but no row in docs/media.md and NOTICE today: none. */
 const MEDIA_PROVENANCE_ALLOWLIST = new Set<string>();
 
 /**
@@ -490,7 +490,7 @@ describe('storefront quality', () => {
   });
 
   describe('media provenance', () => {
-    const icons = fs.readFileSync(path.join(REPO_ROOT, 'ICONS.md'), 'utf8');
+    const icons = fs.readFileSync(path.join(REPO_ROOT, 'docs/media.md'), 'utf8');
     const notice = fs.readFileSync(path.join(REPO_ROOT, 'NOTICE'), 'utf8');
     const unrecorded = listings
       .filter(({ root }) => holdsFiles(path.join(root, MEDIA_DIR)))
@@ -498,8 +498,8 @@ describe('storefront quality', () => {
       .map(({ slug }) => slug);
     const { unexpected, stale } = ratchet(unrecorded, MEDIA_PROVENANCE_ALLOWLIST);
 
-    it('names every item that ships media in ICONS.md and NOTICE', () => {
-      assert.deepEqual(unexpected, [], `media without a row in ICONS.md and NOTICE: ${unexpected.join(', ')}`);
+    it('names every item that ships media in docs/media.md and NOTICE', () => {
+      assert.deepEqual(unexpected, [], `media without a row in docs/media.md and NOTICE: ${unexpected.join(', ')}`);
     });
 
     it('removes an allowlisted item once both record it', () => {

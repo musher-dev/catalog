@@ -4,7 +4,7 @@
  * (lib/og-card.ts), so a card cannot go stale when a summary, a display name
  * or an icon changes. The fix for every failure here is `task og:build`.
  *
- * The cards are generated, not upstream art: ICONS.md says so, and the
+ * The cards are generated, not upstream art: docs/media.md says so, and the
  * upstream mark on each is the item's own icon, recorded there already.
  */
 import fs from 'node:fs';

@@ -48,9 +48,8 @@ spec:
   faqs:
     - question: Which models can the vLLM engine run?
       answer: >-
-        Any Hugging Face model vLLM supports that fits the GPU. Those offered by name are in
-        `engine-models.yaml` in the catalog repository, with the parsers and context each one
-        needs.
+        Any Hugging Face model vLLM supports that fits the GPU. Musher has tested those offered by
+        name on it, and sets the parsers and context each one needs.
     - question: Why is vLLM the default engine?
       answer: >-
         It supports the widest range of models of the three.

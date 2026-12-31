@@ -14,7 +14,7 @@ Every item and model document is validated against one **exact release** of
 [`musher-dev/specifications`](https://github.com/musher-dev/specifications),
 `v2.21.0`, which holds core and every family together. Every document here
 declares `specVersion: v2`, its family's major. The release archive is vendored
-under [`vendor/specifications/`](../vendor/specifications/README.md) and checked
+under [`contracts/vendor/specifications/`](../contracts/vendor/specifications/README.md) and checked
 against the digest its release records before it is read, so the corpus is judged
 against exactly the contract it names, with no network and no credential.
 Adopting a newer release is a deliberate change of that archive and its digest.
@@ -38,7 +38,8 @@ dimensions, and, for a `COMPONENT` item, the runtime minimums listed as
 [item-contracts.md](item-contracts.md). An item that passes here can still be rejected at
 sync.
 
-One part of "whether a revision increases" is checked here. `revisions.json`
+One part of "whether a revision increases" is checked here.
+[`tests/data/revisions.json`](../tests/data/revisions.json)
 records each component and blueprint document's revision with the SHA-256 of
 its text, as `main` published it. The platform keeps the text it imported
 under each revision and refuses different text at that revision
@@ -112,12 +113,12 @@ its two records as files of their own, so reading them needs no large download.
 
 | In the ZIP | What it is |
 | --- | --- |
-| `listings/`, `harnesses/templates/`, `engines/`, `models/` | Every item, `models.yaml` and every model document, at the paths they have here |
+| `listings/`, `harnesses/templates/`, `engines/`, `models/` | Every item and model document, at the paths they have here |
 | `changes.json` | How each item differs from the last release, whether that breaks anything, and what an operator does: import it or withdraw it |
 | `index.json` | Each item's name, kind, stage, revisions and container images, the release that last changed it, and a digest that changes when any of its files does |
 | `contracts/` | The JSON Schemas of those two records |
 | `release.json` | The version, the commit and the SHA-256 of every other file |
-| `LICENSE`, `NOTICE`, `ICONS.md` | The terms the content is under |
+| `LICENSE`, `NOTICE`, `docs/media.md` | The terms the content is under |
 
 Download the latest and check it:
 

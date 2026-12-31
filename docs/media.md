@@ -1,4 +1,4 @@
-# Catalog media (icons + screenshots)
+# Icons and screenshots
 
 Each item directory may carry media assets under `media/` and declare them in
 `listing.yaml`:
@@ -51,7 +51,7 @@ without the tile:
 
 Every item's `media/cover.png`, the picture its card is drawn on, is Musher's own work,
 drawn from the item's `cover.yaml` by `task covers:build`. It holds no upstream mark, and
-[docs/covers.md](docs/covers.md) rules one out.
+[covers.md](covers.md) rules one out.
 
 ## Provenance — official upstream project marks
 
@@ -60,7 +60,7 @@ project**, sourced from the project's own repository asset or its GitHub
 organization avatar. Each mark identifies the deployable third-party software
 to storefront visitors — nominative use — and remains the property of its
 respective owner. Inclusion here is not an endorsement by those projects, and
-these files are **not** covered by this repository's `LICENSE`. See `NOTICE`.
+these files are **not** covered by this repository's `LICENSE`. See [`NOTICE`](../NOTICE).
 
 Every item except `llm-endpoint`, which runs nothing, carries an icon, and
 every item carries a generated social preview card (above). `langflow` and

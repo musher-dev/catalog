@@ -37,7 +37,10 @@ export const MUSHER_AGENTS_DIR: string = path.join(REPO_ROOT, 'harnesses', 'temp
  * person picks from on the Console's Models page. Kept as `harnesses/templates/` is,
  * and held to `tests/engine-templates.test.ts`.
  */
-export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'engines', 'templates');
+export const MUSHER_ENGINES_DIR: string = path.join(REPO_ROOT, 'engines');
+
+/** The documents that say what each AI model is. No items: nothing deploys one. */
+export const MODELS_DIR: string = path.join(REPO_ROOT, 'models');
 
 /** Every folder that holds catalog items, one item directory per entry. */
 export const ITEM_DIRS: readonly string[] = [...STOREFRONT_DIRS, MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR];

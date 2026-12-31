@@ -131,7 +131,7 @@ tells and retired positioning vocabulary.
   (`MusherVoice.Hyperbole`, `Generic`, `Banned`, `Google.ExcessiveClaims`).
 - **Third-party names are used nominatively** and imply no endorsement,
   affiliation or sponsorship: "Musher runs Gitea", never "Gitea's
-  recommended host". Source: [`NOTICE`](../NOTICE), [`ICONS.md`](../ICONS.md).
+  recommended host". Source: [`NOTICE`](../NOTICE), [`docs/media.md`](media.md).
   Check: `storefront.test.ts` requires every file under `listings/*/*/.musher/media/` to
   have its item named in both.
 - **Spelling**: typos, with product names it would misread allowlisted in
@@ -185,6 +185,6 @@ Source: listing v2 §4.3, §4.4 and §5 in `musher-dev/specifications`.
 - **`ogImage`: `media/og.png`, generated, never drawn by hand.** `task
   og:build` renders it at exactly 1200 by 630 pixels from the listing's icon,
   `displayName` and `summary`, well under the 300 KiB bound
-  ([`ICONS.md`](../ICONS.md#social-preview-cards--generated-not-upstream-art)).
+  ([`docs/media.md`](media.md#social-preview-cards--generated-not-upstream-art)).
   Change the listing, then rebuild the card. Check: `og-cards.test.ts` fails
   on a card that is missing or stale.

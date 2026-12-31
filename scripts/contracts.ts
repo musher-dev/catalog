@@ -6,7 +6,7 @@
  *   node scripts/contracts.ts changes    (`task contracts:changes`)
  *   node scripts/contracts.ts bundle     (`task contracts:bundle`)
  *
- * The bundle is a ZIP of every item and model document, the model list and the licence files, with
+ * The bundle is a ZIP of every item and model document and the licence files, with
  * three files that exist nowhere else: `index.json`, which describes each item; `changes.json`, which
  * says how each differs from the last release and what to do about it; and `release.json`, the release
  * record of engineering-conventions EC-0031, which names the version and the SHA-256 of every other
@@ -35,12 +35,11 @@ export const INTERFACE = 'items';
 
 /** What ships beside the items. */
 export const EXTRA_FILES = [
-  'ICONS.md',
   'LICENSE',
   'NOTICE',
   'contracts/changes.schema.json',
   'contracts/index.schema.json',
-  'engines/models.yaml',
+  'docs/media.md',
 ] as const;
 
 /** An item as a release describes it. The rest of what is known of it is in `changes.json`. */

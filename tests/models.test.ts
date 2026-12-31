@@ -1,7 +1,6 @@
 /**
  * The model documents under `models/`: each is valid as the pinned release
- * says, and none disagrees with `engines/models.yaml`, which the platform
- * reads until it reads these.
+ * says, and names an engine only with settings that engine's template takes.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,12 +9,12 @@ import { describe, it } from 'node:test';
 
 import YAML from 'yaml';
 
+import { discoverItems } from './lib/catalog.ts';
 import { modelDocumentCodes } from './lib/model-document.ts';
-import { REPO_ROOT } from './lib/paths.ts';
+import { MODELS_DIR, MUSHER_ENGINES_DIR } from './lib/paths.ts';
 import { formatAjvErrors, validatorFor } from './lib/spec-schemas.ts';
 import { parseDocument } from './lib/yaml-profile.ts';
 
-const MODELS_DIR = path.join(REPO_ROOT, 'models');
 const slugs = fs.readdirSync(MODELS_DIR).filter((name) => name !== 'README.md').sort();
 
 type Engine = { contextTokens: number; minAcceleratorMemoryGiB: number; toolCallParser?: string; reasoningParser?: string };
@@ -23,15 +22,6 @@ type Spec = {
   modelID: string;
   license?: string;
   weights?: { huggingFace: { repository: string; commit: string }; downloadGB: number; engines?: Record<string, Engine> }[];
-};
-type Preset = {
-  id: string;
-  licence: string;
-  downloadGB: number;
-  minGpuMemoryGiB: number;
-  contextLength: number;
-  engines: Record<string, { model: string; modelRevision?: string; toolCallParser?: string; reasoningParser?: string }>;
-  testedOn: string[];
 };
 
 const specs = new Map<string, Spec>();
@@ -56,26 +46,18 @@ describe('model documents', () => {
     assert.equal(new Set(ids).size, ids.length);
   });
 
-  it('agrees with engines/models.yaml', () => {
-    const file = path.join(REPO_ROOT, 'engines', 'models.yaml');
-    const { models } = YAML.parse(fs.readFileSync(file, 'utf8')) as { models: Preset[] };
-    for (const preset of models) {
-      const spec = specs.get(preset.id);
-      assert.ok(spec, `models/${preset.id}/model.yaml is missing`);
-      assert.equal(spec.license, preset.licence);
-      const weights = spec.weights?.[0];
-      assert.ok(weights, preset.id);
-      assert.equal(weights.downloadGB, preset.downloadGB);
-      for (const settings of Object.values(preset.engines)) {
-        assert.equal(weights.huggingFace.repository, settings.model);
-        assert.equal(weights.huggingFace.commit, settings.modelRevision);
-      }
-      assert.deepEqual(Object.keys(weights.engines ?? {}).sort(), [...preset.testedOn].sort(), 'the engines that served it');
-      for (const [name, engine] of Object.entries(weights.engines ?? {})) {
-        assert.equal(engine.contextTokens, preset.contextLength);
-        assert.equal(engine.minAcceleratorMemoryGiB, preset.minGpuMemoryGiB);
-        assert.equal(engine.toolCallParser, preset.engines[name]?.toolCallParser);
-        assert.equal(engine.reasoningParser, preset.engines[name]?.reasoningParser);
+  // Staff publish these settings for "Run a model", so a wrong one fails on a GPU that someone pays for.
+  it('names an engine only with what its template takes', () => {
+    const templates = new Map(discoverItems(MUSHER_ENGINES_DIR).map((item) => [item.slug, item.blueprintPath as string]));
+    for (const [slug, spec] of specs) {
+      for (const { downloadGB, engines } of spec.weights ?? []) {
+        for (const [name, { minAcceleratorMemoryGiB, contextTokens: _, ...settings }] of Object.entries(engines ?? {})) {
+          const file = templates.get(`musher-engine-${name}`);
+          assert.ok(file, `${slug}: no engines/musher-engine-${name}/`);
+          const { parameters } = (YAML.parse(fs.readFileSync(file, 'utf8')) as { spec: { parameters: object } }).spec;
+          for (const setting of Object.keys(settings)) assert.ok(setting in parameters, `${slug}: ${name} takes no ${setting}`);
+          assert.ok(downloadGB < minAcceleratorMemoryGiB, `${slug}: the weights do not fit the card`);
+        }
       }
     }
   });

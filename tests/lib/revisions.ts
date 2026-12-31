@@ -1,7 +1,6 @@
 /**
  * The revision ledger: each component and blueprint document's revision and
- * the SHA-256 of its text, as `revisions.json` at the repository root records
- * them.
+ * the SHA-256 of its text, as `tests/data/revisions.json` records them.
  *
  * The platform publishes a document under its `metadata.revision`, and an
  * environment that imported it holds that text under that revision. A later
@@ -34,7 +33,7 @@ import YAML from 'yaml';
 import { discoverItems, isRecord, type Item } from './catalog.ts';
 import { REPO_ROOT } from './paths.ts';
 
-export const LEDGER_FILE: string = path.join(REPO_ROOT, 'revisions.json');
+export const LEDGER_FILE: string = path.join(REPO_ROOT, 'tests', 'data', 'revisions.json');
 
 export type Entry = { revision: number; sha256: string };
 export type Ledger = Record<string, Entry>;

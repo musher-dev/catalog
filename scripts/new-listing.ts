@@ -429,7 +429,7 @@ function main(args: string[]): void {
   console.log(`
 Next:
   1. Fill in each TODO:  grep -rn TODO ${rel(path.dirname(root))}
-  2. Add ${rel(root)}/media/icon.png, and its lines in ICONS.md and NOTICE.
+  2. Add ${rel(root)}/media/icon.png, and its lines in docs/media.md and NOTICE.
   3. Design its cover in ${rel(path.dirname(root))}/cover.yaml (docs/covers.md), and run \`task covers:build -- ${slug}\`.
   4. Run \`task og:build\`, then \`task test:item -- ${slug}\` until it passes.
   5. Run \`task sync\`, then \`task check\`, and open a pull request with this one item.`);

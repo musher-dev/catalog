@@ -1,5 +1,5 @@
 /**
- * The engines behind "Run a model", under `engines/templates/`.
+ * The engines behind "Run a model", under `engines/`.
  *
  * Each item is the Blueprint the platform runs, hidden, for a model an
  * organization runs for itself. The platform answers its parameters and calls it
@@ -13,15 +13,13 @@ import { describe, it } from 'node:test';
 import YAML from 'yaml';
 
 import { discoverItems, isRecord } from './lib/catalog.ts';
-import { MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR, REPO_ROOT, STOREFRONT_DIRS } from './lib/paths.ts';
+import { MUSHER_AGENTS_DIR, MUSHER_ENGINES_DIR, STOREFRONT_DIRS } from './lib/paths.ts';
 
 const PREFIX = 'musher-engine-';
 const SLUG = /^musher-engine-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** What the platform answers on every engine. */
 const PARAMETERS = ['model', 'contextLength', 'hfToken', 'apiKey'] as const;
-/** What only some engines take; a model may set one only for an engine that has it. */
-const OPTIONAL_SETTINGS = ['modelRevision', 'toolCallParser', 'reasoningParser'] as const;
 
 /**
  * An engine that leaves something under /v1 without a key opens only the paths
@@ -56,7 +54,7 @@ const others = [...discoverItems(STOREFRONT_DIRS), ...discoverItems(MUSHER_AGENT
 const engineSlugs = new Set(engines.map((item) => item.slug));
 
 describe('listings kept for running a model', () => {
-  it(`leaves the ${PREFIX} prefix to engines/templates/`, () => {
+  it(`leaves the ${PREFIX} prefix to engines/`, () => {
     const taken = others.filter((item) => item.slug.startsWith(PREFIX)).map((item) => item.label);
     assert.deepEqual(taken, []);
   });
@@ -128,40 +126,3 @@ for (const item of engines) {
     });
   });
 }
-
-describe('engines/models.yaml', () => {
-  const models = get(read(path.join(REPO_ROOT, 'engines/models.yaml')), 'models') as unknown[];
-  const inputsOf = (engine: string): unknown => {
-    const item = engines.find((candidate) => candidate.slug === `${PREFIX}${engine}`);
-    return item && get(read(item.blueprintPath), 'spec', 'parameters');
-  };
-
-  it('names each model once', () => {
-    const ids = models.map((model) => get(model, 'id'));
-    assert.equal(new Set(ids).size, ids.length);
-  });
-
-  for (const model of models) {
-    it(`${String(get(model, 'id'))} says what a person and each engine need`, () => {
-      for (const field of ['name', 'author', 'licence', 'goodFor']) {
-        assert.equal(typeof get(model, field), 'string', field);
-      }
-      const download = Number(get(model, 'downloadGB'));
-      assert.ok(download > 0 && download < Number(get(model, 'minGpuMemoryGiB')), 'the weights fit the card');
-      assert.ok(Number(get(model, 'contextLength')) >= 1024);
-
-      const settings = get(model, 'engines');
-      assert.ok(isRecord(settings) && 'vllm' in settings, 'vLLM, the default, can serve it');
-      for (const [engine, values] of Object.entries(settings)) {
-        const inputs = inputsOf(engine);
-        assert.ok(isRecord(inputs), `${engine} is no engine here`);
-        for (const key of Object.keys(values as object)) {
-          assert.ok(['model', ...OPTIONAL_SETTINGS].includes(key as never) && key in inputs, `${engine} takes no ${key}`);
-        }
-        const revision = get(values, 'modelRevision');
-        if (revision !== undefined) assert.match(String(revision), /^[0-9a-f]{40}$/, 'a commit, so nothing moves by itself');
-      }
-      for (const engine of get(model, 'testedOn') as string[]) assert.ok(engine in settings);
-    });
-  }
-});

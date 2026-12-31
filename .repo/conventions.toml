@@ -7,7 +7,7 @@
 schema_version = 1
 
 # No product directory: what this repository publishes is data, in listings/,
-# harnesses/templates/ and engines/templates/.
+# harnesses/templates/ and engines/.
 [layout]
 product = ""
 

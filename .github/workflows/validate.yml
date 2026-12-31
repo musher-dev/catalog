@@ -1,7 +1,7 @@
 # Validates the catalog corpus against musher-dev/specifications.
 #
 # The suite is pinned to one exact release (RELEASE in tests/lib/spec-schemas.ts).
-# It reads that release's archive, vendored under vendor/specifications/, and
+# It reads that release's archive, vendored under contracts/vendor/specifications/, and
 # checks it against a recorded SHA-256 before using a schema or a conformance case. Vendored bytes change only with a
 # commit, so nothing here runs on a schedule: a verdict changes only with a
 # commit to this repository, including the one that adopts a new release.

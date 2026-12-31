@@ -9,7 +9,7 @@ min_version: 2.1.10
 assert_lefthook_installed: true
 
 # Without doublestar, `**/*.md` matches only files in a subdirectory, so the
-# root README.md and ICONS.md would never reach the markdown job.
+# root README.md and docs/media.md would never reach the markdown job.
 glob_matcher: doublestar
 
 # The split between the two hooks is about scope.
@@ -73,7 +73,7 @@ pre-commit:
         - 'listings/apps/*/.musher/listing.yaml'
         - 'listings/components/*/.musher/listing.yaml'
         - 'harnesses/templates/*/.musher/listing.yaml'
-        - 'engines/templates/*/.musher/listing.yaml'
+        - 'engines/*/.musher/listing.yaml'
         - '.config/prose/**'
       run: task lint:prose
       fail_text: >-
@@ -85,7 +85,7 @@ pre-commit:
         - 'listings/apps/*/.musher/listing.yaml'
         - 'listings/components/*/.musher/listing.yaml'
         - 'harnesses/templates/*/.musher/listing.yaml'
-        - 'engines/templates/*/.musher/listing.yaml'
+        - 'engines/*/.musher/listing.yaml'
       run: typos --config .config/spelling/typos.toml {staged_files}
       fail_text: >-
         typos found a misspelling in a listing. Fix it, or allow a product

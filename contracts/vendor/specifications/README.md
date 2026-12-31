@@ -11,7 +11,7 @@ specification, examples and conformance corpus, and the specification's own
 suite runs is in the archive alone.
 
 The suite never trusts the file for being here. `RELEASE` in
-[`tests/lib/spec-schemas.ts`](../../tests/lib/spec-schemas.ts) is the only pin: the
+[`tests/lib/spec-schemas.ts`](../../../tests/lib/spec-schemas.ts) is the only pin: the
 version, and the digest GitHub records for the archive. The suite refuses any
 bytes that differ.
 
@@ -21,7 +21,7 @@ bytes that differ.
    ([Verifying a release](https://github.com/musher-dev/specifications/blob/main/.github/SECURITY.md#verifying-a-release)):
 
    ```sh
-   cd vendor/specifications
+   cd contracts/vendor/specifications
    rm specifications-pack-*.tar.gz
    gh release download v<X.Y.Z> -R musher-dev/specifications -p 'specifications-pack-*.tar.gz'
    gh release verify-asset v<X.Y.Z> specifications-pack-v<X.Y.Z>.tar.gz -R musher-dev/specifications
