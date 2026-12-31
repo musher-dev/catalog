@@ -14,7 +14,7 @@ source.
 | `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `queue` | `rabbitmq:4.4.2-alpine` | 5672, 15692 | 2 GiB at `/var/lib/rabbitmq` | general.economy.nano | - |
 | `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
-| `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db` |
+| `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache` |
 | `api` | `makeplane/plane-backend:v1.5.3` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
 | `worker` | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
 | `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue` |

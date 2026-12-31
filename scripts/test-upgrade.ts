@@ -65,8 +65,14 @@ const TRIALS: Readonly<Record<string, Trial>> = {
 const BESIDE: Readonly<Record<string, Beside>> = {
   // It takes the keys that sign Musher's assertions over https, or from this machine.
   langflow: { web: { LANGFLOW_EXTERNAL_AUTH_JWKS_URL: 'http://localhost:9000/jwks' } },
-  // CopilotKit's service refuses a key it did not issue, and nothing runs without one it accepts.
-  openbot: { web: { INTELLIGENCE_API_URL: 'http://stub:9000', INTELLIGENCE_GATEWAY_WS_URL: 'ws://stub:9000' } },
+  // Hermes signs people in over https alone. Without a way to sign in it opens no dashboard.
+  'mealie-meal-planner': { hermes: { HERMES_DASHBOARD_SESSION_TOKEN: 'upgrade-test' } },
+};
+
+/** What the released version lacks to start at all, where that is what the change here corrects. */
+const RELEASED_LACKS: Readonly<Record<string, Beside>> = {
+  // Up to 0.3.0 the migrations stopped for want of the cache's address.
+  plane: { migrator: { REDIS_URL: 'redis://cache:6379' } },
 };
 
 type State = { rows: Map<string, number>; marks: Map<string, string> };
@@ -108,9 +114,12 @@ function databases(run: Run, plan: Plan, write: boolean): State {
     if (component.workload === undefined || component.type === 'JOB') continue;
     const sh = (script: string, input?: string): string => docker(['exec', ...(input === undefined ? [] : ['-i']), run.container(node), 'sh', '-c', script], input).out;
     const has = (program: string): boolean => docker(['exec', run.container(node), 'sh', '-c', `command -v ${program}`]).ok;
+    // Not every released database has a health check, so it may still be starting.
+    const answered = (command: string): string => sh(`for try in $(seq 90); do ${command} > /dev/null 2>&1 && break; sleep 1; done`);
     const add = (found: [string, number][]): void => found.forEach(([table, rows]) => state.rows.set(table, rows));
     if (has('initdb') && has('psql')) {
       const user = sh('echo "${POSTGRES_USER:-postgres}"');
+      answered('pg_isready -q -h 127.0.0.1');
       const query = (database: string, sql: string): string => sh(`psql -U '${user}' -d '${database}' -XAtq`, sql);
       const all = lines(query('postgres', 'SELECT datname FROM pg_database WHERE NOT datistemplate'));
       for (const database of all) add(counted(query(database, ROWS), `${node}/${database}`));
@@ -122,6 +131,7 @@ function databases(run: Run, plan: Plan, write: boolean): State {
     }
     if (has('mariadbd')) {
       const query = (sql: string): string => sh('mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N', sql);
+      answered('mariadb -h 127.0.0.1 -uroot -p"$MARIADB_ROOT_PASSWORD" -e "SELECT 1"');
       const tables = lines(query("SELECT concat(table_schema, '.', table_name) FROM information_schema.tables WHERE table_type = 'BASE TABLE' AND table_schema NOT IN ('mysql', 'information_schema', 'performance_schema', 'sys')"));
       add(tables.map((table) => [`${node} ${table}`, Number(query(`SELECT count(*) FROM ${table}`))]));
       if (write) query('CREATE DATABASE upgrade_mark; CREATE TABLE upgrade_mark.m(v int); INSERT INTO upgrade_mark.m VALUES (1)');
@@ -188,7 +198,7 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
   try {
     console.log(`${slug} as ${from} released it`);
     const values = valuesFor(before.parameters);
-    await run.start(before, values, BESIDE[slug]);
+    await run.start(before, values, { ...BESIDE[slug], ...RELEASED_LACKS[slug] });
     if (trial) attempt(run, trial, trial.write, values);
     const old = databases(run, before, true);
     run.stop();

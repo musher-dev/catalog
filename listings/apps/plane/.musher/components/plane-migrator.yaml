@@ -56,6 +56,16 @@ spec:
         target:
           envVar: DATABASE_URL
         description: PostgreSQL connection URL, password included.
+      # Plane reads this address as it loads, for every command, and stops
+      # without one (apps/api/plane/celery.py, v1.5.3).
+      redisURL:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: REDIS_URL
+        description: Valkey connection URL for the cache, password included.
       # Covers an image pull and PostgreSQL's first boot.
       readyTimeoutSeconds:
         schema:

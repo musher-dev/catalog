@@ -109,11 +109,16 @@ spec:
       startAfter:
         - node: db
           condition: READY
+        - node: cache
+          condition: READY
       compute:
         profile: general.standard.nano
       bindings:
         databaseURL:
           template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
           format: URL
     api:
       componentRef: ./components/plane-api.yaml

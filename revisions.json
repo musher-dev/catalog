@@ -588,16 +588,16 @@
     "sha256": "b81e88166ee2e6e28476b0b5657de50815e6e2f77190887fa3967f274b604613"
   },
   "openbot/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "2fa198f834b7a45cfb0d148309a4c6d3f83ac3f772fea19bf935bf2b53c64334"
+    "revision": 2,
+    "sha256": "0df9d7d865465c7c3e1eee6f3bd0c5446c1909bbf18fbe111422ec222c963a21"
   },
   "openbot/components/llm.yaml": {
     "revision": 7,
     "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "openbot/components/openbot.yaml": {
-    "revision": 2,
-    "sha256": "030acd6d1bcaf49c58ad0a381d44d3a0fbce155be7d9d08b0941af6d209f091e"
+    "revision": 1,
+    "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
   },
   "openclaw/blueprint.yaml": {
     "revision": 25,
@@ -661,7 +661,7 @@
   },
   "plane/blueprint.yaml": {
     "revision": 5,
-    "sha256": "da7041b95818e84d48419a8d061108528f0afbd33a7ecf2483c26b958aeb6c87"
+    "sha256": "2a62c8af7692ccb9c31597b6cf4fe2d133fd63db8bcddc88f641937e9d47eb64"
   },
   "plane/components/gateway.yaml": {
     "revision": 1,
@@ -681,7 +681,7 @@
   },
   "plane/components/plane-migrator.yaml": {
     "revision": 3,
-    "sha256": "9fda8742aaa932bcf3738d1d54e86d2c66dc1e9a1fdc893676f0c10329b42831"
+    "sha256": "ef4c6f974f462356db04414337c860b1ae66dbc105a1d494d52baef5d7c93f14"
   },
   "plane/components/plane-space.yaml": {
     "revision": 2,

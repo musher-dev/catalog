@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 1
   description: >-
     OpenBot's all-in-one container: the web app, the API, the LangGraph engine
     new Bots run on, the shared Chromium computer and an embedded PostgreSQL,
@@ -10,7 +10,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED by tag and index digest. The index carries linux/amd64 and
+      # PINNED by tag and index digest. v1.2.18 is the latest stable release
+      # (GitHub release 2026-12-11, not a pre-release; image config
+      # OPENBOT_BUILD_CHANNEL=stable). The index carries linux/amd64 and
       # linux/arm64. Upstream recommends deploying the digests a release
       # records in its container-images.json rather than a moving tag
       # (docs/deployment.md, v1.2.18). `latest` and `main` move.
@@ -24,7 +26,7 @@ spec:
       # When bumping, re-read the image's /etc/s6-overlay (process model,
       # postgres-init.sh), docs/deployment.md and docs/configuration.md
       # ("Authentication", "General variables").
-      image: ghcr.io/copilotkit/openbot:v1.4.5@sha256:8dcf055c81049ac29dbaddb1f640f907561a12a65b438ed2118ca1f708562f9d
+      image: ghcr.io/copilotkit/openbot:v1.2.18@sha256:4615257195e9742bec8ab07612403d1963259c5f6e729f8223b8c675ff4b9e0d
     # PROCESS MODEL. The image's ENTRYPOINT is s6-overlay's /init (v3.2.1.0),
     # run as root; the image sets no USER. /init starts five services, each
     # dropping to its own user with s6-setuidgid: `postgres` (EMBEDDED_POSTGRES
