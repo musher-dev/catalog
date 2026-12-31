@@ -1,5 +1,5 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
-color: blue
+color: gold
 shows: Two weeks of visits, day by day, with the goal line behind them.
 draw:
   - ink: [0.6, 1.2]

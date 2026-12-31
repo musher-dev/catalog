@@ -1,5 +1,5 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
-color: pink
+color: red
 shows: Four cards laid corner to corner, each one feeding the next.
 draw:
   - wire: [[1.6, 1.6], [6.4, 4.6]]

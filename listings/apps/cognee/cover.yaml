@@ -1,5 +1,5 @@
 # Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
-color: pink
+color: gold
 shows: Facts from many documents, joined into one web that can be walked.
 draw:
   - wire: [[1.4, 1.4], [3.8, 2.8]]
