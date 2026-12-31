@@ -1,7 +1,8 @@
 /**
  * Shared components (`scripts/shared-components.ts`): an app's component with the
  * name of an item under `listings/components/` is a copy of that item's, byte for
- * byte, unless the app is listed with a reason for a version of its own.
+ * byte, unless the app is listed with a reason for a version of its own. A few
+ * copies have their source in another app, and `FROM_APPS` lists them.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,9 +10,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { OWN_VERSIONS, copies, itemOf, raised, stale, sync } from '../scripts/shared-components.ts';
-import { discoverItems } from './lib/catalog.ts';
+import YAML from 'yaml';
+
+import { FROM_APPS, OWN_VERSIONS, copies, itemOf, raised, stale, sync } from '../scripts/shared-components.ts';
+import { type Item, discoverItems } from './lib/catalog.ts';
+import { REPO_ROOT, STOREFRONT_DIRS, rel } from './lib/paths.ts';
 import { sha256, undeployed } from './lib/revisions.ts';
+
+/** The files under *items* that say the same as another one, comments and revisions aside, and are no copy that `sync` writes. */
+function byHand(items: Item[], known: ReturnType<typeof copies>): string[][] {
+  const written = new Set(known.map(({ file }) => file));
+  const files = items.flatMap((item) => item.componentPaths).filter((file) => !written.has(file));
+  const same: Record<string, string[]> = {};
+  for (const file of files) (same[JSON.stringify((YAML.parse(fs.readFileSync(file, 'utf8')) as { spec: unknown }).spec)] ??= []).push(file);
+  return Object.values(same).filter((group) => group.length > 1);
+}
 
 describe('shared components', () => {
   const all = copies();
@@ -22,7 +35,23 @@ describe('shared components', () => {
 
   it('every copy equals its source, byte for byte', () => {
     const drifted = stale(all).map(({ name }) => name);
-    assert.deepEqual(drifted, [], 'change the source under listings/components/, then run `task components:sync`');
+    assert.deepEqual(drifted, [], 'change the source, under listings/components/ or in the app that FROM_APPS names, then run `task components:sync`');
+  });
+
+  it('every copy that FROM_APPS lists is one, and the app it names holds the source', () => {
+    const from = new Map(all.flatMap((copy) => (copy.from === undefined ? [] : [[copy.name, copy.from.slug]])));
+    assert.deepEqual(Object.fromEntries(from), FROM_APPS);
+  });
+
+  it('nobody keeps a copy by hand', () => {
+    const found = byHand(discoverItems(STOREFRONT_DIRS), all).map((group) => group.map(rel).join(' and '));
+    assert.deepEqual(found, [], 'these say the same: name one the source, in FROM_APPS or as an item under listings/components/');
+  });
+
+  it('`task sync` writes the copies before the lists that it reads from them', () => {
+    const { tasks } = YAML.parse(fs.readFileSync(path.join(REPO_ROOT, 'Taskfile.yml'), 'utf8')) as { tasks: Record<string, { cmds: string[] }> };
+    const at = (script: string): number => (tasks['sync']?.cmds ?? []).findIndex((command) => command.endsWith(script));
+    assert.ok(at('components:sync') >= 0 && at('components:sync') < at('lists:build'));
   });
 
   it('takes a language model from the LLM Endpoint item, whatever the app calls it', () => {
@@ -94,6 +123,35 @@ describe('shared component rules', () => {
     const ledger = { 'db/components/db.yaml': record(4, held), 'one/components/db.yaml': record(4, older) };
     sync(found({ 'own/db': 'a reason', 'two/db': 'a reason' }), ledger);
     assert.deepEqual([source, 'apps/one/.musher/components/db.yaml'].map(text), [document(5, 'image: b\n'), document(5, 'image: b\n')]);
+  });
+
+  it('writes a copy from another app, and raises the revisions of both', () => {
+    const ref = 'spec:\n  nodes:\n    engine:\n      componentRef: ./components/engine.yaml\n';
+    const old = document(2, 'spec: {image: a}\n');
+    const copied = `# Held by hand until now.\n${document(3, 'spec: {image: a}\n')}`;
+    write('apps/maker/.musher/components/engine.yaml', document(2, 'spec: {image: b}\n'));
+    const maker = write('apps/maker/.musher/blueprint.yaml', document(5, ref));
+    write('apps/user/.musher/components/engine.yaml', copied);
+    const user = write('apps/user/.musher/blueprint.yaml', document(8, ref));
+    const ledger = {
+      'maker/components/engine.yaml': record(2, old),
+      'maker/blueprint.yaml': record(5, maker),
+      'user/components/engine.yaml': record(3, copied),
+      'user/blueprint.yaml': record(8, user),
+    };
+    const apps = () => discoverItems(path.join(root, 'apps')).filter(({ slug }) => ['maker', 'user'].includes(slug));
+    const fromMaker = () => copies(apps(), path.join(root, 'components'), {}, { 'user/engine': 'maker' });
+    assert.deepEqual(copies(apps(), path.join(root, 'components'), {}, {}), [], 'a name that no list has is no copy');
+    assert.deepEqual(stale(fromMaker()).map(({ name }) => name), ['user/engine']);
+
+    sync(fromMaker(), ledger);
+    const wanted = document(4, 'spec: {image: b}\n');
+    assert.deepEqual(['maker', 'user'].map((app) => text(`apps/${app}/.musher/components/engine.yaml`)), [wanted, wanted]);
+    assert.deepEqual(['maker', 'user'].map((app) => text(`apps/${app}/.musher/blueprint.yaml`)), [document(6, ref), document(9, ref)]);
+    assert.deepEqual(stale(fromMaker()), []);
+
+    assert.deepEqual(byHand(apps(), fromMaker()), []);
+    assert.equal(byHand(apps(), []).length, 1, 'the same copy, when no list has it');
   });
 
   it('leaves a revision that was raised by hand', () => {

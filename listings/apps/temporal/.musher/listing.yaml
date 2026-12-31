@@ -57,9 +57,10 @@ spec:
     deployment can see and act on every workflow. Temporal's news feed in the
     UI is turned off.
 
-    A setup job creates the databases and registers the `default` namespace,
-    which keeps finished workflows for 72 hours. It runs again on every update
-    and changes only what is missing or out of date.
+    One setup job creates the databases before the server starts, and another
+    registers the `default` namespace, which keeps finished workflows for 72
+    hours. Both run again on every update and change only what is missing or
+    out of date.
 
     ## Limitations
     - No public gRPC endpoint, so the Temporal CLI and workers on your own
@@ -69,9 +70,9 @@ spec:
     - Archival is off.
 
     ## Upgrades
-    The server and the setup job use the same release. When both move to a
-    new version, the job applies that version's schema migrations, and the
-    server restarts until it has.
+    The server and the setup jobs use the same release. When they move to a
+    new version, a job applies that version's schema migrations first, and
+    then the new server starts.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. The Temporal Web UI
        opens on the `default` namespace.
@@ -98,11 +99,11 @@ spec:
         and visibility uses PostgreSQL rather than Elasticsearch.
     - question: How long does Temporal keep finished workflows?
       answer: >-
-        The setup job registers the `default` namespace with 72-hour retention. Archival is off.
+        A setup job registers the `default` namespace with 72-hour retention. Archival is off.
     - question: How do I upgrade Temporal on Musher?
       answer: >-
-        Move the server and the setup job to the same new release. The job applies that
-        version's schema migrations, and the server restarts until it has.
+        Move the server and both setup jobs to the same new release. A job applies that
+        version's schema migrations, and then the new server starts.
   alternatives:
     - name: Inngest
       url: https://www.inngest.com

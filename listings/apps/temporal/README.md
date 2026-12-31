@@ -10,7 +10,8 @@ A Temporal server with its web interface, for workers that run in the same deplo
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `schema-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | `db` |
-| `server` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | `db` |
+| `server` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | `schema-setup` |
+| `namespace-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | `server` |
 | `ui` | `temporalio/ui:2.61.0` | 8080 (public) | - | general.economy.nano | `server` |
 
 <!-- /list -->
@@ -21,8 +22,9 @@ A Temporal server with its web interface, for workers that run in the same deplo
   its private address.
 - **`db` holds every workflow history** and the index that search and lists use.
   `server` keeps nothing of its own.
-- **`schema-setup` prepares the database.** It creates both databases, applies the
-  migrations, waits for `server`, and then adds the `default` namespace.
+- **`schema-setup` prepares the database** before `server` starts. It creates both
+  databases and applies the migrations.
+- **`namespace-setup` adds the `default` namespace** once `server` is ready.
 - **`ui` is the only public part.** It passes the browser's calls on to `server`.
 - **Your own workers are parts you add** to the deployment's blueprint. Nothing outside
   the deployment can reach `server`.
@@ -31,11 +33,13 @@ A Temporal server with its web interface, for workers that run in the same deplo
 
 - **`server` has no public address** because nothing checks who calls it. Upstream's own
   setup runs without that check too.
-- **One job replaces two of upstream's containers.** Every step is safe to repeat, so it
-  runs on each install, update and redeploy. A failed run is not tried again until the
-  next one, and the log says which step failed.
-- **`server` restarts on a first install** until the job has made the schema. That is
-  expected, and its start has about ten minutes.
+- **Two jobs, as upstream has two containers.** `server` stops when its database has no
+  schema, and a namespace needs a server that runs. One job cannot stand on both sides.
+- **Every step of a job is safe to repeat,** so both run on each install, update and
+  redeploy. Neither waits or tries again by itself. When one fails, so does the rollout,
+  and the log says which step it was.
+- **`server` starts once.** A restart during an install is a fault, not something to wait
+  out.
 - **The number of history shards is fixed** when the database is first made. `server`
   will not start with another number.
 - **Connection pools are smaller than upstream's.** The defaults would allow more
@@ -47,10 +51,11 @@ A Temporal server with its web interface, for workers that run in the same deplo
 
 ## Upgrading
 
-- `server` and `schema-setup` take one release and move together. The job brings that
-  release's migrations.
+- `server` and the two jobs take one release and move together. `schema-setup` brings that
+  release's migrations, and has applied them before the new `server` starts.
 - `ui` has versions of its own.
 - Move
   [one minor version at a time](https://docs.temporal.io/self-hosted-guide/upgrade-server),
   as Temporal asks, and back up PostgreSQL first.
-- The `postiz` item has copies of the server and job files. Change them there too.
+- [`postiz`](../postiz/README.md) runs copies of the server and both jobs. Change them
+  here, and `task sync` writes the copies.

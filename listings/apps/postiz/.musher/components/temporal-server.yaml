@@ -1,11 +1,7 @@
-# The Temporal server Postiz runs its scheduling workflows on. A copy of the
-# `temporal` item's component, because a repo-local componentRef cannot leave
-# its item directory. Keep the copies, and schema-setup.yaml beside this one, in
-# step when bumping the release.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Temporal server running its frontend, history, matching and internal worker
     services in one process, on an external PostgreSQL whose schema is set up
@@ -31,9 +27,9 @@ spec:
       # environment variable.
       #
       # The server does not create or migrate its schema: the blueprint's
-      # `schema-setup` job does, with the matching admin-tools image. Until it
-      # has, the server exits at start on the schema version check and the
-      # platform restarts it.
+      # `schema-setup` job does, with the matching admin-tools image. Without
+      # it the server exits at start on the schema version check, so the
+      # blueprint starts the server once that job has SUCCEEDED.
       image: temporalio/server:1.33.0
     endpoints:
       # The frontend gRPC API that SDK workers, clients and the UI call.
@@ -55,27 +51,23 @@ spec:
       # GET /api/v1/cluster-info is GetClusterInfo over the HTTP API. It
       # answers only once the frontend is serving, which is after the server
       # has passed its schema version check against PostgreSQL. It does not
-      # depend on any namespace, so the `schema-setup` job, which needs this
-      # node reachable to create the default namespace, is never waiting on
-      # itself.
+      # depend on any namespace, so the `namespace-setup` job, which starts
+      # once this node is READY, is never waiting on itself.
       #
-      # On a first deployment the server restarts until `schema-setup` has
-      # created both databases and their tables, which waits on PostgreSQL's
-      # own first boot. The startup budget, 30 + 10 x 60 = 630 s, covers that
-      # and a few restarts with backoff.
+      # The schema is there before the server starts, so it answers within
+      # seconds. The startup budget, 5 + 5 x 60 = 305 s, is for a busy machine.
       startup:
         http:
           endpoint: http
           path: /api/v1/cluster-info
-        initialDelaySeconds: 30
-        periodSeconds: 10
+        initialDelaySeconds: 5
+        periodSeconds: 5
         timeoutSeconds: 5
         failureThreshold: 60
       readiness:
         http:
           endpoint: http
           path: /api/v1/cluster-info
-        initialDelaySeconds: 30
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 3
@@ -152,7 +144,7 @@ spec:
       # each store. Upstream's defaults (20 default + 10 visibility) would allow
       # 120 connections in all, beyond PostgreSQL's default max_connections
       # of 100. These keep the total at 4 x (10 + 5) = 60, which leaves room
-      # for the setup job and an operator's psql.
+      # for the schema job and an operator's psql.
       sqlMaxConns:
         schema:
           type: string
@@ -218,14 +210,14 @@ spec:
         default: temporal
         target:
           envVar: DBNAME
-        description: Database holding Temporal's default store, as the setup job created it.
+        description: Database holding Temporal's default store, as the schema job created it.
       visibilityDatabaseName:
         schema:
           type: string
         default: temporal_visibility
         target:
           envVar: VISIBILITY_DBNAME
-        description: Database holding Temporal's visibility store, as the setup job created it.
+        description: Database holding Temporal's visibility store, as the schema job created it.
     outputs:
       grpcAddress:
         schema:

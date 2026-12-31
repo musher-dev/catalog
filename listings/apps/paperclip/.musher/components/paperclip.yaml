@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Paperclip agent-orchestration server and board UI, with agent workspaces,
     uploads and its secrets key on one volume and its state in an external
@@ -29,8 +29,8 @@ spec:
     #
     # Bindings interpolate nothing, and the `db` node publishes only its
     # mesh-internal `host:port`, so the connection URL is assembled here. The
-    # password is generated as HEX in the blueprint, which needs no
-    # percent-encoding inside a URL.
+    # password's pattern admits only what a URL takes with no
+    # percent-encoding.
     #
     # The Anthropic base URL loses a trailing `/` and `/v1`: the Claude Code
     # CLI appends `/v1/messages` itself, and the adapter's model listing
@@ -221,11 +221,12 @@ spec:
       pgPassword:
         schema:
           type: string
+          pattern: ^[A-Za-z0-9._~-]+$
         sensitive: true
         required: true
         target:
           envVar: PG_PASSWORD
-        description: Password of the role above. It must need no percent-encoding in a URL.
+        description: Password of the role above, placed unencoded in the database URL.
       pgDatabase:
         schema:
           type: string

@@ -164,12 +164,13 @@ tasks:
       - node --disable-warning=ExperimentalWarning scripts/new-listing.ts {{.CLI_ARGS}}
 
   sync:
-    desc: Write what is made from the items — covers, preview cards, README lists, shared components, revisions.json
+    desc: Write what is made from the items — shared components, revisions.json, covers, preview cards, README lists
     cmds:
+      # First, because the lists say what the copies run.
+      - npm run -s components:sync
       - npm run -s covers:build
       - npm run -s og:build
       - npm run -s lists:build
-      - npm run -s components:sync
 
   # ===========================================================================
   # Shared components (scripts/shared-components.ts): `npm test` fails when an

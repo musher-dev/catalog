@@ -1,7 +1,7 @@
 # Postiz
 
 Postiz with the Temporal server it uses to publish posts on time. The server and its
-setup job are the ones in [`temporal`](../temporal/README.md).
+two setup jobs are the ones in [`temporal`](../temporal/README.md).
 
 ## What runs
 
@@ -11,9 +11,10 @@ setup job are the ones in [`temporal`](../temporal/README.md).
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `redis` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `temporal` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | `db` |
-| `temporal-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | `db` |
-| `web` | `ghcr.io/gitroomhq/postiz-app:v2.31.0` | 5000 (public) | 10 GiB at `/uploads` | general.standard.small | `redis`, `temporal` |
+| `temporal` | `temporalio/server:1.33.0` | 7233, 7243 | - | general.standard.nano | `schema-setup` |
+| `schema-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | `db` |
+| `namespace-setup` (a job, runs at each rollout) | `temporalio/admin-tools:1.33.0` | - | - | general.economy.nano | `temporal` |
+| `web` | `ghcr.io/gitroomhq/postiz-app:v2.31.0` | 5000 (public) | 10 GiB at `/uploads` | general.standard.small | `redis`, `temporal`, `namespace-setup` |
 
 <!-- /list -->
 
@@ -23,9 +24,10 @@ setup job are the ones in [`temporal`](../temporal/README.md).
   that publish, behind one web server. Uploaded media is on its volume.
 - **`temporal` keeps the schedule.** Each post is a workflow, so one that falls due
   while `web` restarts still goes out.
-- **`temporal-setup` prepares Temporal** in the shared database, on each install and
-  update.
-- **`db` holds Postiz's data and Temporal's two databases.** `cache` is Redis.
+- **Two jobs prepare Temporal,** on each install and update. `schema-setup` sets up its
+  databases before `temporal` starts, and `namespace-setup` adds the `default` namespace
+  that Postiz runs in. `web` waits for both.
+- **`db` holds Postiz's data and Temporal's two databases.** `redis` is its cache.
 - **Two paths skip Musher's sign-in.** Social networks fetch a post's media from the
   uploads path. The public API checks a key of its own.
 
@@ -53,7 +55,8 @@ other address would have to answer to those names.
 
 ## Upgrading
 
-- `temporal` and `temporal-setup` take one release and move together. Change the
-  `temporal` item in the same way, because the files are copies.
+- Never change the files of `temporal`, `schema-setup` and `namespace-setup` here. They are
+  copies of those in [`temporal`](../temporal/README.md#upgrading), which `task sync`
+  writes.
 - Postiz changes its own schema at each start. Back up PostgreSQL and the uploads volume
   first.

@@ -216,6 +216,14 @@ function peersOf(context: SemanticContext, node: NodeBinding): NodeBinding[] {
   return [...new Set(peers)];
 }
 
+/** Nodes that a job of their app need not wait for, nor they for it, by `<app>/<node>`, and why. */
+export const NEEDS_NO_JOB: Readonly<Record<string, string>> = {
+  'plane/api': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
+  'plane/beat': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
+  'plane/live': 'It shares only the cache with the migrations, and they leave nothing there for it.',
+  'plane/worker': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
+};
+
 /**
  * CATALOG_START_ORDER.
  *
@@ -226,8 +234,13 @@ function peersOf(context: SemanticContext, node: NodeBinding): NodeBinding[] {
  * database, a cache, a queue or a file store. A job waits for every service
  * it calls. The wait may go through other nodes. Services that call each other
  * only once they run need no order.
+ *
+ * A job that calls the same database as another node either prepares it for that
+ * node, such as with a schema, or needs what the node has made of it. Started
+ * beside each other, one of them fails or restarts, so one waits for the other
+ * (catalog-content#265), unless *needless* says why it need not.
  */
-export function checkStartOrder(context: SemanticContext): Diagnostic[] {
+export function checkStartOrder(context: SemanticContext, needless = NEEDS_NO_JOB): Diagnostic[] {
   const waits = new Map(
     context.nodes.map(({ name, node }) => [name, Array.isArray(node['startAfter']) ? node['startAfter'].map((entry) => record(entry)['node']) : []]),
   );
@@ -237,17 +250,24 @@ export function checkStartOrder(context: SemanticContext): Diagnostic[] {
     Object.keys(record(workloadOf(peer.component)['volumes'])).length > 0 && peersOf(context, peer).length === 0;
   const blueprint = context.item.blueprintPath;
   if (blueprint === null) return [];
-  return context.nodes.flatMap((node) =>
+  const report = (node: NodeBinding, message: string): Diagnostic =>
+    diag('CATALOG_START_ORDER', at(blueprint, `/spec/nodes/${token(node.name)}/startAfter`), message);
+  const isJob = (node: NodeBinding): boolean => categoryOf(node.component) === 'JOB';
+  const unawaited = context.nodes.flatMap((node) =>
     peersOf(context, node)
-      .filter((peer) => (categoryOf(node.component) === 'JOB' || keepsData(peer)) && !after(node.name, peer.name))
-      .map((peer) =>
-        diag(
-          'CATALOG_START_ORDER',
-          at(blueprint, `/spec/nodes/${token(node.name)}/startAfter`),
-          `${node.name} calls ${peer.name} and does not wait for it`,
-        ),
-      ),
+      .filter((peer) => (isJob(node) || keepsData(peer)) && !after(node.name, peer.name))
+      .map((peer) => report(node, `${node.name} calls ${peer.name} and does not wait for it`)),
   );
+  const besideJob = context.nodes.filter(isJob).flatMap((job) => {
+    const stores = peersOf(context, job).filter(keepsData);
+    return context.nodes
+      .filter((node) => node !== job && !after(node.name, job.name) && !after(job.name, node.name) && needless[`${context.item.slug}/${node.name}`] === undefined)
+      .flatMap((node) => {
+        const shared = peersOf(context, node).find((peer) => stores.includes(peer));
+        return shared === undefined ? [] : [report(node, `${node.name} and the job ${job.name} both call ${shared.name}, and neither waits for the other`)];
+      });
+  });
+  return [...unawaited, ...besideJob];
 }
 
 /** The longest a readiness probe may wait before its first attempt when no startup probe carries the wait. */
@@ -442,8 +462,8 @@ export function checkLineEndings(context: SemanticContext): Diagnostic[] {
 
 /* ---------------------------------------------------- internal references */
 
-/** `run gqs0ef138`, `(catalog run ihc050a6e)`: a nine-character run id, letters and digits. */
-const RUN_ID = /\bruns?\s+(?=[a-z0-9]*[0-9])(?=[a-z0-9]*[a-z])([a-z0-9]{9})\b/g;
+/** `run ab12cd34e`, `(catalog run ab12cd34e)`: a nine-character run id, letters and digits, on the next line of the comment too. */
+const RUN_ID = /\bruns?(?:\s|#)+(?=[a-z0-9]*[0-9])(?=[a-z0-9]*[a-z])([a-z0-9]{9})\b/g;
 
 /**
  * CATALOG_INTERNAL_REFERENCE.
@@ -457,18 +477,17 @@ export function checkInternalReferences(context: SemanticContext): Diagnostic[] 
   const found: Diagnostic[] = [];
   for (const file of filesUnder(context.item.root).sort()) {
     if (BINARY_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
-    const lines = fs.readFileSync(file, 'utf8').split('\n');
-    lines.forEach((line, index) => {
-      for (const match of line.matchAll(RUN_ID)) {
-        found.push(
-          diag(
-            'CATALOG_INTERNAL_REFERENCE',
-            at(file, ''),
-            `line ${index + 1} cites internal run ${match[1]}; this repository is public, so cite the issue it produced instead`,
-          ),
-        );
-      }
-    });
+    const text = fs.readFileSync(file, 'utf8');
+    for (const match of text.matchAll(RUN_ID)) {
+      const line = text.slice(0, match.index).split('\n').length;
+      found.push(
+        diag(
+          'CATALOG_INTERNAL_REFERENCE',
+          at(file, ''),
+          `line ${line} cites internal run ${match[1]}; this repository is public, so cite the issue it produced instead`,
+        ),
+      );
+    }
   }
   return found;
 }
@@ -521,6 +540,22 @@ export function isURLSafePattern(pattern: unknown): boolean {
 /** `scheme://…$VAR…@` or `scheme://…${VAR}…@`: a variable expanded inside a URL's userinfo. */
 const USERINFO = /[a-z][a-z0-9+.-]*:\/\/([^\s"'@/]*)@/gi;
 const EXPANSION = /\$\{?([A-Za-z_][A-Za-z0-9_]*)/g;
+/** `auth="${USER}:${PASSWORD}"`: a shell variable and the text it is given. One that a command makes may be encoded, so it is not read. */
+const ASSIGNMENT = /(?<![\w$-])([A-Za-z_][A-Za-z0-9_]*)=("[^"`]*"|[^\s"'`;]+)/g;
+
+const expansionsIn = (text: string): string[] => [...text.matchAll(EXPANSION)].map((match) => match[1] ?? '');
+
+/** The variables that *script* expands inside a URL's userinfo, and those it builds them from. */
+function userinfoVariables(script: string): Set<string> {
+  const from = new Map<string, string[]>();
+  for (const [, name = '', text = ''] of script.matchAll(ASSIGNMENT)) {
+    if (!text.includes('$(')) from.set(name, [...(from.get(name) ?? []), ...expansionsIn(text)]);
+  }
+  const expanded = new Set([...script.matchAll(USERINFO)].flatMap((userinfo) => expansionsIn(userinfo[1] ?? '')));
+  // A set hands out what is added to it while it is walked.
+  for (const name of expanded) for (const source of from.get(name) ?? []) expanded.add(source);
+  return expanded;
+}
 
 /**
  * CATALOG_URL_UNSAFE_SECRET.
@@ -529,8 +564,9 @@ const EXPANSION = /\$\{?([A-Za-z_][A-Za-z0-9_]*)/g;
  * password into the URL's userinfo unencoded. A `/`, `@`, `:` or `%` in it
  * then changes where the URL points, and a `+` or `=` from a BASE64 generator
  * is enough. The wrapper is right only while the value cannot hold one, so a
- * sensitive input expanded there declares a pattern that confines it to the
- * unreserved characters. The generated value has to satisfy it
+ * sensitive input expanded there, itself or through another variable of the
+ * script, declares a pattern that confines it to the unreserved characters.
+ * The generated value has to satisfy it
  * (BP-PARAM-004), so a blueprint that binds a BASE64 generator to it fails
  * offline instead of at the first connection.
  */
@@ -541,10 +577,7 @@ export function checkURLUnsafeSecrets(context: SemanticContext): Diagnostic[] {
     if (!isCommandWrapper(command) || !Array.isArray(command)) continue;
     const script = command.slice(2).filter((part): part is string => typeof part === 'string').join('\n');
 
-    const expanded = new Set<string>();
-    for (const userinfo of script.matchAll(USERINFO)) {
-      for (const variable of (userinfo[1] ?? '').matchAll(EXPANSION)) expanded.add(variable[1] ?? '');
-    }
+    const expanded = userinfoVariables(script);
 
     for (const [name, raw] of Object.entries(inputsOf(doc.value ?? null))) {
       const input = record(raw);

@@ -20,7 +20,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     Open WebUI chat interface for any OpenAI-compatible language-model API,
     keeping its data and document embeddings in PostgreSQL with pgvector and
@@ -41,8 +41,8 @@ spec:
     # (COMP-PLACEHOLDER-001). So bash builds the URL from the two inputs,
     # drops them, and runs the image's own start script, which execs uvicorn
     # exactly as the original does. WEBSOCKET_REDIS_URL defaults to
-    # REDIS_URL (env.py), so one URL serves both. The password is hex, so it
-    # needs no escaping in a URL.
+    # REDIS_URL (env.py), so one URL serves both. The password's pattern admits
+    # only what a URL takes as it is, so it needs no escaping.
     command:
       - bash
       - -c
@@ -364,7 +364,7 @@ spec:
       # credentials, host, port and name are set, Open WebUI builds
       # DATABASE_URL from them itself (env.py, v0.13.3), so no binding has to
       # join a password into a string. The password goes into that URL
-      # unescaped, so it must be URL-safe; the blueprint generates hex.
+      # unescaped, so its pattern admits only what a URL takes as it is.
       # Read on every start, so a moved or renamed database takes effect on
       # the next restart. Migrations run on start (ENABLE_DB_MIGRATIONS
       # defaults to True).
@@ -396,19 +396,19 @@ spec:
         target:
           envVar: DATABASE_USER
         description: Role Open WebUI connects to PostgreSQL as.
-      # The same schema as the `db` node's postgresPassword, because one
-      # parameter feeds both (ERR_CONFLICTING_INPUT_SCHEMA), so URL-safety
-      # rests on the blueprint generating hex.
+      # Narrower than the `db` node's postgresPassword, which one parameter
+      # fills with this one.
       databasePassword:
         schema:
           type: string
+          pattern: ^[A-Za-z0-9._~-]+$
         sensitive: true
         required: true
         target:
           envVar: DATABASE_PASSWORD
         description: >-
-          Password of that role. Open WebUI places it in a URL unescaped, so
-          it must contain no URL delimiters such as `@`, `/` or `:`.
+          Password of that role. Open WebUI places it in a URL unescaped, so it
+          holds only characters that a URL takes as they are.
       databaseName:
         schema:
           type: string
@@ -461,22 +461,21 @@ spec:
         target:
           envVar: REDIS_ADDRESS
         description: Mesh-internal `host:port` of the Valkey server.
-      # The same schema as the `cache` node's valkeyPassword, because one
-      # parameter feeds both (ERR_CONFLICTING_INPUT_SCHEMA). That pattern still
-      # admits `+`, `/` and `=`, which a URL would misread, so URL-safety rests
-      # on the blueprint generating hex.
+      # Narrower than the `cache` node's valkeyPassword, which one parameter
+      # fills with this one: that pattern admits `+`, `/` and `=`, which a URL
+      # would misread.
       redisPassword:
         schema:
           type: string
           minLength: 16
-          pattern: ^[A-Za-z0-9._~+/=-]+$
+          pattern: ^[A-Za-z0-9._~-]+$
         sensitive: true
         required: true
         target:
           envVar: REDIS_PASSWORD
         description: >-
-          Password the Valkey server requires. It is placed in a URL
-          unescaped, so it must contain no `/`, `+` or `=`.
+          Password the Valkey server requires. It is placed in a URL unescaped,
+          so it holds only characters that a URL takes as they are.
     outputs:
       # The client the platform registers for `primary` (component §5.2,
       # COMP-EP-012/014). Reading it means any blueprint deploying this

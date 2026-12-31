@@ -2,14 +2,16 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: postiz
-  revision: 9
+  revision: 10
   description: >-
     Postiz social media scheduler behind the platform's sign-in, on its own
-    PostgreSQL and Redis, with a Temporal server (and its schema setup job)
-    running its scheduling workflows.
+    PostgreSQL and Redis, with a Temporal server (and the two jobs that set it
+    up) running its scheduling workflows.
 # Upstream's docker-compose.yaml, trimmed to what Postiz needs to run: postiz,
 # postiz-postgres, postiz-redis, temporal-postgresql, temporal and
-# temporal-admin-tools. Left out:
+# temporal-admin-tools. The Temporal server and its two jobs are copies of the
+# `temporal` item's, which `task sync` writes: change them there
+# (scripts/shared-components.ts). Left out:
 # - spotlight (Sentry's local debugger) and temporal-ui, which are developer
 #   tools;
 # - temporal-elasticsearch: visibility uses PostgreSQL, as in the `temporal`
@@ -23,7 +25,7 @@ spec:
   nodes:
     db:
       # The one PostgreSQL server here: Postiz keeps its records in the
-      # `postiz` database, and the setup job creates Temporal's `temporal` and
+      # `postiz` database, and `schema-setup` creates Temporal's `temporal` and
       # `temporal_visibility` beside it. Upstream's compose runs two,
       # postgres:17-alpine for Postiz and postgres:16 for Temporal. One is
       # enough for a trial deployment, and Temporal's `postgres12` persistence
@@ -41,7 +43,7 @@ spec:
       bindings:
         postgresPassword:
           parameter: dbPassword
-        # A superuser, as in upstream's compose, so the setup job can create
+        # A superuser, as in upstream's compose, so `schema-setup` can create
         # Temporal's two databases beside `postiz`, which is created here.
         postgresUser:
           value: postiz
@@ -60,9 +62,10 @@ spec:
           parameter: redisPassword
     temporal:
       componentRef: ./components/temporal-server.yaml
+      # It exits at start on a database without its schema.
       startAfter:
-        - node: db
-          condition: READY
+        - node: schema-setup
+          condition: SUCCEEDED
       # As in the `temporal` item: one process, four history shards.
       compute:
         profile: general.standard.nano
@@ -77,7 +80,8 @@ spec:
           value: postiz
         postgresPassword:
           parameter: dbPassword
-    temporal-setup:
+    schema-setup:
+      # Temporal's schema. Postiz sets up its own as it starts.
       componentRef: ./components/schema-setup.yaml
       startAfter:
         - node: db
@@ -95,6 +99,15 @@ spec:
           value: postiz
         sqlPassword:
           parameter: dbPassword
+    namespace-setup:
+      # The `default` namespace, which Postiz runs in.
+      componentRef: ./components/namespace-setup.yaml
+      startAfter:
+        - node: temporal
+          condition: READY
+      compute:
+        profile: general.economy.nano
+      bindings:
         temporalAddress:
           node: temporal
           output: grpcAddress
@@ -105,6 +118,9 @@ spec:
           condition: READY
         - node: temporal
           condition: READY
+        # Postiz adds its search attributes to the namespace as it starts.
+        - node: namespace-setup
+          condition: SUCCEEDED
       # Four Node processes (backend, frontend, orchestrator and pm2) and
       # nginx in one container. Upstream's compose sets no limit; 2 vCPU and
       # 4 GiB is the size this item was tested on.

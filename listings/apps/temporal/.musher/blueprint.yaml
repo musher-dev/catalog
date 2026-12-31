@@ -2,17 +2,19 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: temporal
-  revision: 7
+  revision: 8
   description: >-
-    Temporal server on its own PostgreSQL, with a one-shot job that sets up the
-    schema and the default namespace, and the Temporal Web UI behind the
-    platform's sign-in.
+    Temporal server on its own PostgreSQL, with one-shot jobs that set up the
+    schema before it starts and the default namespace after, and the Temporal
+    Web UI behind the platform's sign-in.
 # Upstream's PostgreSQL compose, node for node: postgresql, an admin-tools
 # schema container, temporal, an admin-tools namespace container and
-# temporal-ui (compose/docker-compose-postgres.yml, temporalio/samples-server).
-# The two admin-tools containers are one job here (components/schema-setup.yaml),
-# and upstream's dynamic config file is not mounted
+# temporal-ui (compose/docker-compose-postgres.yml, temporalio/samples-server),
+# started in upstream's order. Upstream's dynamic config file is not mounted
 # (components/temporal-server.yaml).
+#
+# The `postiz` item runs copies of the server and the two jobs, which
+# `task sync` writes from here (scripts/shared-components.ts).
 #
 # The gRPC frontend that SDK workers and clients connect to stays PRIVATE, as
 # does its HTTP API: Temporal has no authorizer configured, and a public
@@ -42,7 +44,7 @@ spec:
       bindings:
         postgresPassword:
           parameter: dbPassword
-        # A superuser, as in upstream's compose, so the setup job can create
+        # A superuser, as in upstream's compose, so the schema job can create
         # the second database. `temporal` itself is created here.
         postgresUser:
           value: temporal
@@ -53,7 +55,7 @@ spec:
       startAfter:
         - node: db
           condition: READY
-      # temporal-sql-tool and the temporal CLI, mostly waiting.
+      # A few short runs of temporal-sql-tool.
       compute:
         profile: general.economy.nano
       bindings:
@@ -67,14 +69,13 @@ spec:
           value: temporal
         sqlPassword:
           parameter: dbPassword
-        temporalAddress:
-          node: server
-          output: grpcAddress
     server:
       componentRef: ./components/temporal-server.yaml
+      # It exits at start on a database without its schema, or with an older
+      # release's. `schema-setup` waits for `db` in turn.
       startAfter:
-        - node: db
-          condition: READY
+        - node: schema-setup
+          condition: SUCCEEDED
       # Frontend, history, matching and the internal worker in one process.
       # Upstream's compose and Helm chart set no memory request or limit. A
       # single-binary server with four history shards idles in a few hundred
@@ -94,6 +95,18 @@ spec:
           value: temporal
         postgresPassword:
           parameter: dbPassword
+    namespace-setup:
+      componentRef: ./components/namespace-setup.yaml
+      startAfter:
+        - node: server
+          condition: READY
+      # One or two calls of the temporal CLI.
+      compute:
+        profile: general.economy.nano
+      bindings:
+        temporalAddress:
+          node: server
+          output: grpcAddress
     ui:
       componentRef: ./components/temporal-ui.yaml
       startAfter:

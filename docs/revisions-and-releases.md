@@ -68,6 +68,10 @@ copy of it, byte for byte.
   comment on the blueprint's node.
 - **An app that needs a version of its own** is listed in `OWN_VERSIONS` in
   [`scripts/shared-components.ts`](../scripts/shared-components.ts), with the reason.
+- **A part that is no item of its own** has its source in the app that it belongs to.
+  Postiz runs Temporal's server, so `FROM_APPS` in the same script names Temporal as
+  the source. Never keep a copy by hand: `npm test` fails when two items hold the same
+  component and no list says so.
 
 ## Moving an image to a new version
 

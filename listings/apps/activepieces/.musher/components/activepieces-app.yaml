@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Activepieces community edition API and web UI (app role), on an external
     PostgreSQL and Redis-compatible queue, with flows run by separate workers.
@@ -28,8 +28,8 @@ spec:
     # creates that account for the deployer, with their verified email and
     # the generated password, through the app's own API on loopback.
     #
-    # Not a one-shot JOB node, the shape the `coder` item uses: in catalog run
-    # ihc050a6e the platform deployed this blueprint's other four nodes and
+    # Not a one-shot JOB node, the shape the `coder` item uses: in a live
+    # deploy test the platform deployed this blueprint's other four nodes and
     # never ran its unscheduled JOB node ("4 of 4 replicas"), so the owner was
     # never created.
     #

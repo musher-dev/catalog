@@ -2296,8 +2296,10 @@ describe('hashed parameters — blueprint §5.2, BP-PARAM-001, BP-PARAM-012', ()
  * break it and passing on one that keeps it. They run apart from the semantic
  * phase, so these cases call the policy checks alone.
  */
+const policyFindings = async (fixture: Fixture): Promise<Diagnostic[]> => runPolicyChecks(await contextForItem(readItem(build(fixture))));
+
 async function policyCodes(fixture: Fixture): Promise<string[]> {
-  return runPolicyChecks(await contextForItem(readItem(build(fixture)))).map((d) => `${d.code} ${d.where}`);
+  return (await policyFindings(fixture)).map((d) => `${d.code} ${d.where}`);
 }
 
 async function assertPolicyReports(fixture: Fixture, code: string): Promise<void> {
@@ -2318,8 +2320,8 @@ const workload = (over: Doc = {}): Doc => ({
   ...over,
 });
 
-const webWith = (over: { workload?: Doc; inputs?: Doc } = {}): Doc =>
-  component({ spec: { type: 'SERVICE', workload: workload(over.workload), contract: { inputs: over.inputs ?? {}, outputs: {} } } });
+const webWith = (over: { workload?: Doc; inputs?: Doc; outputs?: Doc } = {}): Doc =>
+  component({ spec: { type: 'SERVICE', workload: workload(over.workload), contract: { inputs: over.inputs ?? {}, outputs: over.outputs ?? {} } } });
 
 describe('catalog policy — the default fixture', () => {
   it('reports nothing for a well-formed item', async () => {
@@ -2444,6 +2446,63 @@ describe('catalog policy — readiness, CATALOG_READINESS_DELAY', () => {
   });
 });
 
+describe('catalog policy — start order, CATALOG_START_ORDER', () => {
+  const address = { address: { description: 'Where it answers.', schema: { type: 'string' }, from: { endpoint: 'primary', property: 'privateAddress' } } };
+  const source = { image: 'ghcr.io/acme/part:1.2.3' };
+  const calls = (...names: string[]): Doc =>
+    Object.fromEntries(names.map((name) => [`${name}Address`, input({ required: true, target: { envVar: `${name.toUpperCase()}_ADDRESS` } })]));
+  const job = (...names: string[]): Doc => component({ spec: { type: 'JOB', workload: { source }, contract: { inputs: calls(...names), outputs: {} } } });
+  const part = (name: string, over: Doc = {}): Doc => ({ componentRef: `./components/${name}.yaml`, compute: { profile: 'general.standard.small' }, ...over });
+  const bound = (...names: string[]): Doc => ({ bindings: Object.fromEntries(names.map((name) => [`${name}Address`, { node: name, output: 'address' }])) });
+  const ready = (name: string): Doc => ({ node: name, condition: 'READY' });
+  const succeeded = (name: string): Doc => ({ node: name, condition: 'SUCCEEDED' });
+
+  /** A server on a database, and the jobs that set both up. */
+  const app = (nodes: Doc, jobs: Doc): Fixture => ({
+    blueprint: blueprint({ spec: { nodes: { db: part('db', { volumes: { data: { sizeGiB: 5 } } }), ...nodes } } }),
+    components: {
+      'components/db.yaml': webWith({ workload: { volumes: { data: { mountPath: '/data', minSizeGiB: 1 } } }, outputs: address }),
+      'components/server.yaml': webWith({ inputs: calls('db'), outputs: address }),
+      ...jobs,
+    },
+  });
+  const reported = async (fixture: Fixture): Promise<string[]> =>
+    (await policyFindings(fixture)).filter(({ code }) => code === 'CATALOG_START_ORDER').map(({ message }) => message);
+
+  it('fails on a server that does not wait for its database', async () => {
+    assert.deepEqual(await reported(app({ server: part('server', bound('db')) }, {})), ['server calls db and does not wait for it']);
+    assert.deepEqual(await reported(app({ server: part('server', { ...bound('db'), startAfter: [ready('db')] }) }, {})), []);
+  });
+
+  it('fails on one job that prepares the database and then needs the server (#265)', async () => {
+    const fixture = app(
+      {
+        server: part('server', { ...bound('db'), startAfter: [ready('db')] }),
+        setup: part('setup', { ...bound('db', 'server'), startAfter: [ready('db')] }),
+      },
+      { 'components/setup.yaml': job('db', 'server') },
+    );
+    assert.deepEqual(await reported(fixture), [
+      'setup calls server and does not wait for it',
+      'server and the job setup both call db, and neither waits for the other',
+    ]);
+  });
+
+  it('fails on a server that starts beside the job that prepares its database, and passes once it waits', async () => {
+    const split = (server: Doc[]): Fixture =>
+      app(
+        {
+          schema: part('schema', { ...bound('db'), startAfter: [ready('db')] }),
+          server: part('server', { ...bound('db'), startAfter: server }),
+          namespace: part('namespace', { ...bound('server'), startAfter: [ready('server')] }),
+        },
+        { 'components/schema.yaml': job('db'), 'components/namespace.yaml': job('server') },
+      );
+    assert.deepEqual(await reported(split([ready('db')])), ['server and the job schema both call db, and neither waits for the other']);
+    assert.deepEqual(await reported(split([succeeded('schema')])), []);
+  });
+});
+
 /** The first 24 bytes of a PNG: signature, then the IHDR chunk's length, type, width and height. */
 const png = (width: number, height: number): Buffer => {
   const bytes = Buffer.alloc(33);
@@ -2556,6 +2615,7 @@ describe('catalog policy — text hygiene, CATALOG_LINE_ENDINGS and CATALOG_INTE
   it('fails on an internal run id in a comment, and passes an issue reference', async () => {
     const commented = (comment: string): Fixture => ({ raw: { 'components/web.yaml': `# ${comment}\n${YAML.stringify(component())}` } });
     await assertPolicyReports(commented('Seen in catalog run ab12cd34e.'), 'CATALOG_INTERNAL_REFERENCE');
+    await assertPolicyReports(commented('Seen in a live deploy test (catalog run\n#   ab12cd34e).'), 'CATALOG_INTERNAL_REFERENCE');
     await assertPolicyLacks(commented('Seen in a live deploy test (platform-api#1446).'), 'CATALOG_INTERNAL_REFERENCE');
     await assertPolicyLacks(commented('Built from upstream commit de722ab1b.'), 'CATALOG_INTERNAL_REFERENCE');
   });
@@ -2572,10 +2632,11 @@ describe('catalog policy — command wrappers', () => {
 });
 
 describe('catalog policy — secrets in URLs, CATALOG_URL_UNSAFE_SECRET', () => {
-  const composing = (schema: Doc): Fixture => ({
+  const direct = 'export DATABASE_URL="postgresql://app:${PG_PASSWORD}@${PG_ADDRESS}/app"\nexec web';
+  const composing = (schema: Doc, script = direct): Fixture => ({
     components: {
       'components/web.yaml': webWith({
-        workload: { command: ['sh', '-c', 'export DATABASE_URL="postgresql://app:${PG_PASSWORD}@${PG_ADDRESS}/app"\nexec web'] },
+        workload: { command: ['sh', '-c', script] },
         inputs: { pgPassword: input({ schema, sensitive: true, required: true, target: { envVar: 'PG_PASSWORD' } }) },
       }),
     },
@@ -2592,6 +2653,14 @@ describe('catalog policy — secrets in URLs, CATALOG_URL_UNSAFE_SECRET', () => 
   it('fails on a password written into a URL with no pattern, or a pattern admitting / + =', async () => {
     await assertPolicyReports(composing({ type: 'string' }), 'CATALOG_URL_UNSAFE_SECRET');
     await assertPolicyReports(composing({ type: 'string', pattern: '^[A-Za-z0-9._~+/=-]+$' }), 'CATALOG_URL_UNSAFE_SECRET');
+  });
+
+  it('follows a password through another variable of the script, and not through a command that may encode it', async () => {
+    const through = (auth: string): string => `${auth}\nexport DATABASE_URL="postgresql://\${db_auth}@\${PG_ADDRESS}/app"\nexec web`;
+    const held = through('login="app:${PG_PASSWORD}"\ndb_auth="$login"');
+    await assertPolicyReports(composing({ type: 'string' }, held), 'CATALOG_URL_UNSAFE_SECRET');
+    await assertPolicyLacks(composing({ type: 'string', pattern: '^[A-Za-z0-9._~-]+$' }, held), 'CATALOG_URL_UNSAFE_SECRET');
+    await assertPolicyLacks(composing({ type: 'string' }, through('db_auth="app:$(encode "$PG_PASSWORD")"')), 'CATALOG_URL_UNSAFE_SECRET');
   });
 
   it('passes one confined to URL-safe characters', async () => {

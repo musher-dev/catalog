@@ -1,0 +1,67 @@
+specVersion: v2
+kind: COMPONENT
+metadata:
+  revision: 1
+  description: >-
+    One-shot job that registers the default namespace on a Temporal server
+    that is ready.
+spec:
+  # WHY A JOB. A new server has no namespace that a client can use. Upstream's
+  # compose adds `default` from a one-shot container of this image once the
+  # server is healthy (compose/scripts/create-namespace.sh,
+  # temporalio/samples-server), and so does this: the blueprint starts it once
+  # the server is READY, so nothing here waits for it.
+  #
+  # A JOB without a schedule runs once per rollout: at deployment, on every
+  # update and on every redeploy (COMP-JOB-001). It creates the namespace only
+  # if it is missing, so it is safe to repeat. A failed run is not retried until
+  # the next rollout.
+  type: JOB
+  workload:
+    source:
+      # PINNED to the same release as the server and the schema job. It carries
+      # the `temporal` CLI (components/schema-setup.yaml says more of the image).
+      image: temporalio/admin-tools:1.33.0
+    command:
+      - sh
+      - -c
+      - >-
+        set -eu;
+        if temporal operator namespace describe -n "$NAMESPACE"
+        --address "$TEMPORAL_ADDRESS" >/dev/null 2>&1; then
+        echo "namespace-setup: namespace ${NAMESPACE} already exists";
+        else
+        temporal operator namespace create -n "$NAMESPACE"
+        --retention "$NAMESPACE_RETENTION" --address "$TEMPORAL_ADDRESS";
+        echo "namespace-setup: created namespace ${NAMESPACE}";
+        fi
+  contract:
+    inputs:
+      # ADR 0033: every value that reaches this workload enters through an
+      # input. The blueprint binds the server's address, and the constants
+      # carry defaults.
+      temporalAddress:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: TEMPORAL_ADDRESS
+        description: Mesh-internal `host:port` of the Temporal frontend gRPC API.
+      namespace:
+        schema:
+          type: string
+        default: default
+        target:
+          envVar: NAMESPACE
+        description: Namespace to register, which SDKs and the UI use unless told otherwise.
+      # The CLI's own default (temporal operator namespace create, temporalio/
+      # cli commands.yaml, v1.10.0). Closed workflows' histories are deleted
+      # after it. Change it later with `temporal operator namespace update`.
+      namespaceRetention:
+        schema:
+          type: string
+        default: 72h
+        target:
+          envVar: NAMESPACE_RETENTION
+        description: How long the namespace keeps a closed workflow's history, as a Go duration.
+    outputs: {}

@@ -16,7 +16,7 @@ import YAML from 'yaml';
 
 import { discoverItems, type Item } from '../tests/lib/catalog.ts';
 import { APPS_DIR, COMPONENTS_DIR, MODELS_DIR, MUSHER_ENGINES_DIR, rel } from '../tests/lib/paths.ts';
-import { copies, itemOf } from './shared-components.ts';
+import { type Copy, copies, itemOf } from './shared-components.ts';
 
 export const START = '<!-- list: written by `task sync` -->';
 export const END = '<!-- /list -->';
@@ -108,6 +108,9 @@ function servedModels(): string {
   );
 }
 
+/** A link from `listings/apps/` to the item that holds the source of a copy: a component, or another app. */
+const sourceLink = ({ source, from }: Copy): string => `[${itemOf(source)}](${from === undefined ? '../components/' : ''}${itemOf(source)}/.musher)`;
+
 const byName = (a: Item, b: Item): number => listingOf(a).displayName.localeCompare(listingOf(b).displayName, 'en');
 
 /** Each README that holds a list, and the list it has to hold now. */
@@ -124,10 +127,8 @@ export function lists(): Map<string, string> {
           .map((item) => [
             link(item),
             shelf(listingOf(item).category),
-            list(
-              shared.filter(({ app }) => app.slug === item.slug).map(({ source }) => itemOf(source)),
-              (name) => `[${name}](../components/${name}/.musher)`,
-            ),
+            // An app may copy several files from one other app.
+            list([...new Set(shared.filter(({ app }) => app.slug === item.slug).map(sourceLink))], (link) => link),
           ]),
       ),
     ],
