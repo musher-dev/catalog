@@ -64,6 +64,9 @@ script can through Langfuse's public API once `web` answers.
 
 ## Upgrading
 
+- Deployments older than Langfuse 4.108 have a first key without the `pk-lf-` and `sk-lf-`
+  that Langfuse now asks for. That key is in `db` and keeps working. The first start after
+  the upgrade adds a second one, the same with the prefixes.
 - Move `web` and `worker` together, always to the same release. They share the jobs in
   `cache`. Only `web` migrates `db` and `clickhouse`, before it answers.
 - Back up `db`, `clickhouse` and `blob` together. Keep the salt and the encryption key: a

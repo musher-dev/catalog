@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 
 import { discoverItems } from '../tests/lib/catalog.ts';
 import { REPO_ROOT, STOREFRONT_DIRS } from '../tests/lib/paths.ts';
-import { type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
+import { type Beside, type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
 
 /**
  * What to write before and look for after, for an item whose data no table shows. Each runs in a
@@ -44,6 +44,11 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: `cypher-shell -u neo4j -p "$graphDBPassword" "CREATE (:Upgrade {kept: 'yes'})"`,
     read: 'cypher-shell -u neo4j -p "$graphDBPassword" "MATCH (u:Upgrade) RETURN u.kept" | grep yes',
   },
+  // The first key had no prefixes before Langfuse 4.108 asked for them.
+  langfuse: {
+    write: 'curl -fsS http://web:3000/api/public/projects -u "$projectPublicKey:$projectSecretKey" || curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
+    read: 'curl -fsS http://web:3000/api/public/projects -u "pk-lf-$projectPublicKey:sk-lf-$projectSecretKey"',
+  },
   meilisearch: {
     write: `curl -fsS -X POST http://web:7700/indexes/upgrade/documents -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '[{"id":1,"word":"kept"}]' && sleep 3`,
     read: 'curl -fsS "http://web:7700/indexes/upgrade/search?q=kept" -H "Authorization: Bearer $masterKey" | grep \'"id":1\'',
@@ -54,6 +59,14 @@ const TRIALS: Readonly<Record<string, Trial>> = {
     write: `curl -fsS -X PUT http://web:6333/collections/upgrade -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"vectors":{"size":2,"distance":"Dot"}}' && curl -fsS -X PUT 'http://web:6333/collections/upgrade/points?wait=true' -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"points":[{"id":1,"vector":[1,2]}]}'`,
     read: 'curl -fsS http://web:6333/collections/upgrade/points/1 -H "api-key: $apiKey" | grep \'"id":1\'',
   },
+};
+
+/** What an app needs beside its own settings, because the stand-ins here are not what the platform gives it. */
+const BESIDE: Readonly<Record<string, Beside>> = {
+  // It takes the keys that sign Musher's assertions over https, or from this machine.
+  langflow: { web: { LANGFLOW_EXTERNAL_AUTH_JWKS_URL: 'http://localhost:9000/jwks' } },
+  // CopilotKit's service refuses a key it did not issue, and nothing runs without one it accepts.
+  openbot: { web: { INTELLIGENCE_API_URL: 'http://stub:9000', INTELLIGENCE_GATEWAY_WS_URL: 'ws://stub:9000' } },
 };
 
 type State = { rows: Map<string, number>; marks: Map<string, string> };
@@ -145,7 +158,8 @@ function attempt(run: Run, trial: Trial, script: string, values: Values): void {
     trial.in === undefined
       ? docker(['run', '--rm', '--network', run.name, ...variables, 'curlimages/curl:8.24.0', 'sh', '-c', script])
       : docker(['exec', ...variables, run.container(trial.in), 'sh', '-c', script]);
-  if (!ok) throw new Error(`${script.slice(0, 80)}: ${out.slice(-800)}`);
+  const said = out.split('\n').filter((line) => !/^\s+at /.test(line)).join('\n');
+  if (!ok) throw new Error(`${script.slice(0, 80)}: ${said.slice(-2000)}`);
 }
 
 export function lastRelease(): string {
@@ -171,7 +185,7 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
   try {
     console.log(`${slug} as ${from} released it`);
     const values = valuesFor(before.parameters);
-    await run.start(before, values);
+    await run.start(before, values, BESIDE[slug]);
     if (trial) attempt(run, trial, trial.write, values);
     const old = databases(run, before, true);
     run.stop();
@@ -179,7 +193,7 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
 
     console.log(`${slug} as it is here, on the same volumes`);
     const kept = valuesFor(after.parameters, values);
-    await run.start(after, kept);
+    await run.start(after, kept, BESIDE[slug]);
     if (trial) attempt(run, trial, trial.read, kept);
     const now = databases(run, after, false);
     run.stop();
@@ -190,6 +204,9 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
     console.log(`marks: ${[...old.marks.keys()].join(', ') || 'none'}${trial ? ', and its own trial' : ''}`);
     for (const line of fewer(old.rows, now.rows)) console.log(`  fewer rows: ${line}`);
     return [...old.marks].filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+  } catch (error) {
+    console.error(`the stand-in was asked, last:\n  ${[...new Set(run.asked())].slice(-12).join('\n  ')}`);
+    throw error;
   } finally {
     run.stop(true);
   }

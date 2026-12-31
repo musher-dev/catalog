@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Langfuse web server and public API, signing viewers in through the
     platform's OpenID Connect provider beside its own email and password, and
@@ -349,8 +349,9 @@ spec:
         target:
           envVar: LANGFUSE_INIT_PROJECT_NAME
         description: Name the project is created with.
-      # Langfuse takes any string as a key; its own keys look like `pk-lf-...`
-      # and `sk-lf-...`, but nothing checks the prefix (apiAuth.ts).
+      # Langfuse does not start when the two keys lack the prefixes of its own,
+      # `pk-lf-` and `sk-lf-` (web/src/env.mjs, v4.108.0). The schemas do not
+      # say so, because a deployment's stored values predate the rule.
       initProjectPublicKey:
         schema:
           type: string

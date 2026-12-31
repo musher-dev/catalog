@@ -296,16 +296,16 @@
     "sha256": "064f31ade9c648c3c88d0ede609749f3e62a775c6a61ef812aaed86156390b20"
   },
   "langfuse/blueprint.yaml": {
-    "revision": 8,
-    "sha256": "ad141d5e013c554135d30e97f9cbf2dfd0aa214d92d4b75d6be519261d2a5ac9"
+    "revision": 9,
+    "sha256": "b2f171473b84dc06a23f51cb8fed6d1b7158d3f77ed3e049b0bc666da80f9408"
   },
   "langfuse/components/clickhouse.yaml": {
     "revision": 2,
     "sha256": "523e5019100d21aac1490eaee586354851f4ce841bdfd21fd49107e8b72cb951"
   },
   "langfuse/components/langfuse-web.yaml": {
-    "revision": 2,
-    "sha256": "0c6512a473c66dd763cf330ee205f76fd3bb405240a5764828519e96dd3da929"
+    "revision": 3,
+    "sha256": "18a50a311518ed6fbf704ac894ff0fa5eedba68071645238c204c0dce2cf8528"
   },
   "langfuse/components/langfuse-worker.yaml": {
     "revision": 2,
@@ -352,12 +352,12 @@
     "sha256": "1282aa63041286da00e1cb698c39a9a4bc80d88079cb9c6df6236acb04460c09"
   },
   "litellm-stack/blueprint.yaml": {
-    "revision": 10,
-    "sha256": "cf5df4be38baee51a31fd15a4703450f085dd66e7d8b90302aa04db5f3852800"
+    "revision": 11,
+    "sha256": "4af8782559006a5e1e6430c8e340b64f973d55045e2f86770c3dcdd58c9644a1"
   },
   "litellm-stack/components/litellm.yaml": {
-    "revision": 5,
-    "sha256": "98471778ec5e8db411a9a901d8a03a396d8ecb44105fb6f50776ddd27e4d89e2"
+    "revision": 6,
+    "sha256": "5acb22e8e145feae70924fa4098c247ea7c9474063b0287dce0424e079126557"
   },
   "litellm-stack/components/postgres.yaml": {
     "revision": 12,

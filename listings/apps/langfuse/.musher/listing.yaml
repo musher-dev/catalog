@@ -53,14 +53,14 @@ spec:
 
     ## Sending traces
     The project's API key is created with it, so nothing needs to be set up
-    by hand. Copy the **Project public key** and **Project secret key** from
-    the deployment's Deployment tab and set them in your application as
-    `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, with the deployment's
-    URL as `LANGFUSE_HOST` (or `LANGFUSE_BASE_URL`). Requests under
+    by hand. In your application, set `LANGFUSE_PUBLIC_KEY` to `pk-lf-`
+    followed by the **Project public key** from the deployment's Deployment
+    tab, `LANGFUSE_SECRET_KEY` to `sk-lf-` followed by the **Project secret
+    key**, and `LANGFUSE_HOST` (or `LANGFUSE_BASE_URL`) to the deployment's
+    URL. Requests under
     `/api/public` (ingestion, OpenTelemetry at `/api/public/otel`, prompts,
     scores and MCP) pass through Musher's sign-in, and Langfuse checks the
-    API key on each one. The keys are plain hex strings rather than
-    Langfuse's usual `pk-lf-` and `sk-lf-` form, which no SDK checks.
+    API key on each one.
 
     ## Defaults
     Six containers. Only Langfuse's web app has a public address.
@@ -101,9 +101,9 @@ spec:
        email and the **Owner password** from the deployment's Deployment
        tab.
     2. Copy the **Project public key** and **Project secret key** from the
-       Deployment tab and set them in your application as
-       `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, with the deployment's
-       URL as `LANGFUSE_HOST`.
+       Deployment tab. In your application, set `LANGFUSE_PUBLIC_KEY` to
+       `pk-lf-` followed by the first, `LANGFUSE_SECRET_KEY` to `sk-lf-`
+       followed by the second, and `LANGFUSE_HOST` to the deployment's URL.
     3. Run your application, then open **Tracing** in the **Default
        project** to see its traces arrive.
     4. To use the playground or LLM-as-a-judge evaluators, add a model under
@@ -111,9 +111,9 @@ spec:
   faqs:
     - question: How do I send traces to Langfuse on Musher?
       answer: >-
-        Copy the **Project public key** and **Project secret key** from the Deployment tab into
-        `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, and set the deployment's URL as
-        `LANGFUSE_HOST`. Requests under `/api/public`, OpenTelemetry at `/api/public/otel`
+        Set `LANGFUSE_PUBLIC_KEY` to `pk-lf-` followed by the **Project public key** from the
+        Deployment tab, `LANGFUSE_SECRET_KEY` to `sk-lf-` followed by the **Project secret key**,
+        and `LANGFUSE_HOST` to the deployment's URL. Requests under `/api/public`, OpenTelemetry at `/api/public/otel`
         included, pass Musher's sign-in, and Langfuse checks the key on each one.
     - question: Does Langfuse need a language model?
       answer: >-
