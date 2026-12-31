@@ -1,7 +1,7 @@
 {
   "activepieces/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "309f15e0f6db0b4f9fc81d7ad8283b0a9f633d0bc9f3995dd01132f5e0b241c9"
+    "revision": 7,
+    "sha256": "2ea674476205327e4552fc6193a706d77add3bc3ccb146a0e97dc464b9235928"
   },
   "activepieces/components/activepieces-app.yaml": {
     "revision": 3,
@@ -12,8 +12,8 @@
     "sha256": "5e587bd774953e0fa144749e2d95af68f1727a3523ff3422beed66d65cb22d7a"
   },
   "activepieces/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "activepieces/components/valkey.yaml": {
     "revision": 5,
@@ -108,8 +108,8 @@
     "sha256": "52b77d11050ea13d2a0c8c9d03fd6fd120dfbb5831730898cf78160598c96cb9"
   },
   "dify/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "1a683021c055fe12fa63f57ca8cbaf699138c87e78d9ffcdba9a6db120de9b25"
+    "revision": 6,
+    "sha256": "b3fc8c029182fd40e3fe19b8e44bfd126200c300172bf1988b4fbbb7e396f254"
   },
   "dify/components/dify-api.yaml": {
     "revision": 2,
@@ -128,8 +128,8 @@
     "sha256": "f2eb3bcb0ac56071c5270e0511d53d4f5f1d20f1f53f9fa5f5c58d21bd0bac8b"
   },
   "dify/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "dify/components/plugin-daemon.yaml": {
     "revision": 2,
@@ -332,12 +332,12 @@
     "sha256": "0e7861e09fe0ec5dde2cc2b12052f29361545e3b179de0872a940423e45e79d1"
   },
   "librechat/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "27c3ad40edc73dfcf2bce019ebb232bad807d2d1ca2eb8e0285e447a9971812a"
+    "revision": 6,
+    "sha256": "9444c686e0f0ea8fcf721749362ede3c22e6549c5603d638c9928f3b1f70f24c"
   },
   "librechat/components/documentdb.yaml": {
-    "revision": 2,
-    "sha256": "5346447d3fe72dfde000654dcbe074f9e0311c451b3b3cd38833c0597f12d1e9"
+    "revision": 3,
+    "sha256": "6aaac53acf58083206a017b427586d1ee63e5a77017e97eaa842beaff98df500"
   },
   "librechat/components/ferretdb.yaml": {
     "revision": 1,
@@ -392,8 +392,8 @@
     "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "lobehub/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "ba9072d5b036116ecf4ecc44b528cebcef304b903bc118d607b3d4f805535c39"
+    "revision": 8,
+    "sha256": "a546d33db3b94b9b1b28a240fbba3f2d10dc92288eb83f57c14dfe180b33d141"
   },
   "lobehub/components/llm.yaml": {
     "revision": 7,
@@ -404,8 +404,8 @@
     "sha256": "5d29d4505a7e4bb9bf03abc17ae01aed3b7b54ffd1c12c6a0754eb9a4d49a5e1"
   },
   "lobehub/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "lobehub/components/redis.yaml": {
     "revision": 12,
@@ -580,8 +580,8 @@
     "sha256": "fa5b117666bbf977109477b09f63ed965ee5feb415451edb840a5f849edf2ba1"
   },
   "open-webui-stack/blueprint.yaml": {
-    "revision": 9,
-    "sha256": "24befbe3edbdb72dd03db56597b41bfa37bedf2fc96f3b04b6dfbeba6c201b64"
+    "revision": 10,
+    "sha256": "4901c2c7c381b849449d4c3bf8721ca28d9edb3288bb9e387884d919d27c46ad"
   },
   "open-webui-stack/components/llm.yaml": {
     "revision": 7,
@@ -592,8 +592,8 @@
     "sha256": "fa33c24ce4f4ce39cbd799cd7554bf5fd3fabac413786a0ff9fb0c18b6a9474f"
   },
   "open-webui-stack/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "open-webui-stack/components/valkey.yaml": {
     "revision": 5,
@@ -680,8 +680,8 @@
     "sha256": "f42c44e8d3661ba18fe608d34ad52c67870dba69d5c54d5774ec6f43c71cb1f7"
   },
   "pgvector/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "plane/blueprint.yaml": {
     "revision": 7,
@@ -792,16 +792,16 @@
     "sha256": "847d5b6d767839132fa03af6302101b868de62ea9e9bd6934d1b883371459318"
   },
   "sim/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "fb5b8c9f56081fa6058e1ffa5d68c1c5cc8765f9a1a17f23463c3d490b3ad079"
+    "revision": 8,
+    "sha256": "2da9cc32019b43ce919a6b518f14e6609f247ed469c5ca92ca2702ae65b8f5c5"
   },
   "sim/components/llm.yaml": {
     "revision": 7,
     "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "sim/components/pgvector.yaml": {
-    "revision": 4,
-    "sha256": "3149564c2e5155dca09e3c7a4dc64f9a3f8363731989fdd96047d245e0b60d27"
+    "revision": 5,
+    "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "sim/components/sim-app.yaml": {
     "revision": 3,

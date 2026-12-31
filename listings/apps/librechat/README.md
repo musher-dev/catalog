@@ -11,7 +11,7 @@ MongoDB.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `docdb` | `ghcr.io/ferretdb/postgres-documentdb:17-0.107.0-ferretdb-2.7.0` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
+| `docdb` | `ghcr.io/ferretdb/postgres-documentdb:17-0.107.0-ferretdb-2.7.0` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `mongo` | `ghcr.io/ferretdb/ferretdb:2.7.0` | 27017, 8088 | - | general.economy.nano | `docdb` |
 | `search` | `getmeili/meilisearch:v1.60.2` | 7700 | 8 GiB at `/meili_data` | general.economy.nano | - |
 | `web` | `registry.librechat.ai/librechat-ai/librechat-api:v0.9.0` | 3080 (public) | 5 GiB at `/app/uploads`, 2 GiB at `/app/client/public/images` | general.standard.nano | `mongo`, `search` |

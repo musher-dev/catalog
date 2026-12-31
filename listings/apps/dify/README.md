@@ -10,7 +10,7 @@ with one container each.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 20 GiB at `/var/lib/postgresql/data` | general.standard.nano | - |
+| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432 | 20 GiB at `/var/lib/postgresql/data` | general.standard.nano | - |
 | `redis` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
 | `ssrf-proxy` | `ubuntu/squid:latest` | 3128 | - | general.economy.nano | - |
