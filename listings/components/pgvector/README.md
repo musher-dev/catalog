@@ -9,7 +9,7 @@ beside its tables. [`postgres`](../postgres/README.md) is the same without the e
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` |
+| `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432 | 10 GiB at `/var/lib/postgresql/data` |
 
 <!-- /list -->
 
@@ -23,10 +23,8 @@ three to the part that connects. The address is private.
 
 - **The extension is made on the first start,** in the app's own database. Databases
   that are added later need `CREATE EXTENSION vector`.
-- **A small Perl program is the first process.** It starts PostgreSQL as the image does,
-  and answers an HTTP check that says when PostgreSQL accepts connections. Musher only
-  had HTTP checks when this was written. `postgres` now runs a command instead, and that
-  would do here too.
+- **It counts as ready when it answers over the network.** While it sets up an empty
+  volume, a temporary server answers only inside the container.
 - **No liveness check.** Recovery after a hard stop can take minutes, and a restart
   would begin it again.
 

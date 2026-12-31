@@ -10,7 +10,7 @@ connection. Its database, cache and file store run beside it.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
+| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 20 GiB at `/data` | general.standard.nano | - |
 | `web` | `lobehub/lobehub:2.3.12` | 3210 (public) | - | general.standard.small | `db`, `cache`, `blob` |

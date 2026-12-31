@@ -9,7 +9,7 @@ setup.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432, 8080 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
+| `db` | `pgvector/pgvector:1.0.0-pg17-bookworm` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `queue` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `app` | `ghcr.io/activepieces/activepieces:0.95.0` | 8080 (public) | - | general.standard.nano | `db`, `queue` |
 | `worker` | `ghcr.io/activepieces/activepieces:0.95.0` | 8080 | 5 GiB at `/usr/src/app/cache` | general.standard.nano | `app` |
