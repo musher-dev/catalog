@@ -27,17 +27,17 @@ folder, the file and the slug. A component has no `blueprint.yaml`. To let
 
 | Component | Category | Apps that run it |
 | --- | --- | --- |
-| [AIO Sandbox](aio-sandbox/README.md) | Developer tools | None |
-| [Crawl4AI](crawl4ai/README.md) | Developer tools | None |
-| [Docling Serve](docling-serve/README.md) | Developer tools | None |
-| [Hindsight](hindsight/README.md) | Databases | None |
+| [AIO Sandbox](aio-sandbox/.musher) | Developer tools | None |
+| [Crawl4AI](crawl4ai/.musher) | Developer tools | None |
+| [Docling Serve](docling-serve/.musher) | Developer tools | None |
+| [Hindsight](hindsight/.musher) | Databases | None |
 | [LLM Endpoint](llm-endpoint/.musher) | Models | None |
-| [Playwright MCP](playwright-mcp/README.md) | Developer tools | None |
-| [PostgreSQL](postgres/.musher) | Databases | [coder](../apps/coder/.musher), [contextforge](../apps/contextforge/.musher), [gitea](../apps/gitea/.musher), [langfuse](../apps/langfuse/.musher), [litellm-stack](../apps/litellm-stack/.musher), [metabase](../apps/metabase/.musher), [n8n-queue](../apps/n8n-queue/.musher), [paperclip](../apps/paperclip/.musher), [plane](../apps/plane/.musher), [postiz](../apps/postiz/.musher), [temporal](../apps/temporal/.musher), [umami](../apps/umami/.musher) |
+| [Playwright MCP](playwright-mcp/.musher) | Developer tools | None |
+| [PostgreSQL](postgres/README.md) | Databases | [coder](../apps/coder/.musher), [contextforge](../apps/contextforge/.musher), [gitea](../apps/gitea/.musher), [langfuse](../apps/langfuse/.musher), [litellm-stack](../apps/litellm-stack/.musher), [metabase](../apps/metabase/.musher), [n8n-queue](../apps/n8n-queue/.musher), [paperclip](../apps/paperclip/.musher), [plane](../apps/plane/.musher), [postiz](../apps/postiz/.musher), [temporal](../apps/temporal/.musher), [umami](../apps/umami/.musher) |
 | [PostgreSQL with pgvector](pgvector/.musher) | Databases | [activepieces](../apps/activepieces/.musher), [dify](../apps/dify/.musher), [lobehub](../apps/lobehub/.musher), [open-webui-stack](../apps/open-webui-stack/.musher), [sim](../apps/sim/.musher) |
-| [Redis](redis/.musher) | Databases | [dify](../apps/dify/.musher), [firecrawl](../apps/firecrawl/.musher), [litellm-stack](../apps/litellm-stack/.musher), [lobehub](../apps/lobehub/.musher), [n8n-queue](../apps/n8n-queue/.musher), [postiz](../apps/postiz/.musher) |
+| [Redis](redis/README.md) | Databases | [dify](../apps/dify/.musher), [firecrawl](../apps/firecrawl/.musher), [litellm-stack](../apps/litellm-stack/.musher), [lobehub](../apps/lobehub/.musher), [n8n-queue](../apps/n8n-queue/.musher), [postiz](../apps/postiz/.musher) |
 | [SeaweedFS](seaweedfs/.musher) | Storage | [dify](../apps/dify/.musher), [langfuse](../apps/langfuse/.musher), [plane](../apps/plane/.musher) |
-| [Text Embeddings Inference](text-embeddings-inference/README.md) | Models | [graphiti](../apps/graphiti/.musher) |
-| [Valkey](valkey/.musher) | Databases | [activepieces](../apps/activepieces/.musher), [contextforge](../apps/contextforge/.musher), [langfuse](../apps/langfuse/.musher), [open-webui-stack](../apps/open-webui-stack/.musher), [plane](../apps/plane/.musher), [sim](../apps/sim/.musher) |
+| [Text Embeddings Inference](text-embeddings-inference/.musher) | Models | [graphiti](../apps/graphiti/.musher) |
+| [Valkey](valkey/README.md) | Databases | [activepieces](../apps/activepieces/.musher), [contextforge](../apps/contextforge/.musher), [langfuse](../apps/langfuse/.musher), [open-webui-stack](../apps/open-webui-stack/.musher), [plane](../apps/plane/.musher), [sim](../apps/sim/.musher) |
 
 <!-- /list -->
