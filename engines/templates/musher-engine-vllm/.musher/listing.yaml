@@ -54,13 +54,15 @@ spec:
     - question: Why is vLLM the default engine?
       answer: >-
         It supports the widest range of models of the three.
-    - question: How is this different from the Open WebUI + vLLM app?
+    - question: How do I chat with a model I run on the vLLM engine?
       answer: >-
-        That app is one chat interface with a model of its own beside it. This runs a model by
-        itself, and any app that uses the model gateway can call it.
+        Deploy a chat app such as Open WebUI and pick the model as its language model. Any app
+        that uses the model gateway can call it.
   alternatives:
-    - listingRef: open-webui-vllm
-    - listingRef: llama-cpp
+    - name: TensorRT-LLM
+      url: https://github.com/NVIDIA/TensorRT-LLM
+    - name: LMDeploy
+      url: https://github.com/InternLM/lmdeploy
   category: MODELS
   lifecycleStage: EXPERIMENTAL
   tags:

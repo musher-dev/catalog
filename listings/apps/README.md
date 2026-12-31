@@ -45,10 +45,8 @@ One folder for each app in the marketplace.
 | [MLflow](mlflow/.musher) | Models | None |
 | [n8n](n8n/.musher) | Automation | None |
 | [n8n (queue mode)](n8n-queue/.musher) | Automation | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
-| [Ollama + Open WebUI](ollama/.musher) | Models | None |
 | [Open WebUI](open-webui/.musher) | Models | None |
 | [Open WebUI (full stack)](open-webui-stack/.musher) | Models | [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
-| [Open WebUI + vLLM](open-webui-vllm/.musher) | Models | None |
 | [OpenBot](openbot/.musher) | Agents | None |
 | [OpenClaw](openclaw/.musher) | Agents | None |
 | [OpenCode](opencode/.musher) | Agents | None |

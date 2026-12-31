@@ -31,8 +31,6 @@ spec:
     ## Starting
     On an RTX 6000 Ada that was already running, the image took 1 min 18 s to pull
     and Qwen3 1.7B took 1 min 2 s to download and load. A larger model takes longer.
-    The catalog's own `llama-cpp` item runs the same
-    release on a CPU.
 
     ## Access
     The model gateway calls llama.cpp at the deployment's public address with a
@@ -49,17 +47,19 @@ spec:
       answer: >-
         GGUF only. Give a Hugging Face repository that holds GGUF files, and a compression level
         such as `Q4_K_M` after a colon.
+    - question: How do I chat with a model I run on llama.cpp?
+      answer: >-
+        Deploy a chat app such as Open WebUI and pick the model as its language model. Any app
+        that uses the model gateway can call it.
     - question: What is lost by compressing a model?
       answer: >-
         Some quality, more with stronger compression. A compressed large model often still
         answers better than a small one at full size.
-    - question: Is this the llama.cpp in the catalog?
-      answer: >-
-        It is the same release built for a GPU. The one in the catalog is an app for a CPU, with
-        its own chat page.
   alternatives:
-    - listingRef: llama-cpp
-    - listingRef: ollama
+    - name: Ollama
+      url: https://ollama.com
+    - name: LM Studio
+      url: https://lmstudio.ai
   category: MODELS
   lifecycleStage: EXPERIMENTAL
   tags:

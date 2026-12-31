@@ -375,10 +375,6 @@
     "revision": 8,
     "sha256": "fc0234c166ca5531aec70fe512fdc40ca608fb60b746860eef7a8b26125811d1"
   },
-  "llama-cpp/components/llama-cpp.yaml": {
-    "revision": 1,
-    "sha256": "8c7f7caf7d09e6ba566f3c8e1e310536d8140db8b94f1cbca6d29ceca419f827"
-  },
   "llm-endpoint/components/endpoint.yaml": {
     "revision": 6,
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
@@ -559,18 +555,6 @@
     "revision": 13,
     "sha256": "e746f68aee0c02b2c9c96fa8f7725d3520490ab6e15bafc12d3df536758b31d3"
   },
-  "ollama/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "f5f19948bc6150e5088904b21d338e1376ed97d69d5b9324ee398828ef1e31d3"
-  },
-  "ollama/components/ollama.yaml": {
-    "revision": 1,
-    "sha256": "b21072511cec1e328bdb8490f4e96f71b143b60f598e88ca07776926339b5ffb"
-  },
-  "ollama/components/open-webui.yaml": {
-    "revision": 2,
-    "sha256": "df780f5d096b9c40bdbc3d8ecf5c0fb4dbde7a4bbdcd7579aba08c940b27342a"
-  },
   "open-webui-stack/blueprint.yaml": {
     "revision": 5,
     "sha256": "6483561bdbb93077d6fe2820f4bca2ac711518265c38a8130dca74941ee64686"
@@ -590,18 +574,6 @@
   "open-webui-stack/components/valkey.yaml": {
     "revision": 4,
     "sha256": "78d185c568f45efbfad264bea6702ed4003cb34a8ee61a2d02e4bb5ea9a3b8aa"
-  },
-  "open-webui-vllm/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "035d6c13bc75da6c363232dbf75120ccfa6ae64288cfa32f8cf58d8dad931a83"
-  },
-  "open-webui-vllm/components/open-webui.yaml": {
-    "revision": 3,
-    "sha256": "125ff9326aef78cf4706da2b08a67d81668e40b9b878527781e1b0427f6928f9"
-  },
-  "open-webui-vllm/components/vllm.yaml": {
-    "revision": 4,
-    "sha256": "b96877b23909bb790c0e1065febc3bc72255f8d74f04ea06746f0e400c6d5081"
   },
   "open-webui/blueprint.yaml": {
     "revision": 12,

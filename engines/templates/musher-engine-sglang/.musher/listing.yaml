@@ -58,8 +58,10 @@ spec:
         Yes, for a model whose parser is set. The names differ from those vLLM uses, so the
         model list keeps them apart.
   alternatives:
-    - listingRef: open-webui-vllm
-    - listingRef: llama-cpp
+    - name: TensorRT-LLM
+      url: https://github.com/NVIDIA/TensorRT-LLM
+    - name: LMDeploy
+      url: https://github.com/InternLM/lmdeploy
   category: MODELS
   lifecycleStage: EXPERIMENTAL
   tags:
