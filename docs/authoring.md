@@ -143,9 +143,15 @@ asks for the existing account's password once.
   its model inputs are plain optional inputs (`required: false`), and the overview says
   how to wire them from a blueprint. Never present them as wired.
 - An app that validates model ids against its own list cannot take an
-  organization's connection, which names any model. Metabase's Metabot is the
-  example: the `metabase` item leaves it to the person's own key
-  (platform#3843).
+  organization's connection, which names any model. Neither can one that speaks
+  only OpenAI's Responses API: Musher's gateway has chat completions. Look for a
+  second provider type first. Metabase's OpenAI one has both limits, and its
+  OpenAI-compatible one has neither.
+- An app can take the connection and still leave a step to a person, such as a
+  credential to create or a model to pick. The listing's first steps say so.
+- Prove the wiring: add the app to `MODEL_TRIALS` in
+  [`scripts/test-upgrade.ts`](../scripts/test-upgrade.ts). It checks that a call
+  reaches the model with the connection's key and model.
 
 ## Lifecycle stage
 

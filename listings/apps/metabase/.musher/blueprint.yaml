@@ -2,13 +2,21 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: metabase
-  revision: 6
+  revision: 7
   description: >-
     Metabase behind the platform's sign-in, on its own PostgreSQL application
     database, with an admin account created for the deployer and the API, MCP
     server and OAuth endpoints open to clients Metabase authenticates itself.
 spec:
   nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
     db:
       # Metabase's application data: people, questions, dashboards,
       # collections, permissions, saved database connections (encrypted) and
@@ -65,6 +73,15 @@ spec:
           accessExemptions:
             - PATHS
       bindings:
+        llmBaseURL:
+          node: llm
+          output: baseURL
+        llmAPIKey:
+          node: llm
+          output: apiKey
+        metabotProvider:
+          template: "openai-compatible/${{ nodes.llm.outputs.model }}"
+          format: TEXT
         # This node's own allocated address. A node reading its own endpoint
         # outputs is a discovery dependency and not a value cycle
         # (BP-BIND-002): it exists before anything runs.
@@ -141,3 +158,8 @@ spec:
       generator:
         byteLength: 32
         encoding: BASE64
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 4

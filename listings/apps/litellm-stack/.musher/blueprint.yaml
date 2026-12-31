@@ -2,14 +2,22 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: litellm-stack
-  revision: 10
+  revision: 11
   description: >-
     LiteLLM proxy with its own Postgres for virtual keys, teams and spend, and
     its own password-protected Redis for shared cache and rate limits.
-# Three nodes. Producers first: map order is graph order, and the two nodes the
-# wires come from read before the node they arrive at.
+# Producers first: map order is graph order, and the nodes the wires come from
+# read before the node they arrive at.
 spec:
   nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
     db:
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
@@ -55,6 +63,15 @@ spec:
       exposure:
         primary: PUBLIC
       bindings:
+        modelBaseURL:
+          node: llm
+          output: baseURL
+        modelAPIKey:
+          node: llm
+          output: apiKey
+        modelName:
+          node: llm
+          output: model
         masterKey:
           parameter: masterKey
         saltKey:
@@ -113,3 +130,8 @@ spec:
       ui:
         label: Cache password
         order: 4
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 5

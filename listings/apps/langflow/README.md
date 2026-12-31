@@ -9,6 +9,7 @@ sign-in.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `web` | `langflowai/langflow:1.14.1` | 7860 (public) | 5 GiB at `/app/langflow` | general.standard.nano | - |
 
 <!-- /list -->
@@ -45,10 +46,15 @@ sign-in.
 
 ## Model access
 
-Possible for the address and the key, not wired yet. Langflow turns the environment
-variables you name into global variables for every account, including the ones made at
-sign-in, and its **OpenAI Compatible** provider reads its address and key from there. It
-then lists the models that address serves. A person still picks the model in a flow.
+Langflow gets the connection's address and key as environment variables, and makes them
+global variables of every account. Its **OpenAI Compatible** provider reads its address and
+key from there, and lists the models that address serves. A person picks the model in each
+flow, because Langflow has no setting for a default one.
+
+- **An account keeps what it has.** Langflow copies the variables when it starts and when
+  an account is made. A person who has changed one keeps their own value.
+- **Langflow refuses private addresses** unless `LANGFLOW_SSRF_ALLOWED_HOSTS` names them. A
+  model that runs in the organization's private network needs that setting.
 
 ## Upgrading
 

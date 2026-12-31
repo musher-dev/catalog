@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: n8n-queue
-  revision: 6
+  revision: 7
   description: >-
     n8n in queue mode behind the platform's sign-in: a main instance, two
     workers each with its own task runners, PostgreSQL and Redis, owned by
@@ -32,6 +32,14 @@ metadata:
 # Producers first: map order is graph order.
 spec:
   nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
     db:
       # Workflows, credentials (encrypted with the deployment's encryption
       # key) and execution history, shared by the main instance and every
@@ -112,6 +120,13 @@ spec:
           parameter: ownerEmail
         ownerPasswordHash:
           parameter: ownerPasswordHash
+        # The model connection as n8n's Custom Model Endpoint credential. Not
+        # its OpenAI one: people keep that for a key of their own.
+        credentialOverwrites:
+          template: >-
+            {"customModelEndpointApi":{"url":"${{ nodes.llm.outputs.baseURL }}",
+            "apiKey":"${{ nodes.llm.outputs.apiKey }}"}}
+          format: TEXT
         # This node's own allocated address, as in the `n8n` item. A node
         # reading its own endpoint output is a discovery dependency and not a
         # value cycle (BP-BIND-002).
@@ -162,6 +177,12 @@ spec:
         profile: general.standard.nano
       # No exposure: a WORKER is never public, and its broker is private.
       bindings:
+        # As on `main`: a worker runs the workflows, so it fills them in too.
+        credentialOverwrites:
+          template: >-
+            {"customModelEndpointApi":{"url":"${{ nodes.llm.outputs.baseURL }}",
+            "apiKey":"${{ nodes.llm.outputs.apiKey }}"}}
+          format: TEXT
         runnersAuthToken:
           parameter: runnersAuthToken
         encryptionKey:
@@ -224,6 +245,12 @@ spec:
       compute:
         profile: general.standard.nano
       bindings:
+        # As on `main`: a worker runs the workflows, so it fills them in too.
+        credentialOverwrites:
+          template: >-
+            {"customModelEndpointApi":{"url":"${{ nodes.llm.outputs.baseURL }}",
+            "apiKey":"${{ nodes.llm.outputs.apiKey }}"}}
+          format: TEXT
         runnersAuthToken:
           parameter: runnersAuthToken
         encryptionKey:
@@ -364,3 +391,8 @@ spec:
       ui:
         label: Queue password
         order: 6
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 7

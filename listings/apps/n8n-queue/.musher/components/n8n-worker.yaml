@@ -13,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     n8n queue-mode worker: runs the executions main queues in Redis, and hosts
     the task broker its own code runner connects to.
@@ -240,6 +240,20 @@ spec:
         target:
           envVar: N8N_EDITOR_BASE_URL
         description: Main's public URL, for links to the editor built during an execution.
+      # n8n fills the empty fields of a credential from this, by the
+      # credential's type, whenever a workflow uses one
+      # (packages/cli/src/credentials-overwrites.ts, n8n@3.8.5). The editor
+      # leaves the filled fields out of the form, so a person creates a Custom
+      # Model Endpoint credential and saves it empty. The key stays in the
+      # environment, and a changed connection arrives with a restart.
+      credentialOverwrites:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: CREDENTIALS_OVERWRITE_DATA
+        description: JSON object of the fields n8n fills in, by credential type.
       timezone:
         schema:
           type: string

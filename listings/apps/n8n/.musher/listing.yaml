@@ -27,6 +27,13 @@ spec:
     - You're triggering workflows from inbound webhooks and want the
       webhook endpoints on your own domain.
 
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default, and n8n's **Custom Model
+    Endpoint** credential takes its address and key from there. You create the
+    credential, leave it empty, and pick a model on each node. OpenAI,
+    Anthropic and other providers work as always, with a key of your own.
+
     ## Defaults
     One instance runs the editor and every execution, on 1 vCPU and 1 GiB. Only
     people allowed into this deployment reach the editor: Musher signs them in
@@ -50,6 +57,8 @@ spec:
        the deployment's Deployment tab. There is no setup screen.
     3. Build your first workflow on the canvas. Webhook URLs already use the
        deployment's own address.
+    4. To use your language model, add a **Custom Endpoint Chat Model** to an AI
+       node, create its credential and save it as it is, then pick a model.
 
     Keep using the generated password. n8n manages the owner from the
     deployment, so its password can't be changed inside n8n.
@@ -68,6 +77,11 @@ spec:
         Yes. Webhooks, forms, MCP triggers, the public API (with an n8n API key) and the
         instance MCP server stay reachable without signing in; the editor is behind
         Musher's sign-in. Webhook URLs already use the deployment's own https address.
+    - question: Which language model can my n8n workflows use?
+      answer: >-
+        The **Language model** connection, which is your organization's by default, through a
+        **Custom Model Endpoint** credential that you save empty. n8n also takes a credential of
+        your own for OpenAI, Anthropic and other providers.
     - question: Where does n8n keep workflows and credentials on Musher?
       answer: >-
         In 4 GiB of storage that belongs to the deployment, which keeps workflows,

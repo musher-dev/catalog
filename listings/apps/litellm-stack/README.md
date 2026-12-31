@@ -10,6 +10,7 @@ and serves no models.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `cache` | `redis:8.12.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
 | `web` | `ghcr.io/berriai/litellm:v1.116.0` | 4000 | - | general.standard.nano | - |
@@ -19,10 +20,10 @@ and serves no models.
 ## How it fits together
 
 - **`web` takes every request:** the OpenAI-compatible API, and the dashboard at `/ui`.
-- **`db` holds all that LiteLLM remembers:** models, provider keys, virtual keys, teams,
+- **`db` holds all that LiteLLM remembers:** the models people add, provider keys, virtual keys, teams,
   budgets and spend. The salt key encrypts the provider keys in it.
-- **`cache` sits unused at first.** LiteLLM opens it once someone turns on response
-  caching. From then on it holds cached answers and rate-limit counters.
+- **`cache` holds spend counters and rate limits.** Once someone turns on response
+  caching, it holds the cached answers too.
 - **The master key has two uses.** It is the admin key of the API, and the password of
   `admin` in the dashboard.
 - **Each password is generated once** and given to both ends of the connection, so the
@@ -33,8 +34,8 @@ and serves no models.
 
 - **No Musher sign-in in front.** The callers are programs that hold a LiteLLM key, and
   none has a Musher session. LiteLLM's keys are the sign-in.
-- **Models are kept in the database,** not in a file, so one that is added in the
-  dashboard is still there after a redeploy.
+- **Models that people add are kept in the database,** so they are still there after a
+  redeploy.
 - **Response caching is off.** LiteLLM has no environment variable for it. It is turned
   on once, in the dashboard or through the API, and the database keeps the choice.
 - **`web` has a bigger machine than the `litellm` app.** The first start runs every
@@ -45,13 +46,12 @@ and serves no models.
 
 ## Model access
 
-A person adds each provider and model in the dashboard after the first start. Nothing is
-wired to the organization's model connection.
+LiteLLM starts with the connection's model, from the same configuration file as
+[`litellm`](../litellm/README.md#model-access). People add other providers and models in the
+dashboard. Those are in the database, and LiteLLM serves both.
 
-LiteLLM can take models before its first start, from a YAML file that a setting names.
-It serves the models in the file beside those in the database, so people could still add
-their own in the dashboard. The file could switch on the cache as well. A component can
-declare such a file, but nobody has tried it here yet.
+The model from the file cannot be changed or removed in the dashboard. It follows the
+deployment's connection, with a restart.
 
 ## Upgrading
 

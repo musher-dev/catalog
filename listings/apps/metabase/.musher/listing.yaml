@@ -57,6 +57,13 @@ spec:
     reveal both on the Deployment tab. Keep the encryption key with any
     database backup, because saved connections can't be read without it.
 
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default, and Metabot, Metabase's
+    built-in assistant, answers with it from the first start. Questions about
+    your data go to that model. An admin can turn Metabot off in
+    **Admin > AI**.
+
     ## Access and security
     The web UI sits behind Musher's sign-in, so only people in your
     organization can open it. These paths pass straight through to
@@ -78,8 +85,8 @@ spec:
       Metabase features. This deployment runs the open-source edition.
     - Interactive and static embedding pages are served behind Musher's
       sign-in, so embeds don't load on outside sites.
-    - Metabot, Metabase's built-in AI assistant, needs an AI provider. Add one
-      with your own key in **Admin > AI**.
+    - An admin can't change Metabot's model inside Metabase. It comes from the
+      deployment's connection.
   gettingStarted: |
     1. Copy the **Admin password** from the deployment's Deployment tab.
     2. Open the deployment's URL, sign in to Musher, then sign in to Metabase
@@ -113,8 +120,11 @@ spec:
     - question: Which edition of Metabase does Musher run?
       answer: >-
         The open-source edition, under AGPL-3.0. Single sign-on with OIDC, SAML or JWT is a paid
-        Metabase feature, and Metabot needs an AI provider you add with your own key in **Admin >
-        AI**.
+        Metabase feature.
+    - question: Which model does Metabot use?
+      answer: >-
+        The **Language model** connection, which is your organization's by default. Choose another
+        connection for the deployment to change it. The model needs tool calls.
   alternatives:
     - name: Apache Superset
       url: https://superset.apache.org

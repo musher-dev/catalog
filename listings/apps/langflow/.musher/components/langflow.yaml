@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 13
+  revision: 14
   description: >-
     Langflow visual flow builder for LLM applications, signing viewers in from
     the platform's signed assertion, with its database on one volume.
@@ -146,6 +146,35 @@ spec:
       # on the token's `sub`. Users created this way are never superusers.
       # No trusted proxies are needed: the signature says the platform sent
       # it (component §11).
+      # Langflow's OpenAI Compatible provider reads its address and its key from
+      # two global variables of these names. Langflow makes a global variable
+      # for each account from an environment variable that is named in
+      # LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT
+      # (src/bundles/openai-compatible/README.md and
+      # services/variable/service.py, v1.14.1).
+      environmentVariables:
+        schema:
+          type: string
+        default: OPENAI_COMPATIBLE_BASE_URL,OPENAI_COMPATIBLE_API_KEY
+        target:
+          envVar: LANGFLOW_VARIABLES_TO_GET_FROM_ENVIRONMENT
+        description: Environment variables Langflow gives every account as global variables, separated by commas.
+      llmBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: false
+        target:
+          envVar: OPENAI_COMPATIBLE_BASE_URL
+        description: Base URL of the OpenAI-compatible API that Langflow's provider of that name calls.
+      llmAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: false
+        target:
+          envVar: OPENAI_COMPATIBLE_API_KEY
+        description: Bearer token for the API above.
       externalAuthEnabled:
         schema:
           type: string

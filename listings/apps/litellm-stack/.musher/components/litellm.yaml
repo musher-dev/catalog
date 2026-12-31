@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 5
+  revision: 6
   description: >-
     LiteLLM proxy with its database and cache, issuing virtual keys and
     recording spend in front of many model providers.
@@ -18,6 +18,22 @@ spec:
       primary:
         targetPort: 4000
         protocol: HTTP
+    files:
+      # LiteLLM reads it at every start and takes the values from this
+      # component's inputs. The model keeps the name the connection gives it,
+      # so a client asks for that name.
+      config:
+        path: /etc/litellm/config.yaml
+        mode: "0444"
+        content:
+          value: |
+            model_list:
+              - model_name: os.environ/MODEL_NAME
+                litellm_params:
+                  model: os.environ/MODEL_NAME
+                  custom_llm_provider: openai
+                  api_base: os.environ/MODEL_BASE_URL
+                  api_key: os.environ/MODEL_API_KEY
     health:
       startup:
         # The whole migration chain (221 at v1.108.3) runs before the port
@@ -49,6 +65,37 @@ spec:
         failureThreshold: 10
   contract:
     inputs:
+      configPath:
+        schema:
+          type: string
+        default: /etc/litellm/config.yaml
+        target:
+          envVar: CONFIG_FILE_PATH
+        description: Configuration file LiteLLM reads at start, which this component ships.
+      # The configuration file above names these three.
+      modelBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: MODEL_BASE_URL
+        description: Base URL of the OpenAI-compatible API behind the proxy.
+      modelAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: MODEL_API_KEY
+        description: Bearer token for the API above.
+      modelName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: MODEL_NAME
+        description: Model the proxy asks that API for, and offers to clients under the same name.
       masterKey:
         schema:
           type: string
@@ -120,9 +167,8 @@ spec:
         target:
           envVar: DATABASE_NAME
         description: Postgres database LiteLLM applies its schema to and keeps its state in.
-      # Model definitions live in the database rather than in a config file,
-      # which this container has no way to receive, so models added from the
-      # dashboard survive a redeploy.
+      # Models added from the dashboard live in the database, beside the one in
+      # the configuration file, and survive a redeploy.
       storeModelInDB:
         schema:
           type: string
@@ -142,13 +188,13 @@ spec:
         target:
           envVar: LITELLM_MODE
         description: LiteLLM's run mode; PRODUCTION reads no .env file.
-      # Read only once caching is switched on. No environment variable reaches
+      # LiteLLM keeps spend counters and rate limits here from the first
+      # start: with a configuration file it takes a Redis that the environment
+      # names for that (_init_coordination_redis_env_fallback, proxy_server.py,
+      # v1.116.0). Cached answers come later. No environment variable reaches
       # that switch (`litellm_settings.cache`): it is set once from the
       # dashboard or with POST /config/update, and STORE_MODEL_IN_DB keeps it
-      # in the database for every start. The proxy's env fallback for
-      # cross-pod coordination (_init_coordination_redis_env_fallback,
-      # proxy_server.py, v1.108.3) runs only from load_config, and this item
-      # starts with no config file.
+      # in the database for every start.
       #
       # The three parts of the Redis connection, rather than one URL. A
       # component template reads only endpoint properties (COMP-PLACEHOLDER-001), so

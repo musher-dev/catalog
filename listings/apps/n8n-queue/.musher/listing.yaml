@@ -32,10 +32,17 @@ spec:
     handles light, occasional runs well.
 
     ## What you'll be asked for
-    Only a timezone, which defaults to UTC. The owner account is the person
+    A timezone, which defaults to UTC, and a language model. The owner account is the person
     who deploys, and every secret is generated: the owner password, the
     encryption key, the task runner token, and the database and queue
     passwords. Each is shown on the deployment's Deployment tab.
+
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default, and n8n's **Custom Model
+    Endpoint** credential takes its address and key from there. You create the
+    credential, leave it empty, and pick a model on each node. OpenAI,
+    Anthropic and other providers work as always, with a key of your own.
 
     ## Defaults
     Two workers run up to ten executions at a time each, and each has a
@@ -86,7 +93,9 @@ spec:
        worker, and its result appears in the editor as usual.
     4. Activate the workflow. Its webhook URLs already use the deployment's
        own address, and each trigger hands its executions to the workers.
-    5. Copy the encryption key from the Deployment tab and keep it with your
+    5. To use your language model, add a **Custom Endpoint Chat Model** to an AI
+       node, create its credential and save it as it is, then pick a model.
+    6. Copy the encryption key from the Deployment tab and keep it with your
        database backups. Without it, saved credentials can't be
        decrypted.
 
@@ -107,8 +116,8 @@ spec:
         can reach the wrong partner. More pairs mean editing the blueprint.
     - question: Where do n8n Code nodes run in queue mode?
       answer: >-
-        In separate runner containers (`n8nio/runners:2.46.7`, JavaScript and Python), one paired
-        with each worker and reached with the **Task runner token**. Code runs away from n8n's
+        In separate runner containers, for JavaScript and Python, one paired with each worker and
+        reached with the **Task runner token**. Code runs away from n8n's
         database connection, encryption key and stored credentials.
     - question: Where does n8n queue mode keep its data?
       answer: >-

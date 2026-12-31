@@ -2,10 +2,18 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: litellm
-  revision: 9
+  revision: 10
   description: LiteLLM proxy with a generated master key, reachable over a public HTTP API.
 spec:
   nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
     web:
       componentRef: ./components/litellm.yaml
       compute:
@@ -13,6 +21,15 @@ spec:
       exposure:
         primary: PUBLIC
       bindings:
+        modelBaseURL:
+          node: llm
+          output: baseURL
+        modelAPIKey:
+          node: llm
+          output: apiKey
+        modelName:
+          node: llm
+          output: model
         masterKey:
           parameter: masterKey
   parameters:
@@ -22,3 +39,9 @@ spec:
         encoding: HEX
       ui:
         label: Master key
+        order: 2
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 1

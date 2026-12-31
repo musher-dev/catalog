@@ -9,6 +9,7 @@ databases that they connect to it.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
+| `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `web` | `metabase/metabase:v0.66.4.3` | 3000 (public) | - | general.standard.small | - |
 | `bootstrap-admin` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | - |
@@ -45,14 +46,16 @@ databases that they connect to it.
 
 ## Model access
 
-Metabot, the built-in assistant, has no model here. A person adds one in the admin
-pages. Metabase can also read one from its settings before the first start: its provider
-type for vLLM takes any address, key and model name. The model has to speak chat
-completions with tool calls, and take at least 16,384 tokens. Nobody has tried this here
-yet.
+Metabot, the built-in assistant, uses the connection from the first start. Metabase takes
+its address, key and model as the provider **OpenAI-compatible API**, which speaks chat
+completions with tool calls.
 
-Metabase's OpenAI type does not fit. It calls OpenAI's Responses API, and its screens
-offer only the models on its own list.
+- **The settings win over the admin pages.** An admin cannot choose another model there,
+  so a change of model is a change of the deployment's connection.
+- **Not the OpenAI provider.** That one calls OpenAI's Responses API, which Musher's
+  gateway does not have.
+- **Metabase refuses private addresses** unless `MB_LLM_ALLOWED_NETWORKS` is
+  `allow-private`. A model in the organization's private network needs that setting.
 
 ## Upgrading
 

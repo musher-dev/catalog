@@ -2,12 +2,20 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: n8n
-  revision: 13
+  revision: 14
   description: >-
     n8n workflow automation behind the platform's sign-in, owned by its
     deployer, with webhooks reachable and its own address wired in.
 spec:
   nodes:
+    llm:
+      componentRef: ./components/llm.yaml
+      # No compute, no volumes, no exposure: an EXTERNAL node runs nothing
+      # (BP-NODE-002). It stands for the model API and publishes the three
+      # members of the one connection it is given.
+      bindings:
+        llm:
+          parameter: llm
     web:
       componentRef: ./components/n8n.yaml
       compute:
@@ -25,6 +33,13 @@ spec:
           accessExemptions:
             - PATHS
       bindings:
+        # The model connection as n8n's Custom Model Endpoint credential. Not
+        # its OpenAI one: people keep that for a key of their own.
+        credentialOverwrites:
+          template: >-
+            {"customModelEndpointApi":{"url":"${{ nodes.llm.outputs.baseURL }}",
+            "apiKey":"${{ nodes.llm.outputs.apiKey }}"}}
+          format: TEXT
         timezone:
           parameter: timezone
         ownerEmail:
@@ -102,3 +117,8 @@ spec:
           - value: Australia/Sydney
             label: Sydney
         editable: true
+    llm:
+      from: "${{ connections.llm.default }}"
+      ui:
+        label: Language model
+        order: 3

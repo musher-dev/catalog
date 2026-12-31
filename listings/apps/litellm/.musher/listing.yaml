@@ -6,8 +6,8 @@ spec:
   itemType: BLUEPRINT
   displayName: LiteLLM
   summary: >-
-    LiteLLM, the OpenAI-compatible LLM gateway, in one stateless container for
-    a first look. It serves no models; deploy LiteLLM Stack for keys and
+    LiteLLM, the OpenAI-compatible LLM gateway, in one stateless container in
+    front of your organization's model. Deploy LiteLLM Stack for keys and
     budgets.
   overview: |
     ## What it is
@@ -18,18 +18,17 @@ spec:
     providers, without rewriting your application.
 
     ## When to use
-    - You want to see the proxy start and answer before you commit to the
-      full **LiteLLM Stack**.
-    - You're checking how a client authenticates to LiteLLM's
-      OpenAI-compatible API with the master key.
-    - For one endpoint that swaps providers without changing client code,
-      with fallbacks, load balancing and per-team budgets, deploy **LiteLLM
-      Stack**: this item has no way to register a model.
+    - You want to see how a client works through LiteLLM before you commit to
+      the full **LiteLLM Stack**.
+    - One program needs an OpenAI-compatible address with a key of its own, in
+      front of the model your organization already has.
+    - For several providers behind one endpoint, with fallbacks, load
+      balancing and per-team budgets, deploy **LiteLLM Stack**.
 
     ## What you get
     - The LiteLLM proxy, at its own web address
     - A master key, which we create
-    - One small container, to try it before LiteLLM Stack
+    - Your organization's model behind it
 
     ## Defaults
     One small container on 1 vCPU and 1 GiB. It stores nothing. The
@@ -38,34 +37,34 @@ spec:
     endpoints. Reveal it on the deployment's Deployment tab and present it
     exactly as shown, as a bearer token to the API.
 
+    ## Language model
+    A **language model**, chosen once on the deploy form. It is your
+    organization's model connection by default. LiteLLM offers that one model,
+    under the name the connection gives it.
+
     ## Limitations
-    This deployment runs stateless: no database, no persistent volume and
-    no config file. LiteLLM registers models either from a config file or,
-    with a database, from the dashboard, and this build has neither. As
-    deployed, it answers health checks and authenticates the master key but
-    **serves no models**. The admin dashboard's sign-in also needs the
-    database, so the UI cannot be used. Virtual keys, teams, budgets and
-    spend tracking need a database too: deploy **LiteLLM Stack** instead,
-    the same proxy with its own Postgres and Redis.
+    This deployment is stateless: no database and no storage. It serves the
+    one model above, and more cannot be added. The admin dashboard's sign-in
+    needs a database, so the dashboard cannot be used. Virtual keys, teams,
+    budgets and spend tracking need one too: deploy **LiteLLM Stack** for
+    those.
   gettingStarted: |
-    This deployment **serves no models** and has no usable dashboard, so there
-    is little to do with it beyond confirming that it runs:
+    1. Copy the **Master key** from the deployment's Deployment tab.
+    2. Point an OpenAI-compatible client at the deployment's URL followed by
+       `/v1`, with the master key as its API key.
+    3. Ask that API for its models at `/v1/models`, and use the name it lists.
 
-    1. Reveal the **Master key** on the deployment's Deployment tab.
-    2. Present it exactly as shown, as a bearer token, to the deployment's URL.
-
-    To put models behind the proxy, deploy **LiteLLM Stack** instead.
+    For more models, keys and budgets, deploy **LiteLLM Stack** instead.
   faqs:
-    - question: Can this LiteLLM deployment serve models?
+    - question: Which models does this LiteLLM deployment serve?
       answer: >-
-        No. It runs stateless, with no database and no config file, and LiteLLM registers models
-        only from one or the other. It answers health checks and authenticates the master key, but
-        serves no models.
+        One: the **Language model** connection, which is your organization's by default. More models
+        need a database, which **LiteLLM Stack** has.
     - question: What is the difference between LiteLLM and LiteLLM Stack on Musher?
       answer: >-
-        Both run the same version of the proxy. This one is a single container for a first look.
-        **LiteLLM Stack** adds its own Postgres and Redis, which LiteLLM needs for registering
-        models in the dashboard, virtual keys, teams, budgets and spend tracking.
+        Both run the same version of the proxy. This one is a single container in front of one model.
+        **LiteLLM Stack** adds its own Postgres and Redis, which LiteLLM needs for more models,
+        the dashboard, virtual keys, teams, budgets and spend tracking.
     - question: How do I authenticate to LiteLLM on Musher?
       answer: >-
         With LiteLLM's own master key, not Musher's sign-in, which does not sit in front of it.

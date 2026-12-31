@@ -21,7 +21,7 @@ import { parseArgs } from 'node:util';
 
 import { discoverItems } from '../tests/lib/catalog.ts';
 import { REPO_ROOT, STOREFRONT_DIRS } from '../tests/lib/paths.ts';
-import { type Beside, type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
+import { type Beside, CHAT, type Plan, Run, type Values, docker, planOf, released, valuesFor } from './run-item.ts';
 
 /**
  * What to write before and look for after, for an item whose data no table shows. Each runs in a
@@ -77,7 +77,9 @@ const TRIALS: Readonly<Record<string, Trial>> = {
 /** What an app needs beside its own settings, because the stand-ins here are not what the platform gives it. */
 const BESIDE: Readonly<Record<string, Beside>> = {
   // It takes the keys that sign Musher's assertions over https, or from this machine.
-  langflow: { web: { LANGFLOW_EXTERNAL_AUTH_JWKS_URL: 'http://localhost:9000/jwks' } },
+  // It also refuses the stand-in model's private address, as Metabase does.
+  langflow: { web: { LANGFLOW_EXTERNAL_AUTH_JWKS_URL: 'http://localhost:9000/jwks', LANGFLOW_SSRF_ALLOWED_HOSTS: 'stub', LANGFLOW_LOG_LEVEL: 'warning' } },
+  metabase: { web: { MB_LLM_ALLOWED_NETWORKS: 'allow-private' } },
   // Hermes signs people in over https alone. Without a way to sign in it opens no dashboard.
   'mealie-meal-planner': { hermes: { HERMES_DASHBOARD_SESSION_TOKEN: 'upgrade-test' } },
 };
@@ -93,6 +95,54 @@ const EMPTIED: Readonly<Record<string, readonly string[]>> = {
   // Its API runs `manage.py clear_cache` first (apps/api/bin/docker-entrypoint-api.sh, v1.5.3).
   plane: ['cache (valkey)'],
 };
+
+/**
+ * How to make an item that has the model connection use it, once the new version runs. *expect* is
+ * the call the model has to receive.
+ */
+type ModelTrial = { in?: string; ask: string; expect: string };
+const n8nModel = (host: string): ModelTrial => ({
+  // As a person does it: sign in, save an empty credential, and run a workflow. `n8n execute` reads no credential settings.
+  ask: `n8n() { route=$1; shift; curl -sS --fail-with-body "http://${host}:5678/rest/$route" -H 'Content-Type: application/json' -H "Cookie: $cookie" "$@"; } &&
+    id() { grep -oE '"id":"[A-Za-z0-9]{16}"' | cut -d '"' -f 4; } &&
+    cookie=$(n8n login -i -d '{"emailOrLdapLoginId":"'"$ownerEmail"'","password":"'"$ownerPassword"'"}' | sed -n 's/^[Ss]et-[Cc]ookie: \\(n8n-auth=[^;]*\\).*/\\1/p') &&
+    credential=$(n8n credentials -d '{"name":"Model","type":"customModelEndpointApi","data":{}}' | id | head -n 1) &&
+    made=$(n8n workflows -d '{"name":"Model test","settings":{},"nodes":[
+      {"id":"1","name":"Start","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"webhookId":"upgrade-test","parameters":{"path":"upgrade-test","responseMode":"lastNode"}},
+      {"id":"2","name":"Ask","type":"@n8n/n8n-nodes-langchain.chainLlm","typeVersion":1.7,"position":[200,0],"parameters":{"promptType":"define","text":"hi"}},
+      {"id":"3","name":"Model","type":"@n8n/n8n-nodes-langchain.lmChatCustomEndpoint","typeVersion":1,"position":[200,200],
+       "parameters":{"model":{"__rl":true,"mode":"id","value":"stub/model"}},"credentials":{"customModelEndpointApi":{"id":"'"$credential"'","name":"Model"}}}],
+      "connections":{"Start":{"main":[[{"node":"Ask","type":"main","index":0}]]},"Model":{"ai_languageModel":[[{"node":"Ask","type":"ai_languageModel","index":0}]]}}}') &&
+    version=$(echo "$made" | grep -oE '"versionId":"[^"]*"' | head -n 1 | cut -d '"' -f 4) &&
+    n8n "workflows/$(echo "$made" | id | grep -vx "$credential" | head -n 1)/activate" -d '{"versionId":"'"$version"'"}' | cut -c1-300 &&
+    curl -sS --fail-with-body --retry 10 --retry-delay 3 --retry-all-errors http://${host}:5678/webhook/upgrade-test`,
+  expect: CHAT,
+});
+const proxied: ModelTrial = {
+  ask: `curl -fsS http://web:4000/v1/chat/completions -H "Authorization: Bearer $masterKey" -H 'Content-Type: application/json' -d '{"model":"stub/model","messages":[{"role":"user","content":"hi"}]}'`,
+  expect: CHAT,
+};
+const MODEL_TRIALS: Readonly<Record<string, ModelTrial>> = {
+  // A person picks the model in Langflow, so what shows the connection works is its list of models.
+  langflow: {
+    ask: `token=$(curl -fsS http://web:7860/api/v1/login -d "username=$superuser" -d "password=$superuserPassword" | sed 's/.*"access_token":"\\([^"]*\\)".*/\\1/') &&
+      models=$(curl -fsS "http://web:7860/api/v1/models?provider=OpenAI%20Compatible" -H "Authorization: Bearer $token") &&
+      curl -fsS http://web:7860/api/v1/variables/ -H "Authorization: Bearer $token" | grep -oE '"name":"[^"]*"' | tr '\\n' ' ' && echo "$models" | grep -q stub/model`,
+    expect: 'GET /v1/models Bearer sk-stub -',
+  },
+  litellm: proxied,
+  'litellm-stack': proxied,
+  metabase: {
+    ask: `session=$(curl -fsS http://web:3000/api/session -H 'Content-Type: application/json' -d "{\\"username\\":\\"$adminEmail\\",\\"password\\":\\"$adminPassword\\"}" | sed 's/.*"id":"\\([^"]*\\)".*/\\1/') &&
+      curl -sS http://web:3000/api/metabot/agent-streaming -H "X-Metabase-Session: $session" -H 'Content-Type: application/json' -d '{"message":"hi","context":{},"conversation_id":"7f0c2f9e-5a3b-4c58-9d0e-3f6f1f1f2a10"}'`,
+    expect: CHAT,
+  },
+  n8n: n8nModel('web'),
+  'n8n-queue': n8nModel('main'),
+};
+
+/** Runs the scripts that go to a part from outside it. */
+const CURL = 'curlimages/curl:8.24.0';
 
 type State = { rows: Map<string, number>; marks: Map<string, string> };
 
@@ -184,14 +234,27 @@ function files(run: Run): [string, number][] {
   });
 }
 
-function attempt(run: Run, trial: Trial, script: string, values: Values): void {
+function attempt(run: Run, part: string | undefined, script: string, values: Values): string {
   const variables = Object.entries(values).flatMap(([name, value]) => ['-e', `${name}=${String(value)}`]);
+  if (part === undefined && !docker(['image', 'inspect', CURL]).ok) docker(['pull', '--quiet', CURL]);
   const { ok, out } =
-    trial.in === undefined
-      ? docker(['run', '--rm', '--network', run.name, ...variables, 'curlimages/curl:8.24.0', 'sh', '-c', script])
-      : docker(['exec', ...variables, run.container(trial.in), 'sh', '-c', script]);
+    part === undefined
+      ? docker(['run', '--rm', '--network', run.name, ...variables, CURL, 'sh', '-c', script])
+      : docker(['exec', ...variables, run.container(part), 'sh', '-c', script]);
   const said = out.split('\n').filter((line) => !/^\s+at /.test(line)).join('\n');
   if (!ok) throw new Error(`${script.slice(0, 80)}: ${said.slice(-2000)}`);
+  return out;
+}
+
+/** Make the app use its model, and answer with what is wrong with the call the model received. */
+function asks(run: Run, { in: part, ask, expect }: ModelTrial, values: Values): string[] {
+  const answer = attempt(run, part, ask, values);
+  const calls = run.asked();
+  if (calls.includes(expect)) {
+    console.log(`its model was asked as the connection says: ${expect}`);
+    return [];
+  }
+  return [`the model was not asked ${expect}, but ${calls.join('; ')}\n${answer.slice(-1500)}`];
 }
 
 export function lastRelease(): string {
@@ -218,15 +281,17 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
     console.log(`${slug} as ${from} released it`);
     const values = valuesFor(before.parameters);
     await run.start(before, values, { ...BESIDE[slug], ...RELEASED_LACKS[slug] });
-    if (trial) attempt(run, trial, trial.write, values);
+    if (trial) attempt(run, trial.in, trial.write, values);
     const old = databases(run, before, true);
     run.stop();
     for (const [table, rows] of files(run)) old.rows.set(table, rows);
 
     console.log(`${slug} as it is here, on the same volumes`);
     const kept = valuesFor(after.parameters, values);
+    const model = MODEL_TRIALS[slug];
     await run.start(after, kept, BESIDE[slug]);
-    if (trial) attempt(run, trial, trial.read, kept);
+    if (trial) attempt(run, trial.in, trial.read, kept);
+    const unasked = model === undefined ? [] : asks(run, model, kept);
     const now = databases(run, after, false);
     run.stop();
     for (const [table, rows] of files(run)) now.rows.set(table, rows);
@@ -236,9 +301,14 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
     console.log(`marks: ${[...old.marks.keys()].join(', ') || 'none'}${trial ? ', and its own trial' : ''}`);
     for (const line of fewer(old.rows, now.rows)) console.log(`  fewer rows: ${line}`);
     const expected = [...old.marks].filter(([where]) => !EMPTIED[slug]?.includes(where));
-    return expected.filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+    return unasked.concat(expected.filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`));
   } catch (error) {
     console.error(`the stand-in was asked, last:\n  ${[...new Set(run.asked())].slice(-12).join('\n  ')}`);
+    for (const [node, { component }] of Object.entries(after.nodes)) {
+      if (component.type === 'EXTERNAL') continue;
+      const complaints = run.log(node, 400).split('\n').filter((line) => /error|warn|fail|denied|refus/i.test(line));
+      if (complaints.length > 0) console.error(`${node} complained, last:\n  ${complaints.slice(-12).map((line) => line.slice(0, 400)).join('\n  ')}`);
+    }
     throw error;
   } finally {
     run.stop(true);

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 9
+  revision: 10
   description: LiteLLM proxy exposing one OpenAI-compatible API in front of many model providers.
 spec:
   type: SERVICE
@@ -16,6 +16,22 @@ spec:
       primary:
         targetPort: 4000
         protocol: HTTP
+    files:
+      # LiteLLM reads it at every start and takes the values from this
+      # component's inputs. The model keeps the name the connection gives it,
+      # so a client asks for that name.
+      config:
+        path: /etc/litellm/config.yaml
+        mode: "0444"
+        content:
+          value: |
+            model_list:
+              - model_name: os.environ/MODEL_NAME
+                litellm_params:
+                  model: os.environ/MODEL_NAME
+                  custom_llm_provider: openai
+                  api_base: os.environ/MODEL_BASE_URL
+                  api_key: os.environ/MODEL_API_KEY
     health:
       readiness:
         # /health/liveliness is the unauthenticated alive signal: it only
@@ -34,6 +50,37 @@ spec:
         failureThreshold: 3
   contract:
     inputs:
+      configPath:
+        schema:
+          type: string
+        default: /etc/litellm/config.yaml
+        target:
+          envVar: CONFIG_FILE_PATH
+        description: Configuration file LiteLLM reads at start, which this component ships.
+      # The configuration file above names these three.
+      modelBaseURL:
+        schema:
+          type: string
+        presentationHint: ENDPOINT_URL
+        required: true
+        target:
+          envVar: MODEL_BASE_URL
+        description: Base URL of the OpenAI-compatible API behind the proxy.
+      modelAPIKey:
+        schema:
+          type: string
+        sensitive: true
+        required: true
+        target:
+          envVar: MODEL_API_KEY
+        description: Bearer token for the API above.
+      modelName:
+        schema:
+          type: string
+        required: true
+        target:
+          envVar: MODEL_NAME
+        description: Model the proxy asks that API for, and offers to clients under the same name.
       masterKey:
         schema:
           type: string
