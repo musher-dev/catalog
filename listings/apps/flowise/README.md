@@ -34,6 +34,10 @@ SQLite database.
   creates one, so the listing asks for it to be done at once.
 - **SQLite, not PostgreSQL.** Upstream documents PostgreSQL. This item keeps to one
   container and one volume.
+- **A small file is loaded before Flowise.** The 3.1.4 image was built with a release of
+  its session store, `connect-sqlite3` 0.9.17, that no longer opens a SQLite file by its
+  name, so Flowise ended before it listened. The file opens it. Remove it once an image
+  holds 0.9.18 or later.
 - **The first start is slow.** Flowise runs its migrations and loads every node package
   before it listens, so readiness allows it a few minutes. An earlier, shorter limit
   ended first starts that would have finished.

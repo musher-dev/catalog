@@ -192,12 +192,12 @@
     "sha256": "02710612c4e3a438a4b3957801a33fc17ec85a38b4ad6da0ca0e9e7337d9f36e"
   },
   "flowise/blueprint.yaml": {
-    "revision": 11,
-    "sha256": "7d87e78d2cd15963c8e752d24fcb3db1349f05b61cb849e87ba1f1b2fc801f1c"
+    "revision": 12,
+    "sha256": "e2d25a33f9aa90f03fc05b230f16a2c764bd8492e2c6be547c96e50b7dac5afa"
   },
   "flowise/components/flowise.yaml": {
-    "revision": 10,
-    "sha256": "687f58284bf488dc2790a8068904327444d61757b55539136c6428989c3e6d6a"
+    "revision": 11,
+    "sha256": "d360a6430ab61126abd33f817050986c07a3a7891570b7380f139200ae7e4a05"
   },
   "gitea/blueprint.yaml": {
     "revision": 7,

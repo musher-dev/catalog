@@ -35,6 +35,12 @@ const n8n = (part: string): Trial => ({
   read: 'n8n export:workflow --id=upgradetest00001 | grep "Upgrade test"',
 });
 const TRIALS: Readonly<Record<string, Trial>> = {
+  // Signing in writes to the session store, which is what 0.3.0 could not open.
+  flowise: {
+    write: `curl -sS --fail-with-body http://web:3000/api/v1/account/register -H 'Content-Type: application/json' -d '{"user":{"name":"Upgrade","email":"upgrade@example.com","credential":"Upgrade-test-1"}}'`,
+    read: `cookies=$(curl -fsS -o /dev/null -D - http://web:3000/api/v1/auth/login -H 'X-Forwarded-Proto: https' -H 'Content-Type: application/json' -d '{"email":"upgrade@example.com","password":"Upgrade-test-1"}' | sed -n 's/^[Ss]et-[Cc]ookie: \\([^;]*\\).*/\\1;/p' | tr -d '\\n') &&
+      echo "$cookies" | grep -o connect.sid && curl -sS --fail-with-body http://web:3000/api/v1/chatflows -H 'x-request-from: internal' -H "Cookie: $cookies"`,
+  },
   gitea: {
     in: 'web',
     write: 'gitea admin user create --username upgrade --password Upgrade-test-1 --email upgrade@example.com',
@@ -88,6 +94,20 @@ const BESIDE: Readonly<Record<string, Beside>> = {
 const RELEASED_LACKS: Readonly<Record<string, Beside>> = {
   // Up to 0.3.0 the migrations stopped for want of the cache's address.
   plane: { migrator: { REDIS_URL: 'redis://cache:6379' } },
+  // Up to 0.3.0 its session store got a file's name where it wants an open database (its component says more).
+  flowise: {
+    web: {
+      NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(`
+        import { createRequire } from 'node:module';
+        const load = createRequire('/usr/local/lib/node_modules/flowise/package.json');
+        const { Database } = load('sqlite3');
+        const sessions = load('connect-sqlite3');
+        load.cache[load.resolve('connect-sqlite3')].exports = (session) => {
+          const Store = sessions(session);
+          return function ({ db, dir }) { return new Store({ table: 'login_sessions', db: new Database(dir + '/' + db) }); };
+        };`)}`,
+    },
+  },
 };
 
 /** The stores that an app empties itself as it starts, so nothing written there is looked for. */
