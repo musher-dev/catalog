@@ -1,0 +1,28 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: teal
+shows: Three sources on the left, and one answer written from them.
+draw:
+  - wire: [[2.6, 1.2], [3.5, 3]]
+  - wire: [[2.6, 3], [3.5, 3]]
+  - wire: [[2.6, 4.8], [3.5, 3]]
+  - block: [0.6, 0.7]
+    size: [2, 1.1, 0.3]
+    of: white
+    repeat: 3
+    step: [0, 1.8]
+  - ink: [0.95, 1.25, 0.3]
+    length: 1.2
+    repeat: 3
+    step: [0, 1.8]
+  - block: [3.5, 1.1]
+    size: [3.9, 3.8, 0.45]
+    of: bright
+  - ink: [3.9, 1.8, 0.45]
+    length: 3
+    repeat: 4
+    step: [0, 0.6]
+  - block: [3.9, 4.1, 0.45]
+    size: [0.5, 0.45, 0.12]
+    of: light
+    repeat: 3
+    step: [0.75, 0]

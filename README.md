@@ -45,18 +45,19 @@ marks with `TODO` what only a person can write. Then:
 
 1. Fill in each `TODO`, and add an icon, with its lines in [ICONS.md](ICONS.md) and
    [NOTICE](NOTICE).
-2. Run `task og:build`, then `task test:item -- my-app` until it passes.
-3. Run `task sync`, then `task check`, and open a pull request with this one item.
+2. Design its [cover](docs/covers.md) in `cover.yaml`, and run `task covers:build -- my-app`.
+3. Run `task og:build`, then `task test:item -- my-app` until it passes.
+4. Run `task sync`, then `task check`, and open a pull request with this one item.
 
 ## Change an item
 
 | To change | Do this |
 | --- | --- |
-| A listing's words or icon | Edit it, then run `task sync` |
+| A listing's words, icon or cover | Edit it, then run `task sync` |
 | A blueprint, or a component of one app | Edit it, raise its `metadata.revision` and the blueprint's, then run `task sync` |
 | A database or cache that apps share | Edit it in [`listings/components/`](listings/components/README.md), then run `task sync`. It updates each app and raises the revisions |
 
-`task sync` writes the preview cards, the lists in the READMEs, the copies of
+`task sync` writes the covers, the preview cards, the lists in the READMEs, the copies of
 shared components and `revisions.json`. Before you change a released item, read
 [what breaks a running deployment](docs/authoring.md#changing-a-released-item).
 

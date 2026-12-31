@@ -1,0 +1,28 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: green
+shows: A drawn workflow on the left, and the three ways it can be called on the right.
+draw:
+  - block: [0.5, 0.5]
+    size: [4.2, 5, 0.22]
+    of: deep
+  - wire: [[1.5, 1.6, 0.22], [3.3, 2.9, 0.22], [1.7, 4.4, 0.22]]
+  - block: [1, 1.1, 0.22]
+    size: [1.1, 1, 0.4]
+    of: white
+  - block: [2.8, 2.4, 0.22]
+    size: [1.1, 1, 0.4]
+    of: light
+  - block: [1.1, 3.9, 0.22]
+    size: [1.1, 1, 0.4]
+    of: white
+  - wire: [[4.7, 3], [5.4, 3]]
+  - wire: [[5.4, 1.2], [5.4, 4.8]]
+  - block: [5.6, 0.7]
+    size: [1.8, 1.1, 0.4]
+    of: bright
+    repeat: 3
+    step: [0, 1.75]
+  - ink: [5.95, 1.25, 0.4]
+    length: 1
+    repeat: 3
+    step: [0, 1.75]

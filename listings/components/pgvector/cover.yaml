@@ -1,0 +1,39 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: violet
+shows: Ordinary tables below, and a layer of points on top to search by likeness.
+draw:
+  - block: [1.1, 0.9]
+    size: [5.8, 4.2, 0.34]
+    of: bright
+    repeat: 2
+    step: [0, 0, 0.44]
+  - block: [1.1, 0.9, 0.88]
+    size: [5.8, 4.2, 0.14]
+    of: white
+  - block: [1.6, 1.4, 1.02]
+    size: [0.4, 0.4, 0.3]
+    of: grey
+  - block: [2.6, 2, 1.02]
+    size: [0.4, 0.4, 0.5]
+    of: grey
+  - block: [5.9, 1.4, 1.02]
+    size: [0.4, 0.4, 0.4]
+    of: grey
+  - block: [3.6, 2.4, 1.02]
+    size: [0.4, 0.4, 0.9]
+    of: light
+  - block: [4.9, 1.8, 1.02]
+    size: [0.4, 0.4, 0.3]
+    of: grey
+  - block: [1.7, 3.9, 1.02]
+    size: [0.4, 0.4, 0.4]
+    of: grey
+  - block: [4.4, 3.1, 1.02]
+    size: [0.4, 0.4, 1]
+    of: light
+  - block: [3.5, 3.5, 1.02]
+    size: [0.4, 0.4, 0.8]
+    of: light
+  - block: [5.9, 3.8, 1.02]
+    size: [0.4, 0.4, 0.5]
+    of: grey

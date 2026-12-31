@@ -1,0 +1,20 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: pink
+shows: One step passes work to two more, and both feed the last.
+draw:
+  - wire: [[2, 3], [3.6, 1.6]]
+  - wire: [[2, 3], [3.6, 4.4]]
+  - wire: [[5, 1.6], [6.2, 3]]
+  - wire: [[5, 4.4], [6.2, 3]]
+  - block: [3.5, 0.9]
+    size: [1.4, 1.4, 0.6]
+    of: white
+  - block: [0.7, 2.3]
+    size: [1.4, 1.4, 0.75]
+    of: bright
+  - block: [3.5, 3.7]
+    size: [1.4, 1.4, 0.6]
+    of: white
+  - block: [6.1, 2.3]
+    size: [1.4, 1.4, 0.75]
+    of: light

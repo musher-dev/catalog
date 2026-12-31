@@ -1,0 +1,33 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: green
+shows: A gateway to four providers, with its keys and budgets stored beside it.
+draw:
+  - wire: [[3.6, 2.2], [5.8, 1]]
+    dashed: true
+  - wire: [[3.6, 2.2], [5.8, 2.4]]
+    dashed: true
+  - wire: [[3.6, 2.2], [5.8, 3.7]]
+    dashed: true
+  - wire: [[3.6, 2.2], [5.8, 5.1]]
+    dashed: true
+  - wire: [[2.5, 2.2], [1.5, 4.6]]
+  - wire: [[2.5, 2.2], [3.9, 4.6]]
+  - block: [1.7, 1.1]
+    size: [1.9, 1.9, 1]
+    of: bright
+  - block: [2.15, 1.55, 1]
+    size: [1, 1, 0.14]
+    of: white
+  - block: [0.6, 3.9]
+    size: [1.7, 1.5, 0.3]
+    of: light
+    repeat: 3
+    step: [0, 0, 0.38]
+  - block: [3.1, 4.2]
+    size: [1.7, 1.1, 0.35]
+    of: white
+  - block: [5.8, 0.5]
+    size: [1.6, 0.95, 0.5]
+    of: outside
+    repeat: 4
+    step: [0, 1.36]

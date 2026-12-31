@@ -1,0 +1,46 @@
+# Drawn into cover.png by `task covers:build`. How to design one: docs/covers.md
+color: blue
+shows: Two weeks of visits, day by day, with the goal line behind them.
+draw:
+  - ink: [0.6, 1.2]
+    length: 6.8
+    of: colour
+  - block: [0.65, 1.7]
+    size: [0.46, 1.9, 0.5]
+    of: bright
+  - block: [1.33, 1.7]
+    size: [0.46, 1.9, 0.7]
+    of: bright
+  - block: [2.01, 1.7]
+    size: [0.46, 1.9, 0.6]
+    of: bright
+  - block: [2.69, 1.7]
+    size: [0.46, 1.9, 0.95]
+    of: bright
+  - block: [3.37, 1.7]
+    size: [0.46, 1.9, 1.2]
+    of: bright
+  - block: [4.05, 1.7]
+    size: [0.46, 1.9, 0.8]
+    of: bright
+  - block: [4.73, 1.7]
+    size: [0.46, 1.9, 0.9]
+    of: bright
+  - block: [5.41, 1.7]
+    size: [0.46, 1.9, 1.7]
+    of: light
+  - block: [6.09, 1.7]
+    size: [0.46, 1.9, 1.4]
+    of: bright
+  - block: [6.77, 1.7]
+    size: [0.46, 1.9, 1.1]
+    of: bright
+  - block: [0.65, 4.3]
+    size: [2, 1, 0.2]
+    of: white
+    repeat: 3
+    step: [2.36, 0]
+  - ink: [1, 4.8, 0.2]
+    length: 1.1
+    repeat: 3
+    step: [2.36, 0]
