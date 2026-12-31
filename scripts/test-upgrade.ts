@@ -116,6 +116,9 @@ function databases(run: Run, plan: Plan, write: boolean): State {
       for (const database of all) add(counted(query(database, ROWS), `${node}/${database}`));
       if (write) query('postgres', 'CREATE TABLE upgrade_mark(v int); INSERT INTO upgrade_mark VALUES (1)');
       state.marks.set(`${node} (PostgreSQL)`, query('postgres', 'SELECT v FROM upgrade_mark'));
+      // An image on another C library sorts text otherwise, and an index made before it misses rows.
+      const resorted = 'SELECT count(*) FROM pg_database WHERE datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)';
+      state.marks.set(`${node} (databases sorted by other rules)`, query('postgres', resorted));
     }
     if (has('mariadbd')) {
       const query = (sql: string): string => sh('mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -N', sql);
