@@ -24,8 +24,8 @@ being told.
   `listings/apps/` and `listings/components/`, an app's copy of a component under
   `listings/components/`, and `revisions.json`.
 - **Start an app with `task listing:new`,** not from a copy of another one.
-- **Vendored, never hand-edited:** `vendor/specifications/` and the styles
-  `.config/prose/vendor.lock` and `copied.lock` record.
+- **Vendored, never hand-edited:** `vendor/specifications/` and the styles that
+  `.config/prose/styles.lock` records.
 - **`feat` or `fix` for any change to an item.** No other type opens a release.
   Removing an item is breaking: mark the title with `!`.
 - **Written by release-please, never hand-edited:** `CHANGELOG.md`, the version in

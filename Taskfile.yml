@@ -246,7 +246,7 @@ tasks:
   check:shell:
     desc: Lint the prose lint's copy check and the images' scripts with shellcheck
     cmds:
-      - shellcheck -x -S style scripts/check-prose-styles.sh harnesses/images/build.sh
+      - shellcheck -x -S style harnesses/images/build.sh
       - shellcheck -x -S style -e SC2329 harnesses/images/launcher/*.sh harnesses/images/docker/install-chromium.sh
 
   check:docker:
@@ -294,9 +294,14 @@ tasks:
   # ===========================================================================
 
   lint:prose:vendor:check:
-    desc: Check the copied Vale styles against .config/prose/vendor.lock and copied.lock (offline)
+    desc: Check the copied Vale styles against .config/prose/styles.lock (offline)
     cmds:
-      - scripts/check-prose-styles.sh
+      - node --disable-warning=ExperimentalWarning scripts/prose-styles.ts check
+
+  lint:prose:vendor:
+    desc: Copy the Vale rules that vale.ini turns on again, from the releases it names (network)
+    cmds:
+      - node --disable-warning=ExperimentalWarning scripts/prose-styles.ts vendor
 
   lint:prose:
     desc: Lint listing prose with Vale; only errors fail (.config/prose/vale.ini)
