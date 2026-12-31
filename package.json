@@ -1,6 +1,6 @@
 {
   "name": "@musher/catalog-content",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Conformance tests for the platform-curated Musher catalog corpus.",
   "license": "Apache-2.0",

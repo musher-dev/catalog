@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.4](https://github.com/musher-dev/catalog-content/compare/v0.2.3...v0.2.4) (2026-12-31)
+
+
+### Features
+
+* **listings:** add Umami, web analytics without cookies ([#242](https://github.com/musher-dev/catalog-content/issues/242)) ([f1a6f8f](https://github.com/musher-dev/catalog-content/commit/f1a6f8f9d3b2d9f37ba044768d9c1cd445ae30ce))
+* **models:** offer gpt-oss 20B on vLLM ([#244](https://github.com/musher-dev/catalog-content/issues/244)) ([a5ad90a](https://github.com/musher-dev/catalog-content/commit/a5ad90a7a5cf6b364107bb67a9fee6bb8913cad3))
+
+
+### Bug Fixes
+
+* **listings:** read Matomo visitors' own addresses ([#243](https://github.com/musher-dev/catalog-content/issues/243)) ([dcfc7b0](https://github.com/musher-dev/catalog-content/commit/dcfc7b0da765f77f5721fd93ebe5d9338856f5a8))
+
 ## [0.2.3](https://github.com/musher-dev/catalog-content/compare/v0.2.2...v0.2.3) (2026-12-31)
 
 
