@@ -1,13 +1,21 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: Flowise low-code LLM flow builder, storing flows and credentials on one volume.
 spec:
   type: SERVICE
   workload:
     source:
       image: flowiseai/flowise:3.1.4
+    # The image's own entrypoint is `flowise start`. This is the same program
+    # with the file below loaded before it.
+    entrypoint:
+      - node
+      - --require
+      - /etc/musher/sessions.cjs
+      - /usr/local/lib/node_modules/flowise/bin/run
+      - start
     endpoints:
       primary:
         targetPort: 3000
@@ -58,6 +66,27 @@ spec:
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 3
+    files:
+      # The image holds connect-sqlite3 0.9.17, where Flowise keeps who is
+      # signed in. That release takes an open database only, and Flowise gives
+      # it a file's name, so the server ends with "this.db.exec is not a
+      # function" before it listens. This opens the file for it. 0.9.18 takes
+      # both again, so this and the entrypoint can go once an image holds it.
+      sessions:
+        path: /etc/musher/sessions.cjs
+        mode: "0444"
+        content:
+          value: |
+            const { createRequire } = require('node:module');
+            const load = createRequire('/usr/local/lib/node_modules/flowise/package.json');
+            const { Database } = load('sqlite3');
+            const sessions = load('connect-sqlite3');
+            load.cache[load.resolve('connect-sqlite3')].exports = (session) => {
+              const Store = sessions(session);
+              return function ({ db, dir, ...options }) {
+                return new Store({ ...options, db: new Database(`${dir}/${db}`) });
+              };
+            };
     volumes:
       data:
         minSizeGiB: 5
