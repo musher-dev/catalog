@@ -25,13 +25,12 @@ spec:
       providers.
 
     ## What you'll be asked for
-    A **language model**, chosen once. It defaults to your organization's
-    model connection. The address, the credential and the model name travel
-    together as a single connection, so Open WebUI can never end up holding a
-    key from one provider beside an address from another. Anything speaking the
-    OpenAI chat-completions protocol with streaming and tool calls will do,
-    including an engine you run yourself, as long as it also lists its models
-    at `/models`.
+    A **language model**, chosen once. It is your organization's model
+    connection unless you choose another. That connection can be Musher's model
+    gateway, a hosted provider, or an engine you run yourself. An Ollama server
+    works through its `/v1` address. The API has to speak the OpenAI
+    chat-completions protocol with streaming and tool calls, and list its
+    models at `/models`.
 
     Open WebUI saves that connection into its own settings the first time it
     starts, and uses the saved copy from then on. Changing your organization's
@@ -40,22 +39,22 @@ spec:
     **Admin Settings → Connections**.
 
     ## Defaults
-    A single container of `ghcr.io/open-webui/open-webui:v0.13.3` on 1 vCPU and
-    2 GiB, with the web UI on port 8080 behind the platform's HTTPS edge and the
-    platform's sign-in. Open WebUI signs people in through the platform's OpenID
-    Connect provider, so there is no second password: each person's account
-    carries their verified email and name, and the first person to sign in
-    becomes the admin. Password sign-in is off. On a deployment upgraded from an
-    earlier version, an existing account is taken over by the person who signs
-    in with the same verified email, chats included. The chat-completion, model
-    and embedding APIs stay reachable without signing in, for clients using an
-    Open WebUI API key. API keys are on for admins on new deployments, and other
-    users need the permission granted; on an upgraded one, an admin turns them
-    on in Settings. The native Ollama integration is off; point the connection
-    at an Ollama server's `/v1` URL instead. A session-token signing key is
-    auto-generated, and an 8 GiB persistent volume mounted at
-    `/app/backend/data` keeps accounts, chats, and uploaded documents across
-    restarts.
+    One container on 1 vCPU and 2 GiB. An 8 GiB volume keeps accounts, chats
+    and uploaded documents across restarts. Open WebUI's native Ollama
+    integration is off, so an Ollama server goes in the model connection.
+
+    ## Access and security
+    Open WebUI signs people in through Musher, so there is no second password:
+    each person's account carries their verified email and name, and the first
+    person to sign in becomes the admin. Password sign-in is off. On a
+    deployment upgraded from an earlier version, an existing account is taken
+    over by the person who signs in with the same verified email, chats
+    included.
+
+    The chat-completion, model and embedding APIs stay reachable without
+    signing in, for clients using an Open WebUI API key. API keys are on for
+    admins on new deployments, and other users need the permission granted; on
+    an upgraded one, an admin turns them on in Settings.
 
     ## Licence
     Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
@@ -74,10 +73,10 @@ spec:
   faqs:
     - question: Can I connect Open WebUI on Musher to my own model or to Ollama?
       answer: >-
-        Yes, through the **Language model** connection, which defaults to your organization's. It
-        must speak the OpenAI chat-completions protocol with streaming and tool calls and list its
-        models at `/models`. The native Ollama integration is off, so point the connection at an
-        Ollama server's `/v1` URL.
+        Yes, through the **Language model** connection, which is your organization's by default and
+        can be Musher's model gateway. The API must speak the OpenAI chat-completions protocol with
+        streaming and tool calls and list its models at `/models`. For Ollama, use the server's
+        `/v1` address, since the native Ollama integration is off.
     - question: Why doesn't Open WebUI pick up a change to my organization's model connection?
       answer: >-
         Open WebUI saves the connection into its own settings the first time it starts and uses

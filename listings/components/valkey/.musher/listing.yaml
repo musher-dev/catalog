@@ -25,17 +25,14 @@ spec:
       want a permissively licensed server behind it.
 
     ## Defaults
-    Single-container deployment of `valkey/valkey:9.1.3-alpine` listening on
-    the standard port 6379 as a private TCP endpoint, reachable by your other
-    workloads and not by the public internet. The server runs with
-    append-only-file persistence enabled, journaling writes to the 5 GiB
-    persistent volume mounted at `/data` so data survives restarts. The one
-    thing you set at deploy is the password. The component sets no compute
-    size: the blueprint or deployment that runs it chooses one.
+    One container of Valkey 9. Your other workloads can reach it, and the
+    public internet cannot. Valkey writes every change to a 5 GiB volume, so
+    data survives restarts. The one thing you set at deploy is the password.
+    The component sets no compute size: the blueprint or deployment that runs
+    it chooses one.
 
-    The component publishes the same outputs as the Redis component,
-    `address`, `hostname` and `port`, so a blueprint can switch a node
-    between the two without rewiring its consumers.
+    It can take the place of the Redis component in a blueprint, and the other
+    way round.
 
     ## Access and security
     Valkey requires a **password**. You set it when you deploy, and you can
@@ -49,8 +46,8 @@ spec:
     reach it.
 
     ## Limitations
-    This is the plain Valkey server. The JSON, Bloom and Search modules ship
-    in the separate `valkey-bundle` image and are not loaded here.
+    This is the plain Valkey server. The JSON, Bloom and Search modules are
+    not included.
   gettingStarted: |
     1. Reveal the password on the deployment's Deployment tab.
     2. Connect from another of your workloads on port 6379 with any Redis
@@ -60,12 +57,10 @@ spec:
     - question: Does Valkey work with Redis clients?
       answer: >-
         Yes. Valkey speaks the Redis protocol and its commands, so Redis clients and `redis://` URLs
-        work unchanged. It publishes the same outputs as the Redis component, so a blueprint can
-        switch between the two without rewiring.
+        work unchanged. In a blueprint, it can take the place of the Redis component.
     - question: Does Valkey include the JSON, Bloom or Search modules?
       answer: >-
-        No. This is the plain Valkey server. Those modules ship in the separate `valkey-bundle`
-        image and are not loaded.
+        No. This is the plain Valkey server, and those modules are not included.
   alternatives:
     - listingRef: redis
   category: DATABASES
