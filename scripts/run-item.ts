@@ -25,8 +25,8 @@ export type Component = {
   contract?: { inputs?: Record<string, Input>; outputs?: Record<string, { from: Source }> };
   workload?: {
     source: { image: string };
+    entrypoint?: string[];
     command?: string[];
-    args?: string[];
     endpoints?: Record<string, { targetPort: number }>;
     volumes?: Record<string, { mountPath: string }>;
     files?: Record<string, { path: string; mode?: string; content?: { value?: string; template?: string } }>;
@@ -232,7 +232,8 @@ export class Run {
       const { workload } = component;
       if (workload === undefined) continue;
       const started = Date.now();
-      const [entrypoint, ...rest] = workload.command ?? [];
+      // A command goes to the image's entrypoint, as with `docker run <image> <command>`.
+      const [entrypoint, ...rest] = workload.entrypoint ?? [];
       const container = this.container(name);
       const volumes = Object.entries(workload.volumes ?? {}).flatMap(([volume, { mountPath }]) => {
         must(['volume', 'create', '--label', this.#label, this.volume(name, volume)]);
@@ -241,7 +242,7 @@ export class Run {
       const environment = Object.entries(environmentOf(plan, name, values)).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
       const create = ['create', '--name', container, '--hostname', name, '--network-alias', name, ...on, '--memory', this.#memory, '--restart', component.type === 'JOB' ? 'no' : 'on-failure:20'];
       if (entrypoint !== undefined) create.push('--entrypoint', entrypoint);
-      must([...create, ...volumes, ...environment, workload.source.image, ...rest, ...(workload.args ?? [])]);
+      must([...create, ...volumes, ...environment, workload.source.image, ...rest, ...(workload.command ?? [])]);
       for (const { path: target, content } of Object.values(workload.files ?? {})) {
         const text = content?.value ?? filled(content?.template ?? '', () => '');
         const local = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'item-file-')), path.basename(target));
