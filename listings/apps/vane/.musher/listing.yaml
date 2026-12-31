@@ -40,17 +40,14 @@ spec:
     Nothing else: Vane has no password or secret of its own to generate.
 
     ## Defaults
-    One container runs `itzcrazykns1337/vane:v1.12.2` (MIT), pinned by
-    digest, on port 3000 behind the platform's HTTPS edge, on 2 vCPU and 4
-    GiB. It is the full image, which bundles SearXNG with its JSON results
-    format turned on; that instance listens only inside the container.
-
-    A 5 GiB volume at `/home/vane/data` holds Vane's settings
-    (`config.json`), the chat library (SQLite) and uploaded files.
+    Vane runs in one container on 2 vCPU and 4 GiB of memory, with its own
+    SearXNG inside. Nothing outside the container reaches that search engine.
+    Vane is MIT-licensed. 5 GiB of storage holds its settings, the chat
+    library and uploaded files.
 
     The language model's address and key reach Vane from the connection, and
-    it lists them as a connection named **OpenAI**. Vane cannot read a model
-    name from its environment, so you add the model once in its setup screen
+    it lists them as a connection named **OpenAI**. Vane doesn't take a model
+    name when it is deployed, so you add the model once in its setup screen
     (Getting started, step 2). Embeddings need no second connection: Vane's
     built-in Transformers provider runs `all-MiniLM-L6-v2` on the CPU inside
     the container, and Vane picks it on its own when no other embedding
@@ -59,7 +56,7 @@ spec:
     ## Access and security
     Vane has no accounts and no sign-in of its own, so the deployment's URL
     sits behind Musher sign-in: only members of your organization reach it,
-    and Vane receives no identity from the platform. Inside, every member is
+    and Musher passes no identity on to Vane. Inside, every member is
     equal. They share one chat library and one settings screen, and anyone
     who opens the settings can read the connection's API key, change it, or
     add other model providers. Deploy it for a team that may share those.
@@ -76,10 +73,10 @@ spec:
     - The embedding model is downloaded from Hugging Face the first time it
       is used, about 90 MB, so the first question about an uploaded file
       waits for it.
-    - One replica: the chat library is a SQLite file on one volume.
-    - Upstream moves slowly: v1.12.2, from April 2026, is its newest
-      release, and the bundled SearXNG is whichever version was current when
-      that image was built.
+    - One replica: the chat library is a single SQLite file.
+    - Upstream moves slowly: the release here, from April 2026, is its
+      newest, and the bundled SearXNG is whichever version was current when
+      upstream built it.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. After a short
        welcome, Vane's setup screen shows **Manage Connections**, where a
@@ -99,8 +96,8 @@ spec:
   faqs:
     - question: Does Vane need a GPU?
       answer: >-
-        No. Vane runs on 2 vCPU and 4 GiB (`general.standard.small`). The language model is reached
-        through your organization's connection, and the `all-MiniLM-L6-v2` embedding model runs on
+        No. Vane runs on 2 vCPU and 4 GiB of memory. The language model is reached through
+        your organization's connection, and the `all-MiniLM-L6-v2` embedding model runs on
         the CPU inside the container.
     - question: Which language models work with Vane?
       answer: >-
@@ -109,9 +106,8 @@ spec:
         reliable tool calls or structured output fail at the classification or research step.
     - question: Where does Vane keep its chats and uploaded files?
       answer: >-
-        On a 5 GiB volume at `/home/vane/data`, which holds the settings (`config.json`), the chat
-        library in SQLite and uploaded files. Every member of your organization shares that one
-        library.
+        In 5 GiB of storage, which holds the settings, the chat library in SQLite and
+        uploaded files. Every member of your organization shares that one library.
     - question: How do I sign in to Vane on Musher?
       answer: >-
         Through Musher sign-in: Vane has no accounts of its own, so only members of your organization

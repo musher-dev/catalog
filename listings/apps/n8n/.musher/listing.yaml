@@ -28,13 +28,11 @@ spec:
       webhook endpoints on your own domain.
 
     ## Defaults
-    Single-container deployment of `n8nio/n8n:2.46.7` on 1 vCPU and 1 GiB,
-    with the web UI on port 5678 behind the platform's HTTPS edge and the
-    platform's sign-in: only people allowed into this deployment reach the
-    editor.
-    Webhooks, forms, MCP triggers, the public API (`/api`, with an n8n API
-    key) and the instance MCP server stay reachable without signing in, so
-    the services that call them keep working.
+    One instance runs the editor and every execution, on 1 vCPU and 1 GiB. Only
+    people allowed into this deployment reach the editor: Musher signs them in
+    first. Webhooks, forms, MCP triggers, the public API (with an n8n API key)
+    and the instance MCP server stay reachable without signing in, so the
+    services that call them keep working.
 
     There is no setup screen. The owner account is the person who installed
     the deployment: it signs in with their verified email and the generated
@@ -42,12 +40,10 @@ spec:
     owner on every start and doesn't let its email or password be changed
     inside n8n, and upgrading an existing deployment replaces an owner set
     up by hand with the deployer's email and the generated password.
-    Webhook, editor and host URLs are taken from this deployment's own
-    public https address, so webhook URLs are right the first time. The
-    readiness probe waits for `/healthz/readiness`, so first boot reports ready only after
-    database migrations finish. A 4 GiB persistent volume mounted at
-    `/home/node/.n8n` keeps workflows, credentials, and execution history
-    across restarts.
+
+    Webhook links use this deployment's own public address, so they are right
+    the first time. 4 GiB of storage keeps workflows, credentials and
+    execution history across restarts.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Sign in to n8n with your Musher email and the **Owner password** from
@@ -69,14 +65,13 @@ spec:
         generated **Owner password**.
     - question: Do n8n webhooks work without a Musher sign-in?
       answer: >-
-        Yes. Webhooks, forms, MCP triggers, the public API (`/api`, with an n8n API key) and the
-        instance MCP server stay reachable without signing in; the editor is behind Musher's
-        sign-in. Webhook URLs already use the deployment's own https address.
+        Yes. Webhooks, forms, MCP triggers, the public API (with an n8n API key) and the
+        instance MCP server stay reachable without signing in; the editor is behind
+        Musher's sign-in. Webhook URLs already use the deployment's own https address.
     - question: Where does n8n keep workflows and credentials on Musher?
       answer: >-
-        On a 4 GiB volume mounted at `/home/node/.n8n`, which keeps workflows, credentials and
-        execution history across restarts. The container runs `n8nio/n8n:2.46.7` on
-        `general.economy.nano` (1 vCPU, 1 GiB).
+        In 4 GiB of storage that belongs to the deployment, which keeps workflows,
+        credentials and execution history across restarts.
     - question: What licence is n8n under?
       answer: >-
         The Sustainable Use License, with enterprise features under n8n's own

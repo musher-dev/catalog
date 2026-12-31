@@ -25,37 +25,27 @@ spec:
     - You want an API or agent to queue posts for review and publishing.
 
     ## Defaults
-    Four containers and a one-time setup job, upstream's Docker Compose setup
-    without its developer tools:
+    Postiz has 2 vCPU and 4 GiB of memory for its web interface, its API and
+    the workers that publish posts. A private PostgreSQL database, a Redis
+    cache and a Temporal server run beside it. Storage is 10 GiB for uploaded
+    media, 10 GiB for the database and 5 GiB for the cache.
 
-    - **Postiz**: `ghcr.io/gitroomhq/postiz-app:v2.26.0` on 2 vCPU and
-      4 GiB, served on port 5000 behind the platform's HTTPS edge and
-      sign-in. One container runs the web UI, the API and the workers that
-      publish posts. Uploaded media is stored on a 10 GiB volume.
-    - **Database**: a private PostgreSQL 17 server on 1 vCPU and 1 GiB, with
-      a 10 GiB volume. It holds Postiz's data and Temporal's two databases.
-    - **Cache**: a private Redis 8 server on 1 vCPU and 1 GiB, behind a
-      password, with a 5 GiB volume.
-    - **Temporal**: `temporalio/server:1.32.2` on 1 vCPU and 2 GiB, private.
-      Postiz runs each scheduled post as a Temporal workflow, so a post due
-      while Postiz restarts is still published when it comes back.
-    - **Setup job**: `temporalio/admin-tools:1.32.2` creates Temporal's
-      databases and its `default` namespace. It runs again on every update
-      and changes only what is missing.
+    Postiz runs each scheduled post as a Temporal workflow, so a post due
+    while Postiz restarts is still published when it comes back.
 
     The database and Redis passwords and Postiz's session secret are
     generated. You can reveal the two passwords on the Deployment tab.
 
     ## Access and security
-    Postiz is behind the platform's sign-in, and then Postiz's own accounts.
+    Postiz is behind Musher's sign-in, and then Postiz's own accounts.
     Anyone you let into the deployment can create a Postiz account, unless you
     set **Refuse new sign-ups** to Yes when you deploy. Postiz then accepts
     the first account and refuses every later one, an invited teammate's
-    included. Two routes skip the platform's sign-in:
+    included. Two things stay reachable without Musher's sign-in:
 
-    - `/uploads`: the images and videos in your posts. Social networks fetch
-      them from here when Postiz publishes, and the file names are random.
-    - `/api/public`: Postiz's public API, which checks its own API key.
+    - The images and videos in your posts. Social networks fetch them from
+      here when Postiz publishes, and the file names are random.
+    - Postiz's public API, which checks its own API key.
 
     ## Limitations
     - LinkedIn needs a developer app of your own, which LinkedIn reviews.
@@ -108,13 +98,13 @@ spec:
         people allowed into the deployment reach the sign-up page.
     - question: Why does Postiz run a Temporal server?
       answer: >-
-        Postiz runs each scheduled post as a Temporal workflow (`temporalio/server:1.32.2`), so a
-        post due while Postiz restarts is still published when it comes back. Temporal's own web
-        UI isn't included.
+        Postiz runs each scheduled post as a Temporal workflow, so a post due while Postiz
+        restarts is still published when it comes back. Temporal's own web UI isn't
+        included.
     - question: Where does Postiz store uploaded media?
       answer: >-
-        On a 10 GiB volume, served at `/uploads` without Musher's sign-in so social networks can
-        fetch it when Postiz publishes. File names are random.
+        In 10 GiB of storage. Social networks fetch it when Postiz publishes, so it is
+        reachable without Musher's sign-in, and file names are random.
   alternatives:
     - name: Buffer
       url: https://buffer.com

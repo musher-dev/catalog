@@ -26,13 +26,11 @@ spec:
       on the same flow.
 
     ## Defaults
-    A single container runs `langflowai/langflow:1.13.1` with the web UI on
-    port 7860, behind the platform's HTTPS edge and sign-in, on 1 vCPU and
-    2 GiB of memory. Langflow stores its data in SQLite, which suits
-    personal and small-team use. The Postgres path is documented upstream
-    but not configured here. A 5 GiB volume at `/app/langflow` holds the
-    config, the database and local knowledge bases, so they survive
-    container recreation.
+    Langflow runs as one container on 1 vCPU and 2 GiB of memory. It stores
+    its data in SQLite, which suits personal and small-team use. The Postgres
+    path is documented upstream but not configured here. 5 GiB of storage
+    holds the settings, the database and local knowledge bases, so they
+    survive a restart.
 
     Model providers are added as API keys inside Langflow. This deployment
     does not connect one for you. A separate generated secret key encrypts
@@ -42,11 +40,10 @@ spec:
     ## Access and security
     Signed-in people reach Langflow already signed in. It verifies the
     platform's signed assertion and creates each person an ordinary account,
-    with their email and name, the first time they arrive. The flow-running
-    API (`/api/v1/run`, webhooks and `/api/v1/responses`) stays reachable
-    without signing in to Musher, for API clients, and Langflow still
-    requires one of its API keys there. MCP clients must go through the
-    sign-in.
+    with their email and name, the first time they arrive. The API that runs
+    flows, webhooks included, stays reachable without signing in to Musher,
+    for API clients, and Langflow still requires one of its API keys there.
+    MCP clients must go through the sign-in.
 
     Those accounts are never Langflow admins. The admin account is still
     the admin username (default `admin`) with the generated password from
@@ -56,9 +53,9 @@ spec:
 
     ## Upgrades
     Langflow 1.13 stores local Knowledge in SQLite instead of Chroma. Earlier
-    versions of this listing kept local knowledge bases off the volume, so a
-    base created before this version does not survive the upgrade and has to
-    be rebuilt. Flows that use the Chroma DB or Local DB components have to
+    versions of this listing did not keep local knowledge bases, so a base
+    created before this version does not survive the upgrade and has to be
+    rebuilt. Flows that use the Chroma DB or Local DB components have to
     move to a knowledge base or a remote vector store. Going back to 1.12
     needs a database backup taken before the upgrade, so at least export your
     projects first. The upgrade stops at startup if two usernames differ only
@@ -86,12 +83,13 @@ spec:
         afterwards; editing either value later does not update it.
     - question: Can I call a Langflow flow from outside without signing in to Musher?
       answer: >-
-        Yes. `/api/v1/run`, webhooks and `/api/v1/responses` skip Musher's sign-in, and Langflow
-        still requires one of its own API keys there. MCP clients must go through the sign-in.
+        Yes. The API that runs flows, webhooks included, skips Musher's sign-in, and
+        Langflow still requires one of its own API keys there. MCP clients must go through
+        the sign-in.
     - question: Where does Langflow store its flows and knowledge bases?
       answer: >-
-        In SQLite, on a 5 GiB volume at `/app/langflow` that also holds the config and local
-        knowledge bases. Postgres is documented upstream but not configured here.
+        In SQLite, in the deployment's 5 GiB of storage, which also holds the settings and
+        local knowledge bases. Postgres is documented upstream but not configured here.
     - question: What changes when Langflow is upgraded to 1.13?
       answer: >-
         Local Knowledge moves from Chroma to SQLite, so a knowledge base from an earlier version of
