@@ -1,6 +1,5 @@
-# A language model whose weights are public, with the two engines that have served
-# it. The model accepts 262,144 tokens; each engine served 32,768 of them on one
-# 24 GiB accelerator.
+# A language model whose weights are public, with the engine that has served it. The
+# model accepts 262,144 tokens; vLLM served 65,536 of them.
 specVersion: v2
 kind: MODEL
 metadata:
@@ -32,10 +31,6 @@ spec:
       downloadGB: 8.04
       engines:
         vllm:
-          contextTokens: 32768
-          minAcceleratorMemoryGiB: 24
-          toolCallParser: hermes
-        sglang:
-          contextTokens: 32768
+          contextTokens: 65536
           minAcceleratorMemoryGiB: 24
           toolCallParser: hermes

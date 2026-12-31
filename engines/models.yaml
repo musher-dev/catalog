@@ -6,7 +6,8 @@
 # entry and runs on what the engine works out.
 #
 # `minGpuMemoryGiB` is the smallest card that holds the weights and the context
-# below. `testedOn` lists the engines that have served it on a Musher GPU. Offer a
+# below. The context is 64,000 or more, so an agent can use the model: Hermes Agent
+# refuses one that reads less. `testedOn` lists the engines that have served it on a Musher GPU. Offer a
 # model on an engine only once it is listed there.
 #
 # tests/engine-templates.test.ts holds the shape.
@@ -18,7 +19,7 @@ models:
     goodFor: Chat, summaries and simple tool use
     downloadGB: 8.04
     minGpuMemoryGiB: 24
-    contextLength: 32768
+    contextLength: 65536
     engines:
       vllm:
         model: Qwen/Qwen3-4B-Instruct-2507
@@ -28,9 +29,9 @@ models:
         model: Qwen/Qwen3-4B-Instruct-2507
         modelRevision: cdbee75f17c01a7cc42f958dc650907174af0554
         toolCallParser: hermes
+    # SGLang served it at 32,768 tokens, and has not been tried at this context.
     testedOn:
       - vllm
-      - sglang
   - id: gpt-oss-20b
     name: gpt-oss 20B
     author: OpenAI
@@ -38,7 +39,7 @@ models:
     goodFor: Harder questions, with its reasoning kept apart
     downloadGB: 13.8
     minGpuMemoryGiB: 24
-    contextLength: 32768
+    contextLength: 65536
     engines:
       vllm:
         model: openai/gpt-oss-20b
