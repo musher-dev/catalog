@@ -11,7 +11,7 @@ servers through one address and one token.
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
 | `cache` | `valkey/valkey:9.2.2-alpine` | 6379 | 5 GiB at `/data` | general.economy.nano | - |
-| `gateway` | `ghcr.io/ibm/mcp-context-forge:v1.1.4` | 4444 (public) | - | general.standard.small | - |
+| `gateway` | `ghcr.io/ibm/mcp-context-forge:v1.1.4` | 4444 (public) | - | general.standard.small | `db`, `cache` |
 
 <!-- /list -->
 

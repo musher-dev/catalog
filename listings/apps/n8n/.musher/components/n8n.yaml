@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 15
+  revision: 16
   description: n8n workflow automation, with its database and credentials on one volume.
 spec:
   type: SERVICE
@@ -35,22 +35,29 @@ spec:
             - /api
             - /mcp-server
     health:
-      readiness:
-        # /healthz/readiness answers 200 only once the DB is connected and
-        # migrated and server initialisation has finished (abstract-server.ts,
-        # n8n@2.46.7); bare /healthz answers as soon as the process is
-        # reachable, which would declare readiness before n8n can serve
-        # traffic (docs.n8n.io monitor-n8n).
+      # /healthz/readiness answers 200 only once the DB is connected and
+      # migrated and server initialisation has finished (abstract-server.ts,
+      # n8n@2.46.7); bare /healthz answers as soon as the process is
+      # reachable, which would declare readiness before n8n can serve
+      # traffic (docs.n8n.io monitor-n8n).
+      #
+      # n8n runs its migrations before that, on a small machine. The startup
+      # budget is 5 + 60 x 5 = 305 s.
+      startup:
         http:
           endpoint: primary
           path: /healthz/readiness
-        # n8n runs DB migrations before it becomes ready on a nano profile, so
-        # give the startup gate generous runway: 45s, then ten failures at the
-        # spec's default 10s period, about two and a half minutes in all.
-        initialDelaySeconds: 45
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 60
+      readiness:
+        http:
+          endpoint: primary
+          path: /healthz/readiness
         timeoutSeconds: 5
         successThreshold: 1
-        failureThreshold: 10
+        failureThreshold: 3
     volumes:
       data:
         minSizeGiB: 4

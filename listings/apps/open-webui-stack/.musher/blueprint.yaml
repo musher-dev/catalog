@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: open-webui-stack
-  revision: 7
+  revision: 8
   description: >-
     Open WebUI behind the platform's sign-in, signing viewers in through its
     OpenID Connect provider, with its own PostgreSQL (pgvector) for data and
@@ -74,6 +74,11 @@ spec:
           parameter: cachePassword
     web:
       componentRef: ./components/open-webui.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
       # The same profile as the `open-webui` item. Open WebUI loads PyTorch
       # and the all-MiniLM-L6-v2 embedding model into its one worker at
       # startup and idles near 1 GB; 2 GiB holds that and a document upload.

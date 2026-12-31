@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Metabase open-source BI server: dashboards, questions and SQL over your
     databases, with an MCP server for AI clients, keeping its own state in an
@@ -80,11 +80,8 @@ spec:
       # is 30 + 60 x 10 = 630 s. Readiness and liveness are suspended until it
       # passes.
       #
-      # Nothing makes `web` wait for `db`. In one live test (run zuxxw35f7)
-      # the container failed two minutes in, as `db` was only just becoming
-      # ready (the platform recorded no cause), and the platform restarted it;
-      # the deployment was ready 485 s after it was created. Another run, with
-      # `db` ready earlier, was ready in 282 s with no restart.
+      # The blueprint starts `web` after `db` is ready. Before it did, `web`
+      # failed once in a live deploy test while `db` was starting.
       startup:
         http:
           endpoint: primary

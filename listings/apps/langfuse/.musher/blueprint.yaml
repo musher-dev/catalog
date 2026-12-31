@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langfuse
-  revision: 8
+  revision: 9
   description: >-
     Langfuse web and worker on their own PostgreSQL, ClickHouse, Valkey and
     SeaweedFS, with an owner account and project API key created for the
@@ -114,6 +114,15 @@ spec:
           value: langfuse
     web:
       componentRef: ./components/langfuse-web.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: clickhouse
+          condition: READY
+        - node: cache
+          condition: READY
+        - node: blob
+          condition: READY
       # Upstream's floor for the web container is 2 CPU and 4 GiB (scaling
       # page): standard.small.
       compute:
@@ -231,6 +240,9 @@ spec:
           output: model
     worker:
       componentRef: ./components/langfuse-worker.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # Upstream's floor for the worker is 2 CPU and 4 GiB (scaling page):
       # standard.small.
       compute:

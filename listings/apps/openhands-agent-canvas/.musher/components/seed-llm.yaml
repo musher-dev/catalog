@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     One-shot job that writes the deployment's language-model connection into
     Agent Canvas as its active LLM profile, through the agent server's own API.
@@ -35,9 +35,9 @@ spec:
   # authoritative per rollout, not per container start. A restart alone
   # changes nothing, because the profile persists on the `state` volume. A
   # rotated or replaced connection arrives with the update that carries it,
-  # and that update reruns the job. v1 orders a job against nothing, so the
-  # job waits for the web node's /ready itself. A run that fails is not
-  # retried until the next rollout.
+  # and that update reruns the job. The blueprint starts the job after the web
+  # node is ready, and the job checks /ready itself as well. A run that fails
+  # is not retried until the next rollout.
   type: JOB
   workload:
     source:

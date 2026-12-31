@@ -11,8 +11,8 @@ databases that they connect to it.
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `metabase/metabase:v0.66.4.3` | 3000 (public) | - | general.standard.small | - |
-| `bootstrap-admin` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | - |
+| `web` | `metabase/metabase:v0.66.4.3` | 3000 (public) | - | general.standard.small | `db` |
+| `bootstrap-admin` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | `web` |
 
 <!-- /list -->
 
@@ -39,8 +39,6 @@ databases that they connect to it.
   not open for anyone outside. Embeds have the same limit.
 - **The liveness check does not ask the database.** A slow database takes Metabase out
   of use for a while, and does not restart it.
-- **`web` does not wait for `db`.** In one test it failed once while PostgreSQL was
-  starting, and the restart fixed it.
 - **Java may use 75% of the memory.** Its own default is a quarter, which leaves most of
   the machine unused.
 

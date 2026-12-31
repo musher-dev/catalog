@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: MariaDB relational database with a single persistent data volume, set up for Matomo.
 spec:
   type: SERVICE
@@ -22,6 +22,19 @@ spec:
       primary:
         targetPort: 3306
         protocol: TCP
+    health:
+      # The image's own check, over TCP: the temporary server that sets up an
+      # empty volume takes no connections there. A refused login counts as an
+      # answer, so the check needs no password.
+      readiness:
+        exec:
+          command:
+            - healthcheck.sh
+            - --connect
+        initialDelaySeconds: 3
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
     volumes:
       data:
         minSizeGiB: 10

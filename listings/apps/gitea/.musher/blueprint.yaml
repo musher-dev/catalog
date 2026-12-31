@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: gitea
-  revision: 6
+  revision: 7
   description: >-
     Gitea Git forge behind the platform's sign-in, on its own PostgreSQL, with
     an admin account for the deployer, members signing in through the
@@ -35,6 +35,9 @@ spec:
           value: gitea
     web:
       componentRef: ./components/gitea.yaml
+      startAfter:
+        - node: db
+          condition: READY
       # Upstream: "2 CPU cores and 1GB RAM is typically sufficient for small
       # teams/projects" (docs.gitea.com, Introduction). standard.nano gives
       # 2 GiB, headroom for `git gc` and large pushes, which spike memory, on
@@ -82,6 +85,9 @@ spec:
           parameter: dbPassword
     bootstrap:
       componentRef: ./components/bootstrap.yaml
+      startAfter:
+        - node: web
+          condition: READY
       # A shell loop and two short CLI runs.
       compute:
         profile: general.economy.nano

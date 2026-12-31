@@ -8,7 +8,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Sim's workflow editor, API and executor (Next.js on Bun), on an external
     PostgreSQL with pgvector and a Redis-compatible store, with a separate
@@ -65,11 +65,11 @@ spec:
     #    failure, cut to 300 bytes. If it fails, the sign-up page, behind the
     #    platform's sign-in, is the fallback.
     #
-    #    Not a one-shot JOB node: in catalog run ihc050a6e the platform never
-    #    ran a blueprint's unscheduled JOB node. The bootstrap starts from a
-    #    subshell that exits at once, so it is orphaned to PID 1. That is Bun
-    #    here, which does not reap it, so it stays as one zombie entry after
-    #    it ends; it holds no memory.
+    #    Not a one-shot JOB node, because the platform did not run one when
+    #    this was written. The bootstrap starts from a subshell that exits at
+    #    once, so it is orphaned to PID 1. That is Bun here, which does not
+    #    reap it, so it stays as one zombie entry after it ends; it holds no
+    #    memory.
     # 4. `env -u` keeps the owner's email and password, the raw parts of the
     #    URLs and the unstripped base URL out of the app's environment; only
     #    the background shell holds them.
@@ -251,11 +251,10 @@ spec:
       # 0.0.0.0 (docker/app.Dockerfile, v0.9.56), but a container runtime
       # sets HOSTNAME to the container's own name, and the server then
       # listens only on that name's address and not on 127.0.0.1, where the
-      # bootstrap above and the internal API base URL below call it. In
-      # catalog run wv5gy91ea the deployment was healthy (probes reach the
-      # replica's address) but the loopback bootstrap never created the
-      # account, which this explains; with the fix below, run yq9bcc90b created
-      # it. The input targets a name of its own and
+      # bootstrap above and the internal API base URL below call it. In a live
+      # deploy test the deployment was healthy, because probes reach the
+      # replica's address, but the bootstrap never created the account until
+      # this was fixed. The input targets a name of its own and
       # the shell in `command` exports it as HOSTNAME just before the server
       # starts, so it wins whichever of the image, the spec or the runtime
       # sets HOSTNAME.

@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: activepieces
-  revision: 5
+  revision: 6
   description: >-
     Activepieces community edition behind the platform's sign-in: app and a
     separate flow worker, on their own PostgreSQL with pgvector and Valkey, with
@@ -67,6 +67,11 @@ spec:
           parameter: queuePassword
     app:
       componentRef: ./components/activepieces-app.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: queue
+          condition: READY
       # Upstream sizes an app at 1 vCPU / 1 GB (production-setup.mdx). One
       # notch up for its first boot, which loads the whole API and runs over
       # 400 migrations, and for the piece metadata it keeps in memory.
@@ -131,10 +136,13 @@ spec:
           parameter: queuePassword
     worker:
       componentRef: ./components/activepieces-worker.yaml
+      startAfter:
+        - node: app
+          condition: READY
       # Upstream sizes a worker at 1 GB per concurrent job ("0.5 vCPU / 1 GB,
       # concurrency 1", production-setup.mdx). Two slots (the component's
-      # default) fit in 2 GiB: the idle worker held about 230 MiB in catalog
-      # run ihc050a6e.
+      # default) fit in 2 GiB: the idle worker held about 230 MiB in a live
+      # deploy test.
       compute:
         profile: general.standard.nano
       volumes:

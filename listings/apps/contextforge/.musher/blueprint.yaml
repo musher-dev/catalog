@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: contextforge
-  revision: 7
+  revision: 8
   description: >-
     IBM ContextForge MCP gateway behind the platform's sign-in, with its own
     Postgres for the registry and a password-protected Valkey cache.
@@ -52,6 +52,11 @@ spec:
           parameter: cachePassword
     gateway:
       componentRef: ./components/contextforge.yaml
+      startAfter:
+        - node: db
+          condition: READY
+        - node: cache
+          condition: READY
       # Upstream's Helm chart requests 768 MiB and limits the pod to 2 GiB and
       # 2 vCPUs for two gunicorn workers (charts/mcp-stack/values.yaml,
       # v1.1.1). general.standard.nano's 2 GB would sit exactly at that limit

@@ -28,33 +28,20 @@ const each = (anchors: readonly string[], exception: PolicyException): [string, 
 
 /** SERVICEs with no readiness probe, all of them databases or caches that answer no HTTP. */
 const NO_READINESS = [
-  'listings/apps/firecrawl/.musher/components/nuq-postgres.yaml#/spec/workload/health/readiness',
   'listings/apps/hermes-agent/.musher/components/pgvector.yaml#/spec/workload/health/readiness',
-  'listings/apps/matomo/.musher/components/mariadb.yaml#/spec/workload/health/readiness',
 ];
 
-/** Readiness delays that outlast the start they wait for. One with a startup probe already just drops it; the others need the probe first. */
-const READINESS_DELAY = [
-  'listings/apps/flowise/.musher/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'listings/apps/n8n-queue/.musher/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'listings/apps/n8n/.musher/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',
-  'listings/apps/voicestudio/.musher/components/voicestudio.yaml#/spec/workload/health/readiness/initialDelaySeconds',
+/** Jobs that set up a server's database and then need the server: neither can wait for all of the other. */
+const SETUP_JOBS = [
+  'listings/apps/postiz/.musher/blueprint.yaml#/spec/nodes/temporal-setup/startAfter',
+  'listings/apps/temporal/.musher/blueprint.yaml#/spec/nodes/schema-setup/startAfter',
 ];
 
-/** Comments citing an internal deploy-test run id. */
-const RUN_IDS = [
-  'listings/apps/activepieces/.musher/blueprint.yaml#',
-  'listings/apps/activepieces/.musher/components/activepieces-app.yaml#',
-  'listings/components/docling-serve/.musher/components/docling-serve.yaml#',
-  'listings/apps/firecrawl/.musher/components/firecrawl.yaml#',
-  'listings/apps/graphiti/.musher/components/graphiti-mcp.yaml#',
-  'listings/apps/graphiti/.musher/components/llm.yaml#',
-  'listings/apps/metabase/.musher/components/bootstrap-admin.yaml#',
-  'listings/apps/metabase/.musher/components/metabase.yaml#',
-  'listings/apps/sim/.musher/blueprint.yaml#',
-  'listings/apps/sim/.musher/components/sim-app.yaml#',
-  'listings/apps/sim/.musher/components/sim-realtime.yaml#',
-  'listings/components/text-embeddings-inference/.musher/components/text-embeddings-inference.yaml#',
+/** Agents that call their computer only once a task needs it. */
+const LATE_CALLS = [
+  'harnesses/templates/musher-agent-hermes/.musher/blueprint.yaml#/spec/nodes/web/startAfter',
+  'harnesses/templates/musher-agent-openclaw/.musher/blueprint.yaml#/spec/nodes/web/startAfter',
+  'listings/apps/agent-zero/.musher/blueprint.yaml#/spec/nodes/agent-zero/startAfter',
 ];
 
 /** Passwords a wrapper writes into a URL, each bound to a HEX generator in its blueprint. */
@@ -77,15 +64,20 @@ export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Obje
     reason: 'Speaks no HTTP and predates tcp and exec probes (component §5.4); adding one is a revision of its own.',
     issue: 'musher-dev/catalog#142',
   }),
-  ...each(READINESS_DELAY, {
-    rule: 'CATALOG_READINESS_DELAY',
-    reason: 'Predates staged probes, when the delay was the only way to outlast a slow boot; moving it to a startup probe is a revision of its own.',
-    issue: 'musher-dev/catalog#142',
+  ...each(SETUP_JOBS, {
+    rule: 'CATALOG_START_ORDER',
+    reason: 'One job makes the schema the server needs and then a namespace on that server; splitting it in two gives each half an order.',
+    issue: 'musher-dev/catalog-content#265',
   }),
-  ...each(RUN_IDS, {
-    rule: 'CATALOG_INTERNAL_REFERENCE',
-    reason: 'A comment cites an internal run id; replacing it with the public issue is a revision of its own.',
-    issue: 'musher-dev/catalog#142',
+  ...each(LATE_CALLS, {
+    rule: 'CATALOG_START_ORDER',
+    reason: 'The agent calls it only when a task needs it, so a start beside it fails nothing.',
+    issue: 'musher-dev/catalog-content#231',
+  }),
+  ...each(['listings/apps/hermes-agent/.musher/blueprint.yaml#/spec/nodes/memory/startAfter'], {
+    rule: 'CATALOG_START_ORDER',
+    reason: 'The app leaves the catalog, so its text stays as it was released.',
+    issue: 'musher-dev/catalog-content#231',
   }),
   ...each(URL_SECRETS, {
     rule: 'CATALOG_URL_UNSAFE_SECRET',

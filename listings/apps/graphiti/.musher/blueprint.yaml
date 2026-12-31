@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: graphiti
-  revision: 4
+  revision: 5
   description: >-
     Graphiti's MCP server on the deployer's OpenAI-compatible model
     connection, with its knowledge graph in Neo4j, embeddings from a private
@@ -60,6 +60,11 @@ spec:
           value: '256'
     mcp:
       componentRef: ./components/graphiti-mcp.yaml
+      startAfter:
+        - node: graph-db
+          condition: READY
+        - node: embeddings
+          condition: READY
       # Upstream states no memory figure. The server is one Python process
       # holding the graph client and its episode queue; it loads a local
       # model (a 2.3 GB BGE reranker) only when no provider reranker exists,
@@ -100,6 +105,9 @@ spec:
           output: model
     gateway:
       componentRef: ./components/gateway.yaml
+      startAfter:
+        - node: mcp
+          condition: READY
       # Caddy proxying one server idles in a few tens of MiB.
       compute:
         profile: general.economy.nano

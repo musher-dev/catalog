@@ -9,6 +9,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -286,8 +287,11 @@ export class Run {
     options.push('--restart', component.type === 'JOB' ? 'no' : 'on-failure:20');
     if (entrypoint !== undefined) options.push('--entrypoint', entrypoint);
     for (const [volume, { mountPath }] of Object.entries(workload.volumes ?? {})) {
-      must(['volume', 'create', '--label', this.#label, this.volume(name, volume)]);
-      options.push('-v', `${this.volume(name, volume)}:${mountPath}`);
+      const made = this.volume(name, volume);
+      must(['volume', 'create', '--label', this.#label, made]);
+      this.#grant(made, workload.source.image);
+      // An empty volume hides what the image has there. Docker would copy that in.
+      options.push('-v', `${made}:${mountPath}:nocopy`);
     }
     for (const [key, value] of Object.entries(environment)) options.push('-e', `${key}=${value}`);
     must(['create', ...options, workload.source.image, ...rest, ...(workload.command ?? [])]);
@@ -306,16 +310,28 @@ export class Run {
     console.log(`  ${name}: ${component.type === 'JOB' ? 'done' : 'ready'} in ${Math.round((Date.now() - started) / 1000)} s (${workload.source.image.split('@')[0]})`);
   }
 
+  /** Give *volume* to the user that *image* runs as, once, as the platform does. An image that runs as root sorts it out itself. */
+  #grant(volume: string, image: string): void {
+    const user = must(['image', 'inspect', '-f', '{{.Config.User}}', image]);
+    if (['', '0', 'root'].includes(user.split(':')[0] ?? '')) return;
+    const id = (flag: string): string => docker(['run', '--rm', '--entrypoint', 'id', image, flag]).out;
+    const ids = `${id('-u')}:${id('-g')}`;
+    const owner = /^\d+:\d+$/.test(ids) ? ids : user;
+    must(['run', '--rm', '-v', `${volume}:/volume`, 'node:24-alpine', 'sh', '-c', `[ "$(stat -c %u /volume)" = "${owner.split(':')[0]}" ] || chown -R ${owner} /volume`]);
+  }
+
   /** Wait until a part passes its readiness check, or until a job has ended well. */
   async #ready(name: string, { type, workload }: Component, given: (from: Given) => string): Promise<void> {
     const probe = workload?.health?.readiness ?? workload?.health?.startup;
     const container = this.container(name);
     const until = Date.now() + this.#seconds * 1000;
-    const http = probe?.http;
-    const about = http ?? probe?.tcp ?? probe?.grpc;
+    const web = probe?.http;
+    const about = web ?? probe?.tcp ?? probe?.grpc;
     const port = about === undefined ? undefined : workload?.endpoints?.[about.endpoint]?.targetPort;
-    const headers = Object.fromEntries(Object.entries(http?.headers ?? {}).map(([header, from]) => [header, given(from)]));
-    const { bearer, basic } = http?.auth ?? {};
+    // The platform's checks come from the same machine, and some apps refuse a name they do not know.
+    const headers: Record<string, string> = { host: `127.0.0.1:${port}` };
+    for (const [header, from] of Object.entries(web?.headers ?? {})) headers[header.toLowerCase()] = given(from);
+    const { bearer, basic } = web?.auth ?? {};
     if (bearer) headers.authorization = `Bearer ${given(bearer.token)}`;
     if (basic) headers.authorization = `Basic ${Buffer.from(`${given(basic.username)}:${given(basic.password)}`).toString('base64')}`;
     for (;;) {
@@ -327,7 +343,7 @@ export class Run {
         if (probe?.exec) {
           if (docker(['exec', container, ...probe.exec.command]).ok) return;
         } else if (about === undefined) return;
-        else if (http ? await answers(`http://${address}:${port}${http.path ?? '/'}`, headers, http.expectedStatuses) : opens(address as string, port as number)) return;
+        else if (web ? await answers(`http://${address}:${port}${web.path ?? '/'}`, headers, web.expectedStatuses) : opens(address as string, port as number)) return;
       }
       if (Date.now() > until) throw new Error(`${name}: not ${type === 'JOB' ? 'done' : 'ready'} in ${this.#seconds} s\n${this.log(name, 40)}`);
       await sleep(2000);
@@ -346,11 +362,15 @@ export class Run {
 
 const opens = (host: string, port: number): boolean => spawnSync('bash', ['-c', `exec 3<>/dev/tcp/${host}/${port}`], { timeout: 4000 }).status === 0;
 
+/** Whether a GET answers well. `fetch` would send a host name of its own. */
 async function answers(url: string, headers: Record<string, string>, expected?: number[]): Promise<boolean> {
-  return fetch(url, { headers, signal: AbortSignal.timeout(5000), redirect: 'manual' }).then(
-    ({ status }) => expected?.includes(status) ?? status < 400,
-    () => false,
-  );
+  return new Promise((resolve) => {
+    const request = http.get(url, { headers, timeout: 5000, agent: false }, ({ statusCode = 0 }) => {
+      resolve(expected?.includes(statusCode) ?? (statusCode >= 200 && statusCode < 400));
+      request.destroy();
+    });
+    request.on('timeout', () => request.destroy()).on('error', () => resolve(false));
+  });
 }
 
 /** Write the files of *reference* under *item* to a new folder, and answer with the item's `.musher/` there. */

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Firecrawl API and its queue workers in one container, turning web pages into
     markdown through a headless-browser service, with its job queue in
@@ -44,15 +44,13 @@ spec:
     #
     # The shell first waits until PostgreSQL, Redis and RabbitMQ accept TCP
     # connections, the job upstream's compose gives `depends_on: condition:
-    # service_healthy` (docker-compose.yaml, eaa56e8). Nodes start in no
-    # order here, and a harness started early exits at once, because its
-    # workers die on a refused connection. PostgreSQL's entrypoint runs
+    # service_healthy` (docker-compose.yaml, eaa56e8). The blueprint orders the
+    # first start; this also covers a later one, when a store restarts with
+    # the API. A harness started early exits at once, because its workers die
+    # on a refused connection. PostgreSQL's entrypoint runs
     # nuq.sql on a socket-only server (listen_addresses ''), so the port
     # opens only once the queue schema exists. The probe is a Node one-liner
-    # because the image ships no nc. In live run owf7i85ea, without the
-    # wait, the container exited nonzero 20 s in and the platform then held
-    # the node in SCHEDULING/BindingHost for 38 minutes without starting it
-    # again.
+    # because the image ships no nc.
     command:
       - sh
       - -c

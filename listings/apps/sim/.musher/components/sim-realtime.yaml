@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Sim's Socket.IO realtime server for live workflow editing, which applies
     Sim's database migrations before it starts.
@@ -25,9 +25,8 @@ spec:
     # one-shot container on ghcr.io/simstudioai/migrations, `bun run
     # db:migrate` in /app/packages/db, which the app waits on with
     # `service_completed_successfully` (docker-compose.prod.yml, v0.9.56).
-    # This platform has no such ordering, and in catalog run ihc050a6e it
-    # never ran a blueprint's unscheduled JOB node at all. This image carries
-    # the same @sim/db package, its migrations folder, scripts/migrate.ts and
+    # The platform had no such ordering when this was written. This image
+    # carries the same @sim/db package, its migrations folder, scripts/migrate.ts and
     # the script migrations, built from the same release (listed from the
     # image's layers), and its server refuses to start against an
     # unmigrated database: it runs one query against `workflow` first and

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     One-shot job that creates Temporal's two PostgreSQL databases, applies
     their schema migrations, and registers the default namespace once the
@@ -12,8 +12,9 @@ spec:
   # set the schema up before the server starts, and once to create the
   # `default` namespace after it is healthy (compose/scripts/setup-postgres.sh
   # and compose/scripts/create-namespace.sh, temporalio/samples-server). Here
-  # one job does both, in that order, and waits for each dependency itself,
-  # because the platform orders a job against nothing.
+  # one job does both, in that order. It starts after PostgreSQL is ready and
+  # waits for the server itself, because the server needs its first half
+  # (musher-dev/catalog-content#265).
   #
   # A JOB without a schedule runs once per rollout: at deployment, on every
   # update and on every redeploy (COMP-JOB-001). Every step is safe to repeat.

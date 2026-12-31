@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     One-shot job that creates Gitea's first admin account for the deployer and
     registers the platform's OpenID Connect provider as a Gitea sign-in source,
@@ -16,9 +16,10 @@ spec:
   # cmd/admin_auth_oauth.go, v28.3.0). So this job runs the same image as the
   # `web` node with the same database settings, and uses the CLI.
   #
-  # Ordering. v1 orders a job against nothing, so the job waits for the web
-  # node's /api/healthz on the private network. That answers only after the
-  # web process has migrated the schema, so the CLI never races a migration.
+  # Ordering. The blueprint starts the job after the web node is ready, and
+  # the job checks /api/healthz on the private network as well. That answers
+  # only after the web process has migrated the schema, so the CLI never races
+  # a migration.
   #
   # The running web process picks the new source up without a restart: a
   # sign-in through a source it has no provider for resets its providers
