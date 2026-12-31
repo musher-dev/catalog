@@ -3,26 +3,28 @@
  * a change breaks what the last release promised.
  *
  *   node scripts/contracts.ts breaking   (`task contracts:breaking`)
+ *   node scripts/contracts.ts changes    (`task contracts:changes`)
  *   node scripts/contracts.ts bundle     (`task contracts:bundle`)
  *
  * The bundle is a ZIP of every item and model document, the model list and the licence files, with
- * two files that exist nowhere else: `release.json`, the release record of
- * engineering-conventions EC-0031, which names the version and the SHA-256 of
- * every other file, and `index.json`, which describes each item so a consumer can
- * see what changed without reading a document. The paths are the repository's own,
- * with no wrapping directory.
+ * three files that exist nowhere else: `index.json`, which describes each item; `changes.json`, which
+ * says how each differs from the last release and what to do about it; and `release.json`, the release
+ * record of engineering-conventions EC-0031, which names the version and the SHA-256 of every other
+ * file. `contracts/` holds the schemas of the first two. The paths are the repository's own, with no
+ * wrapping directory.
  *
- * Both commands read committed bytes, never the working tree, so an uncommitted
+ * Every command reads committed bytes, never the working tree, so an uncommitted
  * or untracked file can neither ship nor hide a break.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { unzipSync, zipSync, type Zippable } from 'fflate';
-import YAML from 'yaml';
+
+import { breaks, changesBetween, releaseNotes, type Changes, type Content } from './changes.ts';
+import { ITEM_PATH, MODEL_PATH, SHIPPED_ITEM_PATH, compareText, readItems, readModels, sha256, type Files, type Item } from './items.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -31,57 +33,22 @@ const REPOSITORY = 'catalog-content';
 export const OUTPUT = 'content';
 export const INTERFACE = 'items';
 
-/** Each folder of items, and the kind of item it holds. */
-export const KINDS = {
-  'listings/apps': 'listing',
-  'listings/components': 'listing',
-  'harnesses/templates': 'hosted-agent-template',
-  'engines/templates': 'model-engine-template',
-} as const;
-export type Kind = (typeof KINDS)[keyof typeof KINDS];
-
-/**
- * Where items were before they moved. An earlier release still holds them there, and `breaking`
- * reads it, so an item that is gone since then is found. Nothing ships from these.
- */
-const FORMER_FOLDERS: Readonly<Record<string, Kind>> = {
-  'catalog/listings': 'listing',
-  'catalog/apps': 'listing',
-  'catalog/components': 'listing',
-  'hosted-agents/templates': 'hosted-agent-template',
-  'hosting/harnesses': 'hosted-agent-template',
-  'model-engines/templates': 'model-engine-template',
-};
-const KIND_OF: Readonly<Record<string, Kind>> = { ...FORMER_FOLDERS, ...KINDS };
-
 /** What ships beside the items. */
-export const EXTRA_FILES = ['ICONS.md', 'LICENSE', 'NOTICE', 'engines/models.yaml'] as const;
+export const EXTRA_FILES = [
+  'ICONS.md',
+  'LICENSE',
+  'NOTICE',
+  'contracts/changes.schema.json',
+  'contracts/index.schema.json',
+  'engines/models.yaml',
+] as const;
 
-/** Committed files by their path in the repository. */
-export type Files = Map<string, Uint8Array>;
-
-export type IndexItem = {
-  slug: string;
-  kind: Kind;
-  /** The item's root in the bundle. */
-  path: string;
-  /** Changes when any file of the item does, its listing and images included. */
-  digest: string;
-  /** Each component and blueprint document's revision, by its path in the item. */
-  revisions: Record<string, number>;
+/** An item as a release describes it. The rest of what is known of it is in `changes.json`. */
+export type IndexItem = Pick<Item, 'slug' | 'kind' | 'name' | 'type' | 'stage' | 'path' | 'digest' | 'revisions' | 'images'> & {
+  /** The release that last changed any file of the item. */
+  changed_in: string;
 };
-export type Index = { schema_version: 1; items: IndexItem[] };
-
-const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-const sha256 = (bytes: Uint8Array | string): string => createHash('sha256').update(bytes).digest('hex');
-
-const itemPath = (folders: Readonly<Record<string, Kind>>): RegExp =>
-  new RegExp(`^(${Object.keys(folders).join('|')})/([^/]+)/\\.musher/(.+)$`);
-const ITEM_PATH = itemPath(KIND_OF);
-const SHIPPED_ITEM_PATH = itemPath(KINDS);
-
-/** One AI model's document. It is no item, so `release.json` names it and `index.json` does not. */
-const MODEL_PATH = /^models\/[^/]+\/model\.yaml$/;
+export type Index = { schema_version: 2; items: IndexItem[] };
 
 /** Whether a committed file belongs in the bundle. */
 export const ships = (file: string): boolean =>
@@ -89,75 +56,54 @@ export const ships = (file: string): boolean =>
   MODEL_PATH.test(file) ||
   (EXTRA_FILES as readonly string[]).includes(file);
 
-/** A component or blueprint document: the ones that carry a revision. */
-const isRevisioned = (inItem: string): boolean =>
-  /\.ya?ml$/.test(inItem) && !inItem.startsWith('media/') && !['listing.yaml', 'config.yaml'].includes(inItem);
-
-/** The index of the items among *files*, in slug order. */
-export function buildIndex(files: Files): Index {
-  const items = new Map<string, { item: IndexItem; lines: string[] }>();
-  for (const file of [...files.keys()].sort(compareText)) {
-    const [, folder, slug, inItem] = ITEM_PATH.exec(file) ?? [];
-    if (folder === undefined || slug === undefined || inItem === undefined) continue;
-    const root = `${folder}/${slug}/.musher`;
-    let held = items.get(slug);
-    if (held === undefined) {
-      const kind = KIND_OF[folder] as Kind;
-      held = { item: { slug, kind, path: root, digest: '', revisions: {} }, lines: [] };
-      items.set(slug, held);
-    } else if (held.item.path !== root) {
-      throw new Error(`${held.item.path} and ${root} hold one slug`);
-    }
-    const bytes = files.get(file) as Uint8Array;
-    held.lines.push(`${sha256(bytes)}  ${inItem}\n`);
-    if (isRevisioned(inItem)) {
-      const revision = (YAML.parse(new TextDecoder().decode(bytes)) as { metadata?: { revision?: unknown } } | null)
-        ?.metadata?.revision;
-      if (typeof revision !== 'number') throw new Error(`${file}: no metadata.revision`);
-      held.item.revisions[inItem] = revision;
-    }
-  }
-  return {
-    schema_version: 1,
-    items: [...items.values()]
-      .map(({ item, lines }) => ({ ...item, digest: `sha256:${sha256(lines.join(''))}` }))
-      .sort((a, b) => compareText(a.slug, b.slug)),
-  };
-}
-
-/** What in *current* breaks a consumer of *released*, one line each. */
-export function breaks(released: Index, current: Index): string[] {
-  const now = new Map(current.items.map((item) => [item.slug, item]));
-  return released.items.flatMap((was) => {
-    const is = now.get(was.slug);
-    if (is === undefined) return [`${was.slug}: gone`];
-    const found = is.kind === was.kind ? [] : [`${was.slug}: was a ${was.kind}, now a ${is.kind}`];
-    for (const [document, revision] of Object.entries(was.revisions)) {
-      const held = is.revisions[document];
-      if (held !== undefined && held < revision) {
-        found.push(`${was.slug}/${document}: revision ${held} is below the released ${revision}`);
-      }
-    }
-    return found;
-  });
-}
+/** The index of *items*. *changedIn* gives the release that last changed an item, by its slug. */
+export const buildIndex = (items: ReadonlyMap<string, Item>, changedIn: (slug: string) => string): Index => ({
+  schema_version: 2,
+  items: [...items.values()].map(({ slug, kind, name, type, stage, path: root, digest, revisions, images }) => ({
+    slug, kind, name, type, stage, path: root, digest, revisions, images, changed_in: changedIn(slug),
+  })),
+});
 
 /** Whether a commit message, or a pull request's title, marks a break as release-please reads it. */
 export const marksBreak = (message: string): boolean =>
   /^[a-z]+(\([^()]*\))?!: |^BREAKING[ -]CHANGE: /m.test(message);
 
-export type Release = { version: string; commit: string };
+export const contentOf = (files: Files): Content => ({ items: readItems(files), models: readModels(files) });
 
-/** Every file of the bundle, `index.json` and `release.json` included. */
-export function bundleFiles(committed: Files, { version, commit }: Release): Files {
+/** What the release before this one held. */
+export type Previous = { version: string } & Content;
+export type Release = {
+  version: string;
+  commit: string;
+  previous: Previous | null;
+  changedIn: (slug: string) => string;
+};
+
+/** An item's README at the tag of *version*, or null when *committed* has none. */
+const readmeAt = (committed: Files, version: string) => (item: Item): string | null => {
+  const file = `${path.posix.dirname(item.path)}/README.md`;
+  return committed.has(file) ? `https://github.com/musher-dev/${REPOSITORY}/blob/v${version}/${file}` : null;
+};
+
+/** What *committed* changes since the release before it. */
+export const changesOf = (committed: Files, { version, previous }: Pick<Release, 'version' | 'previous'>): Changes =>
+  changesBetween(previous ?? { items: new Map(), models: new Map() }, contentOf(committed), {
+    version,
+    previous: previous?.version ?? null,
+    readme: readmeAt(committed, version),
+  });
+
+/** Every file of the bundle, `index.json`, `changes.json` and `release.json` included. */
+export function bundleFiles(committed: Files, { version, commit, previous, changedIn }: Release): Files {
   const missing = EXTRA_FILES.filter((file) => !committed.has(file));
   if (missing.length > 0) throw new Error(`not committed: ${missing.join(', ')}`);
-  const index = buildIndex(committed);
-  if (index.items.length === 0) throw new Error('no item to release');
+  const items = readItems(committed);
+  if (items.size === 0) throw new Error('no item to release');
 
   const json = (value: unknown): Uint8Array => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
   const files: Files = new Map([...committed].filter(([file]) => ships(file)));
-  files.set('index.json', json(index));
+  files.set('index.json', json(buildIndex(items, changedIn)));
+  files.set('changes.json', json(changesOf(committed, { version, previous })));
   const record = {
     schema_version: 1,
     repository: REPOSITORY,
@@ -210,24 +156,71 @@ export function committedFiles(ref: string): Files {
   return new Map(Object.entries(unpacked).filter(([file]) => !file.endsWith('/')));
 }
 
+const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
+/** The first release with a bundle and items this reads. v0.1.0 predates both. */
+const FIRST = 'v0.2.0';
+
+/** The releases behind HEAD, newest first, without *version*'s own tag. */
+function releasesBefore(version: string): string[] {
+  const parts = (tag: string): number[] => (TAG.exec(tag) ?? []).slice(1).map(Number);
+  const order = (a: string, b: string): number => {
+    const [x, y] = [parts(a), parts(b)];
+    return (y[0]! - x[0]!) || (y[1]! - x[1]!) || (y[2]! - x[2]!);
+  };
+  return gitText('tag', '--list', 'v*', '--merged', 'HEAD')
+    .split('\n')
+    .filter((tag) => TAG.test(tag) && tag !== `v${version}` && order(tag, FIRST) <= 0)
+    .sort(order);
+}
+
+/** Each item's files at *ref*, as one comparable line. Git already has their digests, so nothing is unpacked. */
+function fingerprints(ref: string): Map<string, string> {
+  const held = new Map<string, string>();
+  for (const line of gitText('ls-tree', '-r', ref).split('\n')) {
+    const [meta = '', file = ''] = line.split('\t');
+    const [, , slug, inItem] = ITEM_PATH.exec(file) ?? [];
+    if (slug !== undefined) held.set(slug, `${held.get(slug) ?? ''}${meta.split(' ')[2]} ${inItem}\n`);
+  }
+  return held;
+}
+
+/** The release that last changed each item, for the release of *version* at HEAD. */
+function changedInReleases(version: string): (slug: string) => string {
+  const now = fingerprints('HEAD');
+  const changed = new Map([...now.keys()].map((slug) => [slug, version]));
+  const same = new Set(now.keys());
+  for (const tag of releasesBefore(version)) {
+    const then = fingerprints(tag);
+    for (const slug of same) {
+      if (then.get(slug) === now.get(slug)) changed.set(slug, tag.slice(1));
+      else same.delete(slug);
+    }
+    if (same.size === 0) break;
+  }
+  return (slug) => changed.get(slug) as string;
+}
+
+const versionAtHead = (): string =>
+  (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
+
+function previousRelease(version: string): Previous | null {
+  const [tag] = releasesBefore(version);
+  if (tag !== undefined) return { version: tag.slice(1), ...contentOf(committedFiles(tag)) };
+  // A clone without tags would otherwise pass by comparing nothing.
+  throw new Error('no earlier release tag: fetch the tags, with `git fetch --tags`');
+}
+
 function breaking(): void {
-  // A clone without tags fails here rather than passing by comparing nothing.
-  const last = gitText('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD');
-  const released = buildIndex(committedFiles(last));
-  if (released.items.length === 0) {
-    // v0.1.0 alone: it predates the bundle and this layout.
-    if (last !== 'v0.1.0') throw new Error(`${last} holds no item`);
-    console.log(`${last} released no bundle, so there is nothing to compare.`);
-    return;
-  }
-  const found = breaks(released, buildIndex(committedFiles('HEAD')));
+  // On main and in a pull request, package.json still names the last release.
+  const last = previousRelease('') as Previous;
+  const found = breaks(last.items, readItems(committedFiles('HEAD')));
   if (found.length === 0) {
-    console.log(`Nothing ${last} released is broken.`);
+    console.log(`Nothing v${last.version} released is broken.`);
     return;
   }
-  const report = `Broken since ${last}:\n  ${found.join('\n  ')}`;
+  const report = `Broken since v${last.version}:\n  ${found.join('\n  ')}`;
   // The title becomes the commit on main, so it marks the break before a merge does.
-  const marks = [gitText('log', '--format=%B', `${last}..HEAD`), process.env.PULL_REQUEST_TITLE ?? ''];
+  const marks = [gitText('log', '--format=%B', `v${last.version}..HEAD`), process.env.PULL_REQUEST_TITLE ?? ''];
   if (marks.some(marksBreak)) {
     console.log(`${report}\nA commit since then is marked breaking.`);
     return;
@@ -236,24 +229,37 @@ function breaking(): void {
   process.exitCode = 1;
 }
 
+/** Prints what the next release would tell an operator, from what is committed. */
+function changes(): void {
+  console.log(releaseNotes(changesOf(committedFiles('HEAD'), { version: 'next', previous: previousRelease('') })));
+}
+
 function bundle(): void {
-  const { version } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as Release;
-  const files = bundleFiles(committedFiles('HEAD'), { version, commit: gitText('rev-parse', 'HEAD') });
+  const version = versionAtHead();
+  const committed = committedFiles('HEAD');
+  const previous = previousRelease(version);
+  const release = { version, commit: gitText('rev-parse', 'HEAD'), previous, changedIn: changedInReleases(version) };
+  const files = bundleFiles(committed, release);
   const dist = path.join(REPO_ROOT, 'dist');
   fs.rmSync(dist, { recursive: true, force: true });
-  fs.mkdirSync(dist);
-  const name = `${REPOSITORY}-${version}.zip`;
-  const archive = pack(files);
-  fs.writeFileSync(path.join(dist, name), archive);
-  fs.writeFileSync(path.join(dist, 'SHA256SUMS'), `${sha256(archive)}  ${name}\n`);
-  console.log(`dist/${name}: ${files.size} files, ${(archive.byteLength / 1024 / 1024).toFixed(1)} MiB`);
+  fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
+
+  // The two records are assets of their own as well, so reading them needs no 16 MB download.
+  const assets: Files = new Map([[`${REPOSITORY}-${version}.zip`, pack(files)]]);
+  for (const record of ['changes.json', 'index.json']) assets.set(record, files.get(record) as Uint8Array);
+  for (const [name, bytes] of assets) fs.writeFileSync(path.join(dist, 'assets', name), bytes);
+  const sums = [...assets].map(([name, bytes]) => `${sha256(bytes)}  ${name}\n`).sort(compareText);
+  fs.writeFileSync(path.join(dist, 'assets', 'SHA256SUMS'), sums.join(''));
+  fs.writeFileSync(path.join(dist, 'notes.md'), releaseNotes(changesOf(committed, release)));
+
+  for (const [name, bytes] of assets) console.log(`dist/assets/${name}: ${(bytes.byteLength / 1024).toFixed(0)} KiB`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const commands: Record<string, () => void> = { breaking, bundle };
+  const commands: Record<string, () => void> = { breaking, bundle, changes };
   const command = commands[process.argv[2] ?? ''];
   if (command === undefined) {
-    console.error('usage: node scripts/contracts.ts breaking|bundle');
+    console.error('usage: node scripts/contracts.ts breaking|changes|bundle');
     process.exit(2);
   }
   command();
