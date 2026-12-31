@@ -50,6 +50,9 @@ ENTRYPOINT ["/usr/local/lib/musher/sealed-sh", "/usr/local/lib/musher/launch.sh"
 
 FROM openclaw-upstream AS openclaw
 COPY --chown=0:0 --chmod=u=rwX,go=rX launcher/launch.sh launcher/chat-bridge.sh /usr/local/lib/musher/
+# The launcher runs as node here and writes the agent's spec in this folder. It is
+# empty: build.sh makes it.
+COPY --chown=node:node --chmod=0700 --from=inputs spec/ /etc/musher/
 COPY --chown=0:0 --chmod=0711 --from=openclaw-upstream /usr/bin/dash /usr/local/lib/musher/sealed-sh
 COPY --chown=0:0 --chmod=0711 --from=inputs musher /usr/local/bin/musher
 COPY --chown=0:0 --chmod=u=rwX,go=rX --from=inputs LICENSE /usr/share/licenses/musher-agent/musher-cli/LICENSE

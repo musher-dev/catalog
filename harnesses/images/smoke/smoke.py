@@ -11,6 +11,7 @@ the end, whatever happens; SMOKE_KEEP_LOGS=1 keeps the logs of a run that passed
 from __future__ import annotations
 
 import datetime
+import hashlib
 import itertools
 import json
 import os
@@ -37,7 +38,25 @@ import template
 CONTRACT = template.ROOT / "harnesses/chat-bridge/contract/chat-bridge.schema.json"
 PINS = HERE.parent / "versions.env"
 USERS = {"openclaw": "node", "hermes": "hermes"}
+HOMES = {"openclaw": "/home/node", "hermes": "/opt/data"}
 KEY_NAMES = {"openclaw": "MUSHER_CHAT_KEY", "hermes": "HERMES_CUSTOM_MUSHER_CHAT_API_KEY"}
+SPEC_FILE = "/etc/musher/spec.yaml"
+# What platform-api hands over at most (MUSHER_AGENT_SPEC), in bytes.
+SPEC_LIMIT = 65536
+# A spec that names a picture, which no container has.
+SPEC = """\
+specVersion: v2
+kind: AGENT
+metadata:
+  slug: smoke-agent
+spec:
+  profile:
+    displayName: Smoke
+    description: Tries the image.
+    avatar: media/avatar.png
+  charter: |
+    Smoke never deploys.
+"""
 BRIDGE = "/usr/local/bin/musher hosted-agent chat-bridge"
 
 # host-agent's settings for a workload that asks for nothing (workload_shape.rs, BASELINE).
@@ -452,6 +471,7 @@ class Smoke:
         self.say(f"history: {len(messages)} messages")
 
         assert len(self.bridges()) == 1, f"not one bridge: {self.bridges()}"
+        self.check_home()
         before = len(self.events())
         self.check_key()
         instance = self.settled(before, instance)
@@ -482,6 +502,24 @@ class Smoke:
         docker("stop", "-t", "30", self.agent)
         self.check_logs()
         self.say("the container's log does not hold the key")
+
+    def check_home(self) -> None:
+        """The bridge and the harness are one user with one home, where the CLI keeps its state."""
+        # Only a privileged root may look at a sealed process.
+        see = f"tr '\\0' '\\n' < /proc/{self.bridges()[0]}/environ | grep ^HOME="
+        of_bridge = docker("exec", "--privileged", "-u", "0", self.agent, "sh", "-c", see).split()
+        user, home = USERS[self.harness], HOMES[self.harness]
+        assert of_bridge[-1] == f"HOME={home}", f"the bridge has {of_bridge[-1]}"
+        done = self.once_beside("id -un; echo HOME=$HOME; test -w $HOME && echo writable")
+        assert done[-3:] == [user, f"HOME={home}", "writable"], f"the harness has {done[-3:]}"
+        self.say(f"the bridge and the harness share {home}")
+
+    def once_beside(self, script: str) -> list[str]:
+        """What a command that the image starts by itself says."""
+        return subprocess.run(
+            ["docker", "run", "--rm", "--name", f"{self.agent}-beside", *PLATFORM, self.image, "sh", "-c", script],
+            capture_output=True, text=True, timeout=300,
+        ).stdout.splitlines()  # fmt: skip
 
     def settled(self, since: int, instance: str) -> str:
         """The bridge that stays after the probe's last kill: connected, and still there 10 s on."""
@@ -534,6 +572,84 @@ class Smoke:
                 assert "sealed-sh" not in done.stdout, "the launcher stays although chat is off"
         self.say("without chat the harness starts alone, and the command's exit code comes through")
 
+    def spec(self) -> None:
+        """The spec reaches its file whole, at the most bytes allowed, and is gone from the environment."""
+        # Every byte that a careless shell would change: escapes, quotes, a dollar, the bytes
+        # 0x81 to 0x88 that dash uses itself, and line ends at the end.
+        marker = f"spec-{secrets.token_hex(8)}"
+        head = f"# {marker} \\n %s $HOME `id` \"'\n" + "".join(map(chr, range(0xC0, 0x180)))
+        ends = "\n\n\n"
+        most = head + "x" * (SPEC_LIMIT - len((head + ends).encode())) + ends
+        assert len(most.encode()) == SPEC_LIMIT
+        chat = ["-e", f"{KEY_NAMES[self.harness]}={self.key}", "-e", "MUSHER_CHAT_RELAY_URL=https://127.0.0.1:1/relay/v1"]  # fmt: skip
+        see = (
+            f"id -un; stat -c '%U:%G %a' {SPEC_FILE}; sha256sum < {SPEC_FILE};"
+            " env | grep -c MUSHER_AGENT_SPEC;"
+            " cat /proc/[0-9]*/environ 2>/dev/null | grep -ac MUSHER_AGENT_SPEC;"
+            f" (echo no > {SPEC_FILE}) 2>/dev/null && echo written || echo refused; exit 7"
+        )
+        mode = {"openclaw": "node:node 400", "hermes": "root:hermes 440"}[self.harness]
+        want = [USERS[self.harness], mode, f"{hashlib.sha256(most.encode()).hexdigest()}  -", "0", "0", "refused"]  # fmt: skip
+        for name, extra in {"without chat": [], "with chat": chat}.items():
+            done = self.once(["-e", f"MUSHER_AGENT_SPEC={most}", *extra], see)
+            assert done.returncode == 7, (
+                f"{name}: ended with {done.returncode}: {done.stderr[-800:]}"
+            )
+            assert done.stdout.splitlines()[-len(want) :] == want, f"{name}: {done.stdout[-800:]}"
+            assert marker not in done.stdout + done.stderr, f"{name}: the log holds the spec"
+        self.say(f"a spec of {SPEC_LIMIT} bytes reached its file, and no environment kept it")
+
+        done = self.once(["-e", f"MUSHER_AGENT_SPEC={most}x"], "echo started")
+        assert done.returncode == 4 and "started" not in done.stdout, (
+            "a spec over the limit started"
+        )
+        assert f"{SPEC_LIMIT + 1} bytes" in done.stderr, done.stderr[-800:]
+        assert marker not in done.stdout + done.stderr, "the log holds the spec"
+        for given in ([], ["-e", "MUSHER_AGENT_SPEC="]):
+            done = self.once(given, f"test ! -e {SPEC_FILE} && echo none")
+            assert "none" in done.stdout.splitlines(), (
+                f"a file without a spec: {done.stderr[-800:]}"
+            )
+        self.say("a larger one starts nothing, and without one there is no file")
+
+        if self.harness == "openclaw":
+            # The CLI starts no agent on Hermes.
+            run = f"musher agent run {SPEC_FILE} --allow-no-spec --harness openclaw --keep-settings --no-connect --dry-run"
+            script = f"node openclaw.mjs config set gateway.mode local >/dev/null && {run}"
+            done = self.once(["-e", f"MUSHER_AGENT_SPEC={SPEC}"], script)
+            assert f"Smoke from {SPEC_FILE} would run" in done.stdout, (done.stdout + done.stderr)[
+                -1500:
+            ]
+            assert "Smoke never deploys." in done.stdout, done.stdout[-1500:]
+            self.say("the CLI would start the agent from that file")
+        self.spec_again()
+
+    def spec_again(self) -> None:
+        """What the agent made of the file ends with the next start, and a full disk starts nothing."""
+        folder = SPEC_FILE.rpartition("/")[0]
+        for name, spec, want in (("a spec", "kind: AGENT", "kind: AGENT"), ("no spec", "", "none")):
+            mess = f"rm -rf {SPEC_FILE}; mkdir -p {SPEC_FILE}/x {SPEC_FILE}.new/x; chmod 0 {SPEC_FILE}/x {folder}"
+            docker("run", "-d", "--name", self.agent, *PLATFORM, "-e", f"MUSHER_AGENT_SPEC={spec}", self.image,
+                   "sh", "-c", f"cat {SPEC_FILE} 2>/dev/null || echo none; echo; {mess}; exit 7")  # fmt: skip
+            for start in (1, 2):
+                if start == 2:
+                    docker("start", self.agent)
+                code = docker("wait", self.agent).strip()
+                assert code == "7", f"{name}, start {start}: ended with {code}"
+            said = docker("logs", self.agent).splitlines()
+            docker("rm", "-f", "-v", self.agent)
+            assert said.count(want) == 2, f"{name}: {said[-6:]}"
+        full = ["--tmpfs", f"{folder}:size=4k,mode=0777", "-e", f"MUSHER_AGENT_SPEC={'x' * 20000}"]
+        done = self.once(full, "echo started")
+        assert done.returncode == 4 and "started" not in done.stdout, "a half-written spec started"
+        self.say("a start puts back what the agent changed, and a write that fails starts nothing")
+
+    def once(self, extra: list[str], script: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["docker", "run", "--rm", "--name", self.agent, *PLATFORM, *extra, self.image, "sh", "-c", script],
+            capture_output=True, text=True, timeout=300,
+        )  # fmt: skip
+
     def stop(self) -> None:
         """With the bridge running, a stop ends the container well within the platform's 30 s."""
         docker("run", "-d", "--name", self.agent, *PLATFORM, "-e", f"{KEY_NAMES[self.harness]}={self.key}",
@@ -566,6 +682,7 @@ def main() -> int:
     try:
         smoke.check_licences()
         smoke.plain()
+        smoke.spec()
         smoke.stop()
         smoke.start()
         smoke.scenario()

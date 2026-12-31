@@ -1,11 +1,13 @@
 # Images hosted agents run in
 
-The images of the agents that Musher hosts. Each is the harness's own image, by digest, with two things added:
-the slim [musher CLI](https://github.com/musher-dev/musher-cli), which has the chat bridge, and a small launcher
-that starts it. Nothing in OpenClaw's part is changed. Hermes's is changed in one place: Debian's Chromium takes
-the place of Google Chrome ("Hermes without Chrome"). Why it is done this way: Pelorus decisions
+The images of the agents that Musher hosts. Each is the harness's own image, by digest, with two things added: the
+slim [musher CLI](https://github.com/musher-dev/musher-cli), which has the chat bridge, and a small launcher that
+starts it and writes the agent's spec to a file. Nothing in OpenClaw's part is changed. Hermes's is changed in one
+place: Debian's Chromium takes the place of Google Chrome ("Hermes without Chrome"). Why it is done this way:
+Pelorus decisions
 [0256](https://github.com/musher-dev/pelorus/blob/main/docs/decisions/0256-the-chat-bridge-is-a-command-of-the-musher-cli-in-images-musher-builds.md)
-and [0262](https://github.com/musher-dev/pelorus/blob/main/docs/decisions/0262-the-images-agents-run-in-are-public-and-built-beside-their-catalog-templates.md).
+and
+[0262](https://github.com/musher-dev/pelorus/blob/main/docs/decisions/0262-the-images-agents-run-in-are-public-and-built-beside-their-catalog-templates.md).
 
 | Image | Harness | Upstream |
 | --- | --- | --- |
@@ -113,8 +115,40 @@ three from the environment.
   entrypoint. s6 reaps the loop and stops it with everything else. The image's `HERMES_UID` and `PUID` settings,
   which change that user's id, are not supported together with chat.
 
+The bridge and the harness run as one user with one `HOME`, where the CLI keeps its state: `/home/node` for OpenClaw,
+`/opt/data` for Hermes. A command of the CLI in the container can so leave a file that the bridge finds.
+
 `chat-bridge.sh` starts the bridge again 5 s after it breaks, and stops for good on exit code 0 (told to stop, or
 chat is off), 4 (a setting is wrong) or 64 (the command line is wrong).
+
+## The agent's spec
+
+Musher hands a hosted agent its spec in `MUSHER_AGENT_SPEC`
+([platform-api#3573](https://github.com/musher-dev/platform-api/issues/3573)). Before anything else starts, the
+launcher writes it to `/etc/musher/spec.yaml`, removes the variable and prints none of it. The item's command
+starts the harness from that file, with `musher agent run /etc/musher/spec.yaml --allow-no-spec`. No item does
+that yet ([#225](https://github.com/musher-dev/catalog-content/issues/225)).
+
+- **It is not named `agent.yaml`.** `musher agent run` takes a file of that name for part of an item: the agent's
+  slug must then be the folder's name, and its picture must lie beside it. Any other name is checked by itself.
+- **Without a spec there is no file**, and the harness starts as it does today.
+- **When the file cannot be written whole, nothing starts.** The launcher ends with 4. An empty file would mean "no
+  spec", and the agent would run without its charter. So the launcher writes under another name, reads it back and
+  then renames it. It refuses more than 65,536 bytes, as platform-api does.
+- **Every start writes it again.** What the agent did to its file lasts until the next start at most.
+
+| Image | The file | The agent |
+| --- | --- | --- |
+| Hermes | `root:hermes`, mode `0440` | reads it and cannot change it |
+| OpenClaw | `node:node`, mode `0400` | reads it, and can change it until the next start: everything there runs as `node` |
+
+**Who else can read the text.** It is no secret from the agent, but it is not for everybody:
+
+- `/proc/1/environ` does not show it. Hermes's PID 1 starts without the variable, and so does OpenClaw's without
+  chat. With chat, OpenClaw's PID 1 is the launcher, whose environment only root can read.
+- The container's settings keep it for as long as the container exists. Root on the host reads them there, and so
+  does whatever the platform starts in the container later, a terminal included: that gets the variable again.
+- `HERMES_GID` and `PGID`, which change the group `hermes` after the file is written, are not supported with a spec.
 
 ## The relay's key
 
@@ -151,6 +185,10 @@ TLS. It creates a thread and sends a turn, a turn with a tool, for Hermes one th
 that needs approval. Then it reads the history, looks for the key, kills the bridge, restarts the container, tells the
 bridge to stop, and checks every message against the bridge's contract. It also checks that the harness starts alone
 without chat, that exit codes come through and that the log never holds the key.
+
+Before that it hands over a spec of exactly 65,536 bytes, with and without chat, and compares the file byte for byte. It
+looks for the variable in every environment that the agent can read, and tries a spec that is too large, a disk that is
+full and a second start after the agent has locked and replaced the file.
 
 One thing it notes and does not fail on: a message that reaches OpenClaw 2026.12.19 just after a start is answered,
 but now and then the bridge's `turn.completed` has no text. The answer is in the history. That is the CLI's to mend,
