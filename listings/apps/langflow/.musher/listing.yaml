@@ -33,8 +33,8 @@ spec:
     survive a restart.
 
     Model providers are added as API keys inside Langflow. This deployment
-    does not connect one for you. A separate generated secret key encrypts
-    provider API keys stored in your flows. The item is marked beta because
+    does not connect one for you. A separate generated **Encryption key**
+    encrypts the provider API keys you save. The item is marked beta because
     Langflow releases often include breaking changes.
 
     ## Access and security

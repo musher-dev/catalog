@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langflow
-  revision: 14
+  revision: 15
   description: >-
     Langflow behind the platform's sign-in, signing viewers in from its signed
     assertion, with a generated admin password and flow-secret key.
@@ -53,7 +53,7 @@ spec:
         superuserPassword:
           parameter: superuserPassword
         secretKey:
-          parameter: secretKey
+          parameter: encryptionKey
   parameters:
     # A bound parameter never falls back to its input's default (BP-PARAM-003),
     # so the default the form offers is stated here as well as on the input.
@@ -68,9 +68,12 @@ spec:
         encoding: HEX
       ui:
         label: Admin password
-    secretKey:
+    # Was `secretKey`, in HEX, which Langflow cannot encrypt with: it needs 32
+    # bytes in URL-safe Base64 (ensure_fernet_key, services/auth/utils.py,
+    # v1.14.1). Under a new name every deployment gets a new key.
+    encryptionKey:
       generator:
         byteLength: 32
-        encoding: HEX
+        encoding: BASE64URL
       ui:
-        label: Secret key
+        label: Encryption key

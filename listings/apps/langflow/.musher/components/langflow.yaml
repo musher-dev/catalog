@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 12
+  revision: 13
   description: >-
     Langflow visual flow builder for LLM applications, signing viewers in from
     the platform's signed assertion, with its database on one volume.
@@ -136,7 +136,9 @@ spec:
         required: true
         target:
           envVar: LANGFLOW_SECRET_KEY
-        description: Key used to encrypt API keys and secrets stored in flows
+        description: >-
+          Key that encrypts the provider keys people save, as 32 bytes in
+          URL-safe Base64. It also signs Langflow's own sessions.
       # External authentication (lfx/services/settings/auth.py,
       # services/auth/external.py, v1.13.1). Langflow tries its own session
       # first. Otherwise it verifies the JWT in the named header against the
