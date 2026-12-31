@@ -50,6 +50,9 @@ organization's connection does not arrive, so an admin makes it under Connection
 is a setting that reads them again at each start, but it would also undo every other
 choice an admin has made.
 
+The model needs streaming and tool calls. Open WebUI sends its built-in tools with every
+chat unless an admin turns that off for a model.
+
 The API must list its models at `/models`, or a chat fails because its model is not found.
 
 ## Upgrading

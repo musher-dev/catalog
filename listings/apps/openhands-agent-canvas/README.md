@@ -53,6 +53,9 @@ the key and the model name. Requests use Chat Completions, so a model that needs
 Responses API for tool calls does not work. Claude Code, Codex and other agents do not
 use this connection, and a person adds their credentials.
 
+The model needs streaming and tool calls. The agent acts only through tools, such as its
+terminal and file editor.
+
 ## Upgrading
 
 - Read upstream's start script, its static server and the API the job calls again. All

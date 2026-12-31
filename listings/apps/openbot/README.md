@@ -51,6 +51,9 @@ Set before the first start. The address, the key and the default model all come 
 connection, and OpenBot reads them at each start. People can choose another model that
 the same address lists.
 
+The model needs streaming and tool calls. A Bot drives its browser, files and apps
+through tools.
+
 ## Upgrading
 
 - The image is not built from the public repository, so its behaviour was read from the
