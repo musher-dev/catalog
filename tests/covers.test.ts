@@ -24,12 +24,7 @@ import {
   renderCover,
 } from './lib/cover.ts';
 
-/** Leaving the marketplace in #257, so none is drawn for them. */
-const LEAVING = new Set(['agent-zero', 'hermes-agent', 'openclaw', 'opencode', 'zeroclaw']);
-
-const listed = discoverItems().filter(
-  ({ label, slug }) => /^listings\/(?:apps|components)\//.test(label) && !LEAVING.has(slug),
-);
+const listed = discoverItems().filter(({ label }) => /^listings\/(?:apps|components)\//.test(label));
 const sound = { color: 'teal', shows: 'A block that stands for one thing.', draw: [{ block: [1, 1], size: [1, 1, 1] }] };
 
 describe('covers', () => {

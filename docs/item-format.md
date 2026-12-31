@@ -198,11 +198,11 @@ models are not agents, so they take the category of what they are:
 `DEVELOPER_TOOLS`, `DATABASES` or `MODELS`.
 
 `spec.agentParts` is separate from `category`: it names the parts of an agent
-a person can choose the item as (listing v2 §4.3). A harness carries
-`HARNESS`, a sandbox an agent acts on `COMPUTER`, an agent memory store
-`MEMORY`, and an MCP server or tool service `TOOLS`. A builder that assembles
-agents stays in `AGENTS` and carries none. The rules, and the FAQ and
-alternative rules beside them, are in
+a person can choose the item as (listing v2 §4.3). A sandbox an agent acts on
+carries `COMPUTER`, an agent memory store `MEMORY`, and an MCP server or tool
+service `TOOLS`. An app that runs or assembles agents stays in `AGENTS` and
+carries none. `HARNESS` is for the harnesses Musher hosts, which are not
+listings. The rules, and the FAQ and alternative rules beside them, are in
 [`docs/listing-copy.md`](listing-copy.md#listing-22-fields).
 
 A multi-service item adds more entries under `spec.nodes` — unique node

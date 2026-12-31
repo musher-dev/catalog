@@ -13,7 +13,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     The Anthropic Messages API Paperclip's Claude Code agents send model
     requests to, taken whole as one connection.
@@ -26,7 +26,7 @@ spec:
           Language-model connection Paperclip's Claude Code agents run on:
           endpoint, credential and model, acquired together.
         connection:
-          # ANTHROPIC_MESSAGES, unlike openclaw's OPENAI_CHAT_COMPLETIONS: the
+          # ANTHROPIC_MESSAGES, unlike most apps' OPENAI_CHAT_COMPLETIONS: the
           # agent runtime this feeds is the Claude Code CLI bundled in the image
           # (adapter `claude_local`), which speaks only the Messages API, reading
           # ANTHROPIC_BASE_URL and ANTHROPIC_API_KEY. It streams every turn and

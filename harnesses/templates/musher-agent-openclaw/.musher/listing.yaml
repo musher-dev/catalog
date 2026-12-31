@@ -14,19 +14,14 @@ spec:
     from the Agents page. The `openclaw` agent template follows this listing,
     so a curator moves every new hosted OpenClaw agent by releasing it. It is
     kept for agent templates: Musher does not offer it in the catalog, and it
-    cannot be deployed as a tool. OpenClaw itself, the self-hosted agent
-    gateway under the MIT licence, is in the catalog as `openclaw`, and that
-    is the item to deploy by hand.
+    cannot be deployed as a tool. OpenClaw itself is a self-hosted agent
+    gateway under the MIT licence.
 
     ## When to use
     - You curate the hosted agents and want to change what a new OpenClaw
       agent runs: its version, its compute or its defaults.
     - You are reading which Blueprint revision an agent template pins, from
       Backstage or from an agent's page.
-
-    It began as a copy of `openclaw` at Blueprint revision 19, and the two
-    are released apart from then on, so a change to the tool does not move the
-    Start page, and a change here does not move the tool.
 
     ## What a hosted agent gets
     One node runs `ghcr.io/openclaw/openclaw:2026.12.19` with the Control UI on
@@ -66,13 +61,7 @@ spec:
       answer: >-
         It is kept for agent templates. Musher refuses an app deploy of it and
         leaves it out of the catalog, the public lists and MCP. Start an
-        OpenClaw agent from the Agents page, or deploy the `openclaw` tool to
-        run OpenClaw yourself.
-    - question: How does musher-agent-openclaw differ from the openclaw tool?
-      answer: >-
-        It started as a copy of `openclaw` at Blueprint revision 19. The two
-        are released apart, so the hosted agent and the tool can run different
-        OpenClaw versions until a curator releases one to match the other.
+        OpenClaw agent from the Agents page.
     - question: Where does the hosted OpenClaw agent get its Musher MCP key?
       answer: >-
         From Musher, at commission, when the agent template names the tools
@@ -85,8 +74,10 @@ spec:
         new agents start on; an agent stays on the revision it was
         commissioned or last upgraded on.
   alternatives:
-    - listingRef: openclaw
-    - listingRef: hermes-agent
+    - name: Agent Zero
+      url: https://agent-zero.ai
+    - name: ZeroClaw
+      url: https://www.zeroclaw.com
   category: AGENTS
   agentParts:
     - HARNESS

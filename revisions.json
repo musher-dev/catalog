@@ -19,22 +19,6 @@
     "revision": 5,
     "sha256": "0e7861e09fe0ec5dde2cc2b12052f29361545e3b179de0872a940423e45e79d1"
   },
-  "agent-zero/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "436d53aa7ac711d3c198a75e657f5c86336e82c0801c6e148e6e60bafd702548"
-  },
-  "agent-zero/components/agent-zero.yaml": {
-    "revision": 1,
-    "sha256": "221a3f86c98a5aa591ec4e5a8e2b474e64592f6c83e85ba1807ddc96e456584e"
-  },
-  "agent-zero/components/aio-sandbox.yaml": {
-    "revision": 2,
-    "sha256": "1143ae0c032593488de584e1ddc23d54c64a4f3e1e697b2cb1e4f6f0b4174d29"
-  },
-  "agent-zero/components/llm.yaml": {
-    "revision": 1,
-    "sha256": "c8921c1863937acee10b1cbade7e18a6ea6312fc97ea413762f416f348f641d8"
-  },
   "aio-sandbox/components/aio-sandbox.yaml": {
     "revision": 3,
     "sha256": "ba93df946a46651298300ba392e882175608f30cf08760884df6ca7a3cecf5d9"
@@ -251,33 +235,9 @@
     "revision": 4,
     "sha256": "72a8a9df871ea713a4c29b9597c58d2bdd2cd774c88aba05ec14acecce500564"
   },
-  "hermes-agent/blueprint.yaml": {
-    "revision": 20,
-    "sha256": "af7a23264815134da1bd631ecea42ecc2de64eef0a86de78181788275f85464d"
-  },
-  "hermes-agent/components/hermes-agent.yaml": {
-    "revision": 19,
-    "sha256": "424575fce27542b4f62ff7777173332bd311377bdd6d8944a1421d031ce99222"
-  },
-  "hermes-agent/components/hindsight-control-plane.yaml": {
-    "revision": 1,
-    "sha256": "7518e91432ca33f0f879be20273f18f32877550e07c290f739fa662bf4b12027"
-  },
-  "hermes-agent/components/hindsight.yaml": {
-    "revision": 3,
-    "sha256": "c3dd202b8bec3163cf76bb5049f2f0d2ebf875fda002c071556f04c9ec9dccac"
-  },
-  "hermes-agent/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "5237b78e7f966710b5af8d9343609f686e1cc992d8bdcd99b15ad2814527c01f"
-  },
-  "hermes-agent/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "20b9e47bd7c60ec453391a1f1d2f721b2392fa9236a69865ecf9fedee335a221"
-  },
   "hindsight/components/hindsight.yaml": {
-    "revision": 3,
-    "sha256": "aa09be27a07c862136b78b4c43bd7ff02c6b04d303a59d5e3ca5ee4a3292e8c0"
+    "revision": 4,
+    "sha256": "ced05047704be9758a3abdb564b2e3abbfa34322dd81140f5a8a1fc3259c253b"
   },
   "label-studio/blueprint.yaml": {
     "revision": 12,
@@ -428,16 +388,16 @@
     "sha256": "c12d1a0cd855b8159b87289261e974fa0dba8006225ba4c7cf640e0f70185530"
   },
   "mealie-meal-planner/blueprint.yaml": {
-    "revision": 9,
-    "sha256": "1a868a48fb43dec96ca90857741d6b691458069405b9fb8f5d4cb56755a50fcb"
+    "revision": 10,
+    "sha256": "74530988bd79ff46d894ca6952d3844a9ed256ac8de39eff0cfc33bb8157927d"
   },
   "mealie-meal-planner/components/llm.yaml": {
     "revision": 7,
     "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "mealie-meal-planner/components/meal-planner.yaml": {
-    "revision": 6,
-    "sha256": "d42c0233cf361cd09b66b3b6ac02756427602000dcec1b1117cce63c865f20e4"
+    "revision": 7,
+    "sha256": "7316a5feb5cdc6eb8e544eff8bcf9bd07f3be83c0f378e575bf9c0a988c9c243"
   },
   "mealie-meal-planner/components/mealie-mcp.yaml": {
     "revision": 2,
@@ -623,30 +583,6 @@
     "revision": 1,
     "sha256": "be70a10d1ada1209f5f7fe75cfe9315e01374229e0752fa57a0e5efc526c994c"
   },
-  "openclaw/blueprint.yaml": {
-    "revision": 25,
-    "sha256": "74ec73d0fc822c9439f8c6acb1c5679a95a763a68e769e45af336129bf6f5485"
-  },
-  "openclaw/components/llm.yaml": {
-    "revision": 4,
-    "sha256": "cad81b731313360afa3aae6f32232c10a4280ca7727475313283bfed7fa6c722"
-  },
-  "openclaw/components/openclaw.yaml": {
-    "revision": 26,
-    "sha256": "137a1cfd9f51cde243d192c6f2d23c91d40d7f49d1e254c64e82f13912e728e3"
-  },
-  "opencode/blueprint.yaml": {
-    "revision": 5,
-    "sha256": "4d55903a71fd919baad61090638d9891280509503bb1bc51d25c91257939a1eb"
-  },
-  "opencode/components/llm.yaml": {
-    "revision": 3,
-    "sha256": "b86a67a5213c4547e733f6c8725a1a10cc929c912f3b6c3e3e34a8378f83aa95"
-  },
-  "opencode/components/opencode.yaml": {
-    "revision": 4,
-    "sha256": "0dda1f7061bb8bb7d0497fa26abae6c726289fd97e7695966d5835e155f85239"
-  },
   "openhands-agent-canvas/blueprint.yaml": {
     "revision": 9,
     "sha256": "309d5138f9beb605ee6d38f161f393d487ef5447c5f30725b1676e457a44bdaa"
@@ -664,12 +600,12 @@
     "sha256": "b2da11859f7bf063fd797d93d3983785506c04f4525b0799e642f618b723944c"
   },
   "paperclip/blueprint.yaml": {
-    "revision": 9,
-    "sha256": "27040ee09ddd60e4eb70890ca91605cb10b96996272ec4d5e6ffe8897dccb8f2"
+    "revision": 10,
+    "sha256": "9fb90cc4fbff9c0c271662aef079e722a3109552c37b9b6b86e56ef7b5e7934a"
   },
   "paperclip/components/llm.yaml": {
-    "revision": 2,
-    "sha256": "003ae7b53a8df002c08ce7ec80a6e828d604d9f52b34c21c01a0e2b8c5f3d892"
+    "revision": 3,
+    "sha256": "eed4c9cf12c5a4af09d5fdd45bb83c1b49afad85c28aa837de65dcd262ee1a81"
   },
   "paperclip/components/paperclip.yaml": {
     "revision": 3,
@@ -898,13 +834,5 @@
   "voicestudio/components/voicestudio.yaml": {
     "revision": 5,
     "sha256": "613e520ed9d9e8a7a546674a925c30217c82878e7c9c08d95ac7d912771662b0"
-  },
-  "zeroclaw/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "20d81ca6d9ca4645ce6b98ab2017097af3f5bc5ae3c4fd68dbc82cf525a0a4dd"
-  },
-  "zeroclaw/components/zeroclaw.yaml": {
-    "revision": 3,
-    "sha256": "953871d10f9677c25b7a921b9473d76df328da6a59d7871e6088a4152c6b6b88"
   }
 }

@@ -11,9 +11,8 @@ console ⇄ platform-api relay  ◀── HTTPS, outbound only ──  bridge �
 ```
 
 Two items run it: `musher-agent-openclaw` and `musher-agent-hermes`, the items behind Musher's OpenClaw
-and Hermes Agent hosted-agent templates. The `openclaw` and `hermes-agent` apps carry the same launcher,
-but nothing fills their two inputs, so it starts nothing there. platform-api fills the two inputs when it commissions a
-hosted agent (see [Applying it to an item](#applying-it-to-an-item)).
+and Hermes Agent hosted-agent templates. platform-api fills its two inputs when it commissions a hosted agent (see
+[Applying it to an item](#applying-it-to-an-item)).
 
 ## Layout
 

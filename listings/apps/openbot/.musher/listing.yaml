@@ -129,12 +129,11 @@ spec:
         runs can read another person's Bots' files and browser sessions. It suits a team that trusts
         its own Bots; per-person computers need upstream's Kubernetes sandbox mode.
   alternatives:
-    - listingRef: openclaw
-    - listingRef: hermes-agent
-    - listingRef: agent-zero
+    - listingRef: paperclip
+    - listingRef: openhands-agent-canvas
+    - name: Agent Zero
+      url: https://agent-zero.ai
   category: AGENTS
-  agentParts:
-    - HARNESS
   lifecycleStage: EXPERIMENTAL
   tags:
     - agents
