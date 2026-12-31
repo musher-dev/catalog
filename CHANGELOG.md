@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/musher-dev/catalog-content/compare/v0.2.4...v0.3.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **listings:** `ollama`, `open-webui-vllm` and `llama-cpp` are gone. An operator withdraws the three listings. A deployment made from one keeps running.
+
+### Features
+
+* **agents:** draft five starter agents ([#250](https://github.com/musher-dev/catalog-content/issues/250)) ([3402a88](https://github.com/musher-dev/catalog-content/commit/3402a88e881d1b6915371ad4e470dbfed21f0c75))
+* **listings:** retire the apps that bring their own model engine ([#254](https://github.com/musher-dev/catalog-content/issues/254)) ([8fc321b](https://github.com/musher-dev/catalog-content/commit/8fc321b0b886503449dd8bfcf8c460b7af1088cb))
+* **repo:** release a list of what changed and what to do about it ([#252](https://github.com/musher-dev/catalog-content/issues/252)) ([bf0e2c8](https://github.com/musher-dev/catalog-content/commit/bf0e2c80095a38f67a2dedcdb1762036672bf654))
+
 ## [0.2.4](https://github.com/musher-dev/catalog-content/compare/v0.2.3...v0.2.4) (2026-12-31)
 
 
