@@ -75,6 +75,12 @@ const RELEASED_LACKS: Readonly<Record<string, Beside>> = {
   plane: { migrator: { REDIS_URL: 'redis://cache:6379' } },
 };
 
+/** The stores that an app empties itself as it starts, so nothing written there is looked for. */
+const EMPTIED: Readonly<Record<string, readonly string[]>> = {
+  // Its API runs `manage.py clear_cache` first (apps/api/bin/docker-entrypoint-api.sh, v1.5.3).
+  plane: ['cache (valkey)'],
+};
+
 type State = { rows: Map<string, number>; marks: Map<string, string> };
 
 const ROWS = `SELECT format('%s.%s', table_schema, table_name) || '=' ||
@@ -216,7 +222,8 @@ async function upgrade(slug: string, from: string, memory: string): Promise<stri
     console.log(`${old.rows.size} tables with ${total(old)} rows before, ${now.rows.size} with ${total(now)} after`);
     console.log(`marks: ${[...old.marks.keys()].join(', ') || 'none'}${trial ? ', and its own trial' : ''}`);
     for (const line of fewer(old.rows, now.rows)) console.log(`  fewer rows: ${line}`);
-    return [...old.marks].filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
+    const expected = [...old.marks].filter(([where]) => !EMPTIED[slug]?.includes(where));
+    return expected.filter(([where, mark]) => mark === '' || now.marks.get(where) !== mark).map(([where, mark]) => `${where}: wrote ${JSON.stringify(mark)}, found ${JSON.stringify(now.marks.get(where))}`);
   } catch (error) {
     console.error(`the stand-in was asked, last:\n  ${[...new Set(run.asked())].slice(-12).join('\n  ')}`);
     throw error;
