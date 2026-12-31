@@ -62,7 +62,7 @@ export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Obje
   ...each(NO_READINESS, {
     rule: 'CATALOG_SERVICE_WITHOUT_READINESS',
     reason: 'Speaks no HTTP and predates tcp and exec probes (component §5.4); adding one is a revision of its own.',
-    issue: 'musher-dev/catalog#142',
+    issue: 'musher-dev/catalog-content#142',
   }),
   ...each(SETUP_JOBS, {
     rule: 'CATALOG_START_ORDER',
@@ -82,6 +82,6 @@ export const POLICY_EXCEPTIONS: Readonly<Record<string, PolicyException>> = Obje
   ...each(URL_SECRETS, {
     rule: 'CATALOG_URL_UNSAFE_SECRET',
     reason: 'Its blueprint generates the value in HEX, so no deployed value holds a reserved character, but the schema does not say so.',
-    issue: 'musher-dev/catalog#142',
+    issue: 'musher-dev/catalog-content#142',
   }),
 ]);

@@ -104,7 +104,7 @@ spec:
     - question: What licence is Plane under?
       answer: >-
         The GNU Affero General Public License v3.0. This listing runs the community edition's
-        unmodified images at v1.5.2, whose source is upstream's repository at that tag.
+        unmodified images. Their source is upstream's repository, at the tag of the version you run.
   alternatives:
     - listingRef: gitea
     - name: Jira

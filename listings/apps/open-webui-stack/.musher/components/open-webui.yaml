@@ -1,8 +1,7 @@
 # Open WebUI on an external PostgreSQL (with pgvector) and Valkey. A copy of
-# the `open-webui` item's component (items/open-webui/components/
-# open-webui.yaml, revision 13): a repo-local componentRef cannot leave its
-# item directory, so a blueprint that needs one carries its own. Keep the two
-# in step when bumping the image or changing sign-in.
+# the `open-webui` item's component, because a repo-local componentRef cannot
+# leave its item directory. Keep the two in step when bumping the image or
+# changing sign-in.
 #
 # Additions to the original, all for the stack around it:
 #
@@ -21,7 +20,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Open WebUI chat interface for any OpenAI-compatible language-model API,
     keeping its data and document embeddings in PostgreSQL with pgvector and

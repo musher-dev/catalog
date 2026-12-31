@@ -82,6 +82,11 @@ spec:
       answer: >-
         A request carries at most 32 inputs, and client libraries that batch by default, such as
         LangChain's `OpenAIEmbeddings`, send more. Set their chunk size to 32 or less.
+  alternatives:
+    - name: Cohere Embed
+      url: https://cohere.com/embed
+    - name: Voyage AI
+      url: https://www.voyageai.com
   category: MODELS
   lifecycleStage: BETA
   tags:

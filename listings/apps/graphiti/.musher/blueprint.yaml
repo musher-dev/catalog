@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: graphiti
-  revision: 5
+  revision: 6
   description: >-
     Graphiti's MCP server on the deployer's OpenAI-compatible model
     connection, with its knowledge graph in Neo4j, embeddings from a private
@@ -40,8 +40,8 @@ spec:
       # default Claude connection serves no embeddings, so this node answers
       # Graphiti's OpenAI client at /v1/embeddings inside the deployment.
       componentRef: ./components/text-embeddings-inference.yaml
-      # The default bge-small-en-v1.5 runs comfortably in 2 GiB
-      # (items/text-embeddings-inference listing).
+      # The default bge-small-en-v1.5 runs comfortably in 2 GiB, as the
+      # `text-embeddings-inference` listing says.
       compute:
         profile: general.standard.nano
       volumes:

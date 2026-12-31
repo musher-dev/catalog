@@ -1,7 +1,6 @@
 # The S3-compatible object store LobeHub keeps uploaded files in. Based on the
-# `seaweedfs` item's component (items/seaweedfs/components/seaweedfs.yaml,
-# revision 1), and NOT an identical copy, so it is not declared in
-# tests/copies.test.ts. It differs in two places, both because browsers talk
+# `seaweedfs` item's component, and NOT an identical copy, so it is not declared
+# in tests/copies.test.ts. It differs in two places, both because browsers talk
 # to this store directly:
 #
 # - the `externalURL` input, the deployment's public address of this store,
@@ -15,7 +14,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     SeaweedFS object store answering the S3 API behind one access key, with
     its bucket created at startup, its data on one volume, and signatures

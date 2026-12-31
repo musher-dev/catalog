@@ -1,11 +1,10 @@
-# A copy of the `temporal` item's setup job
-# (items/temporal/components/schema-setup.yaml, revision 1): a repo-local
-# componentRef cannot leave its item directory. It registers the `default`
-# namespace Postiz runs in; Postiz adds its own search attributes on start.
+# A copy of the `temporal` item's setup job, because a repo-local componentRef
+# cannot leave its item directory. It registers the `default` namespace Postiz
+# runs in; Postiz adds its own search attributes on start.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     One-shot job that creates Temporal's two PostgreSQL databases, applies
     their schema migrations, and registers the default namespace once the

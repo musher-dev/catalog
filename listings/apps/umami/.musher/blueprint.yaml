@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: umami
-  revision: 2
+  revision: 3
   description: >-
     Umami web analytics behind the platform's sign-in, with its tracking and
     API-key paths open, on its own PostgreSQL database. A job replaces the

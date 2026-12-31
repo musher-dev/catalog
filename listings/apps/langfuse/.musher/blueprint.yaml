@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langfuse
-  revision: 9
+  revision: 10
   description: >-
     Langfuse web and worker on their own PostgreSQL, ClickHouse, Valkey and
     SeaweedFS, with an owner account and project API key created for the
@@ -340,7 +340,7 @@ spec:
         encoding: BASE64URL
       ui:
         label: Owner password
-        order: 2
+        order: 3
     # The project API key SDKs and exporters send traces with. The public
     # key is not a secret; both are disclosed so they can be copied into an
     # application or another node.
@@ -350,14 +350,14 @@ spec:
         encoding: HEX
       ui:
         label: Project public key (after pk-lf-)
-        order: 3
+        order: 4
     projectSecretKey:
       generator:
         byteLength: 32
         encoding: HEX
       ui:
         label: Project secret key (after sk-lf-)
-        order: 4
+        order: 5
     # Internal secrets nobody needs to see.
     nextauthSecret:
       generator:
@@ -381,7 +381,7 @@ spec:
         encoding: HEX
       ui:
         label: Database password
-        order: 5
+        order: 6
     # HEX for the same reason: Langfuse's migration script puts it in a URL
     # query string. Disclosed for direct SQL access to the trace data.
     clickhousePassword:
@@ -390,7 +390,7 @@ spec:
         encoding: HEX
       ui:
         label: ClickHouse password
-        order: 6
+        order: 7
     # HEX, because Valkey reads the password as one word of its configuration.
     cachePassword:
       generator:
