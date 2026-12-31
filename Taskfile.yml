@@ -143,6 +143,11 @@ tasks:
         --test-name-pattern='^(listings/apps|listings/components|harnesses/templates|engines/templates)/{{.CLI_ARGS}}/\.musher$'
         "tests/**/*.test.ts"
 
+  test:upgrade:
+    desc: Try an item on the data of its last released version, in Docker — task test:upgrade -- n8n
+    cmds:
+      - npm run -s upgrade:test -- {{.CLI_ARGS}}
+
   typecheck:
     desc: Typecheck the test suite and the chat bridge
     aliases: [check:types]
