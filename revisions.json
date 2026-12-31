@@ -1,7 +1,7 @@
 {
   "activepieces/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "f7be5544440e290a18308f71d1294ed28db68dacda81bec3fafb01c29907351c"
+    "revision": 3,
+    "sha256": "5fe1334a6db8fe1070e01d8596d4b0174145aa175079d25e6df542f18c213139"
   },
   "activepieces/components/activepieces-app.yaml": {
     "revision": 1,
@@ -12,12 +12,12 @@
     "sha256": "673cee5ef869245cf1950434f9adfe167c98c5826b31f4871c9f059ce8fb7a64"
   },
   "activepieces/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "0d3ab640811a9c327379fff6e5a22346bb32d69617afa2ae97e1872e4a6173ac"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "activepieces/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "8e146f5b1a5cb3cca2960342ff05ab57597145af536753d344ff186f1f9d8815"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "agent-zero/blueprint.yaml": {
     "revision": 2,
@@ -60,8 +60,8 @@
     "sha256": "dcc4ce4fff6644c3e28cc72fbedd9f830eb986241d9ae4b27ec98f860bc4233d"
   },
   "coder/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "247a25d4adfe911d794b1abe5e74266c5dba352141369553a7c621253f203b9e"
+    "revision": 7,
+    "sha256": "909f87febe341f128a7d474b668ade42f55461d8367e393e840a151277094ca2"
   },
   "coder/components/bootstrap-owner.yaml": {
     "revision": 3,
@@ -72,8 +72,8 @@
     "sha256": "9a1fbf6f77a60601200439b853a14e10b65e719786ae9c0ab67f60ff79816cd7"
   },
   "coder/components/postgres.yaml": {
-    "revision": 4,
-    "sha256": "799c8b935fb2ac40834df8edaa6e2f0e9efc2cbe0c0bf3540bb0d9d731d02e26"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "cognee/blueprint.yaml": {
     "revision": 1,
@@ -88,28 +88,28 @@
     "sha256": "027ff75a5b124b0e0fcd71f61f4d53b2d8000138048bae06312d1d875887cdbc"
   },
   "contextforge/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "3d6c0fe6f9c2829beb4ca08585877a178ed0c6a2c7c6b59b6563563da70112a4"
+    "revision": 5,
+    "sha256": "9c746351997e13dca6c0430ae6b0c5d1f6597704d58c3733d22f25c42240188d"
   },
   "contextforge/components/contextforge.yaml": {
     "revision": 3,
     "sha256": "0afa91e05bccdd84edf2f85d681042efc0c82d1713c26dc5f5de268f518334b5"
   },
   "contextforge/components/postgres.yaml": {
-    "revision": 3,
-    "sha256": "d7d4a6ddc39e9ca79a6f96563e202be7c99f5b0a9a9dce008188752e1f7bdb5b"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "contextforge/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "e297e37974044e5c6bbbaab0a1c6517ff0044497ea2d4f6c3ec65f9f9e60b7ef"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "crawl4ai/components/crawl4ai.yaml": {
     "revision": 1,
     "sha256": "067b3832e45d9c1348603d82c5d8e2eb7201d06f48cf76247bb2e39cd3805dfb"
   },
   "dify/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "19ef6b6a7721c6b3580ce796ea8d1ae4669dfe690753e6fb0dfcd72648dc8283"
+    "revision": 3,
+    "sha256": "ef0833b694d6c62a5826e1901dcc83d93cf260173a3901f5b20c009625b9b7ea"
   },
   "dify/components/dify-api.yaml": {
     "revision": 1,
@@ -128,24 +128,24 @@
     "sha256": "f2eb3bcb0ac56071c5270e0511d53d4f5f1d20f1f53f9fa5f5c58d21bd0bac8b"
   },
   "dify/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "2f07a66a695f689feb3954adffeb769d34340ddd788da696a13dfb509790c9c5"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "dify/components/plugin-daemon.yaml": {
     "revision": 1,
     "sha256": "58a855a1f0dd0b41840dd814d424df906f2bf15ded8cd91a7ddfe021cf87308d"
   },
   "dify/components/redis.yaml": {
-    "revision": 9,
-    "sha256": "3e81894311740660dfb8491c6022651d9724ff212c4ccddad7882f95d2a357c7"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "dify/components/sandbox.yaml": {
     "revision": 1,
     "sha256": "2eec623299506928ed63cdbd60eb3263c1296403b311825e5cf25859c04c35ef"
   },
   "dify/components/seaweedfs.yaml": {
-    "revision": 2,
-    "sha256": "c487c9bdae314f67c4f1bfb43dc0b9ba3907c54e16abae61c84f0cbbe67aa221"
+    "revision": 3,
+    "sha256": "ed12d671a2f486167ac5069f2f915a2360e0574bc7d27fe82f85c0b595b0ee49"
   },
   "dify/components/ssrf-proxy.yaml": {
     "revision": 1,
@@ -164,8 +164,8 @@
     "sha256": "f38ca44148b511297def6d249338eca07b6b2947ef1468c16ceb74b781e9191b"
   },
   "firecrawl/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "c946f16b4ec402a2ca9dbab0d03eb0fae3bf4b2e32491a5576a7db64948a1665"
+    "revision": 3,
+    "sha256": "cf485268b6c1fd7282dbe73cf4441082a9341884abb0237c1acd4bcf7b1e1555"
   },
   "firecrawl/components/firecrawl.yaml": {
     "revision": 1,
@@ -188,8 +188,8 @@
     "sha256": "04f20b145973462e2abc3748f5efb645bd4c8483fd88945cfe1e08274622b28c"
   },
   "firecrawl/components/redis.yaml": {
-    "revision": 2,
-    "sha256": "6a370ea1e7bdd7996943854380b4cc0733e1a4b2b9f209bb929a250ac78b5f4e"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "flowise/blueprint.yaml": {
     "revision": 10,
@@ -200,8 +200,8 @@
     "sha256": "f05ba0edaaafb4113bd7f74c990764619528c7aa0db3ce6142a5b6621c961b79"
   },
   "gitea/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "e8b23d059d1cfbf7d11d2065b250613fc63ed0c0f12527fa28a0999650ba57c4"
+    "revision": 4,
+    "sha256": "d0df7ee133e42b2816ec8a6c5ae74e850c15a699dfb12d59d01b17a4d5f40bc4"
   },
   "gitea/components/bootstrap.yaml": {
     "revision": 1,
@@ -212,8 +212,8 @@
     "sha256": "0160a79566ce678b7baf236602dab7d47bb9b2f5f3ad3ee3c1c1dddb3e84334d"
   },
   "gitea/components/postgres.yaml": {
-    "revision": 10,
-    "sha256": "134fffc8622a6e1ecac0d4ad43b812397e7aca540fd32df87066fd909135aefa"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "grafana/blueprint.yaml": {
     "revision": 2,
@@ -228,8 +228,8 @@
     "sha256": "9a10e01b931bba8af9c1925fc830378f7430c6b7df8849f265caab23113c46b8"
   },
   "graphiti/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "c347beb2b7abc15b26944f8e733c887a6b6eda2d121fafd6dd0bf03ec6a5b032"
+    "revision": 3,
+    "sha256": "76b9f87da7831ee42e9ba81e282f03dd5a3d2a7215b19c0d7c3da39a66b4e425"
   },
   "graphiti/components/gateway.yaml": {
     "revision": 2,
@@ -248,8 +248,8 @@
     "sha256": "cb2ddb06d33f9799174bb603f47f236da68750ba15801ce661daf46f115578c0"
   },
   "graphiti/components/text-embeddings-inference.yaml": {
-    "revision": 1,
-    "sha256": "c354cefe8ff9646ac8b2c2479b20f529e959d93b1515b2b325013c35de6b454d"
+    "revision": 2,
+    "sha256": "7e65312690664672b9f040f8700928fd0caff33f729d674a4c089494cee5dfce"
   },
   "hermes-agent/blueprint.yaml": {
     "revision": 20,
@@ -296,8 +296,8 @@
     "sha256": "bcfedaf40d7194765fc77e1fd24c16a689bb569515ffac271bcb646796375074"
   },
   "langfuse/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "77fed7ebbe2eea8d9fe96425217e9e699202c05720818149e558b46d5deb160b"
+    "revision": 5,
+    "sha256": "173fff5abd85976d4bd8ea8264f8a2a3f6243ac3caf086166c093b00245e7ec1"
   },
   "langfuse/components/clickhouse.yaml": {
     "revision": 1,
@@ -316,16 +316,16 @@
     "sha256": "d4f6aa56f7e9ac149241830ed8061366af40d112d7824fe1b2b657ea3eda9c04"
   },
   "langfuse/components/postgres.yaml": {
-    "revision": 10,
-    "sha256": "33aa1b25bd32a7aa1eff5cdeafe8be9986191ec026cf1f757f38461b42c843b7"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "langfuse/components/seaweedfs.yaml": {
-    "revision": 2,
-    "sha256": "d917addb717b7ec47fd2b6a11d29f2d66e4a9a3776f13d2a32b3c34c41da9ea3"
+    "revision": 3,
+    "sha256": "ed12d671a2f486167ac5069f2f915a2360e0574bc7d27fe82f85c0b595b0ee49"
   },
   "langfuse/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "bd0fe52e8593057f7e66fe6a98a2fa9b8b94ea91fb058ecd433ace0d15282522"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "librechat/blueprint.yaml": {
     "revision": 1,
@@ -352,20 +352,20 @@
     "sha256": "dd759a09f81a8bd6ad03be8c8951101342f02491d4d28a3c744a280e9b2e31a2"
   },
   "litellm-stack/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "82048f24091dca99eb5dc5ff5cd44965f234e738ea9871f00f09469ceee460fa"
+    "revision": 8,
+    "sha256": "4543cf09f86146883a33e31acffb26dc47f2ce6a2b7830b9ed703ad249c9a40a"
   },
   "litellm-stack/components/litellm.yaml": {
     "revision": 4,
     "sha256": "3f0f7731e75d997869d592b71c3f963f747bdde826a7f504532148d7575ed3d5"
   },
   "litellm-stack/components/postgres.yaml": {
-    "revision": 4,
-    "sha256": "606d88afab734178247f2f54382c292cc76abd1230dfe8d99d8694edc66f4c62"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "litellm-stack/components/redis.yaml": {
-    "revision": 3,
-    "sha256": "93ae9753bf08169ac2fae4ba90ca55a26bf0b9129e428396df507bada485ae13"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "litellm/blueprint.yaml": {
     "revision": 8,
@@ -384,8 +384,8 @@
     "sha256": "0c769cf1d1a3a7a6b9910656319ac4a19d83ae829f6c239c65d33a08a39c95c9"
   },
   "lobehub/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "697e9ca4514ea8c658a588b72bdee9a876b9458f8861b4958b622a1906ba4aac"
+    "revision": 3,
+    "sha256": "c4296919164c0028ef8ec86452d5b8ef3e8830a8ff10711dc0ff8a1e78945946"
   },
   "lobehub/components/llm.yaml": {
     "revision": 1,
@@ -396,12 +396,12 @@
     "sha256": "838a067fc5631267095155ab06b0bc731d26a7464accf697a23a37da8a81b40b"
   },
   "lobehub/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "2f07a66a695f689feb3954adffeb769d34340ddd788da696a13dfb509790c9c5"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "lobehub/components/redis.yaml": {
-    "revision": 9,
-    "sha256": "3e81894311740660dfb8491c6022651d9724ff212c4ccddad7882f95d2a357c7"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "lobehub/components/seaweedfs.yaml": {
     "revision": 2,
@@ -448,8 +448,8 @@
     "sha256": "d08f070d1217fb1764ce51e8f23ade53dce09fd15f98299f123232d522085db5"
   },
   "metabase/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "1d2028348d01fbae6d74d331a17608cbe90c9b7211952a6ccb5577727c8de3d2"
+    "revision": 4,
+    "sha256": "a7c04207b959ac1d9d184ef52be432aa069c5e8538bda6b2d845e3f08968c3bb"
   },
   "metabase/components/bootstrap-admin.yaml": {
     "revision": 1,
@@ -460,8 +460,8 @@
     "sha256": "ee9c70047891b281bb1743ae9f937c6acf18c4f678c163b38c787168b989f2fb"
   },
   "metabase/components/postgres.yaml": {
-    "revision": 3,
-    "sha256": "311c51a0d71b85d750c9844fe2bdefa2b1fa341d3bcc347347ed55f6a671fa44"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "mlflow/blueprint.yaml": {
     "revision": 15,
@@ -528,8 +528,8 @@
     "sha256": "cea0030dea8653c14853bc07821ee16e2cc10b248a86badb018e702f9fd78f28"
   },
   "n8n-queue/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "1bd8428aa0b57db64de13500fa6323ce86e7589726cfd5f3da3a7d0d04c276ce"
+    "revision": 4,
+    "sha256": "b0086556d3fc1646a12a7b82083021aee655cbae6d85b80b8c8126c6204abc0f"
   },
   "n8n-queue/components/n8n-main.yaml": {
     "revision": 1,
@@ -544,12 +544,12 @@
     "sha256": "717ffe02a18352f93d8f1fe172baeb0b9b7e8e6f45f86b32f73c9c2f7d2d735c"
   },
   "n8n-queue/components/postgres.yaml": {
-    "revision": 2,
-    "sha256": "10c42df07ab5ec600e578ac4e4c1d10e62dc558590f8963664e33c9909cd4310"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "n8n-queue/components/redis.yaml": {
-    "revision": 9,
-    "sha256": "3e81894311740660dfb8491c6022651d9724ff212c4ccddad7882f95d2a357c7"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "n8n/blueprint.yaml": {
     "revision": 12,
@@ -572,8 +572,8 @@
     "sha256": "df780f5d096b9c40bdbc3d8ecf5c0fb4dbde7a4bbdcd7579aba08c940b27342a"
   },
   "open-webui-stack/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "12d639619370d50efe0523091fbc2731fc9181647e71b7018db9c1aae1da9cf2"
+    "revision": 4,
+    "sha256": "db138fafcb0561d744d78a5bc660ac430676617abf73b06b5e0f70c1b50f560a"
   },
   "open-webui-stack/components/llm.yaml": {
     "revision": 4,
@@ -584,12 +584,12 @@
     "sha256": "aa209670b3cd4750bcd3b7b8f29675e57b37d433b9534550503c462c035a882d"
   },
   "open-webui-stack/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "dbf599f48e9fde0926672b601958ec290d1e25589bca3062f6a74cccb7da4513"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "open-webui-stack/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "45fac69706d5b13cd699c52b5b0682b093b1c1c412501eeb2b0985bb0b42a218"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "open-webui-vllm/blueprint.yaml": {
     "revision": 4,
@@ -668,8 +668,8 @@
     "sha256": "40a17d7fdcb90def552afdff57e864a07aa6fe1466e8591db8617c76ea873ec7"
   },
   "paperclip/blueprint.yaml": {
-    "revision": 6,
-    "sha256": "d0e1932d4296430ddca4b972bc19dc03348b89a724596f230b05e01a071936f5"
+    "revision": 7,
+    "sha256": "d689b8b579fb822ca65565961297b92baa3ff29aada247d0c2887bda07ac94cf"
   },
   "paperclip/components/llm.yaml": {
     "revision": 2,
@@ -680,16 +680,16 @@
     "sha256": "1183c27e23ddfaf8e17e0f61d9b7d593e2235875023c4d2639d01febf8c1e0b5"
   },
   "paperclip/components/postgres.yaml": {
-    "revision": 4,
-    "sha256": "ba780280f3500a29d5090be1f933326e9e0c62cd72d67ef508dfdf0e2cc785f2"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "pgvector/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "2f07a66a695f689feb3954adffeb769d34340ddd788da696a13dfb509790c9c5"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "plane/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "6c4e38b22a44f34be94756dd5d8645a4bdc52fcd42223474c0bb0c20b040ab99"
+    "revision": 3,
+    "sha256": "709e6e59cf8a6960a8f3f868120f3836a327b6207d7d167fb453c822c47065f3"
   },
   "plane/components/gateway.yaml": {
     "revision": 1,
@@ -724,44 +724,44 @@
     "sha256": "45cdafca8eb6f133839599b156f4c5faee3ef6327295e81547d9f7318bb38ca6"
   },
   "plane/components/postgres.yaml": {
-    "revision": 10,
-    "sha256": "a1bd28340ef931b25a66ba9668901614905e691cd707e7b91e91938fb2f87f5e"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "plane/components/rabbitmq.yaml": {
     "revision": 2,
     "sha256": "685aaac6ee46a7b7bb509686397745397de1d5b87c59f7ec9b16d0d6d2b1d99f"
   },
   "plane/components/seaweedfs.yaml": {
-    "revision": 2,
-    "sha256": "c487c9bdae314f67c4f1bfb43dc0b9ba3907c54e16abae61c84f0cbbe67aa221"
+    "revision": 3,
+    "sha256": "ed12d671a2f486167ac5069f2f915a2360e0574bc7d27fe82f85c0b595b0ee49"
   },
   "plane/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "68d139eb8154b0b5b109300f4f4dbc0de2d0aa02a096fa8fcbc8b8f78adfba1a"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "playwright-mcp/components/playwright-mcp.yaml": {
     "revision": 1,
     "sha256": "4fb0df67ae9e604741c52216ccc36dcdec1ab5419cb73732d80c3bf655bc2086"
   },
   "postgres/components/postgres.yaml": {
-    "revision": 10,
-    "sha256": "a1bd28340ef931b25a66ba9668901614905e691cd707e7b91e91938fb2f87f5e"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "postiz/blueprint.yaml": {
-    "revision": 4,
-    "sha256": "4e563591be122dba15c7bd2a5e13b0b8b15863359e5c479a2dfe82192ef059f5"
+    "revision": 5,
+    "sha256": "707f2db635a7eb89638538d7ac1a73cc587231030ea7dc98463935c007b357dd"
   },
   "postiz/components/postgres.yaml": {
-    "revision": 3,
-    "sha256": "91d89464458f94bde62f77eb8343be5107b72ada67d986f80074d8dfc5185d80"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "postiz/components/postiz.yaml": {
     "revision": 3,
     "sha256": "fa7df8bf80c668a980eaa40acc362b58174e7007ccf9ccc16f7fcbfa64c3d74b"
   },
   "postiz/components/redis.yaml": {
-    "revision": 9,
-    "sha256": "d0dd6269fd6e692fcbcebb515a9a27d9fd246af585db1b585065b7a0240a81a3"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "postiz/components/schema-setup.yaml": {
     "revision": 1,
@@ -780,8 +780,8 @@
     "sha256": "855047376083af98adfa0a9addae92240117fe49ba6273c1e73e44eaf72ee6fc"
   },
   "redis/components/redis.yaml": {
-    "revision": 9,
-    "sha256": "3e81894311740660dfb8491c6022651d9724ff212c4ccddad7882f95d2a357c7"
+    "revision": 10,
+    "sha256": "7b9b762be72f98fbfc4e4f38be04f650fadae27d46d035d1208badca61b6670c"
   },
   "searxng/blueprint.yaml": {
     "revision": 1,
@@ -792,20 +792,20 @@
     "sha256": "7189c3fa09a9ba9af3676dc65015c11b5bfad2daf9a7d9abd39f19cb0840f9e2"
   },
   "seaweedfs/components/seaweedfs.yaml": {
-    "revision": 2,
-    "sha256": "c487c9bdae314f67c4f1bfb43dc0b9ba3907c54e16abae61c84f0cbbe67aa221"
+    "revision": 3,
+    "sha256": "ed12d671a2f486167ac5069f2f915a2360e0574bc7d27fe82f85c0b595b0ee49"
   },
   "sim/blueprint.yaml": {
-    "revision": 2,
-    "sha256": "38266bb9c600fa4f4b4322f3351dd3a6697eced379d93d348e9c4311be4ecdf8"
+    "revision": 3,
+    "sha256": "fac9e297870ccd0cc8f88dde8017ab22fb4593fed5c0f294151502ce1515c10d"
   },
   "sim/components/llm.yaml": {
     "revision": 6,
     "sha256": "d34bfb2accf081327eda4a3bb8aa2985c4aa7f18a5127330b2d00eedc6c88f7a"
   },
   "sim/components/pgvector.yaml": {
-    "revision": 2,
-    "sha256": "021ac9bcb6d41dbcdb4dd369d8e4e99aebdec38a690e0e368dfc3732865fea48"
+    "revision": 3,
+    "sha256": "f9b76847d79e765af9c497483544d3a38a6fd0a167d0ac71e8ad52021db92723"
   },
   "sim/components/sim-app.yaml": {
     "revision": 1,
@@ -816,8 +816,8 @@
     "sha256": "a27018e01b17cd3fa1005a51ecc4e39a898e53c85a5977f6efb8686fbdae9d55"
   },
   "sim/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "cfcc042f86f3525099643dbd59c5d8c789c2ef82c9bf5f56500c9dc08eff7def"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "steel-browser/blueprint.yaml": {
     "revision": 2,
@@ -828,12 +828,12 @@
     "sha256": "0e0ff3ee2ebbd18d1a16cdb5d256c20e1131824e0ac442908fef6543c081d613"
   },
   "temporal/blueprint.yaml": {
-    "revision": 3,
-    "sha256": "3cbc609e2f010dbd109113cedfe5f4e32c1627376271af81ca515825e1a619dc"
+    "revision": 4,
+    "sha256": "e8eac82a4e8cb504cc9e8673c2dc4db9e30027d2cb59fd132d4570381e6e5cb9"
   },
   "temporal/components/postgres.yaml": {
-    "revision": 3,
-    "sha256": "3b6d1cf54c4b2e9534cce20253e07a23d0a9d360b7baf0f37c0776e436565548"
+    "revision": 11,
+    "sha256": "e9cf934a88ab64cdb43a966e0378373c065bd26787ea58b2156e376ea7fa1eef"
   },
   "temporal/components/schema-setup.yaml": {
     "revision": 1,
@@ -848,8 +848,8 @@
     "sha256": "219d86c83eb3b26467f82295934b12e00d1ffa0b6566e8aac24cd46dd1a2551d"
   },
   "text-embeddings-inference/components/text-embeddings-inference.yaml": {
-    "revision": 1,
-    "sha256": "de40fc729edfcdbc695acdfd80956d9942f74e76942a15ebc6f5d72cc34f84e0"
+    "revision": 2,
+    "sha256": "7e65312690664672b9f040f8700928fd0caff33f729d674a4c089494cee5dfce"
   },
   "uptime-kuma/blueprint.yaml": {
     "revision": 2,
@@ -864,8 +864,8 @@
     "sha256": "832982c26c1eea3147466b6f4fa1a661d57872f976630c6529cb08ff44196582"
   },
   "valkey/components/valkey.yaml": {
-    "revision": 2,
-    "sha256": "68d139eb8154b0b5b109300f4f4dbc0de2d0aa02a096fa8fcbc8b8f78adfba1a"
+    "revision": 3,
+    "sha256": "0702d770f5b2e5da8ef39d56e1a6774724fa2d30b485d768ebc9f60dad0d7c28"
   },
   "vane/blueprint.yaml": {
     "revision": 1,

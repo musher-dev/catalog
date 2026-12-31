@@ -1,16 +1,9 @@
-# The Valkey server Langfuse queues ingestion and evaluation jobs in (BullMQ)
-# and caches API keys and prompts in. A copy of the `valkey` item's component
-# (items/valkey/components/valkey.yaml, revision 1): a repo-local componentRef
-# cannot leave its item directory, so a blueprint that needs one carries its
-# own. Keep the two in step.
-#
-# Langfuse needs `maxmemory-policy noeviction`, or BullMQ can lose queued jobs
-# (docker-compose.yml, v4.79.0, starts Redis with it). That is Valkey's
-# default, and this component sets no maxmemory policy, so it holds.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `valkey` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Valkey in-memory data store behind a password, with append-only persistence
     on one volume.

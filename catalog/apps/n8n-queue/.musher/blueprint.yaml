@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: n8n-queue
-  revision: 3
+  revision: 4
   description: >-
     n8n in queue mode behind the platform's sign-in: a main instance, two
     workers each with its own task runners, PostgreSQL and Redis, owned by
@@ -33,6 +33,15 @@ metadata:
 spec:
   nodes:
     db:
+      # Workflows, credentials (encrypted with the deployment's encryption
+      # key) and execution history, shared by the main instance and every
+      # worker. n8n supports PostgreSQL 16, 17 and 18 (docs.n8n.io, Choose
+      # n8n's database, "Supported PostgreSQL versions"), and queue mode over
+      # SQLite "isn't supported" (Enable queue mode).
+      #
+      # n8n takes the host and the port separately (DB_POSTGRESDB_HOST,
+      # DB_POSTGRESDB_PORT in
+      # packages/@n8n/config/src/configs/database.config.ts, n8n@2.46.7).
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine. Three n8n processes, each with a pool of two connections
@@ -52,9 +61,7 @@ spec:
         postgresDb:
           value: n8n
     queue:
-      # A byte-for-byte copy of the `redis` item's component, declared in
-      # tests/copies.test.ts. Redis, because it is the server n8n's queue-mode
-      # guide documents.
+      # Redis, because it is the server n8n's queue-mode guide documents.
       componentRef: ./components/redis.yaml
       # Bull keeps only execution IDs and short-lived messages in Redis; the
       # execution data itself is in PostgreSQL (Enable queue mode, "How it

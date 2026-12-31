@@ -1,108 +1,100 @@
 /**
- * Declared copies (catalog#111). A repo-local `componentRef` cannot leave its
- * item directory, so an item that runs another item's component carries its
- * own copy of the file. Each pair below is a copy that must stay byte for byte
- * equal to its source: same text, so same revision, and the same revision
- * ledger entry in both places.
- *
- * Change the source and the copy in the same pull request. This is the one
- * standing exception to "one item per pull request" besides adopting a new
- * specification release (README, Validation).
- *
- * A pair is listed here only when the copy is meant to be identical. A copy
- * that deliberately differs from its origin, such as `hermes-agent`'s
- * `pgvector.yaml`, adapted from the `postgres` item's component, is not a pair
- * with that origin.
+ * Shared components (`scripts/shared-components.ts`): an app's component with the
+ * name of an item under `catalog/components/` is a copy of that item's, byte for
+ * byte, unless the app is listed with a reason for a version of its own.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, it } from 'node:test';
 
-import { REPO_ROOT } from './lib/paths.ts';
+import { OWN_VERSIONS, copies, raised, stale, sync } from '../scripts/shared-components.ts';
+import { discoverItems } from './lib/catalog.ts';
+import { sha256, undeployed } from './lib/revisions.ts';
 
-export type CopyPair = { copy: string; of: string };
+describe('shared components', () => {
+  const all = copies();
 
-/** `copy` must equal `of`, byte for byte. Paths are relative to the repository root. */
-export const COPIES: readonly CopyPair[] = [
-  { copy: 'catalog/apps/n8n-queue/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/apps/dify/.musher/components/pgvector.yaml', of: 'catalog/components/pgvector/.musher/components/pgvector.yaml' },
-  { copy: 'catalog/apps/dify/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/apps/dify/.musher/components/seaweedfs.yaml', of: 'catalog/components/seaweedfs/.musher/components/seaweedfs.yaml' },
-  { copy: 'catalog/apps/lobehub/.musher/components/pgvector.yaml', of: 'catalog/components/pgvector/.musher/components/pgvector.yaml' },
-  { copy: 'catalog/apps/lobehub/.musher/components/redis.yaml', of: 'catalog/components/redis/.musher/components/redis.yaml' },
-  { copy: 'catalog/apps/plane/.musher/components/postgres.yaml', of: 'catalog/components/postgres/.musher/components/postgres.yaml' },
-  { copy: 'catalog/apps/plane/.musher/components/valkey.yaml', of: 'catalog/components/valkey/.musher/components/valkey.yaml' },
-  { copy: 'catalog/apps/plane/.musher/components/seaweedfs.yaml', of: 'catalog/components/seaweedfs/.musher/components/seaweedfs.yaml' },
-];
-
-/** One problem per pair that does not hold, each saying what to do about it. */
-export function drift(pairs: readonly CopyPair[], read: (file: string) => Buffer | undefined): string[] {
-  const problems: string[] = [];
-  for (const { copy, of } of pairs) {
-    const source = read(of);
-    const copied = read(copy);
-    if (source === undefined || copied === undefined) {
-      const missing = [source === undefined ? of : undefined, copied === undefined ? copy : undefined].filter(Boolean);
-      problems.push(
-        `${missing.join(' and ')} not found. Restore it, or remove the pair { copy: ${copy}, of: ${of} } from COPIES in tests/copies.test.ts.`,
-      );
-      continue;
-    }
-    if (!source.equals(copied)) {
-      problems.push(
-        `${copy} differs from its source ${of}. Make the same change in both:\n` +
-          `    cp ${of} ${copy}\n` +
-          `  (or \`cp ${copy} ${of}\` if the change was made in the copy), then npm run revisions:lock.`,
-      );
-    }
-  }
-  return problems;
-}
-
-const readFromRepo = (file: string): Buffer | undefined => {
-  try {
-    return fs.readFileSync(path.join(REPO_ROOT, file));
-  } catch {
-    return undefined;
-  }
-};
-
-describe('declared copies', () => {
-  it('every copy equals its source, byte for byte', () => {
-    const problems = drift(COPIES, readFromRepo);
-    assert.deepEqual(problems, [], `\n  ${problems.join('\n  ')}`);
+  it('finds copies', () => {
+    assert.ok(all.length > 0);
   });
 
-  it('every pair names two different files, and no copy is declared twice', () => {
-    const copies = COPIES.map((pair) => pair.copy);
-    assert.deepEqual(
-      COPIES.filter((pair) => pair.copy === pair.of),
-      [],
-    );
-    assert.equal(new Set(copies).size, copies.length, 'a copy is declared twice');
+  it('every copy equals its source, byte for byte', () => {
+    const drifted = stale(all).map(({ name }) => name);
+    assert.deepEqual(drifted, [], 'change the source under catalog/components/, then run `task components:sync`');
+  });
+
+  it('every version of its own is still one, and says why', () => {
+    const possible = new Map(copies(undefined, undefined, {}).map((copy) => [copy.name, copy]));
+    for (const [name, why] of Object.entries(OWN_VERSIONS)) {
+      const copy = possible.get(name);
+      assert.ok(copy !== undefined, `${name} is no copy of anything: remove it from OWN_VERSIONS`);
+      assert.equal(stale([copy]).length, 1, `${name} equals its source: remove it from OWN_VERSIONS`);
+      assert.ok(why.trim().length >= 20, `${name} gives no reason`);
+    }
   });
 });
 
-describe('declared copy rules', () => {
-  const files: Record<string, string> = { 'a.yaml': 'text\n', 'b.yaml': 'text\n', 'c.yaml': 'text \n' };
-  const read = (file: string): Buffer | undefined => {
-    const text = files[file];
-    return text === undefined ? undefined : Buffer.from(text);
-  };
+describe('shared component rules', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-components-'));
+  after(() => fs.rmSync(root, { recursive: true }));
 
-  it('accepts an identical copy', () => {
-    assert.deepEqual(drift([{ copy: 'b.yaml', of: 'a.yaml' }], read), []);
+  const write = (file: string, text: string): string => {
+    const absolute = path.join(root, file);
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, text);
+    return text;
+  };
+  const text = (file: string): string => fs.readFileSync(path.join(root, file), 'utf8');
+  const document = (revision: number, more = ''): string => `kind: X\nmetadata:\n  revision: ${revision}\n${more}`;
+  const record = (revision: number, of: string) => ({ revision, sha256: sha256(of) });
+
+  const source = 'components/db/.musher/components/db.yaml';
+  const found = (own = {}) => copies(discoverItems(path.join(root, 'apps')), path.join(root, 'components'), own);
+
+  it('writes the copies and raises each revision once', () => {
+    const ref = 'spec:\n  nodes:\n    db:\n      componentRef: ./components/db.yaml\n';
+    const old = document(4, 'image: a\n');
+    write(source, document(4, 'image: b\n'));
+    const held = write('apps/one/.musher/components/db.yaml', old);
+    const one = write('apps/one/.musher/blueprint.yaml', document(2, ref));
+    // It names the component, and does not hold it yet.
+    const two = write('apps/two/.musher/blueprint.yaml', document(7, ref));
+    write('apps/own/.musher/components/db.yaml', document(1, 'image: own\n'));
+
+    const ledger = {
+      'db/components/db.yaml': record(4, old),
+      'one/components/db.yaml': record(4, held),
+      'one/blueprint.yaml': record(2, one),
+      'two/blueprint.yaml': record(7, two),
+    };
+    const own = { 'own/db': 'a reason' };
+    assert.deepEqual(found(own).map(({ name }) => name), ['one/db', 'two/db']);
+
+    sync(found(own), ledger);
+    const wanted = document(5, 'image: b\n');
+    assert.deepEqual([source, 'apps/one/.musher/components/db.yaml', 'apps/two/.musher/components/db.yaml'].map(text), [wanted, wanted, wanted]);
+    assert.deepEqual(['one', 'two'].map((app) => text(`apps/${app}/.musher/blueprint.yaml`)), [document(3, ref), document(8, ref)]);
+    assert.equal(text('apps/own/.musher/components/db.yaml'), document(1, 'image: own\n'));
+
+    assert.deepEqual(sync(found(own), ledger), [], 'a second run changes nothing');
   });
-  it('refuses a copy that differs by one byte, and says which file to copy where', () => {
-    const problems = drift([{ copy: 'c.yaml', of: 'a.yaml' }], read);
-    assert.equal(problems.length, 1);
-    const problem = problems[0] ?? '';
-    assert.match(problem, /c\.yaml differs from its source a\.yaml/);
-    assert.match(problem, /cp a\.yaml c\.yaml/);
+
+  it('leaves a revision that was raised by hand', () => {
+    assert.equal(raised(document(6), 4), document(6));
+    assert.equal(raised(document(4), 4), document(5));
+    assert.throws(() => raised('kind: X\n', 1));
   });
-  it('refuses a pair whose copy or source is missing', () => {
-    assert.equal(drift([{ copy: 'gone.yaml', of: 'a.yaml' }], read).length, 1);
-    assert.equal(drift([{ copy: 'b.yaml', of: 'gone.yaml' }], read).length, 1);
+
+  it('refuses a component that changed under a blueprint that did not', () => {
+    const held = { 'one/components/db.yaml': record(1, 'a'), 'one/blueprint.yaml': record(3, 'x') };
+    const now = { ...held, 'one/components/db.yaml': record(2, 'b') };
+    assert.equal(undeployed(held, now).length, 1);
+    assert.deepEqual(undeployed(held, { ...now, 'one/blueprint.yaml': record(4, 'y') }), []);
+    assert.deepEqual(undeployed(held, held), []);
+    // An item that is one component has no blueprint, and a new item is not held.
+    assert.deepEqual(undeployed({ 'db/components/db.yaml': record(1, 'a') }, { 'db/components/db.yaml': record(2, 'b') }), []);
+    assert.deepEqual(undeployed({}, now), []);
   });
 });

@@ -145,6 +145,16 @@ tasks:
       - npm run typecheck
 
   # ===========================================================================
+  # Shared components (scripts/shared-components.ts): `npm test` fails when an
+  # app's copy differs from its source under catalog/components/.
+  # ===========================================================================
+
+  components:sync:
+    desc: Write each app's copies of the components under catalog/components/, and raise the revisions that need it
+    cmds:
+      - npm run components:sync
+
+  # ===========================================================================
   # Chat bridge (agents/chat-bridge/README.md)
   #
   # `npm test` already fails when dist/bridge.mjs, or a component carrying the

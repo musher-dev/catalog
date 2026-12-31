@@ -1,17 +1,9 @@
-# The S3-compatible blob store Langfuse writes every ingested event to before
-# the worker processes it. A copy of the `seaweedfs` item's component
-# (items/seaweedfs/components/seaweedfs.yaml, revision 1): a repo-local
-# componentRef cannot leave its item directory, so a blueprint that needs one
-# carries its own. Keep the two in step.
-#
-# SeaweedFS rather than MinIO, which upstream's docker-compose.yml uses: its
-# compose service creates the bucket by starting MinIO through `sh`, and the
-# maintained MinIO images are gone from public registries. Langfuse's own Helm
-# chart (langfuse-k8s, chart 2.x) bundles SeaweedFS.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `seaweedfs` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     SeaweedFS object store answering the S3 API behind one access key, with
     its bucket created at startup and its data on one volume.

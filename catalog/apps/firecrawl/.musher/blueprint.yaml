@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: firecrawl
-  revision: 2
+  revision: 3
   description: >-
     Self-hosted Firecrawl scrape, crawl and map API behind an API-key gateway,
     with its Playwright browser service, NuQ PostgreSQL queue, RabbitMQ and
@@ -39,6 +39,10 @@ spec:
         defaultPassword:
           parameter: queuePassword
     cache:
+      # Crawl state, rate-limit counters and the BullMQ queues. Redis rather
+      # than Valkey: upstream's compose runs `redis:alpine` and calls Valkey
+      # "untested and not guaranteed to work" (docker-compose.yaml, firecrawl
+      # 2.11.737).
       componentRef: ./components/redis.yaml
       # Single-threaded, a few megabytes when empty, and holding crawl state,
       # rate-limit counters and BullMQ jobs for one deployment.

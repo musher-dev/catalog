@@ -20,6 +20,10 @@
  *
  * Listings carry no revision and are upserted on every import, so they are
  * not recorded.
+ *
+ * A listing deploys its blueprint at the blueprint's revision, and that revision
+ * keeps the components it was published with. So a component that changes under a
+ * blueprint that does not is imported and never deployed. `lock` refuses that.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -34,6 +38,8 @@ export const LEDGER_FILE: string = path.join(REPO_ROOT, 'revisions.json');
 
 export type Entry = { revision: number; sha256: string };
 export type Ledger = Record<string, Entry>;
+
+export const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** The ledger key of one document: `<slug>/<path inside the item>`. */
 export const documentKey = (item: Pick<Item, 'slug' | 'root'>, absolute: string): string =>
@@ -56,7 +62,7 @@ export function currentDocuments(): Ledger {
       if (key in found) throw new Error(`${key}: two items have the slug ${item.slug}`);
       found[key] = {
         revision,
-        sha256: createHash('sha256').update(text, 'utf8').digest('hex'),
+        sha256: sha256(text),
       };
     }
   }
@@ -96,4 +102,39 @@ export function compare(ledger: Ledger, current: Ledger): { changed: string[]; s
     if (!(file in current)) stale.push(`${file}: recorded but no longer in the tree`);
   }
   return { changed, stale };
+}
+
+/**
+ * The items whose component changed and whose blueprint kept its revision, one line
+ * each. Importing one would change nothing for whoever deploys it.
+ */
+export function undeployed(ledger: Ledger, current: Ledger): string[] {
+  const slugs = new Set<string>();
+  for (const [file, now] of Object.entries(current)) {
+    const held = ledger[file];
+    if (!file.endsWith('/blueprint.yaml') && held !== undefined && held.sha256 !== now.sha256) {
+      slugs.add(file.slice(0, file.indexOf('/')));
+    }
+  }
+  return [...slugs].flatMap((slug) => {
+    const held = ledger[`${slug}/blueprint.yaml`];
+    const now = current[`${slug}/blueprint.yaml`];
+    return held !== undefined && now !== undefined && now.revision <= held.revision
+      ? [`${slug}: a component changed, so raise the blueprint's metadata.revision above ${held.revision}`]
+      : [];
+  });
+}
+
+/** Rewrite `revisions.json` from the tree, or refuse and write nothing. */
+export function lock(): void {
+  const ledger = readLedger();
+  const current = currentDocuments();
+  const refused = [...compare(ledger, current).changed, ...undeployed(ledger, current)];
+  if (refused.length > 0) {
+    console.error(`revisions.json not written:\n  ${refused.join('\n  ')}`);
+    process.exit(1);
+  }
+  const sorted = Object.fromEntries(Object.entries(current).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(LEDGER_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
+  console.log(`revisions.json: ${Object.keys(sorted).length} documents`);
 }

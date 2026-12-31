@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: temporal
-  revision: 3
+  revision: 4
   description: >-
     Temporal server on its own PostgreSQL, with a one-shot job that sets up the
     schema and the default namespace, and the Temporal Web UI behind the
@@ -21,6 +21,12 @@ metadata:
 spec:
   nodes:
     db:
+      # Upstream's compose runs Temporal beside postgres:16 through the
+      # `postgres12` persistence plugin, which covers PostgreSQL 12 and later
+      # (compose/docker-compose-postgres.yml and compose/.env,
+      # temporalio/samples-server). Temporal and temporal-sql-tool take the
+      # host and the port separately (POSTGRES_SEEDS / DB_PORT and SQL_HOST /
+      # SQL_PORT).
       componentRef: ./components/postgres.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, and the server opens at most 60 connections

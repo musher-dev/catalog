@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langfuse
-  revision: 4
+  revision: 5
   description: >-
     Langfuse web and worker on their own PostgreSQL, ClickHouse, Valkey and
     SeaweedFS, with an owner account and project API key created for the
@@ -21,6 +21,9 @@ spec:
         llm:
           parameter: llm
     db:
+      # Users, organizations, projects, API keys, prompts, datasets, evaluator
+      # and LLM connection settings. Traces, observations and scores live in
+      # ClickHouse (components/clickhouse.yaml), not here.
       componentRef: ./components/postgres.yaml
       # Upstream's minimum table gives PostgreSQL 2 CPU and 4 GiB
       # (langfuse.com/self-hosting/configuration/scaling), sized for
@@ -64,6 +67,11 @@ spec:
         clickhouseUser:
           value: langfuse
     cache:
+      # The queues of ingestion and evaluation jobs (BullMQ), and cached API
+      # keys and prompts. Langfuse needs `maxmemory-policy noeviction`, or
+      # BullMQ can lose queued jobs (docker-compose.yml, v4.79.0, starts Redis
+      # with it). That is Valkey's default, and the component sets no
+      # maxmemory policy, so it holds.
       componentRef: ./components/valkey.yaml
       # Upstream's floor for Redis/Valkey is 1 CPU and 1.5 GiB (scaling page),
       # which standard.nano's 2 GiB meets. It holds the ingestion and
@@ -78,6 +86,12 @@ spec:
         valkeyPassword:
           parameter: cachePassword
     blob:
+      # The S3-compatible blob store Langfuse writes every ingested event to
+      # before the worker processes it. SeaweedFS rather than MinIO, which
+      # upstream's docker-compose.yml uses: its compose service creates the
+      # bucket by starting MinIO through `sh`, and the maintained MinIO images
+      # are gone from public registries. Langfuse's own Helm chart
+      # (langfuse-k8s, chart 2.x) bundles SeaweedFS.
       componentRef: ./components/seaweedfs.yaml
       # Upstream gives a self-run SeaweedFS or MinIO 2 CPU and 4 GiB (scaling
       # page), for production ingestion rates. Here it only holds one trial's

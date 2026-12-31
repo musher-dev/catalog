@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: open-webui-stack
-  revision: 3
+  revision: 4
   description: >-
     Open WebUI behind the platform's sign-in, signing viewers in through its
     OpenID Connect provider, with its own PostgreSQL (pgvector) for data and
@@ -36,6 +36,12 @@ spec:
         llm:
           parameter: llm
     db:
+      # Accounts, chats, settings, and the embeddings of every uploaded
+      # document. pgvector rather than plain postgres, because Open WebUI's
+      # pgvector client stores document chunks in a `vector` column of this
+      # same database (retrieval/vector/dbs/pgvector.py, v0.13.3). It runs
+      # CREATE EXTENSION IF NOT EXISTS vector itself as well; the component's
+      # init script makes that a no-op.
       componentRef: ./components/pgvector.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, so one team's chats and document chunks fit in 1 GiB.
@@ -53,6 +59,7 @@ spec:
         postgresDb:
           value: openwebui
     cache:
+      # Open WebUI shares its live state through it.
       componentRef: ./components/valkey.yaml
       # Single-threaded, a few megabytes when empty, and holding only session,
       # task and model-list state.

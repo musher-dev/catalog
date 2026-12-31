@@ -1,17 +1,9 @@
-# A copy of the `text-embeddings-inference` item's component
-# (items/text-embeddings-inference/components/text-embeddings-inference.yaml,
-# revision 1). A repo-local componentRef cannot leave its item directory, so a
-# blueprint that needs it carries its own. Keep the two in step.
-#
-# Here it is the embedder for Graphiti: Graphiti's embedder must be OpenAI,
-# Azure OpenAI, Gemini or Voyage (mcp_server/src/services/factories.py,
-# mcp-v1.1.3), and the default Claude connection serves no embeddings, so this
-# node answers Graphiti's OpenAI client at /v1/embeddings inside the
-# deployment.
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `text-embeddings-inference` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Hugging Face Text Embeddings Inference on CPU, serving one embedding model
     behind an API key with an OpenAI-compatible /v1/embeddings route, and

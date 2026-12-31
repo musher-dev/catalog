@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: activepieces
-  revision: 2
+  revision: 3
   description: >-
     Activepieces community edition behind the platform's sign-in: app and a
     separate flow worker, on their own PostgreSQL with pgvector and Valkey, with
@@ -14,6 +14,17 @@ metadata:
 spec:
   nodes:
     db:
+      # Users, projects, flows, connections (encrypted with
+      # AP_ENCRYPTION_KEY), run history, tables and, with no S3 configured,
+      # the files steps produce.
+      #
+      # pgvector rather than plain postgres, because upstream's own compose
+      # runs pgvector/pgvector (docker-compose.yml, activepieces 0.93.0) and
+      # the app creates its knowledge-base chunk table with a `vector` column
+      # only when the extension is present; without it that feature is skipped
+      # at boot
+      # (database/migration/postgres/1773627989515-AddKnowledgeBaseChunkTable.ts,
+      # 0.93.0).
       componentRef: ./components/pgvector.yaml
       # PostgreSQL's defaults are fixed (128 MB shared_buffers), not sized from
       # the machine, so a trial instance's database fits in 1 GiB. Upstream's
@@ -34,6 +45,12 @@ spec:
         postgresDb:
           value: activepieces
     queue:
+      # The BullMQ job queue, locks and caches. Valkey rather than Redis:
+      # upstream documents only a Redis-compatible server (AP_REDIS_* in
+      # docs/install/reference/environment-variables.mdx, 0.93.0), and BullMQ
+      # needs no eviction, which is Valkey's default (`maxmemory-policy
+      # noeviction`). Valkey is BSD-3-Clause, where Redis 8 is offered under
+      # AGPL-3.0, RSALv2 or SSPLv1.
       componentRef: ./components/valkey.yaml
       # Single-threaded and a few megabytes when empty. It holds BullMQ's job
       # queue, locks and webhook payloads under 512 KB

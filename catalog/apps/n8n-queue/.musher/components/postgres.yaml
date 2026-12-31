@@ -1,22 +1,9 @@
-# The PostgreSQL server n8n keeps its workflows, credentials (encrypted with
-# the deployment's encryption key) and execution history in, shared by the
-# main instance and every worker. Adapted from the `postgres` item's component
-# (items/postgres/components/postgres.yaml, revision 9): a repo-local
-# componentRef cannot leave its item directory, so a blueprint that needs one
-# carries its own. Keep the image in step with it.
-#
-# n8n supports PostgreSQL 16, 17 and 18 (docs.n8n.io, Choose n8n's database,
-# "Supported PostgreSQL versions"); this keeps the canonical major, 17. Queue
-# mode over SQLite "isn't supported" (Enable queue mode).
-#
-# One addition to the original: `hostname` and `port` beside `address`.
-# n8n takes the host and the port separately (DB_POSTGRESDB_HOST,
-# DB_POSTGRESDB_PORT in packages/@n8n/config/src/configs/database.config.ts,
-# n8n@2.46.7).
+# Each app that runs this component holds a copy of this file. Edit the one in
+# the `postgres` item, then run `task components:sync`.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 11
   description: PostgreSQL relational database with a single persistent data volume.
 spec:
   type: SERVICE

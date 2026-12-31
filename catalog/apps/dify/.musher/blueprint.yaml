@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: dify
-  revision: 2
+  revision: 3
   description: >-
     Dify 1.21.0 for one workspace run by its deployer: API, worker, beat, web,
     sandbox, plugin daemon and SSRF proxy on PostgreSQL with pgvector, Redis
@@ -49,11 +49,10 @@ metadata:
 spec:
   nodes:
     db:
-      # A byte-for-byte copy of the `pgvector` item's component, declared in
-      # tests/copies.test.ts. Dify supports pgvector as its vector store
-      # (VECTOR_STORE=pgvector, docker/envs/vectorstores/pgvector.defaults),
-      # and the role below is the cluster's superuser, so the plugin daemon
-      # can create its own `dify_plugin` database beside `dify`.
+      # Dify supports pgvector as its vector store (VECTOR_STORE=pgvector,
+      # docker/envs/vectorstores/pgvector.defaults), and the role below is the
+      # cluster's superuser, so the plugin daemon can create its own
+      # `dify_plugin` database beside `dify`.
       componentRef: ./components/pgvector.yaml
       # Upstream's compose leaves PostgreSQL at 128 MB shared_buffers and
       # raises max_connections to 200. Here the defaults stand: 100
@@ -73,10 +72,8 @@ spec:
         postgresDb:
           value: dify
     redis:
-      # A byte-for-byte copy of the `redis` item's component, declared in
-      # tests/copies.test.ts. Upstream runs redis:6-alpine; this is Redis 8,
-      # the catalog's version, which speaks the same protocol to redis-py and
-      # Celery.
+      # Upstream runs redis:6-alpine; this is Redis 8, the catalog's version,
+      # which speaks the same protocol to redis-py and Celery.
       componentRef: ./components/redis.yaml
       compute:
         profile: general.economy.nano
@@ -88,10 +85,9 @@ spec:
         redisPassword:
           parameter: redisPassword
     blob:
-      # A byte-for-byte copy of the `seaweedfs` item's component, declared in
-      # tests/copies.test.ts. The API and the worker both read uploads and
-      # each workspace's private key, so they share an S3 bucket rather than a
-      # volume, which mounts into one node only.
+      # The API and the worker both read uploads and each workspace's private
+      # key, so they share an S3 bucket rather than a volume, which mounts
+      # into one node only.
       componentRef: ./components/seaweedfs.yaml
       compute:
         profile: general.standard.nano
