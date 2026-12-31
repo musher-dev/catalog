@@ -1,0 +1,12 @@
+[
+  {
+    "repository": "engineering-conventions",
+    "output": null,
+    "pinned": "0.11.11",
+    "latest": "0.11.11",
+    "latestInMajor": "0.11.11",
+    "state": "current",
+    "label": "engineering-conventions",
+    "badge": "engineering-conventions.svg"
+  }
+]
