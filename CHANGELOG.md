@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.4.0](https://github.com/musher-dev/catalog-content/compare/v0.3.0...v0.4.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **listings:** give Langflow a key it can encrypt with ([#268](https://github.com/musher-dev/catalog-content/issues/268))
+* **listings:** Graphiti has no default graph group any more, so an agent names one in each call. Memories saved without a group are in `main`. n8n 3 turns the Chat section off, and Gitea 29 refuses a token in a URL.
+
+### Features
+
+* **listings:** connect six more apps to the organization's model ([#272](https://github.com/musher-dev/catalog-content/issues/272)) ([41a4ba5](https://github.com/musher-dev/catalog-content/commit/41a4ba54be1b08c9e98ea0d356d976d0d0cba5e5))
+* **listings:** give every app and component a cover ([#264](https://github.com/musher-dev/catalog-content/issues/264)) ([23d9c9e](https://github.com/musher-dev/catalog-content/commit/23d9c9ec1fd49abcf7d8ba5024767028bace123b))
+* **listings:** move every app to its current version ([#263](https://github.com/musher-dev/catalog-content/issues/263)) ([5579050](https://github.com/musher-dev/catalog-content/commit/557905089308fc7a2fe45195e7632586c05b2f25))
+* **models:** serve both models at 65,536 tokens ([#271](https://github.com/musher-dev/catalog-content/issues/271)) ([29a5f8e](https://github.com/musher-dev/catalog-content/commit/29a5f8ef8c71379d0b9f53bfa7e2c04b73cf494e))
+* **models:** serve both models at 65,536 tokens, enough for an agent ([29a5f8e](https://github.com/musher-dev/catalog-content/commit/29a5f8ef8c71379d0b9f53bfa7e2c04b73cf494e))
+
+
+### Bug Fixes
+
+* **harnesses:** describe the hosted agents for the people who pick them ([#274](https://github.com/musher-dev/catalog-content/issues/274)) ([f20d168](https://github.com/musher-dev/catalog-content/commit/f20d1681dad6caba781f753871ee3c66283b2678))
+* **listings:** encrypt MLflow's saved keys with a private passphrase ([#270](https://github.com/musher-dev/catalog-content/issues/270)) ([503ad27](https://github.com/musher-dev/catalog-content/commit/503ad27b93873ebf3b3def3d24389fa0f591b35b))
+* **listings:** give five lookalike covers a color of their own ([#273](https://github.com/musher-dev/catalog-content/issues/273)) ([5045075](https://github.com/musher-dev/catalog-content/commit/50450759640324c87c7fd5680af6467b81625625))
+* **listings:** give Langflow a key it can encrypt with ([#268](https://github.com/musher-dev/catalog-content/issues/268)) ([16b29b5](https://github.com/musher-dev/catalog-content/commit/16b29b58533f60484f01893541d9e8b034ef65b1))
+* **listings:** let Flowise 3.1.4 open its session database ([#277](https://github.com/musher-dev/catalog-content/issues/277)) ([e844326](https://github.com/musher-dev/catalog-content/commit/e844326cd20b45426150a268997c1cc6ce4a7aca))
+* **listings:** start each app after the stores it needs ([#275](https://github.com/musher-dev/catalog-content/issues/275)) ([a8ede9e](https://github.com/musher-dev/catalog-content/commit/a8ede9e9efe39202347862af9951e61a0408c17e))
+
 ## [0.3.0](https://github.com/musher-dev/catalog-content/compare/v0.2.4...v0.3.0) (2026-12-31)
 
 
