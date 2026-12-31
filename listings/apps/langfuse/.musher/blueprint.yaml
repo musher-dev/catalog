@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: langfuse
-  revision: 6
+  revision: 8
   description: >-
     Langfuse web and worker on their own PostgreSQL, ClickHouse, Valkey and
     SeaweedFS, with an owner account and project API key created for the
@@ -211,10 +211,15 @@ spec:
           parameter: ownerEmail
         initUserPassword:
           parameter: ownerPassword
+        # Langfuse asks for these prefixes, and a generated value has none. A
+        # deployment made before they were added keeps the key it had, which
+        # is in its database, and gets this one beside it.
         initProjectPublicKey:
-          parameter: projectPublicKey
+          template: "pk-lf-${{ parameters.projectPublicKey }}"
+          format: TEXT
         initProjectSecretKey:
-          parameter: projectSecretKey
+          template: "sk-lf-${{ parameters.projectSecretKey }}"
+          format: TEXT
         llmBaseURL:
           node: llm
           output: baseURL
@@ -332,14 +337,14 @@ spec:
         byteLength: 16
         encoding: HEX
       ui:
-        label: Project public key
+        label: Project public key (after pk-lf-)
         order: 3
     projectSecretKey:
       generator:
         byteLength: 32
         encoding: HEX
       ui:
-        label: Project secret key
+        label: Project secret key (after sk-lf-)
         order: 4
     # Internal secrets nobody needs to see.
     nextauthSecret:

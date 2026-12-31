@@ -9,7 +9,7 @@ import YAML from 'yaml';
 
 import { type Options, PARTS, files, refuse } from '../scripts/new-listing.ts';
 import { loadItemDocuments, readItem } from './lib/catalog.ts';
-import { COMPONENTS_DIR } from './lib/paths.ts';
+import { sourceOf } from '../scripts/shared-components.ts';
 import {
   checkBindings,
   checkComponentReferences,
@@ -88,9 +88,7 @@ describe('listing:new', () => {
 
   it('gives every part what it requires', () => {
     for (const [name, partOf] of Object.entries(PARTS)) {
-      if (name === 'llm') continue;
-      const file = path.join(COMPONENTS_DIR, name, '.musher', 'components', `${name}.yaml`);
-      const { spec } = YAML.parse(fs.readFileSync(file, 'utf8')) as {
+      const { spec } = YAML.parse(fs.readFileSync(sourceOf(name), 'utf8')) as {
         spec: { contract: { inputs: Record<string, { required?: boolean }> } };
       };
       const required = Object.entries(spec.contract.inputs).filter(([, input]) => input.required);

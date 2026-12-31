@@ -8,7 +8,7 @@ A private S3 store in one part, for an app that wants a bucket for uploads or ex
 
 | Image | Port | Storage, at least |
 | --- | --- | --- |
-| `chrislusf/seaweedfs:4.53` | 8333 | 10 GiB at `/data` |
+| `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` |
 
 <!-- /list -->
 

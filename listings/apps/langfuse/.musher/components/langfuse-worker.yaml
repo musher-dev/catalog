@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Langfuse background worker that turns ingested events into ClickHouse rows
     and runs evaluations and other queued jobs.
@@ -24,7 +24,7 @@ spec:
       # (worker/Dockerfile, v4.79.0). No `command`: the entrypoint composes
       # DATABASE_URL from the DATABASE_* inputs and execs the CMD. It runs no
       # migrations.
-      image: langfuse/langfuse-worker:4.79.0
+      image: langfuse/langfuse-worker:4.108.0
     endpoints:
       # Health routes only (worker/src/api/index.ts), on the image's PORT.
       health:

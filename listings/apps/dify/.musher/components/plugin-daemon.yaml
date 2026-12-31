@@ -18,7 +18,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Dify plugin daemon: installs model, tool and agent-strategy plugins from
     the Dify Marketplace and runs them for the API.
@@ -26,11 +26,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 0.6.17-local is the tag Dify 1.21.0's compose runs; index
-      # digest
-      # sha256:3dab8af5bfe6182f7f79b96e7014ba34b0f7814ddc134247b85aa37a7a24d57f,
-      # amd64 and arm64.
-      image: langgenius/dify-plugin-daemon:0.6.17-local
+      # PINNED to the tag that the compose file of the API's Dify release
+      # runs. amd64 and arm64.
+      image: langgenius/dify-plugin-daemon:0.6.20-local
     # No `command`: the image runs `/app/commandline migrate && exec
     # /app/main` under tini. The migration creates the `dify_plugin` database
     # through the role's default database when it is missing

@@ -30,19 +30,14 @@ spec:
     - 10 GiB of storage for projects and annotations
 
     ## Defaults
-    A single container of `heartexlabs/label-studio:1.23.2` on 1 vCPU and
-    2 GiB, with the web UI on port 8080 behind the platform's HTTPS edge and
-    the platform's sign-in: only people allowed into this deployment reach
-    it. It stores its data in SQLite, which suits personal and small-team
-    labeling. A 10 GiB persistent volume mounted at `/label-studio/data`
+    One container on 1 vCPU and 2 GiB, behind the platform's sign-in: only
+    people allowed into this deployment reach it. It stores its data in
+    SQLite, which suits personal and small-team labeling. A 10 GiB volume
     keeps projects, annotations and uploads across restarts.
 
-    First boot runs the full database migration chain, so expect a few
-    minutes before Label Studio reports ready. The session signing key is
-    generated at deploy and pinned, so sign-ins survive a restart. The
-    public URL, and the origins the sign-in form is accepted from, are both
-    taken from this deployment's own HTTPS address, so the sign-in form
-    works without anything being typed in.
+    First boot sets up the database, so expect a few minutes before Label
+    Studio reports ready. Sign-ins survive a restart. Nothing has to be
+    typed in for the sign-in form to work.
 
     Label Studio's outbound request protection is on: ML backends, webhooks,
     S3-compatible storage and URL imports must be reachable at public
@@ -84,7 +79,7 @@ spec:
     - question: Which database does Label Studio use, and where is the data kept?
       answer: >-
         SQLite, which suits personal and small-team labeling. Projects, annotations and uploads sit
-        on a 10 GiB volume mounted at `/label-studio/data` and survive restarts.
+        on a 10 GiB volume and survive restarts.
     - question: Can Label Studio reach an ML backend or storage on a private network?
       answer: >-
         No. Label Studio's outbound request protection is on, so ML backends, webhooks,

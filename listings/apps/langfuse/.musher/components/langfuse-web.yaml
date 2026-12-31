@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Langfuse web server and public API, signing viewers in through the
     platform's OpenID Connect provider beside its own email and password, and
@@ -15,11 +15,11 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 4.79.0 is the latest stable release (2026-11-12). Docker Hub
-      # tags carry no `v` prefix. `4` and `4.79` float, and `latest` follows
-      # main. The 3.x line (3.227.x) is maintenance-only. Keep this tag equal
-      # to the worker's (components/langfuse-worker.yaml): the two share the
-      # queue payloads and the database schema.
+      # PINNED. Docker Hub tags carry no `v` prefix. The tags of a major or
+      # minor alone float, and `latest` follows main. The 3.x line is
+      # maintenance-only. Keep this tag equal to the worker's
+      # (components/langfuse-worker.yaml): the two share the queue payloads
+      # and the database schema.
       #
       # The image runs as uid 1001 with ENTRYPOINT `dumb-init --
       # ./web/entrypoint.sh` and a CMD that starts `node ./web/server.js`
@@ -29,7 +29,7 @@ spec:
       # migrations (packages/shared/clickhouse/scripts/up.sh), and only then
       # execs the server. If either database is not ready yet it exits, and
       # the container restarts until both answer.
-      image: langfuse/langfuse:4.79.0
+      image: langfuse/langfuse:4.108.0
     endpoints:
       primary:
         targetPort: 3000
@@ -349,8 +349,9 @@ spec:
         target:
           envVar: LANGFUSE_INIT_PROJECT_NAME
         description: Name the project is created with.
-      # Langfuse takes any string as a key; its own keys look like `pk-lf-...`
-      # and `sk-lf-...`, but nothing checks the prefix (apiAuth.ts).
+      # Langfuse does not start when the two keys lack the prefixes of its own,
+      # `pk-lf-` and `sk-lf-` (web/src/env.mjs, v4.108.0). The schemas do not
+      # say so, because a deployment's stored values predate the rule.
       initProjectPublicKey:
         schema:
           type: string

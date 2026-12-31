@@ -10,8 +10,8 @@ databases that they connect to it.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `metabase/metabase:v0.65.4.3` | 3000 (public) | - | general.standard.small | - |
-| `bootstrap-admin` (a job, runs at each rollout) | `curlimages/curl:8.23.0` | - | - | general.economy.nano | - |
+| `web` | `metabase/metabase:v0.66.4.3` | 3000 (public) | - | general.standard.small | - |
+| `bootstrap-admin` (a job, runs at each rollout) | `curlimages/curl:8.24.0` | - | - | general.economy.nano | - |
 
 <!-- /list -->
 

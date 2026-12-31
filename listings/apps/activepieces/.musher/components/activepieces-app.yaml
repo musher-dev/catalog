@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Activepieces community edition API and web UI (app role), on an external
     PostgreSQL and Redis-compatible queue, with flows run by separate workers.
@@ -14,12 +14,12 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 0.93.0 is the latest stable release (2026-11-08); the
-      # `-hotfix.N` tags are patches on older minors, and `latest` moves with
-      # every release. One image for every edition: what this runs is chosen by
-      # AP_EDITION below, and the community edition is MIT-licensed outside
-      # the packages/ee and server/api/src/app/ee directories (LICENSE).
-      image: ghcr.io/activepieces/activepieces:0.93.0
+      # PINNED. The `-hotfix.N` tags are patches on older minors, and `latest`
+      # moves with every release. One image for every edition: what this runs
+      # is chosen by AP_EDITION below, and the community edition is
+      # MIT-licensed outside the packages/ee and server/api/src/app/ee
+      # directories (LICENSE).
+      image: ghcr.io/activepieces/activepieces:0.95.0
     # The FIRST ACCOUNT. In the community edition the first account to sign
     # up creates the instance's only platform and becomes its owner
     # (provisionOrOnboard, server/api/src/app/authentication/

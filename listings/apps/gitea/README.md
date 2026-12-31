@@ -10,8 +10,8 @@ and Git clients and scripts use it with a token.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `db` | `postgres:17.12-alpine` | 5432 | 10 GiB at `/var/lib/postgresql/data` | general.economy.nano | - |
-| `web` | `docker.gitea.com/gitea:28.3.0-rootless` | 3000 (public) | 20 GiB at `/var/lib/gitea` | general.standard.nano | - |
-| `bootstrap` (a job, runs at each rollout) | `docker.gitea.com/gitea:28.3.0-rootless` | - | - | general.economy.nano | - |
+| `web` | `docker.gitea.com/gitea:29.0.0-rootless` | 3000 (public) | 20 GiB at `/var/lib/gitea` | general.standard.nano | - |
+| `bootstrap` (a job, runs at each rollout) | `docker.gitea.com/gitea:29.0.0-rootless` | - | - | general.economy.nano | - |
 
 <!-- /list -->
 
@@ -44,6 +44,8 @@ and Git clients and scripts use it with a token.
 
 ## Upgrading
 
+- **From version 28 to 29:** tokens in a URL (`?token=`) are refused, so scripts have to
+  send them in the `Authorization` header. SSH keys of type DSA stop working.
 - Back up the database and the volume at the same moment. Gitea changes its database
   when it starts, and there is no way back to an older version.
 - `web` and `bootstrap` take the same image, and move together. The job's command line

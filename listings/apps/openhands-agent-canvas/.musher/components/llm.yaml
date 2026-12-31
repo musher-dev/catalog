@@ -1,66 +1,53 @@
-# The language model the OpenHands agent runs on, as a node this platform does
-# not run (component spec §5.6). A copy of the `llm-endpoint` item's building
-# block: a repo-local componentRef cannot leave its item directory, so a
-# blueprint that needs one carries its own.
+# A node this platform does not run (component spec §5.6): no image, no compute
+# and no address of its own. It stands in a composition for the language-model
+# API, and the nodes that call the model wire their inputs to its outputs — as
+# they would to a managed database's.
 #
-# The connection enters here and nowhere else (COMP-CONNECTION-002). The
-# `seed-llm` node declares three ordinary string inputs and the blueprint wires
-# them to the three outputs below, so the endpoint, the credential and the model
-# always come from one acquired connection rather than three independently
-# supplied values. That job writes them into Agent Canvas as an LLM profile
-# (components/seed-llm.yaml); the `web` node itself reads no model env var.
+# The connection enters here and nowhere else (COMP-CONNECTION-002). A workload
+# never declares a connection input: it receives the three members as ordinary
+# values. That is what makes atomicity structural rather than conventional —
+# one connection parameter fills one external node, so its endpoint, credential
+# and model always come from one selection, and an address from one provider
+# can never sit beside a key from another.
 #
-# Nothing resolves the address, connects to it, or checks that anything answers
-# there (component spec §11).
+# The three outputs forward the members by name (COMP-OUT-004). `apiKey` is
+# sensitive because the member is, and sensitivity propagates to anything that
+# forwards it.
+#
+# Deliberately vendor-neutral. The connection may resolve to a Musher inference
+# endpoint, a third-party service, or an engine the customer runs themselves;
+# this document cannot tell the difference and must not pretend to. Nothing
+# resolves the address, connects to it, or checks that anything answers there
+# (component spec §11) — a reachability check against a supplied address would
+# be a server-side request forgery primitive.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 7
   description: >-
-    The language-model API the OpenHands agent in Agent Canvas sends model
-    requests to, taken whole as one connection.
+    A language-model API addressed outside this deployment, taken whole as one
+    connection — endpoint, credential and model together.
 spec:
   type: EXTERNAL
   contract:
     inputs:
       llm:
         description: >-
-          Language-model connection the agent runs on: endpoint, credential and
-          model, acquired together.
+          Language-model connection this node stands for. The platform acquires
+          the endpoint, the credential and the model together, once per
+          deployment, and replaces them as a whole.
         connection:
-          # Streaming and tool calls, both unconditionally. Read from source at
-          # the pinned tags, not observed against a mock server:
+          # STREAMING and TOOL_CALLS. Declared by the node that supplies the
+          # model rather than by the workload that calls it: after ADR 0033 a
+          # worker sees three strings and cannot demand a protocol, so what the
+          # composition requires of a connection is stated here, where the
+          # blueprint author chooses it.
           #
-          #   - Conversations stream. The SDK's launch path sets `stream: true`
-          #     on the LLM it resolves for an agent profile
-          #     (openhands-sdk/openhands/sdk/launch/resolve.py), and the Canvas
-          #     frontend sends `stream: true` when it switches a conversation's
-          #     model
-          #     (src/api/conversation-service/agent-server-conversation-service.api.ts,
-          #     OpenHands v1.37.0).
-          #   - The SDK's LLM defaults to `native_tool_calling: true`, and the
-          #     OpenHands agent acts only through tools (terminal, file editor,
-          #     task tracker) (openhands-sdk/openhands/sdk/llm/llm.py,
-          #     software-agent-sdk v1.60.1, the agent-server the image is built
-          #     on).
-          #
-          # The seed job writes the profile with `api_mode: chat`, so requests
-          # go to {baseURL}/chat/completions through LiteLLM's `openai/`
-          # provider, even for a model name the SDK's feature registry would
-          # otherwise send to the Responses API (`uses_responses_api`, same
-          # file).
-          #
-          # OPENAI_CHAT_COMPLETIONS rather than ANTHROPIC_MESSAGES. LiteLLM's
-          # `openai/` provider with a custom base URL is the generic route for
-          # any OpenAI-compatible endpoint, so one profile shape covers every
-          # compatible default or replacement connection.
-          #
-          # Agent Canvas can also drive Claude Code, Codex and other ACP agents.
-          # Those bring their own credentials and do not use this connection.
-          #
-          # This is declared on the supplying node rather than on a workload:
-          # after ADR 0033 a workload sees three strings and cannot demand a
-          # protocol.
+          # Both are asked for because nearly every app in this catalog needs
+          # them, and a building block that under-declares would be accepted
+          # against an endpoint that then fails on an ordinary chat. An app
+          # needing less keeps a version of its own (OWN_VERSIONS in
+          # scripts/shared-components.ts).
           protocol: OPENAI_CHAT_COMPLETIONS
           capabilities:
             - STREAMING
@@ -71,8 +58,8 @@ spec:
           type: string
         presentationHint: ENDPOINT_URL
         description: >-
-          Base URL of the OpenAI-compatible chat-completions API, from the
-          connection this node was given.
+          Base URL a consuming workload sends chat-completion requests to, from
+          the connection this node was given.
         from:
           input: llm
           member: baseURL
@@ -80,14 +67,17 @@ spec:
         schema:
           type: string
         sensitive: true
-        description: Bearer credential for the API above, from the same connection.
+        description: >-
+          Bearer credential a consuming workload presents to the API above,
+          from the same connection.
         from:
           input: llm
           member: apiKey
       model:
         schema:
           type: string
-        description: Model the agent uses by default, from the same connection.
+        description: >-
+          Model the API answers with by default, from the same connection.
         from:
           input: llm
           member: model

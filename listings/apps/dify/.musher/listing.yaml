@@ -16,8 +16,8 @@ spec:
     under the Dify License, a modified Apache License 2.0. You may run it for
     your own organization, including commercially, but not as a multi-tenant
     service with several workspaces, and the Dify logo and copyright notices
-    in its interface must stay as they are. This item runs Dify 1.21.0 as one
-    workspace owned by the person who deploys it, from upstream's unmodified
+    in its interface must stay as they are. This item runs Dify as one
+    workspace, owned by the person who deploys it, from upstream's unmodified
     images.
 
     ## When to use
@@ -30,7 +30,7 @@ spec:
       widget, a REST API or an MCP server.
 
     For a single canvas in one container, the `flowise` and `langflow` items
-    are lighter. Dify runs eleven nodes.
+    are lighter. Dify runs in eleven parts.
 
     ## What you get
     - The Dify console, behind your Musher sign-in
@@ -39,54 +39,44 @@ spec:
 
     ## What you'll be asked for
     Nothing. Every secret is generated: the setup password the first-run page
-    asks for, the database password, and the internal keys between Dify's
-    services. The setup password and the database password are shown on the
-    deployment's Deployment tab.
+    asks for, the database password, and the keys Dify uses internally. The
+    setup password and the database password are shown on the deployment's
+    Deployment tab.
 
     You choose a language model after the deployment runs, inside Dify, not
     on the deploy form. Dify configures model providers in its own settings,
-    as plugins from the Dify Marketplace, and reads no model address or key
-    from its environment.
+    as plugins from the Dify Marketplace.
 
     ## Defaults
-    - `api` runs `langgenius/dify-api:1.21.0` on port 5001 and migrates the
-      database on start; `worker` and `beat` run the same image as the Celery
-      worker and scheduler.
-    - `web` runs `langgenius/dify-web:1.21.0` on port 3000.
-    - `sandbox` runs `langgenius/dify-sandbox:0.2.15` for Code nodes, and
-      `plugin-daemon` runs `langgenius/dify-plugin-daemon:0.6.17-local` with
-      a 10 GiB volume for installed plugins.
-    - `db` runs `pgvector/pgvector:0.8.7-pg17` with a 20 GiB volume; it holds
-      Dify's data, the plugin daemon's database and the knowledge-base
-      vectors.
-    - `redis` runs `redis:8.10.3-alpine` with a 5 GiB volume, and `blob` runs
-      SeaweedFS 4.53 with a 10 GiB volume for uploaded files.
-    - `ssrf-proxy` runs Squid, and `gateway` runs Caddy 2.11.9 on port 8080
-      behind the platform's HTTPS edge. The gateway keeps upstream's nginx
-      routes, so the console, web apps and APIs share one address.
+    Eleven parts, as in upstream's own setup, on 13 vCPU and 22 GiB of memory
+    in all. Storage is 45 GiB:
+
+    - 20 GiB for the PostgreSQL database, with Dify's data and the vectors of
+      your knowledge bases
+    - 10 GiB for uploaded files
+    - 10 GiB for installed plugins
+    - 5 GiB for Redis
+
+    The console, the published web apps and the APIs share one address.
 
     Not included: Dify Agent V2 and its agent sandbox, real-time
     co-editing of workflows, and every vector store other than pgvector.
 
     ## Access and security
-    Only `gateway` is public. The platform signs people in before they reach
-    the Dify console, and Dify then asks for its own account. Published web
-    apps (`/chat`, `/chatbot`, `/completion`, `/workflow`), the web-app API,
-    the service API (`/v1`, with an app's API key), MCP servers, webhook
-    triggers, file links and plugin endpoints (`/e`) stay reachable without
-    the platform's sign-in, so the people and services they are shared with
-    can use them. Dify checks each of those requests itself.
+    Musher signs people in before they reach the Dify console, and Dify then
+    asks for its own account. Published web apps, the web-app API, the
+    service API (with an app's API key), MCP servers, webhook triggers, file
+    links and plugin endpoints stay reachable without Musher's sign-in, so
+    the people and services they are shared with can use them. Dify checks
+    each of those requests itself.
 
-    The database, Redis, SeaweedFS, the sandbox, the plugin daemon and the
-    SSRF proxy have no public address. HTTP request nodes, tools and Code
-    nodes reach the internet through the SSRF proxy, which refuses private
-    addresses, so a workflow can't reach the deployment's own services.
+    Nothing else has a public address. HTTP request nodes, tools and Code
+    nodes reach the internet through a proxy that refuses private addresses,
+    so a workflow can't reach the deployment's own database or files.
 
-    The sandbox runs as root: it sets up a chroot, a seccomp filter and an
-    unprivileged user for every Code node run, using only a container's
-    default capabilities. Plugins from the Marketplace run inside the plugin
-    daemon as its non-root user, with network access. Install only plugins
-    you trust.
+    Each Code node run is held in a sandbox, under an unprivileged user.
+    Plugins from the Marketplace run with network access. Install only
+    plugins you trust.
 
     ## Limitations
     - One workspace. Dify's licence forbids running it as a multi-tenant
@@ -98,8 +88,7 @@ spec:
     - Email isn't configured, so invitations and password resets send no
       mail.
     - Experimental: this item has not been deployed on Musher yet. Its
-      routes, start order and sign-in exemptions follow upstream's compose
-      file and source at 1.21.0.
+      setup follows upstream's own files and source.
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Dify opens its setup page. Enter the **Setup password** from the
@@ -131,14 +120,14 @@ spec:
         key.
     - question: Which parts of Dify are reachable without a Musher sign-in?
       answer: >-
-        Published web apps, the web-app API, the service API at `/v1`, MCP servers, webhook triggers,
-        file links and plugin endpoints, so the people and services they're shared with can use them.
-        Dify checks each of those requests itself. The console needs a Musher sign-in.
+        Published web apps, the web-app API, the service API, MCP servers, webhook
+        triggers, file links and plugin endpoints, so the people and services they're
+        shared with can use them. Dify checks each of those requests itself. The console
+        needs a Musher sign-in.
     - question: Where does Dify keep its data?
       answer: >-
-        Dify's data, the plugin daemon's database and knowledge-base vectors are in PostgreSQL 17 with
-        pgvector on a 20 GiB volume. Uploaded files go to SeaweedFS on 10 GiB, installed plugins to
-        10 GiB, and Redis to 5 GiB.
+        Dify's data and the knowledge-base vectors are in PostgreSQL, with 20 GiB.
+        Uploaded files have 10 GiB, installed plugins 10 GiB and Redis 5 GiB.
     - question: What licence is Dify under?
       answer: >-
         The Dify License, a modified Apache License 2.0. You may run it for your own organization,

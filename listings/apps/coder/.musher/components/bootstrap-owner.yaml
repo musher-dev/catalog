@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     One-shot job that creates Coder's first Owner account, for the deployer,
     through the server's own API over the private network.
@@ -43,7 +43,7 @@ spec:
       # date are present. Its /entrypoint.sh runs `exec "$@"` when the first
       # argument is a command on PATH (etc/entrypoint.sh, curl/curl-container
       # 8.23.0), so the `sh -c` below runs as written.
-      image: curlimages/curl:8.23.0
+      image: curlimages/curl:8.24.0
     # The request body is CreateFirstUserRequest (codersdk/users.go, v2.38.6).
     # `trial: false` declines the Enterprise trial the CLI would otherwise
     # offer. No display name: Coder validates it (`user_real_name`), and one

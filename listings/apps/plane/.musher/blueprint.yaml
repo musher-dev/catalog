@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: plane
-  revision: 4
+  revision: 5
   description: >-
     Plane v1.5.2 community edition: API, Celery worker and beat, web, admin,
     Spaces and live servers on PostgreSQL, Valkey, RabbitMQ and SeaweedFS,
@@ -109,11 +109,16 @@ spec:
       startAfter:
         - node: db
           condition: READY
+        - node: cache
+          condition: READY
       compute:
         profile: general.standard.nano
       bindings:
         databaseURL:
           template: "postgresql://plane:${{ parameters.databasePassword }}@${{ nodes.db.outputs.address }}/plane"
+          format: URL
+        redisURL:
+          template: "redis://:${{ parameters.cachePassword }}@${{ nodes.cache.outputs.address }}/0"
           format: URL
     api:
       componentRef: ./components/plane-api.yaml

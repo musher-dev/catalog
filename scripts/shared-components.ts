@@ -7,7 +7,8 @@
  * §4.1), so an app that runs PostgreSQL holds the file itself. Written by hand,
  * the copies drift apart. So the item under `listings/components/` is the source,
  * and an app's component of the same name is a copy of it, byte for byte, unless
- * `OWN_VERSIONS` says why that app has its own.
+ * `OWN_VERSIONS` says why that app has its own. The language model is the one that
+ * apps call by a shorter name: their `llm.yaml` is the `llm-endpoint` item's.
  *
  * The command writes the copies, and a file that a blueprint names and the app
  * does not hold yet. It also raises the revisions that the change needs: the
@@ -20,16 +21,29 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { COMPONENTS_DIR as COMPONENTS, discoverItems, type Item } from '../tests/lib/catalog.ts';
-import { APPS_DIR, COMPONENTS_DIR, rel } from '../tests/lib/paths.ts';
+import { APPS_DIR, COMPONENTS_DIR, PROJECT_DIR, rel } from '../tests/lib/paths.ts';
 import { type Ledger, documentKey, lock, readLedger, sha256 } from '../tests/lib/revisions.ts';
+
+/** A component that apps hold under another name than its item's: the item, and its file there. */
+const NAMED_APART: Readonly<Record<string, readonly [item: string, file: string]>> = {
+  llm: ['llm-endpoint', 'endpoint'],
+};
 
 /** Apps with a version of their own, by `<app>/<component>`, and why. */
 export const OWN_VERSIONS: Readonly<Record<string, string>> = {
   'agent-zero/aio-sandbox': 'It leaves the marketplace with the other harnesses (#231).',
+  'agent-zero/llm': 'It leaves the marketplace with the other harnesses (#231).',
+  'cognee/llm': 'It asks a model for neither streaming nor tool calls, so more models can serve it.',
+  'graphiti/llm': 'It asks a model for neither streaming nor tool calls, so more models can serve it.',
   'grafana/postgres': 'It creates a database for measurements and a role for each program that uses it.',
   'hermes-agent/hindsight': 'It leaves the marketplace with the other harnesses (#231).',
+  'hermes-agent/llm': 'It leaves the marketplace with the other harnesses (#231).',
   'hermes-agent/pgvector': 'It leaves the marketplace with the other harnesses (#231).',
   'lobehub/seaweedfs': 'Browsers upload to it directly, so it has a public address.',
+  'openclaw/llm': 'It leaves the marketplace with the other harnesses (#231).',
+  'opencode/llm': 'It leaves the marketplace with the other harnesses (#231).',
+  'paperclip/llm': 'Its agents run Claude Code, which speaks the Anthropic Messages API.',
+  'vane/llm': 'Vane reads no model name from its settings, so this one passes none on.',
 };
 
 export type Copy = {
@@ -39,6 +53,15 @@ export type Copy = {
   source: string;
   file: string;
 };
+
+/** The file under *sources* that an app's *component* is a copy of, if there is one. */
+export function sourceOf(component: string, sources = COMPONENTS_DIR): string {
+  const [item, file] = NAMED_APART[component] ?? [component, component];
+  return path.join(sources, item, PROJECT_DIR, COMPONENTS, `${file}.yaml`);
+}
+
+/** The slug of the item that holds *source*. */
+export const itemOf = (source: string): string => path.basename(path.resolve(source, '../../..'));
 
 /** The components that a blueprint names, by its text: the file may not be there yet. */
 const named = (blueprint: string): string[] =>
@@ -51,7 +74,7 @@ export function copies(apps = discoverItems(APPS_DIR), sources = COMPONENTS_DIR,
     const held = app.componentPaths.map((file) => path.basename(file, '.yaml'));
     const wanted = app.blueprintPath === null ? [] : named(fs.readFileSync(app.blueprintPath, 'utf8'));
     for (const component of [...new Set([...held, ...wanted])].sort()) {
-      const source = path.join(sources, component, '.musher', COMPONENTS, `${component}.yaml`);
+      const source = sourceOf(component, sources);
       const name = `${app.slug}/${component}`;
       if (own[name] === undefined && fs.existsSync(source)) {
         found.push({ name, app, source, file: path.join(app.root, COMPONENTS, `${component}.yaml`) });
@@ -75,24 +98,29 @@ export function raised(text: string, recorded: number): string {
   return revision > recorded ? text : text.replace(REVISION, `$1${recorded + 1}`);
 }
 
-/** Write *file* with the revision that its change from *ledger* needs, and say so. */
-function raise(file: string, key: string, ledger: Ledger, isChanged: (text: string) => boolean): string[] {
+/** Write *file* with a revision above each of *recorded*, and say so. */
+function raise(file: string, recorded: readonly number[]): string[] {
+  if (recorded.length === 0) return [];
+  const highest = Math.max(...recorded);
   const text = fs.readFileSync(file, 'utf8');
-  const recorded = ledger[key];
-  if (recorded === undefined || !isChanged(text)) return [];
-  const next = raised(text, recorded.revision);
+  const next = raised(text, highest);
   if (next === text) return [];
   fs.writeFileSync(file, next);
-  return [`${rel(file)}: revision ${recorded.revision + 1}`];
+  return [`${rel(file)}: revision ${highest + 1}`];
 }
 
 /** Write every copy and raise the revisions. It answers with what it did, a line each. */
 export function sync(all: readonly Copy[], ledger: Ledger): string[] {
   const done: string[] = [];
   for (const source of new Set(all.map((copy) => copy.source))) {
-    const component = path.basename(source, '.yaml');
-    const key = path.posix.join(component, COMPONENTS, `${component}.yaml`);
-    done.push(...raise(source, key, ledger, (text) => sha256(text) !== ledger[key]?.sha256));
+    const digest = sha256(fs.readFileSync(source, 'utf8'));
+    // Above its own last text, and above any other that a copy of it held until now.
+    const keys = [
+      path.posix.join(itemOf(source), COMPONENTS, path.basename(source)),
+      ...all.filter((copy) => copy.source === source).map(({ app, file }) => documentKey(app, file)),
+    ];
+    const others = keys.flatMap((key) => ledger[key] ?? []).filter((record) => record.sha256 !== digest);
+    done.push(...raise(source, others.map((record) => record.revision)));
   }
   for (const { source, file } of stale(all)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -101,7 +129,9 @@ export function sync(all: readonly Copy[], ledger: Ledger): string[] {
   }
   const changed = all.filter(({ app, file }) => sha256(fs.readFileSync(file, 'utf8')) !== ledger[documentKey(app, file)]?.sha256);
   for (const app of new Set(changed.map((copy) => copy.app))) {
-    if (app.blueprintPath !== null) done.push(...raise(app.blueprintPath, documentKey(app, app.blueprintPath), ledger, () => true));
+    if (app.blueprintPath === null) continue;
+    const recorded = ledger[documentKey(app, app.blueprintPath)];
+    done.push(...raise(app.blueprintPath, recorded === undefined ? [] : [recorded.revision]));
   }
   return done;
 }

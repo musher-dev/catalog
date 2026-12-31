@@ -1,13 +1,13 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 10
+  revision: 11
   description: Meilisearch search engine serving its HTTP API from one data volume.
 spec:
   type: SERVICE
   workload:
     source:
-      image: getmeili/meilisearch:v1.56.2
+      image: getmeili/meilisearch:v1.60.2
     endpoints:
       primary:
         targetPort: 7700

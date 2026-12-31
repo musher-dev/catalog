@@ -3,7 +3,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 11
+  revision: 12
   description: >-
     Redis in-memory data store behind a password, with append-only persistence
     on one volume.
@@ -11,7 +11,7 @@ spec:
   type: SERVICE
   workload:
     source:
-      image: redis:8.10.3-alpine
+      image: redis:8.12.2-alpine
     # `command` replaces the image's CMD and keeps its ENTRYPOINT,
     # docker-entrypoint.sh, which is what Docker and Compose mean by the same
     # word.

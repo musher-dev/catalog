@@ -8,7 +8,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Activepieces community edition worker: runs flows, triggers and piece
     actions for an Activepieces app it reaches over the private network.
@@ -22,7 +22,7 @@ spec:
       # activepieces-app.yaml); the worker withholds work while its release is
       # incompatible with the app's (server/worker/src/lib/utils/
       # version-checker.ts, 0.93.0), so the two move together.
-      image: ghcr.io/activepieces/activepieces:0.93.0
+      image: ghcr.io/activepieces/activepieces:0.95.0
     # No `command`: the image's ENTRYPOINT picks the worker from
     # AP_CONTAINER_TYPE, and first derives AP_WORKER_TOKEN, a JWT of type
     # WORKER, from AP_JWT_SECRET (docker-entrypoint.sh, 0.93.0). That is the

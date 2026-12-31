@@ -15,7 +15,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Dify web frontend: the Next.js server for the console and published web
     apps on port 3000.
@@ -23,11 +23,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. The same release as the API; index digest
-      # sha256:43a5d1243e7aa8e15b0e4dab0b7d4ad8fafb12b0da604bd1e306371de52aa8d0,
-      # amd64 and arm64, running as `dify`. NEXT_TELEMETRY_DISABLED=1 is set
-      # in the image.
-      image: langgenius/dify-web:1.21.0
+      # PINNED. The same release as the API. amd64 and arm64, running as
+      # `dify`. NEXT_TELEMETRY_DISABLED=1 is set in the image.
+      image: langgenius/dify-web:1.21.1
     endpoints:
       primary:
         targetPort: 3000

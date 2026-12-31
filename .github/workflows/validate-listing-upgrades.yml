@@ -1,0 +1,103 @@
+# Tries each changed listing on the data of its last released version.
+#
+# For every item whose images or parts differ from the last release, it starts the
+# released version in Docker, writes something, replaces the containers with the new
+# ones on the same volumes, and looks again (scripts/test-upgrade.ts). One machine
+# for each item, because both versions of its images have to fit.
+#
+# It is not a required check: it downloads other people's images, and a new major
+# version may drop a table on purpose. Read a red run before merging over it.
+name: Validate Listing Upgrades
+
+on:
+  pull_request:
+    paths:
+      - listings/*/*/.musher/blueprint.yaml
+      - listings/*/*/.musher/components/**
+      - scripts/run-item.ts
+      - scripts/test-upgrade.ts
+      - .github/workflows/validate-listing-upgrades.yml
+  workflow_dispatch:
+    inputs:
+      items:
+        description: Items to try, as a JSON list such as ["n8n"]. Empty tries those that changed.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pick:
+    name: Pick the items
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      items: ${{ steps.pick.outputs.items }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # The last release is a tag.
+          fetch-depth: 0
+
+      - name: Record the tool config as trusted
+        run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
+
+      - name: Install Node and Task
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        with:
+          version: 2026.12.10
+          install_args: node aqua:go-task/task
+
+      - name: Install the npm packages
+        run: npm ci
+
+      - name: Find the items that changed
+        id: pick
+        env:
+          ASKED: ${{ inputs.items }}
+        run: |
+          items="${ASKED:-$(npm run -s upgrade:test -- --changed)}"
+          echo "items=$(jq -c . <<< "${items}")" >> "$GITHUB_OUTPUT"
+          echo "Items: ${items}" >> "$GITHUB_STEP_SUMMARY"
+
+  upgrade:
+    name: ${{ matrix.item }}
+    needs: [pick]
+    if: needs.pick.outputs.items != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        item: ${{ fromJSON(needs.pick.outputs.items) }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Record the tool config as trusted
+        run: echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"  # zizmor: ignore[github-env]
+
+      - name: Install Node and Task
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        with:
+          version: 2026.12.10
+          install_args: node aqua:go-task/task
+
+      - name: Install the npm packages
+        run: npm ci
+
+      - name: Test the upgrade from the last release
+        env:
+          ITEM: ${{ matrix.item }}
+        run: task test:upgrade -- "${ITEM}"

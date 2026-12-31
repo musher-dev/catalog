@@ -27,39 +27,34 @@ spec:
     - Your documents include scans or photos that need OCR.
 
     ## What you'll be asked for
-    - An **API key**. Clients send it in the `X-Api-Key` header on every
-      conversion, task and result request.
+    - An **API key**. Clients send it on every conversion, task and result
+      request.
 
     ## Defaults
-    A single container runs `quay.io/docling-project/docling-serve-cpu:v1.38.2`
-    on port 5001 as a private endpoint, reachable by your other workloads and
-    not by the public internet. The component hands consumers two values: the
-    API's private base URL and the API key.
+    Docling Serve runs in one container, reachable by your other workloads and
+    not by the public internet.
 
-    The layout, table structure and OCR models (RapidOCR and EasyOCR) ship in
-    the image, so nothing is downloaded at boot and there is no volume.
-    Conversions are processed by two workers in parallel, each with its own
-    copy of the models, using 2 threads each. Upstream's examples give the
-    server 2 CPUs and 4 GiB of memory, so run it on 2 vCPU and 4 GiB or more.
-    The server reports ready only once the models are loaded, and it allows
-    up to 10 minutes for that. The web UI and the key-less Prometheus
-    `/metrics` route are off. Calls to remote model APIs are not allowed.
+    The layout, table structure and OCR models (RapidOCR and EasyOCR) are
+    included, so nothing is downloaded when it starts, and it keeps no storage.
+    It converts two documents at once. Upstream's examples give the server
+    2 CPUs and 4 GiB of memory, so run it on 2 vCPU and 4 GiB or more. The
+    server reports ready only once the models are loaded, and it allows up to
+    10 minutes for that. The web UI and the metrics route are off. Calls to
+    remote model APIs are not allowed.
 
     ## Access and security
-    `/health`, `/ready`, `/livez`, `/version`, `/v1/capabilities` and the API
-    reference (`/docs`, `/swagger`, `/scalar`, `/openapi.json`) answer without
-    the key, as upstream designed them. They show versions and the options
-    the server accepts, never documents. Every conversion, task status and
-    result route needs the key.
+    The health and version routes and the API reference answer without the
+    key, as upstream designed them. They show versions and the options the
+    server accepts, never documents. Every conversion, task status and result
+    route needs the key.
 
     Converting by URL makes the server fetch that URL, so anyone holding the
     key can make it request addresses inside your deployment. Give the key
     only to workloads you trust.
 
     ## Limitations
-    - The synchronous `/v1/convert/source` and `/v1/convert/file` routes wait
-      at most 120 seconds. Send long documents to the `/async` variants and
-      poll `/v1/status/poll/{task_id}`, then fetch `/v1/result/{task_id}`.
+    - A synchronous conversion waits at most 120 seconds. Send long documents
+      to the asynchronous routes, then ask for the result.
     - A result can be fetched once, and is removed 5 minutes after that.
       Tasks and results live in memory and are lost on restart.
     - Conversion is CPU-bound. Expect seconds per page, more with OCR, so
@@ -88,8 +83,8 @@ spec:
         `/async` variants, poll `/v1/status/poll/{task_id}`, then fetch `/v1/result/{task_id}`.
     - question: Does Docling Serve download models when it starts?
       answer: >-
-        No. The layout, table structure and OCR models ship in the image, so there is no volume and
-        nothing is downloaded at boot.
+        No. The layout, table structure and OCR models are included, so there is no
+        storage and nothing is downloaded when it starts.
   alternatives:
     - name: Unstructured
       url: https://unstructured.io

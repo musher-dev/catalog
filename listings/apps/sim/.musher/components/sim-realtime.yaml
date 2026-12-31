@@ -6,7 +6,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Sim's Socket.IO realtime server for live workflow editing, which applies
     Sim's database migrations before it starts.
@@ -14,13 +14,13 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.9.56, the same release as components/sim-app.yaml: app,
-      # realtime and the schema move together (docker-compose.prod.yml,
-      # v0.9.56). Alpine with Bun and busybox sh, USER nextjs (uid 1001),
-      # ENTRYPOINT /usr/local/bin/docker-entrypoint.sh (Bun's, which execs its
+      # PINNED to the same release as components/sim-app.yaml: app, realtime
+      # and the schema move together (docker-compose.prod.yml, v0.9.56).
+      # Alpine with Bun and busybox sh, USER nextjs (uid 1001), ENTRYPOINT
+      # /usr/local/bin/docker-entrypoint.sh (Bun's, which execs its
       # arguments), CMD `bun apps/realtime/src/bootstrap.ts`, WORKDIR /app
       # (docker/realtime.Dockerfile, v0.9.56; crane config).
-      image: ghcr.io/simstudioai/realtime:v0.9.56
+      image: ghcr.io/simstudioai/realtime:v0.9.92
     # WHY THE MIGRATIONS RUN HERE. Upstream applies the schema with a
     # one-shot container on ghcr.io/simstudioai/migrations, `bun run
     # db:migrate` in /app/packages/db, which the app waits on with

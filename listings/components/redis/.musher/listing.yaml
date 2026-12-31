@@ -26,13 +26,11 @@ spec:
     - You're deploying another workload that expects a Redis URL.
 
     ## Defaults
-    Single-container deployment of `redis:8.10.3-alpine` listening on the
-    standard port 6379 as a private TCP endpoint, reachable by your other
-    workloads and not by the public internet. The server runs with
-    append-only-file persistence enabled, journaling writes to the 5 GiB
-    persistent volume mounted at `/data` so data survives restarts. The one
-    thing you set at deploy is the password. The component sets no compute
-    size: the blueprint or deployment that runs it chooses one.
+    One container of Redis 8. Your other workloads can reach it, and the
+    public internet cannot. Redis writes every change to a 5 GiB volume, so
+    data survives restarts. The one thing you set at deploy is the password.
+    The component sets no compute size: the blueprint or deployment that runs
+    it chooses one.
 
     ## Access and security
     Redis requires a **password**. You set it when you deploy, and you can

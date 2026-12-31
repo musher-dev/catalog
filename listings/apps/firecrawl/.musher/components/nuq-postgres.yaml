@@ -14,7 +14,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     PostgreSQL 17 with pg_cron and Firecrawl's NuQ queue schema, on a single
     persistent data volume.
@@ -23,10 +23,8 @@ spec:
   workload:
     source:
       # PINNED. Upstream publishes this image only as `latest` and as
-      # `sha-<12-char commit>` (deploy-nuq-postgres.yml). sha-a7a63b4bfabf
-      # (2026-10-19) is the newest build and the digest `latest` points at
-      # today; apps/nuq-postgres last changed on 2026-09-16.
-      image: ghcr.io/firecrawl/nuq-postgres:sha-a7a63b4bfabf
+      # `sha-<12-char commit>` (deploy-nuq-postgres.yml).
+      image: ghcr.io/firecrawl/nuq-postgres:sha-ec940138f15c
     # The CMD is `postgres`, so the image's docker-entrypoint.sh still
     # initialises an empty PGDATA and drops to the postgres user; only server
     # options are added.

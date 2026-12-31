@@ -9,7 +9,7 @@ sends searches from its backend or from a browser.
 
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
-| `web` | `getmeili/meilisearch:v1.56.2` | 7700 | 8 GiB at `/meili_data` | general.economy.nano | - |
+| `web` | `getmeili/meilisearch:v1.60.2` | 7700 | 8 GiB at `/meili_data` | general.economy.nano | - |
 
 <!-- /list -->
 
@@ -46,7 +46,7 @@ the API as well.
 
 Meilisearch refuses to call a private address unless the network is allowed in its
 settings. An embedder on the private network, such as
-[`text-embeddings-inference`](../../components/text-embeddings-inference/.musher), would
+[`text-embeddings-inference`](../../components/text-embeddings-inference/README.md), would
 need that first.
 
 ## Upgrading

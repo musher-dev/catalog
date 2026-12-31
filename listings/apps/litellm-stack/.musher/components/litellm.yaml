@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 4
+  revision: 5
   description: >-
     LiteLLM proxy with its database and cache, issuing virtual keys and
     recording spend in front of many model providers.
@@ -13,7 +13,7 @@ spec:
       # publishing `-stable` / `-stable.patch.N` tags; pre-releases carry
       # -rc.N / -dev.N instead
       # (docs.litellm.ai/blog/cleaner-release-versions).
-      image: ghcr.io/berriai/litellm:v1.108.3
+      image: ghcr.io/berriai/litellm:v1.116.0
     endpoints:
       primary:
         targetPort: 4000
@@ -77,20 +77,27 @@ spec:
         description: >-
           Key LiteLLM encrypts stored provider credentials with. Never rotate
           it once a credential is saved.
-      # The four parts of the database URL, rather than one DSN. A component
+      # The parts of the database URL, rather than one DSN. A component
       # template reads only endpoint properties (COMP-PLACEHOLDER-001), so nothing can
-      # compose a URL carrying the password. LiteLLM assembles it itself:
-      # with no DATABASE_URL and no config file, run_server calls
-      # construct_database_url_from_env_vars (proxy/utils.py, v1.108.3),
-      # which percent-encodes the username, password and database name and
-      # uses the host verbatim, so `host:port` is what it wants.
+      # compose a URL carrying the password. LiteLLM assembles it itself, and
+      # percent-encodes the username, password and database name
+      # (DatabaseURLSettings, proxy/db/db_url_settings.py, v1.116.0). It adds
+      # the port to the host, 5432 when it gets none, so the host has to come
+      # without one: v1.108.3 still took `host:port` here.
       databaseHost:
         schema:
           type: string
         required: true
         target:
           envVar: DATABASE_HOST
-        description: Mesh-internal `host:port` of the Postgres server LiteLLM keeps its state in.
+        description: Private hostname of the Postgres server LiteLLM keeps its state in, without a port.
+      databasePort:
+        schema:
+          type: integer
+        required: true
+        target:
+          envVar: DATABASE_PORT
+        description: Port of that Postgres server.
       databaseUsername:
         schema:
           type: string

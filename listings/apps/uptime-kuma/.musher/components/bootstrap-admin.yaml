@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     One-shot job that creates Uptime Kuma's admin account over the private
     network and, by default, turns Uptime Kuma's own login off so the
@@ -42,7 +42,7 @@ spec:
       # pulled and socket.io-client 4.8 (a runtime dependency in package.json,
       # 2.5.11) is in /app/node_modules. The image's WORKDIR is /app, where
       # `node -e` resolves require() from.
-      image: louislam/uptime-kuma:2.5.11
+      image: louislam/uptime-kuma:2.5.14
     # Exec form, after the image's `dumb-init --` ENTRYPOINT. The script:
     # 1. polls /api/entry-page on the private address until the main server
     #    answers (the setup-database page answers it with type

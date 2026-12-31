@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Gitea, a self-hosted Git forge with repositories, issues, pull requests,
     a package registry and Actions, serving Git over HTTPS and keeping its
@@ -10,10 +10,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 28.3.0 is the latest stable release (2026-11-01). Gitea moved
-      # from 1.x to calendar-style majors with 28.0.0 (2026-09-29). The
-      # registry tags carry no `v` prefix, and the `-rootless` suffix selects
-      # the rootless image. `latest-rootless` and `28-rootless` float.
+      # PINNED. Gitea moved from 1.x to a new major every few months with
+      # 28.0.0. The registry tags carry no `v` prefix, and the `-rootless`
+      # suffix selects the rootless image. `latest-rootless` and the tags of a
+      # major alone float.
       #
       # The rootless image is Alpine. It runs as USER 1000:1000 (`git`) under
       # `ENTRYPOINT ["/usr/bin/dumb-init", "--",
@@ -24,7 +24,7 @@ spec:
       # at every start, applies each `GITEA__<section>__<KEY>` variable to it
       # with environment-to-ini. That is how every input below reaches Gitea.
       # No `command`: the entrypoint already starts the web server.
-      image: docker.gitea.com/gitea:28.3.0-rootless
+      image: docker.gitea.com/gitea:29.0.0-rootless
     endpoints:
       primary:
         # HTTP_PORT's default in the rootless template
@@ -291,20 +291,6 @@ spec:
         description: >-
           Whether new accounts can only come from an external sign-in source,
           as the literal string Gitea parses.
-      enableOpenIDSignin:
-        schema:
-          type: string
-        default: 'false'
-        target:
-          envVar: GITEA__OPENID__ENABLE_OPENID_SIGNIN
-        description: Whether legacy OpenID 2.0 sign-in is offered, as the literal string Gitea parses.
-      enableOpenIDSignup:
-        schema:
-          type: string
-        default: 'false'
-        target:
-          envVar: GITEA__OPENID__ENABLE_OPENID_SIGNUP
-        description: Whether legacy OpenID 2.0 sign-up is offered, as the literal string Gitea parses.
       # The [oauth2_client] section governs every OAuth2 / OpenID Connect
       # sign-in source (custom/conf/app.example.ini, v28.3.0). A person the
       # platform signs in for the first time gets an account named after the

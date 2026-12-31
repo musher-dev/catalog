@@ -15,7 +15,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     PostgreSQL 17 with the pgvector extension enabled, a single persistent data
     volume and an HTTP readiness check.
@@ -23,14 +23,15 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 0.8.7 is the latest stable pgvector release (2026-10-01,
-      # CHANGELOG.md); this tag carries PostgreSQL 17.12 on Debian bookworm,
-      # multi-arch (amd64, arm64). `pg17` moves with every pgvector release.
-      # PostgreSQL 17 is the major the rest of this catalog runs; upstream's
-      # README now leads with pg18, whose image moved PGDATA to a different
-      # path, so a later major is a deliberate migration (pg_upgrade), not a
-      # tag bump.
-      image: pgvector/pgvector:0.8.7-pg17
+      # PINNED. The tag names the pgvector release, the PostgreSQL major and the
+      # Debian release, and is multi-arch (amd64, arm64). KEEP `bookworm`: since
+      # pgvector 1.0 the plain `pg17` tag is Debian trixie. PostgreSQL sorts text
+      # by the C library's rules, which change between Debian releases, and an
+      # index built under the old rules then misses rows. PostgreSQL 17 is the
+      # major the rest of this catalog runs; upstream's README now leads with
+      # pg18, whose image moved PGDATA to a different path, so a later major is
+      # a deliberate migration (pg_upgrade), not a tag bump.
+      image: pgvector/pgvector:1.0.0-pg17-bookworm
     # The image's ENTRYPOINT (docker-entrypoint.sh) stays; this replaces its
     # CMD (`postgres`). The entrypoint sees a first argument other than
     # `postgres`, so it runs it as-is, as root, and Perl (perl-base, in the

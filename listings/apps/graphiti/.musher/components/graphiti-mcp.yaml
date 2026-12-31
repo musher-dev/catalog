@@ -5,7 +5,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Graphiti MCP server over streamable HTTP, building a temporal knowledge
     graph in Neo4j with an OpenAI-compatible model for extraction and an
@@ -14,16 +14,16 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 1.1.3-graphiti-0.31.2-standalone is MCP server 1.1.3 on
-      # graphiti-core 0.31.2, the latest stable releases (2026-10-20). The
-      # `-standalone` image runs only the server and talks to an external
-      # database; the image without the suffix bundles FalkorDB, and
-      # `latest`, `standalone` and `1.1.3-standalone` float. The image is
-      # amd64 and arm64, runs as root from /app/mcp with CMD `uv run
-      # --no-sync main.py`, and is about 3.4 GB compressed because the
-      # `providers` extra pulls in sentence-transformers and torch
-      # (docker/Dockerfile.standalone, mcp-v1.1.3).
-      image: zepai/knowledge-graph-mcp:1.1.3-graphiti-0.31.2-standalone
+      # PINNED. The tag names the release of the MCP server and then that of
+      # graphiti-core. The `-standalone` image runs only the server and talks
+      # to an external database; the image without the suffix bundles
+      # FalkorDB, and `latest`, `standalone` and the tags without a
+      # graphiti-core release float. The image is amd64 and arm64, runs as
+      # root from /app/mcp with CMD `uv run --no-sync main.py`, and is about
+      # 3.4 GB compressed because the `providers` extra pulls in
+      # sentence-transformers and torch (docker/Dockerfile.standalone,
+      # mcp-v1.1.3).
+      image: zepai/knowledge-graph-mcp:2.0.0-graphiti-1.0.1-standalone
     # The image has no ENTRYPOINT, so this is the whole argv, run by sh.
     #
     # The server builds its Neo4j indices before it listens, and exits if the
@@ -242,13 +242,6 @@ spec:
           envVar: EMBEDDER__DIMENSIONS
         description: Length of the embedding vectors Graphiti stores, as the literal string the image parses.
       # --- Graphiti ---------------------------------------------------------
-      groupID:
-        schema:
-          type: string
-        default: main
-        target:
-          envVar: GRAPHITI_GROUP_ID
-        description: Graph namespace tools use when a call names no group_id.
       # Episodes processed at once, each several model calls. Upstream's
       # guidance for Anthropic's default tier is 5 to 8 (src/graphiti_mcp_server.py
       # and .env.example, mcp-v1.1.3); the image default of 10 suits OpenAI's

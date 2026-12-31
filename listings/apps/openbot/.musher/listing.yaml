@@ -48,17 +48,15 @@ spec:
       them at one you run yourself.
 
     ## Defaults
-    One container runs `ghcr.io/copilotkit/openbot:v1.2.18`, pinned by
-    digest, on port 3001 behind Musher's HTTPS edge and sign-in, with 2 vCPU
-    and 4 GiB of memory. It holds the app, the API, the LangGraph engine new
-    Bots run on, the shared Chromium computer and a PostgreSQL 16 database on
-    loopback. Three volumes keep its state:
+    One container on 2 vCPU and 4 GiB of memory holds the app, the engine
+    Bots run on, the shared Chromium computer and a PostgreSQL database.
+    Storage is 25 GiB in three parts:
 
-    - 10 GiB at `/var/lib/postgresql`: accounts, Bots, policies, the audit
-      trail, encrypted credentials and attachments.
-    - 10 GiB at `/workspace`: the files Bots create and edit.
-    - 5 GiB at `/profiles`: each Bot's browser profile, with the sites it is
-      signed in to.
+    - 10 GiB for accounts, Bots, policies, the audit trail, encrypted
+      credentials and attachments.
+    - 10 GiB for the files Bots create and edit.
+    - 5 GiB for each Bot's browser profile, with the sites it is signed in
+      to.
 
     The encryption key and the session secret are generated and never shown.
     Report a bug, which sends reports to CopilotKit, is turned off, and so is
@@ -84,8 +82,8 @@ spec:
     ## Limitations
     - Slack and Microsoft Teams need a separate OpenTag deployment, paired
       with OpenBot. Neither is set up here.
-    - Bots cannot install system packages with `apt` in this container,
-      because Musher doesn't let processes gain root.
+    - Bots cannot install system packages, because Musher doesn't let
+      processes gain root.
     - Programs that call OpenBot's API with an API key, and the mobile and
       desktop apps, can't reach it through Musher's sign-in.
     - The image is built by CopilotKit from sources that are not all in the
@@ -122,9 +120,9 @@ spec:
         the Bots' default, and people can pick another model the endpoint lists.
     - question: Where does OpenBot keep its data?
       answer: >-
-        On three volumes: 10 GiB at `/var/lib/postgresql` for the embedded PostgreSQL 16 database,
-        10 GiB at `/workspace` for the files Bots create, and 5 GiB at `/profiles` for each Bot's
-        browser profile.
+        In 25 GiB of storage: 10 GiB for the database, 10 GiB for the files Bots create,
+        and 5 GiB for each Bot's browser profile. Conversations and memory are stored in
+        CopilotKit Intelligence.
     - question: Are one person's Bots isolated from another's?
       answer: >-
         No. Every Bot runs in the same container with one browser and one shell, so a command one Bot

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Firecrawl's Playwright service: a private HTTP API that loads a page in
     headless Chromium and returns its rendered HTML.
@@ -10,11 +10,10 @@ spec:
   workload:
     source:
       # PINNED. Upstream publishes this image only as `latest` and as
-      # `sha-<12-char commit>` (deploy-playwright.yml). sha-8b950c45c8ca is the
-      # newest build (2026-11-12, commit 8b950c4) and the digest `latest`
-      # points at today. Keep it in step with the API image
-      # (components/firecrawl.yaml): the two share the /scrape request shape.
-      image: ghcr.io/firecrawl/playwright-service:sha-8b950c45c8ca
+      # `sha-<12-char commit>` (deploy-playwright.yml). Keep it in step with
+      # the API image (components/firecrawl.yaml): the two share the /scrape
+      # request shape.
+      image: ghcr.io/firecrawl/playwright-service:sha-2728749372ee
     # No command. The image runs `pnpm start` (node dist/api.js) as the
     # unprivileged `node` user (apps/playwright-service-ts/Dockerfile,
     # 8b950c4). Chromium launches with --no-sandbox, --disable-setuid-sandbox

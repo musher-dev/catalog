@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     Matomo web analytics (web UI, reporting and the tracking endpoint in one
     Apache and PHP container), on an external MariaDB database.
@@ -12,7 +12,7 @@ spec:
       # PINNED to the release. The image copies Matomo into the volume only
       # when it finds none there, so raising this tag does not upgrade an
       # existing deployment: Matomo's own updater does.
-      image: matomo:6.0.0-apache
+      image: matomo:6.0.1-apache
     # The image's entrypoint and CMD, after two changes. Apache moves from port
     # 80 to 8080, because the runtime cannot bind a port below 1024. And
     # common.config.ini.php is written, the file Matomo reads between its

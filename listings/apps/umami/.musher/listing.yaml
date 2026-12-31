@@ -40,12 +40,10 @@ spec:
     They also need to be able to sign in to Musher.
 
     ## Defaults
-    Two containers and a short setup job. The first container runs
-    `ghcr.io/umami-software/umami:3.5.1` on 1 vCPU and 2 GiB, with the dashboard
-    and API on port 3000 behind the platform's HTTPS edge. The second is a
-    private PostgreSQL 17 server, on 1 vCPU and 1 GiB, that only Umami can
-    reach. It holds everything on a 10 GiB volume. The setup job replaces the
-    password that Umami ships its admin account with.
+    Two containers and a short setup job. Umami has 1 vCPU and 2 GiB. A private
+    PostgreSQL server has 1 vCPU and 1 GiB, and holds everything on a 10 GiB
+    volume. The setup job replaces the password that Umami ships its admin
+    account with.
 
     The database password and the keys that sign sessions and encrypt
     two-factor secrets are generated. Telemetry and update checks are off.
@@ -97,11 +95,11 @@ spec:
         **Settings > API keys**. The statistics API under `/api/websites` takes the same key.
     - question: Which database does Umami use on Musher?
       answer: >-
-        A private PostgreSQL 17 server on a 10 GiB volume, which only Umami can reach. Umami itself
+        A private PostgreSQL server on a 10 GiB volume, which only Umami can reach. Umami itself
         keeps nothing on disk.
     - question: What licence is Umami under?
       answer: >-
-        MIT. Musher runs upstream's own image, `ghcr.io/umami-software/umami:3.5.1`, unmodified.
+        MIT. Musher runs upstream's own image, unmodified.
   alternatives:
     - listingRef: matomo
     - name: Google Analytics

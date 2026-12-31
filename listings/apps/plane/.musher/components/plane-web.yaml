@@ -8,7 +8,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Plane's web app, the workspace, projects, work items, cycles and pages, as
     a static build served by Caddy on port 3000.
@@ -16,11 +16,10 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.5.2, the API's release; index digest
-      # sha256:8ac1953b7a4d8d3d0ab0081677a4a12aaac8aa8297ca29faaba443ef0cea8b1e.
-      # Caddy runs as root, the image's default user. No `command`: the CMD
-      # is `caddy run --config /etc/caddy/Caddyfile`.
-      image: makeplane/plane-frontend:v1.5.2
+      # PINNED to the API's release. Caddy runs as root, the image's default
+      # user. No `command`: the CMD is `caddy run --config
+      # /etc/caddy/Caddyfile`.
+      image: makeplane/plane-frontend:v1.5.3
     endpoints:
       primary:
         targetPort: 3000

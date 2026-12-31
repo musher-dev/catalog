@@ -1,24 +1,29 @@
-# The language model Langfuse's own AI features run on (Halo, its in-app
-# assistant, and Ask AI), as a node this platform does not run (component
-# spec §5.6). A copy of the `llm-endpoint` item's building block
-# (items/llm-endpoint/components/endpoint.yaml, revision 6): a repo-local
-# componentRef cannot leave its item directory, so a blueprint that needs one
-# carries its own. Keep the two in step.
+# A node this platform does not run (component spec §5.6): no image, no compute
+# and no address of its own. It stands in a composition for the language-model
+# API, and the nodes that call the model wire their inputs to its outputs — as
+# they would to a managed database's.
 #
-# The connection enters here and nowhere else (COMP-CONNECTION-002). The `web`
-# and `worker` nodes each declare three ordinary string inputs and the
-# blueprint wires them to the three outputs below.
+# The connection enters here and nowhere else (COMP-CONNECTION-002). A workload
+# never declares a connection input: it receives the three members as ordinary
+# values. That is what makes atomicity structural rather than conventional —
+# one connection parameter fills one external node, so its endpoint, credential
+# and model always come from one selection, and an address from one provider
+# can never sit beside a key from another.
 #
-# STREAMING and TOOL_CALLS, as in the canonical copy: Halo streams its answers
-# and calls Langfuse's own tools (traces, prompts, datasets) to answer
-# questions about the project (langfuse.com/self-hosting/configuration/halo).
-# Tracing, prompt management and the evaluators do not use this connection;
-# the playground and LLM-as-a-judge evaluators take their own per-project LLM
-# connections in the UI.
+# The three outputs forward the members by name (COMP-OUT-004). `apiKey` is
+# sensitive because the member is, and sensitivity propagates to anything that
+# forwards it.
+#
+# Deliberately vendor-neutral. The connection may resolve to a Musher inference
+# endpoint, a third-party service, or an engine the customer runs themselves;
+# this document cannot tell the difference and must not pretend to. Nothing
+# resolves the address, connects to it, or checks that anything answers there
+# (component spec §11) — a reachability check against a supplied address would
+# be a server-side request forgery primitive.
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 6
+  revision: 7
   description: >-
     A language-model API addressed outside this deployment, taken whole as one
     connection — endpoint, credential and model together.
@@ -38,10 +43,11 @@ spec:
           # composition requires of a connection is stated here, where the
           # blueprint author chooses it.
           #
-          # Both are asked for because both consumers in this catalog need
+          # Both are asked for because nearly every app in this catalog needs
           # them, and a building block that under-declares would be accepted
-          # against an endpoint that then fails on an ordinary chat. An item
-          # needing less drops them from its own copy.
+          # against an endpoint that then fails on an ordinary chat. An app
+          # needing less keeps a version of its own (OWN_VERSIONS in
+          # scripts/shared-components.ts).
           protocol: OPENAI_CHAT_COMPLETIONS
           capabilities:
             - STREAMING

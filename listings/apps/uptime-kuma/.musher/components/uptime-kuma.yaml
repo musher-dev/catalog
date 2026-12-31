@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Uptime Kuma uptime monitor and status-page server, keeping its SQLite
     database, settings and uploaded status-page logos on one volume.
@@ -9,8 +9,8 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 2.5.11 is the latest stable release (2026-11-12). Tags carry no
-      # `v` prefix, and `2` and `latest` move with every release.
+      # PINNED. Tags carry no `v` prefix, and `2` and `latest` move with every
+      # release.
       #
       # The full image, not `-slim`: it carries the Chromium the "Real
       # Browser" monitor type drives (docker/debian-base.dockerfile, 2.5.11).
@@ -18,7 +18,7 @@ spec:
       # choosing SQLite below. Not `-rootless`: the default image runs as
       # root, so a freshly mounted volume is writable however the platform
       # owns it.
-      image: louislam/uptime-kuma:2.5.11
+      image: louislam/uptime-kuma:2.5.14
     # No command: the image's ENTRYPOINT `dumb-init --` and CMD `node
     # server/server.js` run as built.
     endpoints:

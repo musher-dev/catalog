@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     One-shot job that writes the deployment's language-model connection into
     Agent Canvas as its active LLM profile, through the agent server's own API.
@@ -45,7 +45,7 @@ spec:
       # date are present. Its /entrypoint.sh runs `exec "$@"` when the first
       # argument is a command on PATH (etc/entrypoint.sh, curl/curl-container
       # 8.23.0), so the `sh -c` below runs as written.
-      image: curlimages/curl:8.23.0
+      image: curlimages/curl:8.24.0
     # PROFILE NAME `default`. It is the name the agent server's own seeding
     # gives the default agent profile's `llm_profile_ref` when no LLM profile
     # is active (SEED_PROFILE_NAME, `_seed_default_llm_profile`,

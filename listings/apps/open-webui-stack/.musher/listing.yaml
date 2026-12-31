@@ -35,11 +35,12 @@ spec:
 
     ## What you'll be asked for
     A **language model**, chosen once. It defaults to your organization's
-    model connection. The address, the credential and the model name travel
-    together as a single connection. Anything speaking the OpenAI
-    chat-completions protocol with streaming and tool calls will do, as long
-    as it also lists its models at `/models`. Embeddings for RAG are computed
-    inside Open WebUI, so the connection needs no embeddings API.
+    model connection, which can be Musher's model gateway. Anything speaking
+    the OpenAI chat-completions protocol with streaming and tool calls will
+    do, as long as it also lists its models at `/models`. For an Ollama
+    server, use its `/v1` address: the native Ollama integration is off.
+    Embeddings for RAG are computed inside Open WebUI, so the connection needs
+    no embeddings API.
 
     Open WebUI saves that connection into its own settings the first time it
     starts, and uses the saved copy from then on. Changing your
@@ -48,19 +49,17 @@ spec:
     the connection under **Admin Settings → Connections**.
 
     ## Defaults
-    Three nodes run, and a fourth stands for the language model:
+    Three containers:
 
-    - **web**: `ghcr.io/open-webui/open-webui:v0.13.3` on port 8080 behind
-      the platform's HTTPS edge and sign-in, on 1 vCPU and 2 GiB. An 8 GiB
-      volume at `/app/backend/data` keeps uploaded files and the local
-      embedding model (`all-MiniLM-L6-v2`).
-    - **db**: `pgvector/pgvector:0.8.7-pg17` (PostgreSQL 17 with the vector
-      extension), private, on 1 vCPU and 1 GiB with a 10 GiB volume. Open
-      WebUI keeps its accounts, chats and settings here, and its document
-      chunks in a `document_chunk` table with a 1536-dimension vector
-      column.
-    - **cache**: `valkey/valkey:9.1.3-alpine`, private and password
-      protected, on 1 vCPU and 1 GiB with a 5 GiB append-only volume.
+    - **Open WebUI**, on 1 vCPU and 2 GiB, with an 8 GiB volume for uploaded
+      files and the local embedding model.
+    - **PostgreSQL**, on 1 vCPU and 1 GiB, with a 10 GiB volume for accounts,
+      chats, settings and document embeddings.
+    - **Valkey**, on 1 vCPU and 1 GiB, with a 5 GiB volume for sessions and
+      other live state.
+
+    Only Open WebUI is reachable from outside. Its passwords and signing key
+    are generated at deploy.
 
     Open WebUI signs people in through the platform's OpenID Connect
     provider, so there is no second password: each person's account carries
@@ -68,12 +67,7 @@ spec:
     the admin. Password sign-in is off. The chat-completion, model and
     embedding APIs stay reachable without the platform's sign-in, for
     clients using an Open WebUI API key. API keys are on for admins, and
-    other users need the permission granted. The native Ollama integration
-    is off; point the connection at an Ollama server's `/v1` URL instead.
-
-    The session-token signing key, the database password and the Valkey
-    password are generated at deploy. The web node reports ready only while
-    it can reach both the database and Valkey.
+    other users need the permission granted.
 
     ## Licence
     Open WebUI is distributed under the Open WebUI License: BSD-3-Clause
@@ -84,7 +78,7 @@ spec:
     ## Limitations
     - Web search is not set up. SearXNG, the usual self-hosted engine for
       Open WebUI, has to be given a settings file to answer in JSON, and this
-      platform can't ship one yet. An admin can turn on a hosted search
+      deployment doesn't include one. An admin can turn on a hosted search
       provider under **Admin Settings → Web Search**.
     - Open WebUI tests against Redis. Valkey speaks the same protocol, and
       upstream documents it as a community-supported setup.
@@ -104,9 +98,8 @@ spec:
   faqs:
     - question: Where does Open WebUI (full stack) keep chats and document embeddings?
       answer: >-
-        In PostgreSQL 17 with pgvector (`pgvector/pgvector:0.8.7-pg17`), private to the deployment,
-        on a 10 GiB volume. Accounts, chats and settings are ordinary tables, and document chunks
-        sit in a `document_chunk` table with a 1536-dimension vector column.
+        In PostgreSQL with pgvector, private to the deployment, on a 10 GiB volume. Accounts, chats
+        and settings share that one database with the embeddings of your documents.
     - question: Does Open WebUI need an embeddings API for RAG in the full stack?
       answer: >-
         No. Embeddings are computed inside Open WebUI with the local `all-MiniLM-L6-v2` model, so
@@ -115,16 +108,16 @@ spec:
     - question: What does Valkey do in the Open WebUI full stack?
       answer: >-
         It holds websocket sessions, the model list, running tasks and sign-out token revocation,
-        which would otherwise live in process memory. It is private, password protected and on a
-        5 GiB append-only volume; the web node reports ready only while it reaches Valkey.
+        which would otherwise live in process memory. It is private to the deployment and password
+        protected, with a 5 GiB volume.
     - question: Can I move my chats from the single-container Open WebUI to the full stack?
       answer: >-
         No. Open WebUI does not move data between databases, so chats in the single-container
         **Open WebUI** item stay there.
     - question: Does web search work in Open WebUI (full stack) on Musher?
       answer: >-
-        Not as deployed. SearXNG needs a settings file the platform cannot ship yet. An admin can
-        turn on a hosted search provider under **Admin Settings → Web Search**.
+        Not as deployed. SearXNG needs a settings file that this deployment does not include. An
+        admin can turn on a hosted search provider under **Admin Settings → Web Search**.
   alternatives:
     - listingRef: open-webui
     - listingRef: librechat

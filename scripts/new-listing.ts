@@ -15,8 +15,9 @@ import { parseArgs } from 'node:util';
 import YAML from 'yaml';
 
 import { COMPONENTS_DIR as COMPONENTS, SLUG_PATTERN } from '../tests/lib/catalog.ts';
-import { APPS_DIR, COMPONENTS_DIR, ITEM_DIRS, PROJECT_DIR, rel } from '../tests/lib/paths.ts';
+import { APPS_DIR, ITEM_DIRS, PROJECT_DIR, rel } from '../tests/lib/paths.ts';
 import { END, START } from './catalog-lists.ts';
+import { sourceOf } from './shared-components.ts';
 
 type Wire = {
   /** The app's input, and the variable most apps read it from. */
@@ -87,7 +88,7 @@ const cache = (password: string): Part => ({
   ],
 });
 
-/** What `--with` takes: a component under `listings/components/`, or `llm`. */
+/** What `--with` takes: a component under `listings/components/`, where `llm` is `llm-endpoint`. */
 export const PARTS: Readonly<Record<string, (slug: string) => Part>> = {
   postgres: sql,
   pgvector: sql,
@@ -162,50 +163,6 @@ const yaml = (value: unknown, depth: number): string =>
     .split('\n')
     .map((line) => ' '.repeat(depth * 2) + line.replace(/^(\s*\w+: )(?!")(.*\$\{\{.*)$/, '$1"$2"'))
     .join('\n');
-
-const LLM = `specVersion: v2
-kind: COMPONENT
-metadata:
-  revision: 1
-  description: >-
-    The language model this app uses, from a connection the person picks when
-    they deploy.
-spec:
-  type: EXTERNAL
-  contract:
-    inputs:
-      llm:
-        description: Language-model connection this node stands for.
-        connection:
-          # TODO: what the app asks of a model. Drop TOOL_CALLS if it calls no tools.
-          protocol: OPENAI_CHAT_COMPLETIONS
-          capabilities:
-            - STREAMING
-            - TOOL_CALLS
-    outputs:
-${yaml(
-  {
-    baseURL: {
-      schema: { type: 'string' },
-      presentationHint: 'ENDPOINT_URL',
-      description: 'Address the app sends its requests to.',
-      from: { input: 'llm', member: 'baseURL' },
-    },
-    apiKey: {
-      schema: { type: 'string' },
-      sensitive: true,
-      description: 'Key the app sends with each request.',
-      from: { input: 'llm', member: 'apiKey' },
-    },
-    model: {
-      schema: { type: 'string' },
-      description: 'Model the API answers with by default.',
-      from: { input: 'llm', member: 'model' },
-    },
-  },
-  3,
-)}
-`;
 
 const partOf = (part: string, slug: string): Part => (PARTS[part] as (slug: string) => Part)(slug);
 
@@ -379,8 +336,7 @@ export function files(options: Options): Map<string, string> {
     [`${COMPONENTS}/${options.slug}.yaml`, component(options)],
   ]);
   for (const part of options.parts) {
-    const source = path.join(COMPONENTS_DIR, part, PROJECT_DIR, COMPONENTS, `${part}.yaml`);
-    found.set(`${COMPONENTS}/${part}.yaml`, part === 'llm' ? LLM : fs.readFileSync(source, 'utf8'));
+    found.set(`${COMPONENTS}/${part}.yaml`, fs.readFileSync(sourceOf(part), 'utf8'));
   }
   return found;
 }

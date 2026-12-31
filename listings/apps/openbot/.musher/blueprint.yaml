@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: openbot
-  revision: 1
+  revision: 2
   description: >-
     OpenBot in its all-in-one container with an embedded PostgreSQL, signing
     viewers in through the platform's OpenID Connect provider, on the

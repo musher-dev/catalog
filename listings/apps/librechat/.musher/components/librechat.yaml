@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     LibreChat's API server and web app in one container, signing viewers in
     through the platform's OpenID Connect provider, with its data in a
@@ -10,20 +10,19 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.8.8 is the latest stable release (image built 2026-10-01,
-      # BUILD_BRANCH=v0.8.8 in its config). Upstream no longer cuts GitHub
-      # releases; the git tag and this registry are the release channel.
-      # Stable tags exist only on upstream's own registry: ghcr.io/danny-avila/
-      # librechat stops at v0.8.8-rc4. `v0.8.9-rc1` is a pre-release, and
-      # `latest` and the `librechat-dev-api` image that upstream's
-      # deploy-compose.yml uses follow main. Multi-arch (amd64, arm64).
+      # PINNED. Upstream no longer cuts GitHub releases; the git tag and this
+      # registry are the release channel. Stable tags exist only on upstream's
+      # own registry: ghcr.io/danny-avila/librechat stops at v0.8.8-rc4. The
+      # `-rc` tags are pre-releases, and `latest` and the `librechat-dev-api`
+      # image that upstream's deploy-compose.yml uses follow main. Multi-arch
+      # (amd64, arm64).
       #
       # When bumping, re-read .env.example (every input below),
       # api/strategies/openidStrategy.js (the sign-in), api/server/index.js
       # (the boot order the probes rely on) and
       # packages/data-schemas/misc/ferretdb (which FerretDB release upstream
       # tests against).
-      image: registry.librechat.ai/librechat-ai/librechat-api:v0.8.8
+      image: registry.librechat.ai/librechat-ai/librechat-api:v0.9.0
     # `command` replaces the image's CMD (`node server/index.js`) and keeps its
     # ENTRYPOINT, node's docker-entrypoint.sh, which execs a first argument
     # that is a command. The image is node:24.16.0-alpine, so `sh` is busybox.

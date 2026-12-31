@@ -34,10 +34,6 @@ spec:
     - 30 GiB of storage for models and voices
 
     ## Defaults
-    Single-container deployment of `ghcr.io/debpalash/voicestudio:0.5.7`.
-    The web UI, REST and OpenAI-compatible API, and the MCP server at `/mcp/`
-    are all on port 3900, behind the platform's HTTPS edge and sign-in.
-
     **This deployment runs on CPU only**, with 4 vCPU and 8 GiB of memory, so
     synthesis and transcription are much slower than on a GPU. 8 GiB is
     VoiceStudio's stated minimum, and long dubs or heavier engines may run out
@@ -58,9 +54,8 @@ spec:
     without a platform sign-in. The key is VoiceStudio's root credential and
     also opens its settings, so give it only to clients you trust.
 
-    Product analytics are switched off. A 30 GiB volume at
-    `/app/omnivoice_data` keeps projects, voice profiles, renders and
-    downloaded models across restarts.
+    Product analytics are switched off. A 30 GiB volume keeps projects, voice
+    profiles, renders and downloaded models across restarts.
 
     Clone only voices you have the owner's permission to use. Each model keeps
     its own license, separate from VoiceStudio's AGPL-3.0.
@@ -80,10 +75,9 @@ spec:
   faqs:
     - question: Does VoiceStudio need a GPU on Musher?
       answer: >-
-        No. This deployment runs on CPU only, on 4 vCPU and 8 GiB of memory
-        (`general.standard.medium`), so synthesis and transcription are much slower than on a GPU.
-        8 GiB is VoiceStudio's stated minimum, and long dubs or heavier engines may run out of
-        memory.
+        No. This deployment runs on CPU only, on 4 vCPU and 8 GiB of memory, so synthesis and
+        transcription are much slower than on a GPU. 8 GiB is VoiceStudio's stated minimum, and
+        long dubs or heavier engines may run out of memory.
     - question: Why do VoiceStudio API requests return a licence error?
       answer: >-
         Models without a plainly commercial licence, the default model included, must have their
@@ -97,8 +91,8 @@ spec:
         also opens its settings.
     - question: Where does VoiceStudio keep voices, renders and models?
       answer: >-
-        On a 30 GiB volume at `/app/omnivoice_data`, which survives restarts. The first use of an
-        engine downloads its weights there; the default model is about 2.4 GB.
+        On a 30 GiB volume, which survives restarts. The first use of an engine downloads its
+        weights there; the default model is about 2.4 GB.
     - question: What licence is VoiceStudio under?
       answer: >-
         AGPL-3.0. Each model it runs keeps its own licence, separate from VoiceStudio's.

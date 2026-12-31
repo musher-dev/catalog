@@ -49,12 +49,10 @@ spec:
     changes it.
 
     ## Defaults
-    Two containers, each on 1 vCPU and 1 GiB. The first runs
-    `grafana/grafana:13.4.1`, the open-source edition, with the web UI and API
-    on port 3000 behind the platform's HTTPS edge and sign-in. The second is a
-    private PostgreSQL 17 server with a 10 GiB volume. It holds two databases:
-    `grafana`, for Grafana's own accounts, dashboards and alert rules, and
-    `data`, for yours. Grafana itself keeps nothing on disk.
+    Two containers, each on 1 vCPU and 1 GiB: Grafana, the open-source
+    edition, and a private PostgreSQL server with a 10 GiB volume. The server
+    holds two databases: `grafana`, for Grafana's own accounts, dashboards and
+    alert rules, and `data`, for yours.
 
     Usage statistics, update checks and publishing to Grafana's public
     snapshot site are turned off. All passwords and the encryption key are
@@ -112,9 +110,9 @@ spec:
         once as `admin` with the **Admin password** from the Deployment tab and promotes their own account.
     - question: Where does Grafana keep its dashboards and alert rules?
       answer: >-
-        In a private PostgreSQL 17 server on a 10 GiB volume, not in the Grafana container, so they
-        survive a restart. Keep the **Encryption key** with any database backup, because saved data
-        source passwords can't be read without it.
+        In a private PostgreSQL server on a 10 GiB volume, so they survive a restart. Keep the
+        **Encryption key** with any database backup, because saved data source passwords can't be
+        read without it.
     - question: How do I get my own data into Grafana without running a database?
       answer: >-
         Write it to the `data` database that comes with the deployment. Connect as `data_writer`

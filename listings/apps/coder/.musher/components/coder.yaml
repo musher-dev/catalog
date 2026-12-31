@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 5
+  revision: 6
   description: >-
     Coder control plane (coderd) with built-in Terraform provisioners, signing
     members in through the platform's OpenID Connect provider and keeping its
@@ -10,13 +10,9 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v2.38.10 is the latest patch of the stable minor (2.38 is
-      # Stable and 2.39 Mainline in docs/reference/releases.md). Upstream
-      # supports only the newest patch of a minor. v2.38.7 validates workspace
-      # app URLs on the server and keeps database errors out of API responses.
-      # v2.38.8 bumps the bundled terraform. v2.38.9 and v2.38.10 change only
-      # release CI. The ghcr tag carries the `v` prefix: `2.38.10` does not
-      # resolve.
+      # PINNED to the newest patch of the minor that upstream calls Stable,
+      # not Mainline (docs/reference/releases.md). Upstream supports only the
+      # newest patch of a minor. The ghcr tag carries the `v` prefix.
       #
       # v2.38 removes Coder Tasks. Migrations 000592-000595 delete the tasks,
       # task_snapshots and task_workspace_apps tables and task notifications,
@@ -31,7 +27,7 @@ spec:
       # scripts/Dockerfile.base, v2.38.10). No `command`: the entrypoint
       # already runs the server, and a `command` would only be appended to it
       # as arguments, so no shell can run here to compose a value.
-      image: ghcr.io/coder/coder:v2.38.10
+      image: ghcr.io/coder/coder:v2.39.9
     endpoints:
       primary:
         targetPort: 7080

@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Microsoft's Playwright MCP server running headless Chromium, serving browser
     tools to MCP clients over streamable HTTP at /mcp (and legacy SSE at /sse),
@@ -10,9 +10,8 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v0.0.85 is the latest stable release (2026-11-09). Tags on mcr
-      # carry a `v` prefix; `latest` moves on every release, and the `canary`
-      # tags track upstream main. v0.0.84 was never published to mcr.
+      # PINNED. Tags on mcr carry a `v` prefix; `latest` moves on every
+      # release, and the `canary` tags track upstream main.
       #
       # The image runs as `node` (uid 1000) with ENTRYPOINT `tini -s -- node
       # /app/cli.js --headless --browser chromium --no-sandbox` and no CMD
@@ -23,7 +22,7 @@ spec:
       # too. Every remaining setting is read from PLAYWRIGHT_MCP_* variables
       # (configFromEnv, playwright-core src/tools/mcp/config.ts), so no
       # `command` is needed.
-      image: mcr.microsoft.com/playwright/mcp:v0.0.85
+      image: mcr.microsoft.com/playwright/mcp:v0.0.88
     endpoints:
       # Streamable HTTP at /mcp and legacy SSE at /sse share this one port.
       # 8931 is the port upstream's README uses for HTTP transport.

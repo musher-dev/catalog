@@ -9,7 +9,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 2
+  revision: 3
   description: >-
     RabbitMQ message broker with one password-protected user and vhost,
     carrying Plane's Celery task queue, with its data on one volume.
@@ -17,11 +17,11 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. 4.4.0, the release the `firecrawl` item runs. Upstream pins
+      # PINNED to the release the `firecrawl` item runs. Upstream pins
       # rabbitmq:3.13.6-management-alpine, a series out of community support.
       # Celery declares durable classic queues, which 4.x keeps. Alpine with
       # no management plugin: nothing here uses the UI.
-      image: rabbitmq:4.4.0-alpine
+      image: rabbitmq:4.4.2-alpine
     # No command. The CMD is `rabbitmq-server`; the entrypoint chowns
     # /var/lib/rabbitmq and drops root to the `rabbitmq` user through su-exec
     # (4.4/alpine/docker-entrypoint.sh in docker-library/rabbitmq).

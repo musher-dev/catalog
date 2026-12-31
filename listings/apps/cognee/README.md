@@ -11,7 +11,7 @@ separate graph database and an MCP server.
 | Part | Image | Port | Storage | Machine | Waits for |
 | --- | --- | --- | --- | --- | --- |
 | `llm` (a connection, runs nothing) | - | - | - | - | - |
-| `cognee` | `cognee/cognee:1.6.12` | 8000 | 20 GiB at `/cognee-storage` | general.standard.small | - |
+| `cognee` | `cognee/cognee:1.6.21` | 8000 | 20 GiB at `/cognee-storage` | general.standard.small | - |
 
 <!-- /list -->
 

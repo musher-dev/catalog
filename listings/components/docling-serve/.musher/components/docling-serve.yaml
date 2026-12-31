@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 1
+  revision: 2
   description: >-
     Docling Serve on CPU, converting PDFs, Office files, HTML and images into
     Markdown, JSON or text over an API that requires a key, with its layout,
@@ -10,15 +10,14 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. v1.38.2 is the latest stable release (2026-10-27). Tags carry
-      # a `v` prefix, and `latest` moves on every release. `-cpu` is the
-      # CPU-only build (torch without CUDA); the `-cu*` images need a GPU.
-      # The image is multi-arch (linux/amd64, linux/arm64), runs as uid 1001
-      # and bakes the layout, TableFormer, picture classifier, RapidOCR and
-      # EasyOCR weights into DOCLING_SERVE_ARTIFACTS_PATH at build time
-      # (Containerfile, v1.38.2), so it downloads nothing at boot and needs
-      # no volume. It is large: about 2.2 GB compressed.
-      image: quay.io/docling-project/docling-serve-cpu:v1.38.2
+      # PINNED. Tags carry a `v` prefix, and `latest` moves on every release.
+      # `-cpu` is the CPU-only build (torch without CUDA); the `-cu*` images
+      # need a GPU. The image is multi-arch (linux/amd64, linux/arm64), runs
+      # as uid 1001 and bakes the layout, TableFormer, picture classifier,
+      # RapidOCR and EasyOCR weights into DOCLING_SERVE_ARTIFACTS_PATH at
+      # build time (Containerfile, v1.38.2), so it downloads nothing at boot
+      # and needs no volume. It is large: about 2.2 GB compressed.
+      image: quay.io/docling-project/docling-serve-cpu:v1.43.0
     endpoints:
       primary:
         targetPort: 5001

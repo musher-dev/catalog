@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: cognee
-  revision: 1
+  revision: 2
   description: >-
     Cognee's memory API as a private service on the deployer's model
     connection, with its databases and a local embedding model on one volume
