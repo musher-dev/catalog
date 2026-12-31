@@ -31,7 +31,6 @@ folder, the file and the slug. A component has no `blueprint.yaml`. To let
 | [Crawl4AI](crawl4ai/.musher) | Developer tools | None |
 | [Docling Serve](docling-serve/.musher) | Developer tools | None |
 | [Hindsight](hindsight/.musher) | Databases | None |
-| [llama.cpp Server](llama-cpp/.musher) | Models | None |
 | [LLM Endpoint](llm-endpoint/.musher) | Models | None |
 | [Playwright MCP](playwright-mcp/.musher) | Developer tools | None |
 | [PostgreSQL](postgres/.musher) | Databases | [coder](../apps/coder/.musher), [contextforge](../apps/contextforge/.musher), [gitea](../apps/gitea/.musher), [langfuse](../apps/langfuse/.musher), [litellm-stack](../apps/litellm-stack/.musher), [metabase](../apps/metabase/.musher), [n8n-queue](../apps/n8n-queue/.musher), [paperclip](../apps/paperclip/.musher), [plane](../apps/plane/.musher), [postiz](../apps/postiz/.musher), [temporal](../apps/temporal/.musher), [umami](../apps/umami/.musher) |

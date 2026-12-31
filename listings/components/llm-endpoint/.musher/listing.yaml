@@ -75,7 +75,7 @@ spec:
         including an inference engine you host yourself. The deploy form defaults to your
         organization's model connection.
   alternatives:
-    - listingRef: llama-cpp
+    - listingRef: litellm
   category: MODELS
   lifecycleStage: BETA
   tags:

@@ -35,7 +35,6 @@ const NO_READINESS = [
 
 /** Readiness delays that outlast the start they wait for. One with a startup probe already just drops it; the others need the probe first. */
 const READINESS_DELAY = [
-  'listings/apps/open-webui-vllm/.musher/components/open-webui.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'listings/apps/flowise/.musher/components/flowise.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'listings/apps/n8n-queue/.musher/components/n8n-main.yaml#/spec/workload/health/readiness/initialDelaySeconds',
   'listings/apps/n8n/.musher/components/n8n.yaml#/spec/workload/health/readiness/initialDelaySeconds',

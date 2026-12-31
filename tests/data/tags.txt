@@ -80,7 +80,6 @@ no-code
 object-storage
 observability
 ocr
-ollama
 openai-compatible
 openclaw
 openhands
