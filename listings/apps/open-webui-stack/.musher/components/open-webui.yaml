@@ -20,7 +20,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 5
+  revision: 6
   description: >-
     Open WebUI chat interface for any OpenAI-compatible language-model API,
     keeping its data and document embeddings in PostgreSQL with pgvector and
@@ -50,6 +50,7 @@ spec:
         set -eu
         export REDIS_URL="redis://:${REDIS_PASSWORD}@${REDIS_ADDRESS}/0"
         unset REDIS_PASSWORD REDIS_ADDRESS
+        PYTHONPATH=. python3 /etc/musher/connection.py || echo "The model connection was not updated."
         exec bash start.sh
     endpoints:
       primary:
@@ -126,6 +127,72 @@ spec:
         timeoutSeconds: 5
         successThreshold: 1
         failureThreshold: 10
+    files:
+      # Open WebUI saves the connection it starts with and never reads it again
+      # (the note on openaiApiBaseURL). This runs before each start, so that a
+      # changed model or a new key reaches the app. Checked against v0.14.3.
+      connection:
+        path: /etc/musher/connection.py
+        mode: "0444"
+        content:
+          value: |
+            # Keeps Open WebUI on the model connection this deployment has now. Open WebUI
+            # copies the address, key and model into its database at its first start, and
+            # prefers that copy from then on. This runs before every start, and replaces
+            # the copy that came from the deployment, never anything an admin chose.
+            import hashlib
+            import json
+            import os
+            from pathlib import Path
+
+            from open_webui.env import DATA_DIR, DATABASE_URL
+            from sqlalchemy import JSON, Column, MetaData, Table, Text, create_engine, inspect, select
+
+            URLS, KEYS, MODEL = "openai.api_base_urls", "openai.api_keys", "ui.default_models"
+            # What the last start was given, with a digest in place of the key.
+            RECORD = Path(DATA_DIR) / "musher-connection.json"
+
+            url, key, model = (
+                os.environ[name] for name in ("OPENAI_API_BASE_URL", "OPENAI_API_KEY", "DEFAULT_MODELS")
+            )
+
+
+            def digest(value):
+                return hashlib.sha256(value.encode()).hexdigest()
+
+
+            def came_from_here(saved_url, saved_key, last):
+                if last:
+                    return saved_url == last["url"] and digest(saved_key) == last["key"]
+                # An app older than this file has no record. A key that Musher made, at the
+                # same address, can only be one it was given before.
+                return saved_url == url and saved_key.startswith("mush_inf_")
+
+
+            def updates(saved, last):
+                pairs = list(zip(saved.get(URLS) or [], saved.get(KEYS) or []))
+                now = [(url, key) if came_from_here(*pair, last) else pair for pair in pairs]
+                if now != pairs:
+                    yield URLS, [pair[0] for pair in now]
+                    yield KEYS, [pair[1] for pair in now]
+                if last and last["model"] != model and saved.get(MODEL) == last["model"]:
+                    yield MODEL, model
+
+
+            last = json.loads(RECORD.read_text()) if RECORD.exists() else None
+            # A failed statement is logged, and must not carry the key.
+            engine = create_engine(DATABASE_URL, hide_parameters=True)
+            table = Table("config", MetaData(), Column("key", Text, primary_key=True), Column("value", JSON))
+            # The first start has no table yet, and a version before 0.13 another shape of it.
+            if inspect(engine).has_table("config") and "key" in {
+                column["name"] for column in inspect(engine).get_columns("config")
+            }:
+                with engine.begin() as db:
+                    rows = db.execute(select(table).where(table.c.key.in_([URLS, KEYS, MODEL])))
+                    for name, value in updates({row.key: row.value for row in rows}, last):
+                        db.execute(table.update().where(table.c.key == name).values(value=value))
+                        print(f"Took the deployment's model connection: {name}")
+            RECORD.write_text(json.dumps({"url": url, "key": digest(key), "model": model}))
     # Uploaded files and the model caches. Accounts, chats, settings and
     # embeddings are in the `db` node, not here.
     volumes:
@@ -191,19 +258,17 @@ spec:
         # Config.seed_defaults (models/config.py:249), which writes a row for
         # every key that has none, and Config.get prefers a stored row. So the
         # first boot saves this URL, the key and the model into the database,
-        # whether or not an admin ever opens Connections. Every later boot
-        # ignores the env: rotating the credential, changing the organization
-        # default, or overriding the connection does not reach a running
-        # deployment. A fresh deployment, or an admin editing Connections,
-        # does.
+        # whether or not an admin ever opens Connections, and every later boot
+        # ignores the env.
+        #
+        # So the file `connection` above runs before each start and replaces
+        # those rows when the deployment's connection changed. It replaces only
+        # what the last start was given: another connection an admin added, or
+        # another default model they chose, stays.
         #
         # ENABLE_PERSISTENT_CONFIG=false or RESET_CONFIG_ON_START=true would
         # make the env authoritative again. Neither is scoped to these keys:
         # both revert every admin setting on each restart. Rejected for that.
-        # v0.11.0 made env authoritative again for single sign-on, but only
-        # for `oauth.*` keys (ENABLE_OAUTH_PERSISTENT_CONFIG,
-        # models/config.py:139); `openai.*` and `ui.default_models` are still
-        # captured.
         #
         # Open WebUI appends /chat/completions (routers/openai.py:1555) and
         # also lists models from GET {url}/models (routers/openai.py:127). A
@@ -211,7 +276,7 @@ spec:
         # so the endpoint behind this URL has to serve /models too.
         description: >-
           Base URL of the OpenAI-compatible API Open WebUI sends chat requests
-          to, saved at first boot.
+          to.
       openaiApiKey:
         schema:
           type: string

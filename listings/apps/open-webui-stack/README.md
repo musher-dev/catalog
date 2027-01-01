@@ -47,8 +47,8 @@ one container.
 
 ## Model access
 
-Set before the first start, and **kept from then on**, as in `open-webui`. A later change
-to the organization's connection does not arrive, so an admin makes it under Connections.
+Set before the first start, and a changed connection arrives with a restart, as in
+[`open-webui`](../open-webui/README.md#model-access).
 
 The API must list its models at `/models`, or a chat fails because its model is not found.
 
