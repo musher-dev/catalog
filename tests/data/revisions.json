@@ -560,16 +560,16 @@
     "sha256": "0e7861e09fe0ec5dde2cc2b12052f29361545e3b179de0872a940423e45e79d1"
   },
   "open-webui/blueprint.yaml": {
-    "revision": 14,
-    "sha256": "64e1ffa2a5e14aab15cea138cebde12d66b37feac11f706b92b867f8eeaaf696"
+    "revision": 15,
+    "sha256": "629d198063fe273f2517f00ae74f16e7e9af403260d68f159b110b616938b4b4"
   },
   "open-webui/components/llm.yaml": {
     "revision": 7,
     "sha256": "9aaf2e83bdca8c90b42500d9293e65ec0dd1f2c6bd42aeabc771e75dca0e4749"
   },
   "open-webui/components/open-webui.yaml": {
-    "revision": 15,
-    "sha256": "b81e88166ee2e6e28476b0b5657de50815e6e2f77190887fa3967f274b604613"
+    "revision": 16,
+    "sha256": "f4ca41fd7a4abc163d27b5772ec5d057e745d317901e12f3264efbf3c0c1f5b3"
   },
   "openbot/blueprint.yaml": {
     "revision": 2,

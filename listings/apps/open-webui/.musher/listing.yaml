@@ -32,11 +32,9 @@ spec:
     chat-completions protocol with streaming and tool calls, and list its
     models at `/models`.
 
-    Open WebUI saves that connection into its own settings the first time it
-    starts, and uses the saved copy from then on. Changing your organization's
-    default model or rotating its credential later does not reach an existing
-    deployment. To switch providers, deploy again or edit the connection under
-    **Admin Settings → Connections**.
+    To use another model later, choose it in the app's **Settings** on Musher.
+    The app restarts on it, and starts new chats with it unless an admin has
+    picked another default. Connections an admin adds in Open WebUI stay.
 
     ## Defaults
     One container on 1 vCPU and 2 GiB. An 8 GiB volume keeps accounts, chats
@@ -68,8 +66,8 @@ spec:
     3. Ask your team to sign in the same way, and manage their access from the
        admin settings.
 
-    To switch providers later, edit the connection under **Admin Settings →
-    Connections**. API clients use an Open WebUI API key.
+    To use another model later, choose it in the app's **Settings** on Musher.
+    API clients use an Open WebUI API key.
   faqs:
     - question: Can I connect Open WebUI on Musher to my own model or to Ollama?
       answer: >-
@@ -77,11 +75,11 @@ spec:
         can be Musher's model gateway. The API must speak the OpenAI chat-completions protocol with
         streaming and tool calls and list its models at `/models`. For Ollama, use the server's
         `/v1` address, since the native Ollama integration is off.
-    - question: Why doesn't Open WebUI pick up a change to my organization's model connection?
+    - question: How do I change the model Open WebUI uses?
       answer: >-
-        Open WebUI saves the connection into its own settings the first time it starts and uses
-        that copy from then on. To switch providers or a rotated credential, edit the connection
-        under **Admin Settings → Connections**, or deploy again.
+        Choose another in the app's **Settings** on Musher. The app restarts on it, and new chats
+        start with it unless an admin has picked another default in Open WebUI. A change to your
+        organization's default model reaches new apps only.
     - question: Who becomes the admin of Open WebUI on Musher?
       answer: >-
         The first person to sign in. Open WebUI signs people in through Musher's OpenID Connect
