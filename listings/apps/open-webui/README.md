@@ -44,11 +44,16 @@ cache of its own.
 
 ## Model access
 
-Set before the first start, and **kept from then on**. Open WebUI copies the address, key
-and model into its database at the first start and prefers that copy. A later change to the
-organization's connection does not arrive, so an admin makes it under Connections. There
-is a setting that reads them again at each start, but it would also undo every other
-choice an admin has made.
+Set before the first start, and a changed connection arrives with a restart. Open WebUI
+copies the address, key and model into its database at the first start and prefers that
+copy. So the component runs `/etc/musher/connection.py` before each start, which replaces
+the copy. There is a setting that reads them again at each start, but it would also undo
+every other choice an admin has made.
+
+- **Only what Musher gave is replaced.** A connection that an admin added stays, and so
+  does another default model they chose.
+- **An app from before revision 16 of the component** gets a new key from then on. Its
+  default model follows from the change after that one.
 
 The model needs streaming and tool calls. Open WebUI sends its built-in tools with every
 chat unless an admin turns that off for a model.
@@ -58,6 +63,8 @@ The API must list its models at `/models`, or a chat fails because its model is 
 ## Upgrading
 
 - Back up the volume first. Open WebUI changes its database when it starts.
+- Check that the new version still keeps its settings in the `config` table, one row for
+  each. The start-up step above writes three of them.
 - Move the image together with `open-webui-stack`. Its component is this one with a few
   additions, so carry a change to sign-in over too.
 - There is no way from here to the stack. Nothing moves the data.
