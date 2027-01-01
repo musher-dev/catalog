@@ -6,6 +6,7 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { HANG_MS, within } from '../../tests/lib/hang.ts';
 import { check } from './generate.ts';
 
 type Relay = (o: {
@@ -20,6 +21,18 @@ const { createRelay } = (await import(pathToFileURL(path.join(here, 'relay.mjs')
 
 const KEY = 'test-key-not-a-secret';
 const port = (s: http.Server) => (s.address() as AddressInfo).port;
+
+/** A relay to this upstream, with this time limit, answers that the browser is not reachable. */
+async function refuses(upstream: string, timeoutMs: number): Promise<void> {
+  const relay = await createRelay({ upstream, key: KEY, port: 0, timeoutMs, log: () => {} });
+  try {
+    const res = await within(fetch(`http://127.0.0.1:${port(relay)}/json/version`), 'the answer of the relay');
+    assert.equal(res.status, 502);
+    assert.match(await res.text(), /the browser is not reachable/);
+  } finally {
+    relay.close();
+  }
+}
 
 describe('cdp-relay', () => {
   const seen: { path: string; key: unknown }[] = [];
@@ -43,7 +56,7 @@ describe('cdp-relay', () => {
       upstream: `http://127.0.0.1:${port(sandbox)}/cdp`,
       key: KEY,
       port: 0,
-      timeoutMs: 1000,
+      timeoutMs: HANG_MS,
       log: (...a) => lines.push(a.join(' ')),
     });
     base = `http://127.0.0.1:${port(relay)}`;
@@ -84,14 +97,18 @@ describe('cdp-relay', () => {
     }
   });
 
-  it('fails closed, fast, when the sandbox does not answer', async () => {
-    const dead = await createRelay({ upstream: 'http://127.0.0.1:1/cdp', key: KEY, port: 0, timeoutMs: 1000, log: () => {} });
-    const t = Date.now();
-    const res = await fetch(`http://127.0.0.1:${port(dead)}/json/version`);
-    assert.equal(res.status, 502);
-    assert.match(await res.text(), /the browser is not reachable/);
-    assert.ok(Date.now() - t < 2000);
-    dead.close();
+  it('fails closed when the sandbox cannot be reached, without waiting for its time limit', async () => {
+    await refuses('http://127.0.0.1:1/cdp', HANG_MS * 2);
+  });
+
+  it('fails closed at its time limit when the sandbox takes the request and does not answer', async () => {
+    const silent = http.createServer(() => {});
+    await new Promise<void>((ok) => silent.listen(0, '127.0.0.1', ok));
+    try {
+      await refuses(`http://127.0.0.1:${port(silent)}/cdp`, 50);
+    } finally {
+      silent.close();
+    }
   });
 
   it('is inlined, current, into every component that runs it', () => {

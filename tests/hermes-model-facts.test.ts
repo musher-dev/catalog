@@ -12,9 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 
+import { run } from './lib/hang.ts';
 import { REPO_ROOT } from './lib/paths.ts';
 
 /** The boot command's `context_window` function, dedented, as Python source. */
@@ -71,12 +71,9 @@ describe('the context window is matched on the model name after its provider pre
     it(file, () => {
       const source = contextWindowSource(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
       const program = `import json, re, sys\n${source}\nprint(json.dumps([context_window(n) for n in json.load(sys.stdin)]))\n`;
-      const run = spawnSync('python3', ['-I', '-c', program], {
-        input: JSON.stringify(WINDOWS.map(([name]) => name)),
-        encoding: 'utf8',
-      });
-      assert.equal(run.status, 0, run.stderr);
-      const got: unknown = JSON.parse(run.stdout);
+      const done = run('python3', ['-I', '-c', program], { input: JSON.stringify(WINDOWS.map(([name]) => name)) });
+      assert.equal(done.status, 0, done.stderr);
+      const got: unknown = JSON.parse(done.stdout);
       assert.deepEqual(
         got,
         WINDOWS.map(([, window]) => window),

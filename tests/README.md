@@ -43,6 +43,15 @@ npm run typecheck # tsc --noEmit
 Tests are TypeScript run directly by Node's type stripping and its built-in test
 runner. There is no build step and no test framework to install.
 
+## Time limits
+
+A test that waits for a process uses `run` or `output`, and one that waits for an
+event uses `within`, all from [`lib/hang.ts`](lib/hang.ts). They share one long
+limit, which exists only to end a hang: a tight limit fails when the machine is busy
+and not when the code is wrong. `hang.test.ts` fails when a test writes its own.
+A short time that is what a test checks, such as how long the CDP relay waits
+for the browser, stays in that test.
+
 ## What runs
 
 The files map to the validation phases core spec §6 defines (`parser`,
@@ -69,6 +78,8 @@ pass. This suite runs the first three.
 | `doom.test.ts` | — | Doom offers its deployer no generated credential: it asks for no login of its own, so its VNC password carries no `ui` (platform-console#791). |
 | `policy.test.ts` | — | The catalog's own policy: `CATALOG_*` rules that are not spec rules. A `COMPONENT` item's input that states neither `required` nor a `default`, a target port below 1024, a listen-port input whose default no endpoint listens on, a `SERVICE` with no readiness probe, a readiness delay that outlasts the start it waits for, a workload that waits for its build and names no image, an icon or screenshot outside the sizes sync accepts (read from the PNG, WebP or JPEG header), a carriage return in an item file, an internal run id in a public comment, and a password a command wrapper writes into a URL without a URL-safe `pattern`. A deliberate exception lives in [`policy-exceptions.ts`](policy-exceptions.ts), keyed `listings/<kind>/<slug>/.musher/<file>#<pointer>` with `{rule, reason, issue}`, and an exception that no longer matches a finding fails as stale. A shared component's exception holds for its copies. |
 | `rules.test.ts` | — | The rules themselves, semantic and policy, against deliberately broken synthetic items. |
+| `start-commands.test.ts` | — | What the start commands of the hosted harnesses, and of Mealie Meal Planner, write as configuration. Each command runs as its document has it, without its image ([`lib/start-command.ts`](lib/start-command.ts)): with no MCP input, with a list, with a wired server, with a URL that names a variable, and after a server is dropped. No start of any test may leave a credential in a file or a log. |
+| `hang.test.ts` | — | No test sets a hang limit of its own ([Time limits](#time-limits)). |
 | `models.test.ts` | all three | Each document under `models/`: valid as the pinned release says, one per model, and naming an engine only with settings that engine's template takes. |
 | `starter-agents.test.ts` | all three | Each draft under `listings/agents/`: valid as the pinned release says, with the five parts of a charter, nothing of Musher's own, and no `listing.yaml`, so nothing can import it. |
 | `conformance.test.ts` | all three | The pinned release's conformance corpus, run through the same three phases. Each case is a test named by its id. |

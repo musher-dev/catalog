@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { describe, it } from 'node:test';
 
+import { run } from '../../../tests/lib/hang.ts';
 import { buildDist, SOURCE } from '../generate.ts';
 import { configFromEnv, main, relayBase } from '../src/bridge.ts';
 
@@ -57,12 +57,12 @@ describe('harnesses/chat-bridge configuration', () => {
   it('as shipped, exits 0 silently when off, and 78 without echoing the key when misconfigured', () => {
     const dist = buildDist(fs.readFileSync(SOURCE, 'utf8'));
     const code = `await import('data:text/javascript;base64,${Buffer.from(dist).toString('base64')}')`;
-    const run = (env: Record<string, string>) => spawnSync(process.execPath, ['--input-type=module', '-e', code, '--', 'openclaw'],
-      { env: { PATH: process.env.PATH ?? '', ...env }, encoding: 'utf8', timeout: 20_000 });
-    const off = run({});
+    const start = (env: Record<string, string>) => run(process.execPath, ['--input-type=module', '-e', code, '--', 'openclaw'],
+      { env: { PATH: process.env.PATH ?? '', ...env } });
+    const off = start({});
     assert.equal(off.status, 0);
     assert.equal(off.stdout + off.stderr, '');
-    const bad = run({ MUSHER_CHAT_RELAY_URL: 'http://relay.example.test', MUSHER_CHAT_KEY: KEY });
+    const bad = start({ MUSHER_CHAT_RELAY_URL: 'http://relay.example.test', MUSHER_CHAT_KEY: KEY });
     assert.equal(bad.status, 78);
     assert.match(bad.stderr, /must use https/);
     assert.ok(!(bad.stdout + bad.stderr).includes(KEY));
