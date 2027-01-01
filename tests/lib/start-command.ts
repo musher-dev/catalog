@@ -40,6 +40,8 @@ interface Input {
 /** What the connection's endpoint lists. */
 const MODELS = JSON.stringify({ data: [{ id: 'anthropic/claude-sonnet-5-5' }, { id: 'anthropic/claude-haiku-5-5' }] });
 const STARTED = 'the harness was started';
+/** Where the launcher of Musher's images puts the agent's spec. */
+const SPEC_FILE = '/etc/musher/spec.yaml';
 
 /** What the Hermes image brings, then the command itself. JSON is YAML, so the config needs no YAML library. */
 const HERMES = `
@@ -69,6 +71,13 @@ case "$1" in
   *) echo "no stand-in for: node $1" >&2; exit 64 ;;
 esac
 `;
+/** The `musher` of Musher's images, as far as a start command goes: it starts the harness. */
+const MUSHER = `#!/bin/sh
+case "$1 $2" in
+  'agent run') echo "${STARTED}: $*" ;;
+  *) echo "no stand-in for: musher $*" >&2; exit 64 ;;
+esac
+`;
 const OPENCLAW_CONFIG = path.join(REPO_ROOT, 'tests', 'lib', 'openclaw-config.mjs');
 
 const temporary: string[] = [];
@@ -82,14 +91,16 @@ export class Agent {
   private readonly bin: string;
   private readonly configFile: string;
   private readonly always: Inputs;
+  private readonly specFile: string;
 
   /** `always` are the inputs every start of it gets. */
   constructor(component: string, always: Inputs) {
     const { spec } = YAML.parse(fs.readFileSync(path.join(REPO_ROOT, component), 'utf8'));
-    this.command = spec.workload.command;
     this.inputs = spec.contract.inputs;
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'start-command-'));
     temporary.push(root);
+    this.specFile = path.join(root, 'spec.yaml');
+    this.command = spec.workload.command.map((part: string) => part.replaceAll(SPEC_FILE, this.specFile));
     this.volume = path.join(root, 'volume');
     this.bin = path.join(root, 'bin');
     fs.mkdirSync(this.volume);
@@ -103,6 +114,7 @@ export class Agent {
       const models = path.join(this.bin, 'models.mjs');
       fs.writeFileSync(models, `globalThis.fetch = async () => Response.json(${MODELS});\n`);
       fs.writeFileSync(path.join(this.bin, 'node'), node(models), { mode: 0o755 });
+      fs.writeFileSync(path.join(this.bin, 'musher'), MUSHER, { mode: 0o755 });
     }
   }
 
@@ -130,6 +142,10 @@ export class Agent {
       if (value === undefined || !input.target?.envVar) continue;
       env[input.target.envVar] = typeof value === 'string' ? value : JSON.stringify(value);
     }
+    // The image's launcher hands the command a file, and not the variable.
+    fs.rmSync(this.specFile, { force: true });
+    if (env['MUSHER_AGENT_SPEC']) fs.writeFileSync(this.specFile, env['MUSHER_AGENT_SPEC']);
+    delete env['MUSHER_AGENT_SPEC'];
     const secrets = Object.keys(given).filter((name) => this.inputs[this.known(name)]!.sensitive && given[name]);
     const [, , script] = this.command;
     const done = this.command[0] === 'python'

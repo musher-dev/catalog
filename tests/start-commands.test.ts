@@ -246,6 +246,34 @@ for (const { name, agent: newAgent, plain, servers, setServers, server, browser 
   });
 }
 
+describe('the start command of OpenClaw, for an agent with a spec', () => {
+  const hosted = HARNESSES.find(({ name }) => name === 'OpenClaw')!;
+  const charter = {
+    hooks: { enabled: true, entries: { 'bootstrap-extra-files': { enabled: true, paths: ['.musher-agent/AGENTS.md'] } } },
+    limits: { contextInjection: 'always', bootstrapMaxChars: 60_000, bootstrapTotalMaxChars: 1_000_000 },
+  };
+  const told = (config: any) => {
+    const { contextInjection, bootstrapMaxChars, bootstrapTotalMaxChars } = config.agents.defaults;
+    return { hooks: config.hooks.internal, limits: { contextInjection, bootstrapMaxChars, bootstrapTotalMaxChars } };
+  };
+
+  it('has OpenClaw read the charter, and puts that back on the next start', () => {
+    const agent = hosted.agent();
+    const agentSpec = 'kind: AGENT # value-of-the-spec';
+    const first = agent.start({ agentSpec });
+    assert.ok(first.started);
+    assert.deepEqual(told(first.config), charter);
+
+    agent.edit((config) => { config.hooks.internal.enabled = false; config.agents.defaults.bootstrapMaxChars = 1; });
+    assert.deepEqual(told(agent.start({ agentSpec }).config), charter);
+  });
+
+  it('starts through `musher agent run`, which takes an agent with no spec too', () => {
+    const { log } = hosted.agent().start();
+    assert.match(log, /agent run \S+ --allow-no-spec --harness openclaw --keep-settings --no-connect --stop-timeout 25s/);
+  });
+});
+
 describe('the start command of Mealie Meal Planner', () => {
   // Its one server comes from the Blueprint, not from an input anyone fills in. So it has no list, credential or
   // record, and nothing in the command refuses a URL that names a variable.

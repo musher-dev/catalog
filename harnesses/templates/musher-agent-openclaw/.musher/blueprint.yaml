@@ -17,7 +17,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: musher-agent-openclaw
-  revision: 10
+  revision: 11
   description: >-
     The Blueprint behind Musher's hosted OpenClaw agent: the OpenClaw gateway
     on the agent's model connection, behind the platform's sign-in, with an
@@ -171,6 +171,10 @@ spec:
         # leaves it unset and the harness gets no extra variable.
         agentAccess:
           parameter: agentAccess
+        # The agent's spec (components: agentSpec). Musher fills it at every start
+        # of a hosted agent that has one.
+        agentSpec:
+          parameter: agentSpec
   parameters:
     # The language model the agent runs on: endpoint, credential and model
     # acquired together as one connection, defaulting to the organization's. A
@@ -284,3 +288,6 @@ spec:
     # token and key pair. No default and no form field, and it binds only an
     # optional input, so a form deploy leaves it absent (BP-UI-005).
     agentAccess: {}
+    # Filled by the platform with the spec in force when it starts the agent
+    # (platform-api#3573). No default and no form field, as for agentAccess.
+    agentSpec: {}

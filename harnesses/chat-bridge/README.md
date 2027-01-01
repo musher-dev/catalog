@@ -10,9 +10,10 @@ console ⇄ platform-api relay  ◀── HTTPS, outbound only ──  bridge �
                                                                       └─ loopback ──▶ Hermes Runs API (http :8642)
 ```
 
-Two items run it: `musher-agent-openclaw` and `musher-agent-hermes`, the items behind Musher's OpenClaw
-and Hermes Agent hosted-agent templates. platform-api fills its two inputs when it commissions a hosted agent (see
-[Applying it to an item](#applying-it-to-an-item)).
+One item carries this script: `musher-agent-hermes`, behind Musher's Hermes Agent hosted-agent template.
+`musher-agent-openclaw` did until its revision 30. Its image now has the bridge, as a command of the musher CLI
+([`images/`](../images/README.md)), and OpenClaw agents made before then keep the script. platform-api fills its
+two inputs when it commissions a hosted agent (see [Applying it to an item](#applying-it-to-an-item)).
 
 ## Layout
 

@@ -18,8 +18,9 @@ and
 > **Hermes is not published yet.** Two packages of its iMessage connector name no licence, and have to be left out
 > first (see "Licences"). Pull requests build and test it, and `PUBLISHED` in `publish-agent-images.yml` leaves it out.
 
-No hosted agent runs these images yet. The items in [`harnesses/templates/`](../templates) still name the upstream's,
-until [#225](https://github.com/musher-dev/catalog-content/issues/225).
+The OpenClaw item in [`harnesses/templates/`](../templates) runs its image. New hosted agents do so once an operator has
+imported that item. The Hermes item still names the upstream's, until
+[#225](https://github.com/musher-dev/catalog-content/issues/225).
 
 **Justin Merrell answers for these images' security updates.** The weekly report and a red publishing run are his.
 
@@ -126,8 +127,8 @@ chat is off), 4 (a setting is wrong) or 64 (the command line is wrong).
 Musher hands a hosted agent its spec in `MUSHER_AGENT_SPEC`
 ([platform-api#3573](https://github.com/musher-dev/platform-api/issues/3573)). Before anything else starts, the
 launcher writes it to `/etc/musher/spec.yaml`, removes the variable and prints none of it. The item's command
-starts the harness from that file, with `musher agent run /etc/musher/spec.yaml --allow-no-spec`. No item does
-that yet ([#225](https://github.com/musher-dev/catalog-content/issues/225)).
+starts the harness from that file, with `musher agent run /etc/musher/spec.yaml --allow-no-spec`. OpenClaw's item does.
+Hermes's does not yet ([#225](https://github.com/musher-dev/catalog-content/issues/225)): the command cannot start it.
 
 - **It is not named `agent.yaml`.** `musher agent run` takes a file of that name for part of an item: the agent's
   slug must then be the folder's name, and its picture must lie beside it. Any other name is checked by itself.
@@ -185,6 +186,9 @@ TLS. It creates a thread and sends a turn, a turn with a tool, for Hermes one th
 that needs approval. Then it reads the history, looks for the key, kills the bridge, restarts the container, tells the
 bridge to stop, and checks every message against the bridge's contract. It also checks that the harness starts alone
 without chat, that exit codes come through and that the log never holds the key.
+
+OpenClaw gets a spec in this run, and the test checks that the model is told its charter.
+A second, new agent gets none: it has to start, chat and stop with exit code 0, with no charter file.
 
 Before that it hands over a spec of exactly 65,536 bytes, with and without chat, and compares the file byte for byte. It
 looks for the variable in every environment that the agent can read, and tries a spec that is too large, a disk that is

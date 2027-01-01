@@ -173,6 +173,10 @@ class Smoke:
         )  # fmt: skip
         self.relay = "http://" + docker("port", self.names[1], "9100/tcp").splitlines()[0]
 
+        self.start_agent({"MUSHER_AGENT_SPEC": SPEC} if self.harness == "openclaw" else {})
+
+    def start_agent(self, extra: dict[str, str]) -> None:
+        """The agent, as its item starts it, with what Musher fills in and *extra*."""
         env = {
             **self.template["env"],
             "LLM_BASE_URL": "http://model:9000/v1",
@@ -192,6 +196,7 @@ class Smoke:
             }
         else:
             env["HERMES_DASHBOARD"] = "0"
+        env |= extra
         # The memory that the templates ask for.
         docker(
             "run", "-d", "--name", self.agent, "--network", self.run, *PLATFORM,
@@ -429,6 +434,8 @@ class Smoke:
         assert "Hello from the stub model" in end["text"], end
         assert end["usage"]["modelCalls"] == 1 and end["usage"]["inputTokens"] > 0
         self.say("text turn")
+        if self.harness == "openclaw":
+            self.check_charter()
 
         events, end = self.turn(thread, "Please use a TOOL now.")
         started = next(e for e in events if e["type"] == "tool.started")
@@ -502,6 +509,37 @@ class Smoke:
         docker("stop", "-t", "30", self.agent)
         self.check_logs()
         self.say("the container's log does not hold the key")
+
+    def without_spec(self) -> None:
+        """A new agent without a spec starts, chats and stops, and nothing tells it a charter."""
+        docker("rm", "-f", "-v", self.agent)
+        before, since = set(self.model_logs.iterdir()), len(self.events())
+        self.start_agent({})
+        self.ready(since)
+        thread = self.command(type="thread.create")["thread"]["id"]
+        _, end = self.turn(thread, "Hello without a spec.")
+        assert "Hello from the stub model" in end["text"], end
+        asked = [log.read_text() for log in set(self.model_logs.iterdir()) - before]
+        assert any("Hello without a spec." in body for body in asked), "the model was never asked"
+        assert not any("Smoke never deploys." in body for body in asked), "a charter was told"
+        look = f"ls -d {SPEC_FILE} 2>/dev/null; find {HOMES[self.harness]} -path '*.musher-agent/AGENTS.md'"
+        found = docker("exec", self.agent, "sh", "-c", f"{look}; :")
+        assert not found, f"a spec or charter file without a spec: {found}"
+        docker("stop", "-t", "30", self.agent)
+        code = docker("inspect", "-f", "{{.State.ExitCode}}", self.agent).strip()
+        assert code == "0", f"a stop ended with {code}"
+        self.check_logs()
+        self.say("without a spec it starts, chats and stops with 0, and there is no charter file")
+
+    def check_charter(self) -> None:
+        """The item's command told the agent its charter: the model read it in the first turn."""
+        asked = [log.read_text() for log in self.model_logs.glob("*.json")]
+        assert any("Smoke never deploys." in body for body in asked), (
+            "the model was told no charter"
+        )
+        done = subprocess.run(["docker", "logs", self.agent], capture_output=True, text=True)
+        assert "NOT told its charter" not in done.stdout + done.stderr
+        self.say("the model read the agent's charter")
 
     def check_home(self) -> None:
         """The bridge and the harness are one user with one home, where the CLI keeps its state."""
@@ -686,6 +724,8 @@ def main() -> int:
         smoke.stop()
         smoke.start()
         smoke.scenario()
+        if smoke.harness == "openclaw":
+            smoke.without_spec()
         keep = bool(os.environ.get("SMOKE_KEEP_LOGS"))
         print("smoke: passed")
         return 0
