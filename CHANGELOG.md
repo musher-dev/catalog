@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.2](https://github.com/musher-dev/catalog-content/compare/v0.6.1...v0.6.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **listings:** give Open WebUI (full stack) its new model when the connection changes ([2219e7b](https://github.com/musher-dev/catalog-content/commit/2219e7bd6bcb70c5fb5ef575af524c064b4ce86b))
+* **listings:** give Open WebUI full stack its changed model too ([#297](https://github.com/musher-dev/catalog-content/issues/297)) ([2219e7b](https://github.com/musher-dev/catalog-content/commit/2219e7bd6bcb70c5fb5ef575af524c064b4ce86b))
+
 ## [0.6.1](https://github.com/musher-dev/catalog-content/compare/v0.6.0...v0.6.1) (2027-01-01)
 
 
