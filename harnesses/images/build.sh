@@ -41,7 +41,7 @@ archive="musher_${version}_linux_${arch}_slim.tar.gz"
 inputs="${root}/dist/images/inputs-${arch}"
 
 rm -rf "${inputs}"
-mkdir -p "${inputs}"
+mkdir -p "${inputs}/spec"
 curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors -o "${inputs}/${archive}" \
   "https://github.com/musher-dev/musher-cli/releases/download/v${version}/${archive}"
 got="$(sha256sum "${inputs}/${archive}" | cut -d' ' -f1)"
