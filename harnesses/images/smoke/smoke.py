@@ -190,6 +190,7 @@ class Smoke:
                 "OPENCLAW_TRUSTED_PROXIES": '["10.255.255.1/32"]',
                 "OPENCLAW_IDENTITY_HEADER": "x-musher-viewer",
             }
+            env["MUSHER_AGENT_SPEC"] = SPEC
         else:
             env["HERMES_DASHBOARD"] = "0"
         # The memory that the templates ask for.
@@ -429,6 +430,8 @@ class Smoke:
         assert "Hello from the stub model" in end["text"], end
         assert end["usage"]["modelCalls"] == 1 and end["usage"]["inputTokens"] > 0
         self.say("text turn")
+        if self.harness == "openclaw":
+            self.check_charter()
 
         events, end = self.turn(thread, "Please use a TOOL now.")
         started = next(e for e in events if e["type"] == "tool.started")
@@ -502,6 +505,16 @@ class Smoke:
         docker("stop", "-t", "30", self.agent)
         self.check_logs()
         self.say("the container's log does not hold the key")
+
+    def check_charter(self) -> None:
+        """The item's command told the agent its charter: the model read it in the first turn."""
+        asked = [log.read_text() for log in self.model_logs.glob("*.json")]
+        assert any("Smoke never deploys." in body for body in asked), (
+            "the model was told no charter"
+        )
+        done = subprocess.run(["docker", "logs", self.agent], capture_output=True, text=True)
+        assert "NOT told its charter" not in done.stdout + done.stderr
+        self.say("the model read the agent's charter")
 
     def check_home(self) -> None:
         """The bridge and the harness are one user with one home, where the CLI keeps its state."""

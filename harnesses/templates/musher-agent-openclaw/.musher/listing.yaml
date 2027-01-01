@@ -38,11 +38,13 @@ spec:
     on the web node. Whoever manages the agent can watch it after signing in
     to Musher.
 
-    Musher fills four things a person never types when it commissions the
+    Musher fills five things a person never types when it commissions the
     agent:
     - the language model, from the agent's model connection;
     - the chat bridge's relay and key, so the agent answers in Musher's chat;
     - the agent's access, one entry per service token and key pair;
+    - the agent's spec, if it has one, so new conversations are told its
+      charter. It takes effect when the agent starts;
     - the Musher MCP server: **MCP servers** names it, and **MCP credential
       1** holds the agent's own key, when the template allows the agent to
       deploy tools on Musher. The other three credential slots stay free for
