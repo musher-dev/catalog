@@ -10,6 +10,9 @@
  * `OWN_VERSIONS` says why that app has its own. The language model is the one that
  * apps call by a shorter name: their `llm.yaml` is the `llm-endpoint` item's.
  *
+ * A part that is no item of its own, such as the Temporal server that Postiz runs,
+ * has its source in the app it belongs to, and `FROM_APPS` names the copies.
+ *
  * The command writes the copies, and a file that a blueprint names and the app
  * does not hold yet. It also raises the revisions that the change needs: the
  * source's when its text changed, and each app's own. An app whose blueprint keeps
@@ -29,6 +32,13 @@ const NAMED_APART: Readonly<Record<string, readonly [item: string, file: string]
   llm: ['llm-endpoint', 'endpoint'],
 };
 
+/** Copies of a component that another app holds, by `<app>/<component>`, and the app that holds the source. */
+export const FROM_APPS: Readonly<Record<string, string>> = {
+  'postiz/namespace-setup': 'temporal',
+  'postiz/schema-setup': 'temporal',
+  'postiz/temporal-server': 'temporal',
+};
+
 /** Apps with a version of their own, by `<app>/<component>`, and why. */
 export const OWN_VERSIONS: Readonly<Record<string, string>> = {
   'cognee/llm': 'It asks a model for neither streaming nor tool calls, so more models can serve it.',
@@ -44,6 +54,8 @@ export type Copy = {
   name: string;
   app: Item;
   source: string;
+  /** The app that holds the source, when it is not an item under `listings/components/`. */
+  from?: Item;
   file: string;
 };
 
@@ -60,17 +72,18 @@ export const itemOf = (source: string): string => path.basename(path.resolve(sou
 const named = (blueprint: string): string[] =>
   [...blueprint.matchAll(/^\s*componentRef:\s*["']?\.\/components\/([a-z0-9-]+)\.yaml/gm)].map((match) => match[1] as string);
 
-/** Each app's copy of a component under `listings/components/`, those in *own* left out. */
-export function copies(apps = discoverItems(APPS_DIR), sources = COMPONENTS_DIR, own = OWN_VERSIONS): Copy[] {
+/** Each app's copy of a component under `listings/components/`, or of one that *fromApps* finds in another app, those in *own* left out. */
+export function copies(apps = discoverItems(APPS_DIR), sources = COMPONENTS_DIR, own = OWN_VERSIONS, fromApps = FROM_APPS): Copy[] {
   const found: Copy[] = [];
   for (const app of apps) {
     const held = app.componentPaths.map((file) => path.basename(file, '.yaml'));
     const wanted = app.blueprintPath === null ? [] : named(fs.readFileSync(app.blueprintPath, 'utf8'));
     for (const component of [...new Set([...held, ...wanted])].sort()) {
-      const source = sourceOf(component, sources);
       const name = `${app.slug}/${component}`;
+      const from = apps.find(({ slug }) => slug === fromApps[name]);
+      const source = from === undefined ? sourceOf(component, sources) : path.join(from.root, COMPONENTS, `${component}.yaml`);
       if (own[name] === undefined && fs.existsSync(source)) {
-        found.push({ name, app, source, file: path.join(app.root, COMPONENTS, `${component}.yaml`) });
+        found.push({ name, app, source, ...(from && { from }), file: path.join(app.root, COMPONENTS, `${component}.yaml`) });
       }
     }
   }
@@ -120,7 +133,9 @@ export function sync(all: readonly Copy[], ledger: Ledger): string[] {
     fs.copyFileSync(source, file);
     done.push(`${rel(file)}: written`);
   }
-  const changed = all.filter(({ app, file }) => sha256(fs.readFileSync(file, 'utf8')) !== ledger[documentKey(app, file)]?.sha256);
+  // An app that holds a source runs it too, so its blueprint goes up with those of the copies.
+  const held = all.flatMap(({ app, file, from, source }) => [{ app, file }, ...(from === undefined ? [] : [{ app: from, file: source }])]);
+  const changed = held.filter(({ app, file }) => sha256(fs.readFileSync(file, 'utf8')) !== ledger[documentKey(app, file)]?.sha256);
   for (const app of new Set(changed.map((copy) => copy.app))) {
     if (app.blueprintPath === null) continue;
     const recorded = ledger[documentKey(app, app.blueprintPath)];

@@ -8,11 +8,19 @@ import { describe, it } from 'node:test';
 import { type Plan, environmentOf, planOf, startOrder, valuesFor } from '../scripts/run-item.ts';
 import { asRun, counted, fewer } from '../scripts/test-upgrade.ts';
 import { discoverItems } from './lib/catalog.ts';
-import { STOREFRONT_DIRS } from './lib/paths.ts';
+import { output } from './lib/hang.ts';
+import { REPO_ROOT, STOREFRONT_DIRS } from './lib/paths.ts';
 
 const hash = (password: string): string => `hash of ${password}`;
 
 describe('upgrade test', () => {
+  it('leaves no copy of a released item behind', () => {
+    const script = "const { released } = await import('./scripts/run-item.ts'); console.log(released('HEAD', 'listings/components/redis'));";
+    const copy = output(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', script], { cwd: REPO_ROOT }).trim();
+    assert.match(copy, /released-item-/);
+    assert.ok(!fs.existsSync(copy), `${copy} is still there`);
+  });
+
   for (const item of discoverItems(STOREFRONT_DIRS)) {
     it(`can start ${item.label}`, () => {
       const plan = planOf(item.root);

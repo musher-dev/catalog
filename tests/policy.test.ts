@@ -28,6 +28,7 @@ import {
   checkServiceReadiness,
   checkStartOrder,
   checkURLUnsafeSecrets,
+  NEEDS_NO_JOB,
   POLICY_CHECKS,
   runPolicyChecks,
 } from './lib/policy.ts';
@@ -91,6 +92,17 @@ describe('catalog policy', () => {
       })
       .map(([where]) => where);
     assert.deepEqual(malformed, []);
+  });
+
+  it('each node that needs no job still starts beside one, and says why', async () => {
+    const beside = new Set<string>();
+    for (const item of items) {
+      for (const { where } of checkStartOrder(await contextForItem(item), {})) beside.add(`${item.slug}/${where.split('/').at(-2)}`);
+    }
+    for (const [node, why] of Object.entries(NEEDS_NO_JOB)) {
+      assert.ok(beside.has(node), `${node} starts beside no job any more: remove it from NEEDS_NO_JOB`);
+      assert.ok(why.trim().length >= 20, `${node} gives no reason`);
+    }
   });
 
   it('no exception is stale: each still matches a finding', async () => {

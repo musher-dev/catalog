@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 3
+  revision: 4
   description: >-
     Firecrawl API and its queue workers in one container, turning web pages into
     markdown through a headless-browser service, with its job queue in
@@ -39,8 +39,8 @@ spec:
     # apps/api/src/harness.ts, eaa56e8). It also skips starting containers of
     # its own when NUQ_RABBITMQ_URL is set (setupNuqRabbitMQ).
     #
-    # Both passwords go into the URLs as they are. The blueprint generates
-    # them as HEX, which needs no percent-encoding in a URL's userinfo.
+    # Both passwords go into the URLs as they are, so the pattern of each input
+    # admits only what a URL's userinfo takes without percent-encoding.
     #
     # The shell first waits until PostgreSQL, Redis and RabbitMQ accept TCP
     # connections, the job upstream's compose gives `depends_on: condition:
@@ -203,13 +203,13 @@ spec:
         description: >-
           Mesh-internal `host:port` of the Redis server Firecrawl keeps crawl
           state, rate limits and its BullMQ queues in.
-      # The schema the cache's own password input declares, for the same
-      # reason as postgresPassword.
+      # Narrower than the cache's own password input, which one parameter fills
+      # with this one: the shell above writes it into a URL as it is.
       redisPassword:
         schema:
           type: string
           minLength: 16
-          pattern: ^[A-Za-z0-9._~+/=-]+$
+          pattern: ^[A-Za-z0-9._~-]+$
         sensitive: true
         required: true
         target:

@@ -34,6 +34,16 @@ const n8n = (part: string): Trial => ({
   write: `echo '[{"id":"upgradetest00001","name":"Upgrade test","active":false,"nodes":[],"connections":{},"settings":{}}]' > /tmp/one.json && n8n import:workflow --input=/tmp/one.json`,
   read: 'n8n export:workflow --id=upgradetest00001 | grep "Upgrade test"',
 });
+/** A workflow that no worker picks up. It needs the `default` namespace, which a job adds. */
+const temporal = (host: string): Trial => {
+  const workflow = `http://${host}:7243/api/v1/namespaces/default/workflows/upgrade`;
+  // A new namespace takes the server some seconds to notice.
+  const curl = 'curl -sS --fail-with-body --retry 10 --retry-delay 3 --retry-all-errors';
+  return {
+    write: `${curl} ${workflow} -H 'Content-Type: application/json' -d '{"workflowType":{"name":"Upgrade"},"taskQueue":{"name":"upgrade"}}'`,
+    read: `${curl} ${workflow} | grep WORKFLOW_EXECUTION_STATUS_RUNNING`,
+  };
+};
 const TRIALS: Readonly<Record<string, Trial>> = {
   // Signing in writes to the session store, which is what 0.3.0 could not open.
   flowise: {
@@ -74,10 +84,12 @@ const TRIALS: Readonly<Record<string, Trial>> = {
   },
   n8n: n8n('web'),
   'n8n-queue': n8n('main'),
+  postiz: temporal('temporal'),
   qdrant: {
     write: `curl -fsS -X PUT http://web:6333/collections/upgrade -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"vectors":{"size":2,"distance":"Dot"}}' && curl -fsS -X PUT 'http://web:6333/collections/upgrade/points?wait=true' -H "api-key: $apiKey" -H 'Content-Type: application/json' -d '{"points":[{"id":1,"vector":[1,2]}]}'`,
     read: 'curl -fsS http://web:6333/collections/upgrade/points/1 -H "api-key: $apiKey" | grep \'"id":1\'',
   },
+  temporal: temporal('server'),
 };
 
 /** What an app needs beside its own settings, because the stand-ins here are not what the platform gives it. */

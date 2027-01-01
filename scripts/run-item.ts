@@ -306,8 +306,9 @@ export class Run {
       fs.rmSync(folder, { recursive: true });
     }
     must(['start', container]);
-    await this.#ready(name, component, given);
-    console.log(`  ${name}: ${component.type === 'JOB' ? 'done' : 'ready'} in ${Math.round((Date.now() - started) / 1000)} s (${workload.source.image.split('@')[0]})`);
+    const restarts = await this.#ready(name, component, given);
+    const waited = `${Math.round((Date.now() - started) / 1000)} s${restarts === 0 ? '' : ` and ${restarts} restart${restarts === 1 ? '' : 's'}`}`;
+    console.log(`  ${name}: ${component.type === 'JOB' ? 'done' : 'ready'} in ${waited} (${workload.source.image.split('@')[0]})`);
   }
 
   /** Give *volume* to the user that *image* runs as, once, as the platform does. An image that runs as root sorts it out itself. */
@@ -320,8 +321,8 @@ export class Run {
     must(['run', '--rm', '-v', `${volume}:/volume`, 'node:24-alpine', 'sh', '-c', `[ "$(stat -c %u /volume)" = "${owner.split(':')[0]}" ] || chown -R ${owner} /volume`]);
   }
 
-  /** Wait until a part passes its readiness check, or until a job has ended well. */
-  async #ready(name: string, { type, workload }: Component, given: (from: Given) => string): Promise<void> {
+  /** Wait until a part passes its readiness check, or until a job has ended well. It answers with how often the part restarted. */
+  async #ready(name: string, { type, workload }: Component, given: (from: Given) => string): Promise<number> {
     const probe = workload?.health?.readiness ?? workload?.health?.startup;
     const container = this.container(name);
     const until = Date.now() + this.#seconds * 1000;
@@ -337,13 +338,14 @@ export class Run {
     for (;;) {
       const [state, code, restarts, address] = must(['inspect', '-f', '{{.State.Status}} {{.State.ExitCode}} {{.RestartCount}} {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', container]).split(' ');
       const ended = state === 'exited' || state === 'dead';
-      if (ended && type === 'JOB' && code === '0') return;
+      const restarted = Number(restarts);
+      if (ended && type === 'JOB' && code === '0') return restarted;
       if (ended) throw new Error(`${name}: ended with ${code} after ${restarts} restarts\n${this.log(name, 40)}`);
       if (state === 'running' && type !== 'JOB') {
         if (probe?.exec) {
-          if (docker(['exec', container, ...probe.exec.command]).ok) return;
-        } else if (about === undefined) return;
-        else if (web ? await answers(`http://${address}:${port}${web.path ?? '/'}`, headers, web.expectedStatuses) : opens(address as string, port as number)) return;
+          if (docker(['exec', container, ...probe.exec.command]).ok) return restarted;
+        } else if (about === undefined) return restarted;
+        else if (web ? await answers(`http://${address}:${port}${web.path ?? '/'}`, headers, web.expectedStatuses) : opens(address as string, port as number)) return restarted;
       }
       if (Date.now() > until) throw new Error(`${name}: not ${type === 'JOB' ? 'done' : 'ready'} in ${this.#seconds} s\n${this.log(name, 40)}`);
       await sleep(2000);
@@ -376,6 +378,7 @@ async function answers(url: string, headers: Record<string, string>, expected?: 
 /** Write the files of *reference* under *item* to a new folder, and answer with the item's `.musher/` there. */
 export function released(reference: string, item: string): string {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'released-item-'));
+  process.on('exit', () => fs.rmSync(folder, { recursive: true, force: true }));
   const archive = execFileSync('git', ['archive', reference, item], { maxBuffer: 1 << 28 });
   execFileSync('tar', ['-x', '-C', folder], { input: archive });
   return path.join(folder, item);

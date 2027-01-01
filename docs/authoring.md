@@ -62,8 +62,9 @@ always these, in this order:
   long before it answers a query, when it recovers from a crash.
 - A check orders nothing by itself. A node that has to wait for another says so
   with `startAfter` (blueprint spec §4.6). It waits for each database, cache, queue
-  or file store that it calls, and a job waits for every service that it calls
-  (`CATALOG_START_ORDER`).
+  or file store that it calls, and a job waits for every service that it calls. A job
+  that prepares a database runs before the server that uses it, so a step that needs
+  the server is a second job (`CATALOG_START_ORDER`).
 - A service that answers no HTTP, such as PostgreSQL, Redis or Valkey, uses a
   `tcp` or `exec` probe (component spec §5.4).
 - A slow first boot is carried by a `startup` probe, never by the readiness
@@ -97,10 +98,11 @@ the release this catalog pins before reaching for a shell.
 - A connection URL is best composed by a `template` binding with `format: URL`,
   which encodes the password whatever it holds.
 - A sensitive input a wrapper writes into a URL's userinfo
-  (`scheme://user:${PASSWORD}@host`) declares the URL-safe pattern
-  `^[A-Za-z0-9._~-]+$` (`CATALOG_URL_UNSAFE_SECRET`). A `/`, `@` or `:` in a
-  password otherwise changes where the URL points, and only for the
-  deployments that drew one.
+  (`scheme://user:${PASSWORD}@host`), itself or through another variable, declares
+  the URL-safe pattern `^[A-Za-z0-9._~-]+$` (`CATALOG_URL_UNSAFE_SECRET`), even where
+  the database's own input admits more: a parameter has to satisfy every input that it
+  fills. A `/`, `@` or `:` in a password otherwise changes where the URL points,
+  and only for the deployments that drew one.
 - A new generated parameter uses `HEX` or `BASE64URL`, not `BASE64`, whose
   `+`, `/` and `=` are not URL-safe.
 - A JSON body assembled in shell escapes every interpolated string, the

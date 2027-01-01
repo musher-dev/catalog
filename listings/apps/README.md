@@ -5,7 +5,8 @@ One folder for each app in the marketplace.
 - **To add one**, run `task listing:new`. The
   [front page](../../README.md#add-an-app) shows the whole path.
 - **A shared component** in an app's `components/` is a copy. Change it in
-  [`listings/components/`](../components/README.md), not here.
+  [`listings/components/`](../components/README.md), not here, or in the app that the
+  list below names.
 - **To change a released app**, read
   [what breaks a running deployment](../../docs/authoring.md#changing-a-released-item)
   first.
@@ -49,7 +50,7 @@ One folder for each app in the marketplace.
 | [OpenHands Agent Canvas](openhands-agent-canvas/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher) |
 | [Paperclip](paperclip/README.md) | Agents | [postgres](../components/postgres/.musher) |
 | [Plane](plane/README.md) | Productivity | [postgres](../components/postgres/.musher), [seaweedfs](../components/seaweedfs/.musher), [valkey](../components/valkey/.musher) |
-| [Postiz](postiz/README.md) | Communication | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher) |
+| [Postiz](postiz/README.md) | Communication | [postgres](../components/postgres/.musher), [redis](../components/redis/.musher), [temporal](temporal/.musher) |
 | [Qdrant](qdrant/README.md) | Databases | None |
 | [SearXNG](searxng/README.md) | Productivity | None |
 | [Sim](sim/README.md) | Agents | [llm-endpoint](../components/llm-endpoint/.musher), [pgvector](../components/pgvector/.musher), [valkey](../components/valkey/.musher) |
