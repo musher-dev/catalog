@@ -71,9 +71,9 @@ const REQUIRED_COPY_FIELDS = ['gettingStarted', 'supportURL'] as const;
 /** `slug: field` pairs missing today: none. Kept for the ratchet, so it can only stay empty. */
 const MISSING_COPY_FIELD_ALLOWLIST = new Set<string>([]);
 
-/** One or two bold names said to be on the Settings tab: "the **Owner password** from the deployment's Settings tab". */
-const BOLD_ON_SETTINGS_TAB =
-  /\*\*([^*]+)\*\*(?: and \*\*([^*]+)\*\*)? (?:from|on) the (?:deployment's )?Settings tab/g;
+/** One or two bold names said to be on the Deployment tab: "the **Owner password** from the deployment's Deployment tab". */
+const BOLD_ON_DEPLOYMENT_TAB =
+  /\*\*([^*]+)\*\*(?: and \*\*([^*]+)\*\*)? (?:from|on) the (?:deployment's )?Deployment tab/g;
 
 /** The deploy form asks for review and can refuse: never "one-click" (docs/listing-copy.md). */
 const ONE_CLICK = /\bone[- ]click\b/i;
@@ -357,7 +357,7 @@ describe('storefront quality', () => {
         const labels = Object.values(parameters).flatMap(({ generator, ui }) =>
           generator && ui?.label ? [ui.label] : [],
         );
-        return [...steps.replace(/\s+/g, ' ').matchAll(BOLD_ON_SETTINGS_TAB)]
+        return [...steps.replace(/\s+/g, ' ').matchAll(BOLD_ON_DEPLOYMENT_TAB)]
           .flatMap(([, first, second]) => [first, second])
           .filter((name) => name !== undefined && !labels.includes(name))
           .map((name) => `${slug}: ${name}`);
