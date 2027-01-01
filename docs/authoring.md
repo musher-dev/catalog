@@ -157,6 +157,42 @@ asks for the existing account's password once.
   [`scripts/test-upgrade.ts`](../scripts/test-upgrade.ts). It checks that a call
   reaches the model with the connection's key and model.
 
+## When we build an image
+
+Use upstream's image wherever there is one. We build one of our own when:
+
+- upstream publishes none, or
+- a component would otherwise carry a program of its own in `command`, longer than a
+  few lines, or need a file or a package that the image lacks and `files` cannot add.
+
+It goes in `docker/`, beside the item's README:
+
+- `<image>.Dockerfile`, with every base image pinned by digest and upstream's source by its
+  full commit. Its label `org.opencontainers.image.version` is the tag, and says
+  `<upstream's version>-musher.<number>`. Raise the number for a change of ours.
+- `<image>.Dockerfile.dockerignore`, which starts from `*` and lists what the build copies.
+- `<image>/check.sh`, which runs in a small container beside the item's own parts and
+  proves that the image does its work. A health check has already passed by then. The files
+  that the image copies are in this folder too.
+
+`task listing:image -- <image>` builds and tests it on your machine. A pull request
+does the same and scans it, and the merge publishes `ghcr.io/musher-dev/<image>`
+([`publish-listing-images.yml`](../.github/workflows/publish-listing-images.yml)). Then a
+second pull request pins that tag and digest in the component, because a digest exists
+only once the image is published.
+
+Whoever adds an image answers for its security updates: the scan names what to raise, and
+Dependabot raises the base images.
+
+Each image is listed under this repository's
+[Packages](https://github.com/orgs/musher-dev/packages?repo_name=catalog-content), because its
+label `org.opencontainers.image.source` names it and this repository's workflow pushes it. Two
+things only an organization owner can do, once for each package, in its settings:
+
+- make a new one public;
+- connect one that was first pushed from somewhere else to this repository, and give the
+  repository **Write** under **Manage Actions access**.
+
 ## Lifecycle stage
 
 `lifecycleStage` claims no more than is verified: `EXPERIMENTAL` until a live

@@ -148,6 +148,15 @@ tasks:
     cmds:
       - npm run -s upgrade:test -- {{.CLI_ARGS}}
 
+  listing:image:
+    desc: Build one of the listings' own images and test it with its item — task listing:image -- mealie-mcp-server
+    vars:
+      DOCKERFILE:
+        sh: ls listings/*/*/docker/{{.CLI_ARGS}}.Dockerfile
+    cmds:
+      - docker build --file "{{.DOCKERFILE}}" --tag "{{.CLI_ARGS}}:local" "{{dir .DOCKERFILE}}"
+      - npm run -s image -- test {{.CLI_ARGS}} {{.CLI_ARGS}}:local
+
   typecheck:
     desc: Typecheck the test suite and the chat bridge
     aliases: [check:types]
@@ -266,6 +275,7 @@ tasks:
     desc: Lint the prose lint's copy check and the images' scripts with shellcheck
     cmds:
       - shellcheck -x -S style harnesses/images/build.sh
+      - git ls-files -z "listings/*.sh" | xargs -0r shellcheck -x -S style
       - shellcheck -x -S style -e SC2329 harnesses/images/launcher/*.sh harnesses/images/docker/install-chromium.sh
 
   check:docker:

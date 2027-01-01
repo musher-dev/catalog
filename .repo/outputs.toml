@@ -21,6 +21,15 @@ publish_workflow = "publish-agent-images.yml"
 location = "ghcr.io/musher-dev/musher-agent-openclaw"
 docs = "harnesses/images/README.md"
 
+[[outputs]]
+id = "mealie-mcp-server-image"
+kind = "image"
+description = "Mealie's MCP server from upstream's source, with a program that makes its API token. Tagged <upstream commit>-musher.<revision>, linux/amd64."
+source = "listings/apps/mealie-meal-planner/docker/"
+publish_workflow = "publish-listing-images.yml"
+location = "ghcr.io/musher-dev/mealie-mcp-server"
+docs = "docs/authoring.md#when-we-build-an-image"
+
 # Gated: `contracts:breaking` fails when an item released before is gone, changes
 # kind, goes back a revision, loses a parameter or a volume, or asks a new
 # question, unless a commit marks the break.

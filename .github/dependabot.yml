@@ -45,9 +45,12 @@ updates:
       prefix-development: build
       include: scope  # -> build(deps-dev): bump ...
 
-  # Any base image that harnesses/images/docker/Dockerfile ever names by itself.
+  # The base images of what we build for listings, and any that
+  # harnesses/images/docker/Dockerfile ever names by itself.
   - package-ecosystem: docker
-    directory: /harnesses/images/docker
+    directories:
+      - /harnesses/images/docker
+      - /listings/*/*/docker
     schedule:
       interval: monthly
     cooldown:
