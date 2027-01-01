@@ -147,9 +147,10 @@ breaking, as `feat(listings)!: remove x` is. A break is:
 `task contracts:changes` shows what the next release would ask of an operator. The
 same table opens the notes of every release.
 
-To release, merge the open `chore(release)` pull request, which
-[release-please](https://github.com/googleapis/release-please) keeps up to date.
-Only `feat`, `fix` and breaking commits open one, so give any change to an item
-one of those types. If a release fails partway, `release.yml` says how to finish
-it. Releasing doesn't change what Musher offers: an operator still imports the
-items.
+A release makes itself. [release-please](https://github.com/googleapis/release-please)
+opens a `chore(release)` pull request, which merges once its required checks pass.
+To hold one, add the `release-hold` label; it waits until the label is gone and
+something else merges. Only `feat`, `fix` and breaking commits open one, so give any
+change to an item one of those types. If a release fails partway, `release.yml` says
+how to finish it. Releasing doesn't change what Musher offers: an operator still
+imports the items.

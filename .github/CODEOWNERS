@@ -23,6 +23,9 @@
 # (COMM-10). The common paths are desired state in musher-dev/.github-private.
 
 /.github/      @musher-dev/engineering
+# release-please writes the version here, in a pull request that merges itself on
+# green checks. The line names no one, so it wins.
+/.github/release-please/manifest.json
 /Taskfile.yml  @musher-dev/engineering
 /.config/      @musher-dev/engineering
 /.repo/        @musher-dev/engineering

@@ -199,8 +199,10 @@ function changedInReleases(version: string): (slug: string) => string {
   return (slug) => changed.get(slug) as string;
 }
 
+/** release-please's manifest holds the last release's version, and nothing else does. */
+const MANIFEST = '.github/release-please/manifest.json';
 const versionAtHead = (): string =>
-  (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
+  (JSON.parse(fs.readFileSync(path.join(REPO_ROOT, MANIFEST), 'utf8')) as { '.': string })['.'];
 
 function previousRelease(version: string): Previous | null {
   const [tag] = releasesBefore(version);
@@ -210,7 +212,7 @@ function previousRelease(version: string): Previous | null {
 }
 
 function breaking(): void {
-  // On main and in a pull request, package.json still names the last release.
+  // On main and in a pull request, the manifest still names the last release.
   const last = previousRelease('') as Previous;
   const found = breaks(last.items, readItems(committedFiles('HEAD')));
   if (found.length === 0) {

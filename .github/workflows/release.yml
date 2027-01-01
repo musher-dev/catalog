@@ -2,12 +2,14 @@ name: Release
 
 # Owns the release pull request, the release tag and the release itself, as
 # musher-dev/engineering-conventions' workflow of the same name does.
-# release-please keeps one open pull request on main that bumps package.json and
-# CHANGELOG.md; a person merges it, and the next run here creates the `vX.Y.Z`
-# tag and a draft GitHub Release. The Bundle job builds the bundle from that tag
-# with read-only permissions; the Attest job, which runs no repository code,
-# verifies, attests and attaches it to the draft; Finalize then publishes the
-# draft, which from that moment is immutable. Nothing here merges anything.
+# release-please keeps one open pull request on main that bumps its manifest and
+# CHANGELOG.md. It merges itself once its required checks pass, unless it has the
+# `release-hold` label (release-auto-merge.yml acts on the label at once). The
+# next run here creates the `vX.Y.Z` tag and a draft GitHub Release. The Bundle
+# job builds the bundle from that tag with read-only permissions; the Attest job,
+# which runs no repository code, verifies, attests and attaches it to the draft;
+# Finalize then publishes the draft, which from that moment is immutable. None of
+# this changes Musher: an operator still imports the items.
 #
 # A release left in draft (a failed Bundle, Attest or Finalize) is recovered
 # with "Re-run failed jobs" on the original run, or, when the workflow itself
@@ -77,6 +79,23 @@ jobs:
           config-file: .github/release-please/config.json
           manifest-file: .github/release-please/manifest.json
 
+  # Turns auto-merge on for the open release pull request: it merges once its
+  # required checks pass, unless it has the `release-hold` label
+  # (engineering-conventions decision 0054).
+  auto_merge:
+    name: Auto Merge
+    needs: release_please
+    if: ${{ !cancelled() && needs.release_please.result == 'success' }}
+    permissions:
+      contents: write  # declared by the called workflow
+      pull-requests: write  # declared by the called workflow
+    # v0.11.11, the release whose commit 68664c3 is
+    uses: musher-dev/engineering-conventions/.github/workflows/reusable-release-auto-merge.yml@68664c3a2051d5a7fd4ac18904ddcc80a929853a
+    with:
+      environment: release
+    secrets:
+      release-app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
   # Runs the repository's code at the tag, so it gets no write access: it
   # hands the built assets to the Attest job as a workflow artifact.
   bundle:
@@ -123,12 +142,12 @@ jobs:
       - name: Install the npm packages
         run: npm ci
 
-      - name: Check the package version matches the tag
+      - name: Check the released version matches the tag
         run: |
           set -euo pipefail
-          version="$(node -p 'require("./package.json").version')"
+          version="$(jq -r '."."' .github/release-please/manifest.json)"
           if [[ "$version" != "${TAG#v}" ]]; then
-            echo "::error::package.json says '$version' but the tag is '$TAG'"
+            echo "::error::the release-please manifest says '$version' but the tag is '$TAG'"
             exit 1
           fi
 

@@ -29,8 +29,8 @@ being told.
   `.config/prose/styles.lock` records.
 - **`feat` or `fix` for any change to an item.** No other type opens a release.
   Removing an item is breaking: mark the title with `!`.
-- **Written by release-please, never hand-edited:** `CHANGELOG.md`, the version in
-  `package.json` and `.github/release-please/manifest.json`.
+- **Written by release-please, never hand-edited:** `CHANGELOG.md` and the version
+  in `.github/release-please/manifest.json`. `package.json` has none.
 - **One item per pull request**, with the exceptions
   [docs/revisions-and-releases.md](docs/revisions-and-releases.md#one-item-per-pull-request)
   names.
