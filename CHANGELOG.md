@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0](https://github.com/musher-dev/catalog-content/compare/v0.5.0...v0.6.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **engines:** the release ZIP no longer holds engines/models.yaml; read models/<slug>/model.yaml. Engines are at engines/<slug>/ in it, and ICONS.md is docs/media.md. No item loses anything a deployment uses.
+
+### Features
+
+* **agents:** add the docs checker to the starter agents ([#285](https://github.com/musher-dev/catalog-content/issues/285)) ([d86ba59](https://github.com/musher-dev/catalog-content/commit/d86ba59df306fbfbde125e7afc84f4b9039822a4))
+* **engines:** give each engine a README and one home for models ([#282](https://github.com/musher-dev/catalog-content/issues/282)) ([1fbebc0](https://github.com/musher-dev/catalog-content/commit/1fbebc0b25f53d4b779b188a7512d0f592110f60))
+* **harnesses:** write a hosted agent's spec to a file at its start ([#286](https://github.com/musher-dev/catalog-content/issues/286)) ([25a2e6a](https://github.com/musher-dev/catalog-content/commit/25a2e6aca3a64cfef6b20b5c6fbd604de71756ff))
+
+
+### Bug Fixes
+
+* **listings:** start Temporal's server once and guard URL passwords ([#288](https://github.com/musher-dev/catalog-content/issues/288)) ([d6d1e37](https://github.com/musher-dev/catalog-content/commit/d6d1e37a45d8a48a06b4818b134f5300ec7f0a37))
+
 ## [0.5.0](https://github.com/musher-dev/catalog-content/compare/v0.4.0...v0.5.0) (2026-12-31)
 
 
