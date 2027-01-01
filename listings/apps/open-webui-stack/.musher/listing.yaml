@@ -42,11 +42,9 @@ spec:
     Embeddings for RAG are computed inside Open WebUI, so the connection needs
     no embeddings API.
 
-    Open WebUI saves that connection into its own settings the first time it
-    starts, and uses the saved copy from then on. Changing your
-    organization's default model or rotating its credential later does not
-    reach an existing deployment. To switch providers, deploy again or edit
-    the connection under **Admin Settings → Connections**.
+    To use another model later, choose it in the app's **Settings** on Musher.
+    The app restarts on it, and starts new chats with it unless an admin has
+    picked another default. Connections an admin adds in Open WebUI stay.
 
     ## Defaults
     Three containers:
@@ -93,8 +91,8 @@ spec:
     4. Ask your team to sign in the same way, and manage their access from
        the admin settings.
 
-    To switch providers later, edit the connection under **Admin Settings →
-    Connections**. API clients use an Open WebUI API key.
+    To use another model later, choose it in the app's **Settings** on Musher.
+    API clients use an Open WebUI API key.
   faqs:
     - question: Where does Open WebUI (full stack) keep chats and document embeddings?
       answer: >-
