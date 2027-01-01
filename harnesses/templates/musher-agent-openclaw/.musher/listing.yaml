@@ -24,8 +24,9 @@ spec:
       Backstage or from an agent's page.
 
     ## What a hosted agent gets
-    One node runs `ghcr.io/openclaw/openclaw:2026.12.19` with the Control UI on
-    port 18789, on 2 vCPU and 4 GiB of memory, with 10 GiB at
+    One node runs OpenClaw 2026.12.24, in Musher's own image
+    `ghcr.io/musher-dev/musher-agent-openclaw`, with the Control UI on port
+    18789, on 2 vCPU and 4 GiB of memory, with 10 GiB at
     `/home/node/.openclaw` and 1 GiB at `/home/node/.config/openclaw`. The
     viewer signs in through Musher and lands in the Control UI already paired.
 

@@ -188,6 +188,7 @@ bridge to stop, and checks every message against the bridge's contract. It also 
 without chat, that exit codes come through and that the log never holds the key.
 
 OpenClaw gets a spec in this run, and the test checks that the model is told its charter.
+A second, new agent gets none: it has to start, chat and stop with exit code 0, with no charter file.
 
 Before that it hands over a spec of exactly 65,536 bytes, with and without chat, and compares the file byte for byte. It
 looks for the variable in every environment that the agent can read, and tries a spec that is too large, a disk that is
