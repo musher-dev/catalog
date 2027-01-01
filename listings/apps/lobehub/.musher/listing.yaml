@@ -61,7 +61,7 @@ spec:
       files on a 20 GiB volume.
 
     The database password and the object store's access key are generated,
-    and you can reveal them on the Deployment tab. The Redis password and
+    and you can reveal them on the Settings tab. The Redis password and
     LobeHub's session and encryption secrets are generated and never shown.
     LobeHub's usage telemetry is off.
 

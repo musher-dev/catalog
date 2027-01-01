@@ -36,7 +36,7 @@ spec:
 
     ## What you'll be asked for
     Nothing. Every secret is generated. The database, Valkey and RabbitMQ
-    passwords are shown on the deployment's Deployment tab.
+    passwords are shown on the deployment's Settings tab.
 
     ## Defaults
     Plane takes 12 vCPU and 17 GiB of memory in all, spread over twelve

@@ -34,7 +34,7 @@ spec:
     One small container on 1 vCPU and 1 GiB. It stores nothing. The
     platform's sign-in does not sit in front of it: LiteLLM's own master key
     is the sign-in. The key is generated at deploy and required for admin
-    endpoints. Reveal it on the deployment's Deployment tab and present it
+    endpoints. Reveal it on the deployment's Settings tab and present it
     exactly as shown, as a bearer token to the API.
 
     ## Language model
@@ -49,7 +49,7 @@ spec:
     budgets and spend tracking need one too: deploy **LiteLLM Stack** for
     those.
   gettingStarted: |
-    1. Copy the **Master key** from the deployment's Deployment tab.
+    1. Copy the **Master key** from the deployment's Settings tab.
     2. Point an OpenAI-compatible client at the deployment's URL followed by
        `/v1`, with the master key as its API key.
     3. Ask that API for its models at `/v1/models`, and use the name it lists.
@@ -68,7 +68,7 @@ spec:
     - question: How do I authenticate to LiteLLM on Musher?
       answer: >-
         With LiteLLM's own master key, not Musher's sign-in, which does not sit in front of it.
-        Reveal the **Master key** on the deployment's Deployment tab and send it exactly as shown
+        Reveal the **Master key** on the deployment's Settings tab and send it exactly as shown
         as a bearer token.
     - question: Can I use the LiteLLM admin dashboard in this deployment?
       answer: >-

@@ -34,7 +34,7 @@ spec:
     while Postiz restarts is still published when it comes back.
 
     The database and Redis passwords and Postiz's session secret are
-    generated. You can reveal the two passwords on the Deployment tab.
+    generated. You can reveal the two passwords on the Settings tab.
 
     ## Access and security
     Postiz is behind Musher's sign-in, and then Postiz's own accounts.

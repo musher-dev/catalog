@@ -29,7 +29,7 @@ spec:
     PostgreSQL 17 with the extension runs at a private address, reachable by
     your other workloads and not by the public internet. The superuser
     password is set when you deploy, and you can reveal it on the
-    deployment's Deployment tab later. The user defaults to `postgres` and
+    deployment's Settings tab later. The user defaults to `postgres` and
     the database name to `app`, and the `vector` extension is created in
     that database on first boot. All three values are applied only on first
     boot, when the volume is empty. Changing them afterwards does not change
@@ -50,7 +50,7 @@ spec:
     - Server settings such as `shared_buffers` keep PostgreSQL's defaults.
       Change them with `ALTER SYSTEM` and a restart.
   gettingStarted: |
-    1. Reveal the password on the deployment's Deployment tab.
+    1. Reveal the password on the deployment's Settings tab.
     2. Connect from another of your workloads on port 5432, with the user and
        database name you deployed with. The endpoint is private, so the public
        internet can't reach it.

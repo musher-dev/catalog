@@ -50,7 +50,7 @@ spec:
     ## Defaults
     The server, its PostgreSQL database and the Web UI run on 3 vCPU and
     4 GiB of memory in all. 10 GiB of storage holds workflow histories. The
-    database password is generated, and you can reveal it on the Deployment
+    database password is generated, and you can reveal it on the Settings
     tab.
 
     The Web UI has no sign-in of its own: every member who can open the

@@ -33,7 +33,7 @@ spec:
     Qdrant serves its HTTP API at its own web address, on 1 vCPU and 1 GiB
     of memory. Qdrant also has a gRPC API, which this listing does not
     expose. Clients authenticate with a generated API key, which you can
-    copy or rotate on the deployment's Deployment tab. An 8 GiB volume keeps
+    copy or rotate on the deployment's Settings tab. An 8 GiB volume keeps
     collections, vectors and snapshots across restarts.
 
     ## Dashboard
@@ -44,7 +44,7 @@ spec:
     deployment's API key into the dashboard's key field before it can read
     anything.
   gettingStarted: |
-    1. Copy the **API key** from the deployment's Deployment tab.
+    1. Copy the **API key** from the deployment's Settings tab.
     2. Add `/dashboard` to the deployment's URL and paste the key into the
        dashboard's key field. The URL on its own only returns Qdrant's JSON
        version banner.
@@ -57,7 +57,7 @@ spec:
         No. It runs on CPU, on 1 vCPU and 1 GiB of memory.
     - question: How do I open the Qdrant dashboard?
       answer: >-
-        Add `/dashboard` to the deployment's URL and paste the **API key** from the Deployment tab
+        Add `/dashboard` to the deployment's URL and paste the **API key** from the Settings tab
         into its key field. The URL on its own returns only Qdrant's JSON version banner.
     - question: Can I use Qdrant's gRPC API on Musher?
       answer: >-
@@ -68,7 +68,7 @@ spec:
     - question: How do clients authenticate to Qdrant?
       answer: >-
         With a generated API key sent on each request. You can copy or rotate it on the
-        deployment's Deployment tab.
+        deployment's Settings tab.
   alternatives:
     - listingRef: pgvector
     - name: Pinecone

@@ -34,7 +34,7 @@ spec:
 
     ## Access and security
     Redis requires a **password**. You set it when you deploy, and you can
-    reveal it on the deployment's Deployment tab later. Every client
+    reveal it on the deployment's Settings tab later. Every client
     authenticates with it before Redis answers, for example with the URL
     `redis://:<password>@<host>:6379`. Use at least 16 letters, digits or
     `._~+/=-`: Redis reads the password as one word of its configuration, so
@@ -43,7 +43,7 @@ spec:
     encoding. The endpoint is private as well, so the public internet cannot
     reach it.
   gettingStarted: |
-    1. Reveal the password on the deployment's Deployment tab.
+    1. Reveal the password on the deployment's Settings tab.
     2. Connect from another of your workloads on port 6379, for example with the
        URL `redis://:<password>@<host>:6379`. The endpoint is private, so the
        public internet can't reach it.

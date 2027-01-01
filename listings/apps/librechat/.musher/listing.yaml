@@ -49,7 +49,7 @@ spec:
       8 GiB volume.
 
     Only LibreChat is reachable from outside. All passwords and keys are
-    generated. You can reveal the database password on the Deployment tab, and
+    generated. You can reveal the database password on the Settings tab, and
     the rest are never shown.
 
     ## Access and security

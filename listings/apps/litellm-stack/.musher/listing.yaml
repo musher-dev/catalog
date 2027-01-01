@@ -48,7 +48,7 @@ spec:
     Only the proxy can be reached from outside.
     Four secrets are generated: the master key, the salt key that encrypts
     provider credentials, the database password and the cache password. Copy
-    them from the deployment's Deployment tab. LiteLLM sets up its database
+    them from the deployment's Settings tab. LiteLLM sets up its database
     on first boot, which is why the first deploy takes a few minutes longer
     than a restart.
 
@@ -79,7 +79,7 @@ spec:
   gettingStarted: |
     1. Allow a few extra minutes on the first deploy while LiteLLM applies its
        database schema.
-    2. Copy the **Master key** from the deployment's Deployment tab, then sign
+    2. Copy the **Master key** from the deployment's Settings tab, then sign
        in to the dashboard at `/ui` as `admin`, with the master key as the
        password.
     3. Your language model is already there. Add other providers and models in
@@ -96,7 +96,7 @@ spec:
     - question: How do I sign in to the LiteLLM Stack dashboard?
       answer: >-
         Open `/ui` on the deployment's URL and sign in as `admin`, with the **Master key** from the
-        Deployment tab as the password. Musher's sign-in does not sit in front of the proxy:
+        Settings tab as the password. Musher's sign-in does not sit in front of the proxy:
         LiteLLM's own keys are the sign-in.
     - question: Do I enter provider API keys when deploying LiteLLM Stack?
       answer: >-
