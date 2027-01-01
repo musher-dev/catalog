@@ -620,8 +620,8 @@
     "sha256": "981e37baa923a0909c94c226ea7bd0b3b9e04208b2266230209c4c72ed845ea8"
   },
   "plane/blueprint.yaml": {
-    "revision": 7,
-    "sha256": "22e9bc89b5fe4af56cf46261e68a63d06b11eab7fdfbcd4f6922fc2d55f88cf0"
+    "revision": 8,
+    "sha256": "f19e36b6a482ad6f52ddb5b651924ced2ae374724edbc38cd2de2725286644c2"
   },
   "plane/components/gateway.yaml": {
     "revision": 1,

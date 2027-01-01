@@ -2,7 +2,7 @@ specVersion: v2
 kind: BLUEPRINT
 metadata:
   slug: plane
-  revision: 7
+  revision: 8
   description: >-
     Plane v1.5.2 community edition: API, Celery worker and beat, web, admin,
     Spaces and live servers on PostgreSQL, Valkey, RabbitMQ and SeaweedFS,
@@ -29,10 +29,11 @@ metadata:
 # unmodified images, so the corresponding source is upstream's repository at
 # the pinned tag, which the listing links.
 #
-# Start order. The API, the worker and beat each wait for the migrator job
-# inside their entrypoints (`manage.py wait_for_migrations`), so they start
-# with the stores and need no ordering against the job. The job retries
-# until PostgreSQL accepts connections (components/plane-migrator.yaml). The
+# Start order. The API, the worker and beat start after the migrator job has
+# succeeded. Each also waits for it inside its entrypoint (`manage.py
+# wait_for_migrations`), but by then it holds a machine: where room is short,
+# the job found none and nothing could finish. The job retries until
+# PostgreSQL accepts connections (components/plane-migrator.yaml). The
 # gateway waits for every node it routes to, so the paths exempt from
 # sign-in open only once they are ready (BP-ACCESS-012).
 #
@@ -131,6 +132,8 @@ spec:
           condition: READY
         - node: blob
           condition: READY
+        - node: migrator
+          condition: SUCCEEDED
       # One gunicorn worker with uvicorn, as upstream's compose runs it
       # (GUNICORN_WORKERS=1). Plane documents 2 vCPU and 4 GiB for the whole
       # stack; spread over these nodes, the API fits in this one.
@@ -181,6 +184,8 @@ spec:
           condition: READY
         - node: blob
           condition: READY
+        - node: migrator
+          condition: SUCCEEDED
       # Issue activity, notifications, emails, webhooks, imports and exports
       # run here, with Celery's default pool of one process per CPU.
       compute:
@@ -231,6 +236,8 @@ spec:
           condition: READY
         - node: blob
           condition: READY
+        - node: migrator
+          condition: SUCCEEDED
       # Celery beat only puts periodic tasks on the queue.
       compute:
         profile: general.economy.nano
