@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/musher-dev/catalog-content/compare/v0.6.2...v0.6.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **listings:** start Plane's API after its migrations ([#299](https://github.com/musher-dev/catalog-content/issues/299)) ([3b0044a](https://github.com/musher-dev/catalog-content/commit/3b0044a221dca34332ca11505c01ffc01c797f79))
+
 ## [0.6.2](https://github.com/musher-dev/catalog-content/compare/v0.6.1...v0.6.2) (2027-01-01)
 
 

@@ -218,10 +218,7 @@ function peersOf(context: SemanticContext, node: NodeBinding): NodeBinding[] {
 
 /** Nodes that a job of their app need not wait for, nor they for it, by `<app>/<node>`, and why. */
 export const NEEDS_NO_JOB: Readonly<Record<string, string>> = {
-  'plane/api': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
-  'plane/beat': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
   'plane/live': 'It shares only the cache with the migrations, and they leave nothing there for it.',
-  'plane/worker': 'Its entrypoint waits for the migrations itself (`manage.py wait_for_migrations`), without a restart.',
 };
 
 /**

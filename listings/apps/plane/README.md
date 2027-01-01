@@ -15,9 +15,9 @@ source.
 | `queue` | `rabbitmq:4.4.2-alpine` | 5672, 15692 | 2 GiB at `/var/lib/rabbitmq` | general.economy.nano | - |
 | `blob` | `chrislusf/seaweedfs:4.60` | 8333 | 10 GiB at `/data` | general.standard.nano | - |
 | `migrator` (a job, runs at each rollout) | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache` |
-| `api` | `makeplane/plane-backend:v1.5.3` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
-| `worker` | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob` |
-| `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue`, `cache`, `blob` |
+| `api` | `makeplane/plane-backend:v1.5.3` | 8000 | - | general.standard.nano | `db`, `cache`, `queue`, `blob`, `migrator` |
+| `worker` | `makeplane/plane-backend:v1.5.3` | - | - | general.standard.nano | `db`, `cache`, `queue`, `blob`, `migrator` |
+| `beat` | `makeplane/plane-backend:v1.5.3` | - | - | general.economy.nano | `db`, `queue`, `cache`, `blob`, `migrator` |
 | `web` | `makeplane/plane-frontend:v1.5.3` | 3000 | - | general.economy.nano | - |
 | `admin` | `makeplane/plane-admin:v1.5.3` | 3000 | - | general.economy.nano | - |
 | `space` | `makeplane/plane-space:v1.5.3` | 3000 | - | general.economy.nano | - |
@@ -34,7 +34,7 @@ source.
 - **`web` and `admin` are only files.** The browser calls the API on the address that
   the page came from, so all of it has to share one.
 - **`migrator` runs at each rollout** and changes the database. `api`, `worker` and
-  `beat` wait for it.
+  `beat` start once it has succeeded, so none of them holds the machine it needs.
 - **`api` puts slow work on `queue`,** and `worker` does it: emails, webhooks, exports.
   `beat` adds the tasks that run on a schedule.
 - **`live` lets people edit a page together.** It shares its state through `cache`.
