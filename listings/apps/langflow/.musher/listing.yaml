@@ -52,7 +52,7 @@ spec:
 
     Those accounts are never Langflow admins. The admin account is still
     the admin username (default `admin`) with the generated password from
-    the deployment's Deployment tab. Both are used once, to create the
+    the deployment's Settings tab. Both are used once, to create the
     account. Change the password inside Langflow afterwards, since editing
     either value later does not update it.
 
@@ -74,7 +74,7 @@ spec:
        requires one.
 
     You need no password for any of this. For admin tasks, sign in with the
-    admin username and password from the deployment's Deployment tab, and change
+    admin username and password from the deployment's Settings tab, and change
     that password inside Langflow afterwards.
   faqs:
     - question: How do I sign in to Langflow on Musher?
@@ -88,7 +88,7 @@ spec:
         Langflow.
     - question: How do I get admin access to Langflow?
       answer: >-
-        Sign in with the **Admin username** and **Admin password** from the deployment's Deployment
+        Sign in with the **Admin username** and **Admin password** from the deployment's Settings
         tab. Both are used once, to create the account, so change the password inside Langflow
         afterwards; editing either value later does not update it.
     - question: Can I call a Langflow flow from outside without signing in to Musher?

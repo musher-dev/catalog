@@ -47,7 +47,7 @@ spec:
     ## Access and security
     Behind the platform's sign-in, Label Studio has its own accounts. The
     admin account is created on first boot with the deployer's verified
-    email and a generated password, shown on the deployment's Deployment
+    email and a generated password, shown on the deployment's Settings
     tab. After that, change the password in Label Studio's account settings:
     editing the parameter later does not update the account. A deployment
     first installed with a typed admin email gains a second admin, under the
@@ -61,7 +61,7 @@ spec:
     1. Allow a few minutes on first boot while the database migrations run.
     2. Open the deployment's URL and sign in to Musher. Then sign in to Label
        Studio with your Musher email and the **Admin password** from the
-       deployment's Deployment tab.
+       deployment's Settings tab.
     3. Change the password in Label Studio's account settings. Editing the
        parameter later does not update the account.
     4. Create a project, set up its labeling template and import your data.
@@ -70,7 +70,7 @@ spec:
     - question: How do I sign in to Label Studio on Musher?
       answer: >-
         Sign in to Musher, then sign in to Label Studio with your Musher email and the **Admin
-        password** from the deployment's Deployment tab. Change that password in Label Studio's
+        password** from the deployment's Settings tab. Change that password in Label Studio's
         account settings afterwards: editing the parameter later does not update the account.
     - question: How do annotators get access to Label Studio?
       answer: >-

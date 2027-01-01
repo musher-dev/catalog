@@ -41,7 +41,7 @@ spec:
     Nothing. Every secret is generated: the setup password the first-run page
     asks for, the database password, and the keys Dify uses internally. The
     setup password and the database password are shown on the deployment's
-    Deployment tab.
+    Settings tab.
 
     You choose a language model after the deployment runs, inside Dify, not
     on the deploy form. Dify configures model providers in its own settings,
@@ -92,7 +92,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher.
     2. Dify opens its setup page. Enter the **Setup password** from the
-       deployment's Deployment tab, then create the admin account with your
+       deployment's Settings tab, then create the admin account with your
        email and a password of your own.
     3. Add a language model. In Dify, open **Settings**, then **Model
        Provider**, and install the **OpenAI-API-compatible** provider from the
@@ -110,7 +110,7 @@ spec:
     - question: How do I sign in to Dify on Musher?
       answer: >-
         Open the deployment's URL and sign in to Musher. On first visit Dify asks for the **Setup
-        password** from the deployment's Deployment tab, then you create its admin account with
+        password** from the deployment's Settings tab, then you create its admin account with
         your email and a password of your own.
     - question: How do I connect a language model to Dify?
       answer: >-

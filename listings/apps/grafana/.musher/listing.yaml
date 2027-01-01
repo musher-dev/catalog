@@ -43,7 +43,7 @@ spec:
     address to **Organization members** on the **Networking** tab.
 
     Someone has to be the first admin. Sign in once as `admin` with the
-    **Admin password** from the Deployment tab, and make your own account an
+    **Admin password** from the Settings tab, and make your own account an
     admin under **Administration > Users and access > Users**. From then on,
     you give everyone else their role there, and signing in again never
     changes it.
@@ -62,7 +62,7 @@ spec:
     ## Filling the data database
     Each side of the `data` database has a role of its own. A program that
     fills it connects as `data_writer`, with the **Data writer password** from
-    the Deployment tab, and can create tables. Grafana reads it as
+    the Settings tab, and can create tables. Grafana reads it as
     `data_reader`, which can only read, so a query in a dashboard cannot
     change your data. Neither role can open Grafana's own database.
 
@@ -91,7 +91,7 @@ spec:
       permissions, are not part of the open-source edition.
   gettingStarted: |
     1. Copy the **Admin password (user name admin)** from the deployment's
-       Deployment tab.
+       Settings tab.
     2. Open the deployment's URL, sign in to Musher, and choose **Sign in with
        Musher** so that your own account exists.
     3. Sign out, sign in as `admin` with that password, and make your account
@@ -107,7 +107,7 @@ spec:
       answer: >-
         Sign in to Musher, then choose **Sign in with Musher** on Grafana's page. New accounts start
         with the **Role for people who join** you chose, Viewer by default. The first admin signs in
-        once as `admin` with the **Admin password** from the Deployment tab and promotes their own account.
+        once as `admin` with the **Admin password** from the Settings tab and promotes their own account.
     - question: Where does Grafana keep its dashboards and alert rules?
       answer: >-
         In a private PostgreSQL server on a 10 GiB volume, so they survive a restart. Keep the

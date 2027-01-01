@@ -53,7 +53,7 @@ spec:
     1. Open the deployment's URL and sign in to Musher. Matomo's setup opens.
     2. On **Database Setup**, the server, user and database are filled in. If
        the password is empty, copy the **Database password** from the
-       deployment's Deployment tab.
+       deployment's Settings tab.
     3. Create your Matomo account, then add the first website to measure.
     4. Copy the tracking code Matomo gives you into your site's pages.
   faqs:
@@ -65,7 +65,7 @@ spec:
     - question: Which database does Matomo use on Musher?
       answer: >-
         A private MariaDB server, with your analytics on a 10 GiB volume. On **Database Setup**,
-        use the **Database password** from the Deployment tab if the field is empty.
+        use the **Database password** from the Settings tab if the field is empty.
     - question: Does the Matomo reporting API or mobile app work from outside?
       answer: >-
         No. Both need an address that skips Musher's sign-in, which this deployment doesn't give

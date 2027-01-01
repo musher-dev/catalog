@@ -83,7 +83,7 @@ tells and retired positioning vocabulary.
   account to create, what to open first. Source: listing v2 §4. Check:
   `storefront.test.ts` requires it on every `BLUEPRINT` listing.
 - **Holds no credential.** Name a deploy-form field by its label ("the
-  **Owner password** from the Deployment tab"), never its value. Source:
+  **Owner password** from the Settings tab"), never its value. Source:
   listing v2 §4 ("SHOULD NOT hold a parameter's value or any credential").
 - **Bold a password's label only when these steps need it, and write the label
   exactly.** The console's sign-in banner is to name the labels in bold here
@@ -91,7 +91,7 @@ tells and retired positioning vocabulary.
   so a bold database password sends a new person looking for something they
   never type. Say the rest in plain words ("keep the encryption key with your
   backups"). Check: `storefront.test.ts` (a bold name said to be on the
-  Deployment tab is a deploy-form label, word for word).
+  Settings tab is a deploy-form label, word for word).
 - **Start with "sign in to Musher"** when the deployment's URL asks for it, then
   the tool's own sign-in, if it has one, with "your Musher email".
 

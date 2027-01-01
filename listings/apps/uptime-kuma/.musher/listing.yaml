@@ -40,7 +40,7 @@ spec:
     - The dashboard is behind the platform's sign-in, so only members of your
       organization can open it. A setup job creates an `admin` account and
       turns Uptime Kuma's own login off, so you sign in once. The admin
-      password is on the deployment's Deployment tab.
+      password is on the deployment's Settings tab.
     - Status pages (`/status/...`), their data, badges (`/api/badge/...`) and
       push URLs (`/api/push/...`) are public, as Uptime Kuma intends. Every
       status page you create is public, but it shows only the monitors you
@@ -78,7 +78,7 @@ spec:
        monitors to it and save. Anyone can open it at `/status/<slug>` on the
        deployment's URL, without a Musher account.
     4. If you ever switch Uptime Kuma's own login back on, its admin password
-       is on the deployment's Deployment tab.
+       is on the deployment's Settings tab.
   faqs:
     - question: Do I need a password to open Uptime Kuma on Musher?
       answer: >-

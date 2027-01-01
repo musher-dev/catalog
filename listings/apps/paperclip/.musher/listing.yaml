@@ -53,7 +53,7 @@ spec:
 
     Session, agent-token and approval-signing keys are generated for you, and
     so is the database password, which you can reveal on the deployment's
-    Deployment tab. 20 GiB of storage keeps agent workspaces, uploads and the
+    Settings tab. 20 GiB of storage keeps agent workspaces, uploads and the
     master key for encrypted secrets. Back that key up along with the
     database, because secrets can't be decrypted without it. The database has
     10 GiB.

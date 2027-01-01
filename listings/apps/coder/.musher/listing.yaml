@@ -51,7 +51,7 @@ spec:
     ## Signing in
     An **Owner** account is created for you when the deployment first starts.
     Its email is the one you deploy with, and its password is generated. Copy
-    the password from the deployment's Deployment tab and sign in with your
+    the password from the deployment's Settings tab and sign in with your
     email. Everyone else in your organization uses **Sign in with Musher** and
     joins as a member. The Owner can then grant roles. While your Owner account
     uses a password, Coder will not let you sign in to it with Musher. You can
@@ -65,7 +65,7 @@ spec:
     channel. It has one built-in Terraform provisioner, so workspace builds
     run one at a time. All of Coder's state is in a private PostgreSQL 17
     database (1 vCPU, 1 GiB) with a 10 GiB volume. The database password is
-    generated, and you can reveal it on the Deployment tab.
+    generated, and you can reveal it on the Settings tab.
 
     The dashboard is behind Musher's sign-in. Requests from the CLI,
     workspace agents and IDE extensions go straight to Coder, which
@@ -92,7 +92,7 @@ spec:
   gettingStarted: |
     1. Open the deployment's URL and sign in to Musher. Then sign in to Coder
        with your Musher email and the **Owner password** from the deployment's
-       Deployment tab.
+       Settings tab.
     2. Create a template for where workspaces will run: an AWS, Google Cloud,
        Azure or DigitalOcean account, a Kubernetes cluster, or VMs you already
        have. Give it its credentials as template variables. The Docker starter
@@ -114,12 +114,12 @@ spec:
     - question: How do I sign in to Coder on Musher?
       answer: >-
         The deployer signs in as the **Owner** with the email they deployed with and the **Owner
-        password** from the Deployment tab. Everyone else chooses **Sign in with Musher** and
+        password** from the Settings tab. Everyone else chooses **Sign in with Musher** and
         joins as a member. The CLI signs in with `coder login <deployment URL>`.
     - question: Which database does Coder use on Musher?
       answer: >-
         A private PostgreSQL 17 database that only Coder can reach, with all of Coder's state on a
-        10 GiB volume. Its **Database password** is on the Deployment tab.
+        10 GiB volume. Its **Database password** is on the Settings tab.
     - question: What licence is Coder under?
       answer: >-
         Its core is AGPL-3.0, and its premium features are under Coder's own enterprise licence.

@@ -36,7 +36,7 @@ spec:
     ## Signing in
     Opening the deployment's URL asks you to sign in to Musher first, and then
     Umami asks for its own account. Sign in as `admin`, with the password from
-    the deployment's Deployment tab. Invite others from Umami's **Admin** pages.
+    the deployment's Settings tab. Invite others from Umami's **Admin** pages.
     They also need to be able to sign in to Musher.
 
     ## Defaults
@@ -69,7 +69,7 @@ spec:
     - Some ad blockers block requests to `/script.js` and `/api/send`, so their
       users aren't counted.
   gettingStarted: |
-    1. Copy the **Admin password** from the deployment's Deployment tab.
+    1. Copy the **Admin password** from the deployment's Settings tab.
     2. Open the deployment's URL, sign in to Musher, then sign in to Umami as
        `admin` with that password.
     3. Add your site under **Websites**, then copy its tracking code into the
@@ -82,7 +82,7 @@ spec:
     - question: How do I sign in to Umami on Musher?
       answer: >-
         Sign in to Musher, then to Umami as `admin` with the **Admin password** from the
-        Deployment tab. Umami's published default password is replaced when the deployment
+        Settings tab. Umami's published default password is replaced when the deployment
         first starts.
     - question: Can visitors' browsers reach Umami's tracking script on Musher?
       answer: >-
