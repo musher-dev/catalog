@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.1](https://github.com/musher-dev/catalog-content/compare/v0.6.0...v0.6.1) (2027-01-01)
+
+
+### Features
+
+* **harnesses:** start hosted OpenClaw agents from their spec, in our image ([#290](https://github.com/musher-dev/catalog-content/issues/290)) ([5f6de1f](https://github.com/musher-dev/catalog-content/commit/5f6de1f0046090f631a04d9f51ba2f67eaa33ec5))
+
+
+### Bug Fixes
+
+* **listings:** give Open WebUI its new model when it changes ([#296](https://github.com/musher-dev/catalog-content/issues/296)) ([4a69adf](https://github.com/musher-dev/catalog-content/commit/4a69adfb5e45527d084b5d8dc941a4c9a1d31474))
+* **listings:** give Open WebUI its new model when the connection changes ([4a69adf](https://github.com/musher-dev/catalog-content/commit/4a69adfb5e45527d084b5d8dc941a4c9a1d31474))
+* **listings:** name the Settings tab, where passwords are ([#293](https://github.com/musher-dev/catalog-content/issues/293)) ([315db46](https://github.com/musher-dev/catalog-content/commit/315db46f95f258446d221d85804e75e47cd34c9e))
+
 ## [0.6.0](https://github.com/musher-dev/catalog-content/compare/v0.5.0...v0.6.0) (2027-01-01)
 
 
