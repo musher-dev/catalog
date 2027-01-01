@@ -378,6 +378,7 @@ async function answers(url: string, headers: Record<string, string>, expected?: 
 /** Write the files of *reference* under *item* to a new folder, and answer with the item's `.musher/` there. */
 export function released(reference: string, item: string): string {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'released-item-'));
+  process.on('exit', () => fs.rmSync(folder, { recursive: true, force: true }));
   const archive = execFileSync('git', ['archive', reference, item], { maxBuffer: 1 << 28 });
   execFileSync('tar', ['-x', '-C', folder], { input: archive });
   return path.join(folder, item);
