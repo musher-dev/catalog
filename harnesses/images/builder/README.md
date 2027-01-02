@@ -65,7 +65,7 @@ it was resuming a conversation, which does not belong in a log.
 
 ## What tests it
 
-- `scripts/tests/test_builder_launcher.py` runs the launcher in a real tmux with a stand-in for the CLI. `task
-  images:check` runs it, in CI too.
+- `harnesses/images/scripts/tests/test_builder_launcher.py` runs the launcher in a real tmux with a stand-in for the
+  CLI. `task images:check` runs it, in CI too.
 - [`smoke.sh`](smoke.sh) runs the whole image, privileged, with a stand-in for Claude Code: it starts from a spec and is
   told its charter, comes back after a kill, stops cleanly, and finds its files and conversation in a new container.
