@@ -36,8 +36,8 @@ docker run -d --name builder --privileged --restart unless-stopped \
 What follows the spec goes to [`musher agent run`](https://docs.musher.dev/) as it is. Without a command, the spec is
 `/etc/musher/spec.yaml`.
 
-Then a person opens the agent's terminal once, picks Claude Code's theme and signs in, with the agent's own Claude
-account. `Ctrl-b d` leaves it running.
+Then a person opens the agent's terminal once, picks Claude Code's theme and signs in, with the Claude account whose
+subscription the agent uses. `Ctrl-b d` leaves it running.
 
 ```bash
 docker exec -it builder tmux -L musher attach
