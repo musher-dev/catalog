@@ -265,7 +265,8 @@ tasks:
   check:shell:
     desc: Lint the prose lint's copy check and the images' scripts with shellcheck
     cmds:
-      - shellcheck -x -S style harnesses/images/build.sh
+      - shellcheck -x -S style harnesses/images/build.sh harnesses/images/stage-cli.sh
+      - shellcheck -x -S style -e SC2329 harnesses/images/builder/*.sh
       - shellcheck -x -S style -e SC2329 harnesses/images/launcher/*.sh harnesses/images/docker/install-chromium.sh
 
   check:docker:

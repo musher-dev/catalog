@@ -38,6 +38,20 @@ tasks:
     cmds:
       - bash {{.IMAGES_DIR}}/build.sh "{{.ROOT_DIR}}" "{{.HARNESS}}" "{{.ARCH}}" "{{.IMAGE}}"
 
+  builder:
+    desc: "Build a builder's image on COMPUTER, an image with Docker and Claude Code (harnesses/images/builder/)"
+    prefix: images
+    requires:
+      vars: [COMPUTER]
+    cmds:
+      - bash {{.IMAGES_DIR}}/builder/build.sh "{{.ROOT_DIR}}" "{{.COMPUTER}}" "{{.ARCH}}" musher-agent-builder:local
+
+  builder:test:
+    desc: "Run the builder's image as its machine does, privileged, with a stand-in for Claude Code"
+    prefix: images
+    cmds:
+      - bash {{.IMAGES_DIR}}/builder/smoke.sh musher-agent-builder:local
+
   test:
     desc: "Run IMAGE as the platform does and drive its bridge; then look for the relay's key as the agent would"
     prefix: images
