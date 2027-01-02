@@ -1,7 +1,7 @@
 specVersion: v2
 kind: COMPONENT
 metadata:
-  revision: 31
+  revision: 32
   description: >-
     OpenClaw agent gateway and Control UI behind the platform edge's sign-in,
     with its config, sessions and credentials on two volumes.
@@ -9,14 +9,14 @@ spec:
   type: SERVICE
   workload:
     source:
-      # PINNED. Musher's own image (harnesses/images): OpenClaw 2026.12.24, released
-      # 2026-12-31, unchanged, with the musher CLI and a launcher. Before this
+      # PINNED. Musher's own image (harnesses/images): OpenClaw 2026.12.27, released
+      # 2027-01-01, unchanged, with the musher CLI and a launcher. Before this
       # command, the launcher writes the agent's spec to a file and starts the chat
       # connection.
       #
       # Known upstream issue, reported at 2026.10.10: the Control UI does not
       # load in iOS 18 Safari (openclaw/openclaw#193540). No release note from
-      # 2026.11.3 to 2026.12.24 names it fixed.
+      # 2026.11.3 to 2026.12.27 names it fixed.
       #
       # When bumping, re-read:
       #
@@ -34,7 +34,7 @@ spec:
       #     still read as healthy.
       #   - src/gateway/server/ws-connection/connect-pairing-approval-plan.ts,
       #     for the trusted-proxy auto-approve lane.
-      image: ghcr.io/musher-dev/musher-agent-openclaw:2026.12.24-musher.2@sha256:c358698fd0591cb119e3a76b801f00564cb55eed7b2e5865639b3c6fe1b81bef
+      image: ghcr.io/musher-dev/musher-agent-openclaw:2026.12.27-musher.1@sha256:8aad811150b166e6e5050d100670a397f2b0fabb95eb14990bcc0a2f30d0fc5d
     # BOOT ORDER: Doctor when the config does not validate, then `config set`,
     # then the gateway, through `musher agent run`.
     #
