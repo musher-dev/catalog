@@ -11,9 +11,8 @@
 # Hermes's upstream image is taken without its Google Chrome, and the build stops
 # when Chrome or Widevine is in any layer (harnesses/images/scripts/without_chrome.py).
 #
-# It downloads the slim musher CLI that harnesses/images/versions.env pins and refuses one
-# whose sha256 differs. The pins' digests come from the release's own
-# checksums.txt (harnesses/images/scripts/pins.py move).
+# The slim musher CLI that harnesses/images/versions.env pins comes from stage-cli.sh, which
+# refuses one whose sha256 differs.
 set -euo pipefail
 
 if [[ $# -lt 4 || $# -gt 5 ]]; then
@@ -35,22 +34,9 @@ pin() {
 }
 
 image="$(pin "${harness^^}_IMAGE")"
-version="$(pin MUSHER_CLI_VERSION)"
-want="$(pin "MUSHER_CLI_SLIM_${arch^^}_SHA256")"
-archive="musher_${version}_linux_${arch}_slim.tar.gz"
 inputs="${root}/dist/images/inputs-${arch}"
-
-rm -rf "${inputs}"
+version="$(bash "${root}/harnesses/images/stage-cli.sh" "${root}" "${arch}" "${inputs}")"
 mkdir -p "${inputs}/spec"
-curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors -o "${inputs}/${archive}" \
-  "https://github.com/musher-dev/musher-cli/releases/download/v${version}/${archive}"
-got="$(sha256sum "${inputs}/${archive}" | cut -d' ' -f1)"
-if [[ "${got}" != "${want}" ]]; then
-  echo "harnesses/images/build.sh: ${archive} sha256 mismatch: harnesses/images/versions.env says ${want}, the download is ${got}. Refusing." >&2
-  exit 1
-fi
-tar -xzf "${inputs}/${archive}" -C "${inputs}" musher LICENSE
-rm "${inputs}/${archive}"
 
 upstream=()
 if [[ "${harness}" == hermes ]]; then

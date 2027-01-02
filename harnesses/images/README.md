@@ -38,7 +38,9 @@ harnesses/images/
   versions.env          every pin
   docker/Dockerfile     one target for each harness
   docker/install-chromium.sh   its one RUN: Debian's Chromium for Hermes
-  build.sh              verifies the CLI against its pin, leaves Chrome out of Hermes, and builds
+  build.sh              leaves Chrome out of Hermes, and builds
+  stage-cli.sh          downloads the CLI and verifies it against its pin
+  builder/              the image of a builder, which works on a computer with Docker. A trial, not published
   launcher/             launch.sh, the entrypoint; chat-bridge.sh, the restart loop
   licenses/             what each image has to carry for others (see "Licences")
   trivyignore.yaml      findings in our own part that may wait, each with a reason and an end
