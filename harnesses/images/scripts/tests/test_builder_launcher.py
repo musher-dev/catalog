@@ -6,6 +6,7 @@ that start. The image's own test (builder/smoke.sh) runs the real CLI.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import signal
@@ -30,6 +31,7 @@ echo "$count" >"$DIR/count"
 printf '%s\\n' "$*" >>"$DIR/starts"
 [ -t 0 ] && [ -t 1 ] && echo terminal >>"$DIR/terminal"
 pwd >"$DIR/pwd"
+echo "${ENABLE_CLAUDEAI_MCP_SERVERS:-unset}" >"$DIR/connectors"
 step=$(sed -n "${count}p" "$DIR/plan")
 case "$step" in
   stay)
@@ -43,6 +45,11 @@ case "$step" in
     ;;
 esac
 """
+
+SETTINGS = (
+    '{"skipDangerousModePermissionPrompt":true,"promptSuggestionEnabled":false,'
+    '"env":{"ENABLE_CLAUDEAI_MCP_SERVERS":"false"}}'
+)
 
 
 class Run:
@@ -126,10 +133,46 @@ def test_it_starts_the_agent_in_a_terminal_and_passes_its_options_on(run: Run) -
     run.until("pid")
     assert run.starts() == [
         f"agent run {spec} --desk desk.yaml --no-connect --harness claude-code --stop-timeout 7s"
-        " -- --permission-mode bypassPermissions"
+        f" -- --settings {SETTINGS} --permission-mode bypassPermissions"
     ]
     assert (run.dir / "terminal").exists()
     assert (run.dir / "pwd").read_text().strip() == str(run.work)
+
+
+def test_nothing_waits_for_a_person_once_it_is_signed_in(run: Run) -> None:
+    # What Claude Code knows already stays, and its folder is trusted before it starts.
+    run.claude.mkdir()
+    state = run.claude / ".claude.json"
+    state.write_text('{"userID": "kept", "projects": {"/elsewhere": {"allowedTools": ["x"]}}}')
+    run.start([])
+    run.until("pid")
+    assert json.loads(state.read_text()) == {
+        "userID": "kept",
+        "projects": {
+            "/elsewhere": {"allowedTools": ["x"]},
+            str(run.work): {"hasTrustDialogAccepted": True},
+        },
+    }
+    assert (run.dir / "connectors").read_text().strip() == "false"
+
+
+def test_a_first_start_trusts_its_folder_too(run: Run) -> None:
+    run.start([])
+    run.until("pid")
+    state = run.claude / ".claude.json"
+    assert json.loads(state.read_text())["projects"][str(run.work)]["hasTrustDialogAccepted"]
+    assert state.stat().st_mode & 0o077 == 0
+
+
+def test_a_state_that_cannot_be_read_is_left_alone_and_said(run: Run) -> None:
+    run.claude.mkdir()
+    state = run.claude / ".claude.json"
+    state.write_text("{not json")
+    run.start([])
+    run.until("pid")
+    _, said = run.stop()
+    assert state.read_text() == "{not json"
+    assert "could not record" in said
 
 
 def test_an_agent_that_ends_is_started_again(run: Run) -> None:

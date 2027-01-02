@@ -17,6 +17,12 @@ readonly STOP_TIMEOUT=7s
 # A run that lasted this long was a good one, so the next wait is short again.
 readonly GOOD_RUN_SECONDS=60
 readonly MAX_DELAY_SECONDS="${BUILDER_MAX_DELAY_SECONDS:-60}"
+# Claude Code's settings for an agent that nobody watches, as the team's other agents
+# have them: no warning about the mode it runs in, which waits for a person, and none
+# of the connectors of the Claude account it signed in with. Those are the account's,
+# not the agent's. The variable is for what starts before the settings are read.
+readonly CLAUDE_SETTINGS='{"skipDangerousModePermissionPrompt":true,"promptSuggestionEnabled":false,"env":{"ENABLE_CLAUDEAI_MCP_SERVERS":"false"}}'
+export ENABLE_CLAUDEAI_MCP_SERVERS=false
 
 say() { TZ=UTC printf 'builder %(%FT%TZ)T %s\n' -1 "$*"; }
 t() { tmux -L "${SOCKET}" "$@"; }
@@ -49,6 +55,20 @@ final() {
 # for each character that is no letter or digit.
 has_conversation() {
   compgen -G "${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/projects/${WORKDIR//[^[:alnum:]]/-}/*.jsonl" >/dev/null
+}
+
+# Claude Code waits for a person to say that the folder it starts in can be trusted.
+# This folder is the image's own, and the agent works there without asking anyway, so
+# the answer is written down before it starts. Never fatal: without it, the agent
+# waits at that question, where a person finds it.
+trust_workdir() {
+  local state="${CLAUDE_CONFIG_DIR:-${HOME}}/.claude.json"
+  mkdir -p "${state%/*}"
+  [[ -s "${state}" ]] || (umask 077 && echo '{}' >"${state}")
+  (umask 077 && jq --arg dir "${WORKDIR}" '.projects[$dir].hasTrustDialogAccepted = true' \
+    "${state}" >"${state}.new") 2>/dev/null && mv "${state}.new" "${state}" && return
+  rm -f "${state}.new"
+  say "could not record ${WORKDIR} as trusted, so the agent may wait for a person to do so"
 }
 
 stopping="" told="" nap=""
@@ -95,7 +115,7 @@ main() {
   while [[ -z "${stopping}" ]]; do
     # A builder asks nobody before it acts: its machine and its own credentials
     # are what limit it.
-    local -a claude=(--permission-mode bypassPermissions)
+    local -a claude=(--settings "${CLAUDE_SETTINGS}" --permission-mode bypassPermissions)
     if has_conversation; then
       if ((short > 0 && short % 3 == 0)); then
         say "three starts in a row ended early, so this one begins a new conversation"
@@ -103,9 +123,10 @@ main() {
         claude+=(--continue)
       fi
     fi
+    trust_workdir
     rm -f "${status_file}" "${status_file}.said"
     started="${SECONDS}"
-    say "starting the agent${claude[2]:+ in the conversation it had}"
+    say "starting the agent${claude[4]:+ in the conversation it had}"
     t new-session -d -s "${SESSION}" -x 200 -y 50 -c "${WORKDIR}" \
       "$0" --in-terminal "${status_file}" "$@" \
       --harness claude-code --stop-timeout "${STOP_TIMEOUT}" -- "${claude[@]}"

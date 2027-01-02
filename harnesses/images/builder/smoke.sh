@@ -89,6 +89,7 @@ start() {
     "${image}" /usr/local/lib/musher/launcher.sh "$@" >/dev/null
 }
 smoke=/workspaces/.agent/claude/smoke
+claude_state=/workspaces/.agent/claude/.claude.json
 spec=/etc/musher/agents/smoke-builder
 started() { [[ "$(inside cat "${smoke}/starts" 2>/dev/null | wc -l)" -ge "$1" ]]; }
 
@@ -103,6 +104,9 @@ holds "it runs as a user that is not root" inside bash -c "[[ \$(cat ${smoke}/ui
 holds "it is told its charter" inside grep -q 'The charter of the smoke test' "${smoke}/briefing"
 holds "Docker runs before the agent does" inside test -f "${smoke}/docker-was-up"
 holds "a person can open its terminal" inside tmux -L musher has-session -t agent
+holds "no first question waits for a person" inside bash -c \
+  "grep -q skipDangerousModePermissionPrompt ${smoke}/starts &&
+    jq -e '.projects[\"/workspaces\"].hasTrustDialogAccepted' ${claude_state}"
 
 inside bash -c "kill -KILL \$(cat ${smoke}/pid)"
 if within 20 started 2 && inside bash -c "tail -n 1 ${smoke}/starts | grep -q -- --continue"; then

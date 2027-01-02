@@ -36,8 +36,8 @@ docker run -d --name builder --privileged --restart unless-stopped \
 What follows the spec goes to [`musher agent run`](https://docs.musher.dev/) as it is. Without a command, the spec is
 `/etc/musher/spec.yaml`.
 
-Then a person opens the agent's terminal once, answers Claude Code's first questions and signs in. `Ctrl-b d` leaves it
-running.
+Then a person opens the agent's terminal once, picks Claude Code's theme and signs in, with the agent's own Claude
+account. `Ctrl-b d` leaves it running.
 
 ```bash
 docker exec -it builder tmux -L musher attach
@@ -52,7 +52,10 @@ musher CLI. The image holds none of it. Whoever holds that volume holds the agen
 `musher agent run` starts a harness once and never again, on purpose. [`launcher.sh`](launcher.sh) does the rest:
 
 - **A terminal.** Claude Code needs one, and a person has to be able to reach it. So the agent runs in tmux.
-- **No prompts.** It starts with `--permission-mode bypassPermissions`. The machine and its credentials are the limit.
+- **No prompts.** It starts with `--permission-mode bypassPermissions`. The machine and its credentials are the limit. Two
+  questions would still wait for a person, whether to trust the folder and whether to accept that mode. The launcher
+  answers both before each start, as the team's dev container does.
+- **No connectors of the Claude account.** They belong to whoever owns the account, so they are off.
 - **It starts again** when the agent ends, for whatever reason, and resumes the conversation. The wait doubles from 1 s
   to 60 s while starts fail. After three in a row it begins a new conversation once, so that one that cannot be resumed
   does not keep the agent down.
