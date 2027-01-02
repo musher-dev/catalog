@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Open WebUI
+  tagline: A private AI chat for your team
   summary: >-
     Open WebUI in a single container: self-hosted, multi-user, ChatGPT-style
     chat for a team, wired to your organization's OpenAI-compatible model.
@@ -114,4 +115,5 @@ spec:
   supportURL: https://docs.openwebui.com
   license: LicenseRef-Open-WebUI
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

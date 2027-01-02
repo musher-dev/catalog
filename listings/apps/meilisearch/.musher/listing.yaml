@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Meilisearch
+  tagline: Search that forgives typing mistakes
   summary: >-
     Self-hosted Meilisearch: a full-text search engine with typo tolerance,
     facets and filters, for search-as-you-type on your site or product
@@ -90,4 +91,5 @@ spec:
   supportURL: https://www.meilisearch.com/docs
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Vane
+  tagline: Answers from the web, with sources
   summary: >-
     Self-hosted answer engine, formerly Perplexica: Vane researches the web
     through its own SearXNG and answers with cited sources, behind Musher
@@ -135,4 +136,5 @@ spec:
   supportURL: https://github.com/ItzCrazyKns/Vane/issues
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

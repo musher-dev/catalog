@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LobeHub
+  tagline: Team chat with assistants you design
   summary: >-
     For people who want a team chat for building AI agents: LobeHub is a
     self-hosted chat interface with MCP tools, file uploads and knowledge
@@ -148,4 +149,5 @@ spec:
   supportURL: https://lobehub.com/docs/self-hosting/start
   license: LicenseRef-LobeHub-Community-License
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

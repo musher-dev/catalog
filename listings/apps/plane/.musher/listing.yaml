@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Plane
+  tagline: Projects, tasks and boards for your team
   summary: >-
     Self-host Plane, an open-source project management tool for software
     teams, with work items, cycles, modules, pages and boards in your own
@@ -129,4 +130,5 @@ spec:
   supportURL: https://developers.plane.so/self-hosting/overview
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

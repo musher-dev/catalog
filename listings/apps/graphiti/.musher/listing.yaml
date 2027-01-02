@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Graphiti
+  tagline: Agent memory that knows what changed
   summary: >-
     Self-host Graphiti, Zep's temporal knowledge graph for agent memory, as an
     MCP server your agents add to and search, with Neo4j and private embeddings
@@ -128,4 +129,5 @@ spec:
   supportURL: https://help.getzep.com/graphiti/getting-started/mcp-server
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

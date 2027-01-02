@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LiteLLM Stack
+  tagline: AI budgets and keys for every team
   summary: >-
     Self-hosted LiteLLM gateway with its own Postgres and Redis: one
     OpenAI-compatible API over 100+ LLM providers, with virtual keys and
@@ -137,4 +138,5 @@ spec:
   supportURL: https://docs.litellm.ai
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

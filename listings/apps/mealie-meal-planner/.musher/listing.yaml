@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Mealie Meal Planner
+  tagline: Plans the week's meals from your recipes
   summary: >-
     Mealie, the self-hosted recipe manager, with Basil, an AI agent that plans
     your week from your recipes and builds shopping lists, on your own language
@@ -131,6 +132,7 @@ spec:
   supportURL: https://docs.mealie.io
   license: AGPL-3.0-only AND MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-recipe-search.webp

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: Docling Serve
+  tagline: PDFs and scans in, clean text out
   summary: >-
     Convert PDFs, Office files and scanned pages to Markdown or JSON with a
     self-hosted Docling API on CPU, for RAG ingestion and agents that read
@@ -104,6 +105,7 @@ spec:
   supportURL: https://github.com/docling-project/docling-serve/blob/main/docs/usage.md
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-api-reference.png

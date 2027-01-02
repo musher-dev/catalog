@@ -1,5 +1,7 @@
 engine: dasel
 scopes:
+  - expr: spec.property(tagline?)
+    type: text
   - expr: spec.summary
     type: text
   - expr: spec.overview

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Paperclip
+  tagline: Run a team of agents like a company
   summary: >-
     Paperclip, self-hosted: a control plane that runs a team of AI agents like
     a company, with an org chart, tickets, per-agent budgets and approval gates.
@@ -113,6 +114,7 @@ spec:
   supportURL: https://docs.paperclip.ing
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-task-detail.png

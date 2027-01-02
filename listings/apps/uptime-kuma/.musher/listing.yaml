@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Uptime Kuma
+  tagline: Know when one of your sites goes down
   summary: >-
     Uptime Kuma is a self-hosted uptime monitor with alerts and public status
     pages. It watches websites, APIs, ports and DNS, and tells you when one
@@ -120,4 +121,5 @@ spec:
   supportURL: https://github.com/louislam/uptime-kuma/wiki
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

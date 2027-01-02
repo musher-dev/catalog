@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: PostgreSQL
+  tagline: The standard database, kept private
   summary: >-
     Self-hosted PostgreSQL 17, the open-source relational database, on a
     private port for your other workloads, with its data on a 10 GiB volume
@@ -60,4 +61,5 @@ spec:
   supportURL: https://www.postgresql.org/docs/
   license: PostgreSQL
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

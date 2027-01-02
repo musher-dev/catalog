@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Dify
+  tagline: Build chatbots and agents on a visual canvas
   summary: >-
     Self-host Dify to build LLM chat apps, RAG knowledge bases, agents and
     workflows on a visual canvas, with its own sandbox, plugins and pgvector.
@@ -154,4 +155,5 @@ spec:
   supportURL: https://docs.dify.ai/en/self-host/quick-start/docker-compose
   license: LicenseRef-Dify
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

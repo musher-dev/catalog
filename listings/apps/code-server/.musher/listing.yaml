@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: code-server
+  tagline: VS Code in a browser, from any device
   summary: >-
     Run VS Code in the browser from your own server. code-server keeps the
     editor, extensions and terminal on a self-hosted machine you reach from any
@@ -86,6 +87,7 @@ spec:
   supportURL: https://coder.com/docs/code-server
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-welcome.png

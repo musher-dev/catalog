@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Flowise
+  tagline: Drag and drop your way to a chatbot
   summary: >-
     Flowise is a drag-and-drop builder for LLM chatflows and agents. Self-host
     it to publish a RAG bot as a REST API or an embeddable chat widget.
@@ -106,6 +107,7 @@ spec:
   supportURL: https://docs.flowiseai.com
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-agentflow-nodes.png

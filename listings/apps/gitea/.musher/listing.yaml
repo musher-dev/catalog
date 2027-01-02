@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Gitea
+  tagline: A private home for your team's code
   summary: >-
     Private Git hosting for teams and coding agents: Gitea's self-hosted forge
     with repositories, pull requests, code review, issues and a package
@@ -140,6 +141,7 @@ spec:
   supportURL: https://docs.gitea.com
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-actions-job.webp

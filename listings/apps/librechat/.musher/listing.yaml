@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: LibreChat
+  tagline: One chat for every AI model you use
   summary: >-
     LibreChat is a self-hosted, ChatGPT-style chat for teams, with agents, MCP
     tools and message search, here on FerretDB and PostgreSQL instead of
@@ -131,6 +132,7 @@ spec:
   supportURL: https://www.librechat.ai/docs
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-new-chat.png

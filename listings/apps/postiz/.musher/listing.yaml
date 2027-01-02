@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Postiz
+  tagline: Schedule posts to every social account
   summary: >-
     Postiz is a self-hosted social media scheduler for teams: write posts once
     and schedule them to LinkedIn, Bluesky and more from one shared calendar
@@ -128,4 +129,5 @@ spec:
   supportURL: https://docs.postiz.com
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

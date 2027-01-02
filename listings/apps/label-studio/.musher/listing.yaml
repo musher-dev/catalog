@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Label Studio
+  tagline: Label data to train your own models
   summary: >-
     Label text, images, audio, video and time series for ML training data in a
     self-hosted Label Studio, then export the annotations to COCO, YOLO or JSON.
@@ -106,6 +107,7 @@ spec:
   supportURL: https://labelstud.io/guide
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-labeling.webp

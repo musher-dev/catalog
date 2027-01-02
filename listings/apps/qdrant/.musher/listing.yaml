@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: Qdrant
+  tagline: Find things by meaning, not keywords
   summary: >-
     Qdrant is an open-source vector database in Rust. Self-host it for RAG
     retrieval and semantic search, with filtered queries on CPU behind an API
@@ -88,4 +89,5 @@ spec:
   supportURL: https://qdrant.tech/documentation
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

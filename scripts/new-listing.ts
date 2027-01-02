@@ -279,6 +279,7 @@ spec:
   # docs/listing-copy.md says how to write each of these.
   itemType: BLUEPRINT
   displayName: ${JSON.stringify(name)}
+  tagline: "TODO: what someone gets, in 45 characters"
   summary: >-
     TODO: what it is and who it is for, in 120 to 160 characters
   overview: |
@@ -324,6 +325,7 @@ spec:
   supportURL: TODO
   license: TODO
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
 `;
 

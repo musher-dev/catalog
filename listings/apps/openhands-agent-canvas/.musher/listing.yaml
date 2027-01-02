@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: OpenHands Agent Canvas
+  tagline: Run and review AI coding agents
   summary: >-
     Agent Canvas is the OpenHands web console for coding agents: start, review
     and schedule runs of OpenHands, Claude Code or Codex from one self-hosted
@@ -142,4 +143,5 @@ spec:
   supportURL: https://docs.openhands.dev
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: VoiceStudio
+  tagline: Clone voices, dub and transcribe speech
   summary: >-
     VoiceStudio is a self-hosted speech toolkit: clone voices, generate speech,
     transcribe and dub in 646 languages, from a web UI, an audio API or MCP.
@@ -114,4 +115,5 @@ spec:
   supportURL: https://voicestudio.sh/docs
   license: AGPL-3.0-only
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

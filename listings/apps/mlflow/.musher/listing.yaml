@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: MLflow
+  tagline: Track experiments and compare results
   summary: >-
     For ML teams that want their own MLflow: a self-hosted tracking server and
     model registry for runs, metrics, artifacts and LLM traces, behind a login.
@@ -118,6 +119,7 @@ spec:
   supportURL: https://mlflow.org/docs/latest/
   license: Apache-2.0
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
   screenshots:
     - file: media/screenshots/01-experiment-charts.webp

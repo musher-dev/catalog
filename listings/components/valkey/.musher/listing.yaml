@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: COMPONENT
   displayName: Valkey
+  tagline: An open-source cache for your services
   summary: >-
     Valkey, the BSD-licensed fork of Redis, as a private cache and key-value
     store that your services reach with any Redis client and a password
@@ -75,4 +76,5 @@ spec:
   supportURL: https://valkey.io/topics/
   license: BSD-3-Clause
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png

@@ -5,6 +5,7 @@ metadata:
 spec:
   itemType: BLUEPRINT
   displayName: OpenBot
+  tagline: AI coworkers that browse, code and use apps
   summary: >-
     Self-host OpenBot, CopilotKit's workspace of AI coworkers that browse the
     web, run code and use your apps, on your own language model and sign-in
@@ -146,4 +147,5 @@ spec:
   supportURL: https://github.com/CopilotKit/OpenBot/tree/main/docs
   license: MIT
   icon: media/icon.png
+  cover: media/cover.png
   ogImage: media/og.png
